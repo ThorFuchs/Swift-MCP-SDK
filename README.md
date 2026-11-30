@@ -25,5 +25,6 @@ See [architecture decision](Docs/Architecture/ADR-0001-unified-sdk.md),
 U01 contains only a dependency-free internal qualification executable.
 No placeholder public library, fabricated resolved graph, donor source import
 or release tag. All 19 existing library products and MCPInProcess are planned,
-not advertised as available. Apache-2.0 is the intended license; donor LICENSE,
-NOTICE and third-party attribution conservation are required before release.
+not advertised as available. The repository LICENSE is Apache-2.0 and matches both donor LICENSE blobs.
+Original donor NOTICE texts are retained in Docs/Migration/Inventory; final
+combined NOTICE and third-party attribution conservation remain release gates.
