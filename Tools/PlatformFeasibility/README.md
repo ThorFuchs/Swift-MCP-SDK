@@ -66,3 +66,39 @@ is separate after reviewing initial evidence. Review receipt and exact
 stages, check actual Mach-O floor and source/lockfile provenance before
 any admission. The graph generator's selftest is static, not a Swift
 build. All native and WASI results currently pending. No merges or tags.
+
+
+## R2 — scope exact requirements to the actual subject
+
+R1 archive SHA-256 db58c9c42ab88f0b4f1467380b22a6bf539304c61ce224b10fff1d2d9c619046:
+all three resolve/show-dependencies stages exited 0; full (28 pins) and
+wire (3 pins) passed their resolution-only gates. Mobile stopped at
+`direct pin drift: swift-system`. The mobile manifest does not declare
+swift-system; it is a transitive package in that graph. R1 incorrectly
+enforced the full-graph exact requirement on it. The actual mobile lock
+and checkout ledger were not returned; the specific version/revision/URL
+difference remains unknown. Preserve the original workspace.
+
+R2 does not change any donor source, generated manifest, package requirement,
+or expected direct pin. It verifies all actual locked checkouts and scopes
+exact URL/version/revision checks to the generated variant's direct
+declarations (14 full, 8 mobile, 2 wire). An undeclared transitive difference
+from the catalog is recorded, not silently discarded and not admitted as
+a release pin. Missing/changed direct pins and dirty/mismatched or non-versioned
+checkouts still HOLD. Safe lock and observed checkout metadata are retained
+before final pin-policy verdict; raw logs stay private. The new synthetic
+selftest exercises both roles for swift-system and direct/missing/URL controls.
+
+Run only the remaining mobile variant in a new private workspace:
+
+```bash
+python3 -I -B Tools/PlatformFeasibility/run.py --selftest
+python3 -I -B Tools/PlatformFeasibility/run.py --lane graph --graph-variant mobile \
+  --expected-commit "$(git rev-parse HEAD)" --output /existing/private/u02-mobile-r2-new
+```
+
+This returns a scope-specific receipt, not a fresh 3/3 result. Prior
+full/wire receipts remain bound to R1. Floor and WASI are separate lanes;
+the production graph, native minimum OS runtime and final release remain
+unadmitted. No native build or R2 selftest has been run in the editing
+session.

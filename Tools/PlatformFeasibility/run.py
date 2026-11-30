@@ -96,6 +96,33 @@ def consumer_manifest(variant, executable):
             ")], targets: [.executableTarget(name: " + swift_string(executable) +
             ", dependencies: [" + ", ".join(products) + "])], swiftLanguageModes: [.v6])\n")
 
+def pin_policy(records, direct):
+    """Compare only explicitly declared exact requirements, not other variants' pins."""
+    direct = set(direct)
+    check(direct <= set(PLAN["direct_pins"]), "unknown direct dependency")
+    missing = sorted(direct - set(records))
+    deltas, mismatches = {}, {}
+    for key in sorted(set(records) & set(PLAN["direct_pins"])):
+        expected = PLAN["direct_pins"][key]
+        actual = records[key]
+        fields = {"version": expected["version"], "revision": expected["revision"],
+                  "location": expected["url"].rstrip("/")}
+        observed = {k: actual[k].rstrip("/") if k == "location" else actual[k] for k in fields}
+        if fields != observed:
+            difference = {"reference": fields, "observed": observed}
+            if key in direct:
+                mismatches[key] = difference
+            else:
+                deltas[key] = difference
+    return {"declared_exact": sorted(direct), "missing_direct": missing,
+            "direct_mismatches": mismatches, "transitive_reference_deltas": deltas}
+
+def safe_public_location(location):
+    # This diagnostic graph uses only public GitHub package URLs. Do not copy
+    # a credential-bearing or unexpected location into reviewer metadata.
+    return isinstance(location, str) and re.fullmatch(
+        r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?", location) is not None
+
 def selftest():
     check(len(TARGETS) == 21, "target count")
     for variant, count in (("full", 21), ("mobile", 8), ("wire", 2)):
@@ -109,7 +136,34 @@ def selftest():
             check(deps == {"swift-json", "swift-crypto"} and ".wasi" in manifest, "wire dependency closure")
             check("MCPJSONSchemaAdapter" in manifest and 'library(name: "MCPJSONSchemaAdapter"' not in manifest,
                   "private adapter product leak")
-    print("SELFTEST_PASS static graph and manifest generation only")
+    # Synthetic witnesses reproduce the R1 classification defect. They do
+    # not assert the unknown observed version from the real mobile run.
+    full_direct = subject_manifest("full")[1]
+    mobile_direct = subject_manifest("mobile")[1]
+    wire_direct = subject_manifest("wire")[1]
+    check((len(full_direct), len(mobile_direct), len(wire_direct)) == (14, 8, 2), "direct edge count")
+    check("swift-system" in full_direct and "swift-system" not in mobile_direct, "system role separation")
+    records = {k: {"version": v["version"], "revision": v["revision"], "location": v["url"]}
+               for k, v in PLAN["direct_pins"].items() if k in mobile_direct or k == "swift-system"}
+    records["swift-system"] = dict(records["swift-system"], version="99.99.99", revision="0" * 40)
+    policy = pin_policy(records, mobile_direct)
+    check(not policy["missing_direct"] and not policy["direct_mismatches"] and
+          set(policy["transitive_reference_deltas"]) == {"swift-system"}, "transitive reference drift must be reported")
+    full_records = {k: {"version": v["version"], "revision": v["revision"], "location": v["url"]}
+                    for k, v in PLAN["direct_pins"].items()}
+    full_records["swift-system"] = records["swift-system"]
+    policy = pin_policy(full_records, full_direct)
+    check(set(policy["direct_mismatches"]) == {"swift-system"} and not policy["missing_direct"],
+          "same difference must reject a declared exact pin")
+    wrong = dict(records, **{"swift-json": dict(records["swift-json"], location="https://github.com/example/other.git")})
+    check(set(pin_policy(wrong, mobile_direct)["direct_mismatches"]) == {"swift-json"}, "wrong direct origin")
+    missing = dict(records)
+    del missing["swift-json"]
+    check(pin_policy(missing, mobile_direct)["missing_direct"] == ["swift-json"], "missing direct pin")
+    check(safe_public_location("https://github.com/apple/swift-system.git") and
+          not safe_public_location("https://token@github.com/apple/swift-system.git") and
+          not safe_public_location("https://github.com/apple/swift-system.git?secret=x"), "credential boundary")
+    print("SELFTEST_PASS static graph, manifest and synthetic variant-scoped pin policy only")
 
 class Run:
     def __init__(self, path):
@@ -226,40 +280,53 @@ class Run:
         for name in ("WireWitnesses.swift", executable + ".swift"):
             check((consumer / "Sources" / executable / name).read_bytes() ==
                   (HERE / "Probes" / name).read_bytes(), "consumer source changed")
-    def resolve(self, case, package, scratch):
+    def resolve(self, case, package, scratch, direct):
         common = ["--package-path", str(package), "--scratch-path", str(scratch)]
         self.run(case + "-manifest", ["swift", "package", *common, "dump-package"])
         self.run(case + "-resolve", ["swift", "package", *common, "resolve"])
         self.run(case + "-graph", ["swift", "package", *common, "show-dependencies", "--format", "json"])
-        return self.capture_pins(case, package, scratch)
-    def capture_pins(self, case, package, scratch):
+        return self.capture_pins(case, package, scratch, direct)
+    def capture_pins(self, case, package, scratch, direct):
         lock = package / "Package.resolved"
         check(lock.is_file(), "missing actual Package.resolved")
         pins = json.loads(lock.read_text())["pins"]
+        # Retain the actual safe lock even when checkout or pin admission fails.
+        check(all(safe_public_location(p.get("location")) for p in pins),
+              "unexpected or credential-bearing dependency location; raw lock stays private")
+        shutil.copyfile(lock, self.review / (case + "-Package.resolved"))
         records = {}
         checkouts = scratch / "checkouts"
+        errors = []
         for pin in pins:
             key = pin["identity"].lower()
             check(key not in records, "duplicate pin")
             location = pin["location"]
-            check(location.startswith("https://") and "@" not in location.split("/")[2], "unexpected credential-bearing/non-HTTPS location")
             state = pin["state"]
-            check(state.get("version") and not state.get("branch"), "non-versioned external resolution")
             matches = [p for p in checkouts.iterdir() if p.name.lower() == key]
-            check(len(matches) == 1, "checkout not located: " + key)
+            record = {"version": state.get("version"), "revision": state.get("revision"),
+                      "location": location, "tree": None, "checkout_head": None, "checkout_clean": False}
+            records[key] = record
+            if (not state.get("version") or state.get("branch") or
+                    not re.fullmatch(r"[a-f0-9]{40}", state.get("revision") or "")):
+                errors.append(key + ": non-versioned or invalid lock identity")
+            if len(matches) != 1:
+                errors.append(key + ": checkout not uniquely located")
+                continue
             checkout = matches[0]
             head = self.git(checkout, "rev-parse", "HEAD").decode().strip()
             tree = self.git(checkout, "rev-parse", "HEAD^{tree}").decode().strip()
-            check(head == state["revision"] and not self.git(checkout, "status", "--porcelain", "--untracked-files=all"),
-                  "dirty or different checkout: " + key)
-            if key in PLAN["direct_pins"]:
-                expected = PLAN["direct_pins"][key]
-                check((state["version"], head, location.rstrip("/")) ==
-                      (expected["version"], expected["revision"], expected["url"].rstrip("/")), "direct pin drift: " + key)
-            records[key] = {"version": state["version"], "revision": head, "tree": tree}
-        check("swift-json" in records, "missing JSON pin")
+            clean = not self.git(checkout, "status", "--porcelain", "--untracked-files=all")
+            record.update(tree=tree, checkout_head=head, checkout_clean=clean)
+            if (head != state.get("revision") or not clean or
+                    not re.fullmatch(r"[a-f0-9]{40}", tree)):
+                errors.append(key + ": dirty or different checkout")
         writej(self.review / (case + "-pins.json"), records)
-        shutil.copyfile(lock, self.review / (case + "-Package.resolved"))
+        policy = pin_policy(records, direct)
+        policy["checkout_errors"] = errors
+        writej(self.review / (case + "-pin-policy.json"), policy)
+        check(not errors, "checkout identity/cleanliness failure; see pin-policy")
+        check(not policy["missing_direct"], "missing declared exact pins: " + ", ".join(policy["missing_direct"]))
+        check(not policy["direct_mismatches"], "direct pin drift: " + ", ".join(sorted(policy["direct_mismatches"])))
         return records
     def build(self, label, package, scratch, executable, configuration, extra=()):
         common = ["--package-path", str(package), "--scratch-path", str(scratch), "--force-resolved-versions",
@@ -296,6 +363,7 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--lane", choices=["graph", "floor", "wasm"])
     ap.add_argument("--variant", choices=["full", "mobile"], default="mobile")
+    ap.add_argument("--graph-variant", choices=["all", "full", "mobile", "wire"], default="all")
     ap.add_argument("--expected-commit")
     ap.add_argument("--output", type=Path)
     ap.add_argument("--sdk-archive", type=Path)
@@ -304,6 +372,7 @@ def main():
     if args.selftest:
         return 0
     check(args.lane and args.expected_commit and args.output, "lane, exact source commit and new absolute output required")
+    check(args.graph_variant == "all" or args.lane == "graph", "--graph-variant applies only to graph lane")
     check(re.fullmatch(r"[a-f0-9]{40}", args.expected_commit), "expected commit format")
     output = args.output
     check(output.is_absolute() and output.parent.is_dir() and ROOT not in output.resolve().parents and output.resolve() != ROOT,
@@ -341,7 +410,8 @@ def main():
             receipt["wasmkit"] = r.run("wasmkit-version", ["wasmkit", "--version"]).read_text().strip()
             check(receipt["node"] == "v" + PLAN["wasm"]["node"] and PLAN["wasm"]["wasmkit"] in receipt["wasmkit"],
                   "unreviewed WASI host version")
-        variants = ["full", "mobile", "wire"] if args.lane == "graph" else ["wire"] if args.lane == "wasm" else [args.variant]
+        variants = (["full", "mobile", "wire"] if args.graph_variant == "all" else [args.graph_variant]) if args.lane == "graph" else ["wire"] if args.lane == "wasm" else [args.variant]
+        receipt["requested_variants"] = variants
         roles = {TARGETS[n]["donor"] for v in variants for n in PLAN["variants"][v]}
         donors = r.capture(roles)
         for variant in variants:
@@ -354,7 +424,9 @@ def main():
                 subject, consumer, deps = r.materialize(case, variant, executable, donors)
                 r.verify_inputs(case, subject, consumer, executable)
                 scratch = consumer / ".build"
-                before = r.resolve(case, consumer, scratch)
+                direct = deps | {"swift-json"}
+                result["declared_exact"] = sorted(direct)
+                before = r.resolve(case, consumer, scratch, direct)
                 result["resolved"] = sorted(before)
                 result["desktop_subprocess_resolved"] = "swift-subprocess" in before
                 result["native_http_resolved"] = "swift-nio" in before
@@ -388,7 +460,7 @@ def main():
                             if dest == "macos":
                                 r.witness(label + "-execute", [str(binary)], PLAN["wire_cases"] + PLAN["floor_cases"],
                                           "FLOOR_PROBE_PASS cases=14")
-                            check(r.capture_pins(label + "-post", consumer, scratch) == before, "dependency drift")
+                            check(r.capture_pins(label + "-post", consumer, scratch, direct) == before, "dependency drift")
                     result["status"] = "PASS_CROSS_LINK_AND_CURRENT_MAC_RUNTIME_ONLY"
                 else:
                     for config in ("debug", "release"):
@@ -413,16 +485,16 @@ def main():
                         r.witness(label + "-wasmkit", ["wasmkit", "run", "--dir", str(stage), str(command), "positive"], PLAN["wire_cases"], "WIRE_PROBE_PASS cases=9")
                         r.witness(label + "-node-no-resources", ["node", str(HERE / "run-node.mjs"), str(command), "missing-resources"], ["missing_resources"])
                         r.witness(label + "-wasmkit-no-resources", ["wasmkit", "run", str(command), "missing-resources"], ["missing_resources"])
-                        check(r.capture_pins(label + "-post", consumer, scratch) == before, "dependency drift")
+                        check(r.capture_pins(label + "-post", consumer, scratch, direct) == before, "dependency drift")
                     # Private adapter: compile as its own target, never export a new product.
                     adapter_scratch = subject / ".build"
-                    adapter_before = r.resolve(case + "-adapter", subject, adapter_scratch)
+                    adapter_before = r.resolve(case + "-adapter", subject, adapter_scratch, deps)
                     for config in ("debug", "release"):
                         label = case + "-adapter-" + config
                         r.run(label, ["swift", "build", "--package-path", str(subject), "--scratch-path", str(adapter_scratch),
                               "--swift-sdk", PLAN["wasm"]["sdk"], "--force-resolved-versions", "-c", config,
                               "--target", "MCPJSONSchemaAdapter", "-j", "2"])
-                        check(r.capture_pins(label + "-post", subject, adapter_scratch) == adapter_before, "adapter pin drift")
+                        check(r.capture_pins(label + "-post", subject, adapter_scratch, deps) == adapter_before, "adapter pin drift")
                     result["status"] = "PASS_SCOPED_W0_FEASIBILITY"
             except Exception as error:
                 result["status"] = "HOLD"
@@ -437,7 +509,8 @@ def main():
                         result["status"] = "HOLD"
         check(r.git(ROOT, "rev-parse", "HEAD").decode().strip() == args.expected_commit and
               not r.git(ROOT, "status", "--porcelain", "--untracked-files=all"), "runner source drift")
-        if all(x["status"].startswith("PASS_") for x in receipt["results"]):
+        if (len(receipt["results"]) == len(variants) and
+                all(x["status"].startswith("PASS_") for x in receipt["results"])):
             receipt["status"] = "PASS_SCOPED_DIAGNOSTIC_ONLY"
     except Exception as error:
         receipt["failure"] = str(error) if isinstance(error, RuntimeError) else type(error).__name__
