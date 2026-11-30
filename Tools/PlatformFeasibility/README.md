@@ -37,7 +37,7 @@ automatic dependency fallback. SDK is not released: local path consumer
 cannot satisfy final versioned SDK consumer admission. Real resolved graph
 depends on available transitive versions; record every actual lock/checkout.
 The runner binds direct pin identities, not arbitrary future transitive
-version selection. No global installation/config changes. Use existing Git
+version selection. Re-read all copied source bytes/modes, manifests and probe bytes after execution, including a failed attempt. No global installation/config changes. Use existing Git
 credentials (not printed by runner). Private logs remain on selected host;
 review JSON and archive contain source/ref/pin metadata and test markers,
 not raw credential-bearing logs. Review before sharing. Missing required

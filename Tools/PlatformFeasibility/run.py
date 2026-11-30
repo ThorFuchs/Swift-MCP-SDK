@@ -211,6 +211,21 @@ class Run:
         for part in (subject, consumer):
             shutil.copyfile(part / "Package.swift", self.review / (case + "-" + part.name + ".swift"))
         return subject, consumer, deps
+    def verify_inputs(self, case, subject, consumer, executable):
+        records = json.loads((self.review / (case + "-sources.json")).read_text())
+        actual = {p.relative_to(subject).as_posix() for p in (subject / "Sources").rglob("*") if p.is_file()}
+        check(actual == {r["path"] for r in records}, "subject source population changed")
+        for record in records:
+            p = subject / record["path"]
+            check(not p.is_symlink() and p.stat().st_size == record["bytes"] and
+                  sha256(p) == record["sha256"] and p.stat().st_mode & 0o777 == int(record["mode"][-3:], 8),
+                  "subject source changed: " + record["path"])
+        for package in (subject, consumer):
+            check((package / "Package.swift").read_bytes() ==
+                  (self.review / (case + "-" + package.name + ".swift")).read_bytes(), "manifest changed")
+        for name in ("WireWitnesses.swift", executable + ".swift"):
+            check((consumer / "Sources" / executable / name).read_bytes() ==
+                  (HERE / "Probes" / name).read_bytes(), "consumer source changed")
     def resolve(self, case, package, scratch):
         common = ["--package-path", str(package), "--scratch-path", str(scratch)]
         self.run(case + "-manifest", ["swift", "package", *common, "dump-package"])
@@ -239,7 +254,8 @@ class Run:
                   "dirty or different checkout: " + key)
             if key in PLAN["direct_pins"]:
                 expected = PLAN["direct_pins"][key]
-                check((state["version"], head) == (expected["version"], expected["revision"]), "direct pin drift: " + key)
+                check((state["version"], head, location.rstrip("/")) ==
+                      (expected["version"], expected["revision"], expected["url"].rstrip("/")), "direct pin drift: " + key)
             records[key] = {"version": state["version"], "revision": head, "tree": tree}
         check("swift-json" in records, "missing JSON pin")
         writej(self.review / (case + "-pins.json"), records)
@@ -250,9 +266,10 @@ class Run:
                   "-c", configuration, *extra]
         self.run(label + "-build", ["swift", "build", *common, "--product", executable, "-j", "2"])
         out = self.run(label + "-bin-path", ["swift", "build", *common, "--show-bin-path"])
-        result = Path(out.read_text().splitlines()[-1].strip())
-        check(result.is_absolute() and result.is_dir(), "invalid build product directory")
-        return result
+        paths = [Path(line.strip()) for line in out.read_text().splitlines() if line.strip().startswith("/")]
+        paths = [p for p in paths if p.is_dir() and scratch.resolve() in p.resolve().parents]
+        check(len(paths) == 1, "invalid or ambiguous build product directory")
+        return paths[0]
     def witness(self, label, cmd, cases, terminal=None):
         log = self.run(label, cmd, timeout=600)
         lines = log.read_text(errors="replace").splitlines()
@@ -332,14 +349,22 @@ def main():
             case = args.lane + "-" + variant
             result = {"case": case, "status": "HOLD"}
             receipt["results"].append(result)
+            subject = consumer = None
             try:
                 subject, consumer, deps = r.materialize(case, variant, executable, donors)
+                r.verify_inputs(case, subject, consumer, executable)
                 scratch = consumer / ".build"
                 before = r.resolve(case, consumer, scratch)
                 result["resolved"] = sorted(before)
                 result["desktop_subprocess_resolved"] = "swift-subprocess" in before
                 result["native_http_resolved"] = "swift-nio" in before
                 result["sqlite_resolved"] = "swift-sqlite" in before
+                selected = ["MCPProtocol"] if variant == "wire" else PLAN["native_products"]
+                required = {x["package"].lower() for n in tree_closure(selected)
+                            for x in TARGETS[n]["external_products"] if x["platform_condition"] is None}
+                if args.lane == "wasm" or platform.system() == "Linux":
+                    required.add("swift-crypto")
+                check(required.issubset(before), "required dependency missing from resolution")
                 if variant != "full":
                     check("swift-subprocess" not in before and "swift-sqlite" not in before, "lean graph contains excluded package")
                 if variant == "wire":
@@ -400,7 +425,16 @@ def main():
                         check(r.capture_pins(label + "-post", subject, adapter_scratch) == adapter_before, "adapter pin drift")
                     result["status"] = "PASS_SCOPED_W0_FEASIBILITY"
             except Exception as error:
+                result["status"] = "HOLD"
                 result["failure"] = str(error) if isinstance(error, RuntimeError) else type(error).__name__
+            finally:
+                if subject is not None and consumer is not None:
+                    try:
+                        r.verify_inputs(case, subject, consumer, executable)
+                        result["source_recheck"] = "PASS"
+                    except Exception:
+                        result["source_recheck"] = "FAIL"
+                        result["status"] = "HOLD"
         check(r.git(ROOT, "rev-parse", "HEAD").decode().strip() == args.expected_commit and
               not r.git(ROOT, "status", "--porcelain", "--untracked-files=all"), "runner source drift")
         if all(x["status"].startswith("PASS_") for x in receipt["results"]):
