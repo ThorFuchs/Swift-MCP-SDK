@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "status": "AUDIT_PROPOSED_CONTRACTS_NOT_IMPLEMENTED",
+  "base": "c30849a6c30981f5f5aa261cd81ef9071d553fd3",
+  "planned_sdk_public_products": 20,
+  "optional_candidates": [
+    {
+      "name": "MCPFoundationModels",
+      "historical_placement": "separate package",
+      "proposed_placement": "opt-in monorepo product if isolated",
+      "dependencies": [
+        "MCPClient",
+        "MCPServer",
+        "MCPProtocol as necessary",
+        "admitted JSONFoundationModels"
+      ],
+      "forbidden_dependencies": [
+        "MCPServerTesting",
+        "MCPHTTP merely to invoke a tool"
+      ],
+      "status": "NOT_IMPLEMENTED_NOT_ADMITTED",
+      "availability": "Explicit supported Apple SDK/platform/device; JF candidate Apple APIs 27+, portable floors remain 15/18. Linux FoundationModels distribution unverified."
+    },
+    {
+      "name": "MCPAppleAuthorization",
+      "historical_placement": "separate package",
+      "proposed_placement": "opt-in monorepo product if isolated",
+      "dependencies": [
+        "MCPClientAuthorization",
+        "AuthenticationServices",
+        "Security"
+      ],
+      "forbidden_dependencies": [
+        "Core -> adapter",
+        "server requires Apple UI"
+      ],
+      "status": "NOT_IMPLEMENTED_NOT_ADMITTED",
+      "availability": "Qualified Apple host capability and actual API availability; no platform claim from manifest."
+    }
+  ],
+  "bindings": [
+    {
+      "id": "DX01",
+      "area": "Typed native server tools",
+      "sources": [
+        "tool_registration",
+        "typed_provider",
+        "request_context",
+        "request_budget"
+      ],
+      "existing": "ToolRegistration.typed<Input: Decodable & Sendable, Output: Encodable & Sendable>; raw ProviderHandler, explicit scopes/features and RequestContext",
+      "gap": "Prove Generable-only arguments/output and cumulative bridge accounting via public seams; do not require Codable or private adapter imports for MF2",
+      "gate": "U03/U05/U08 + MF2 public seam probe before API freeze"
+    },
+    {
+      "id": "DX02",
+      "area": "Typed native client and catalog",
+      "sources": [
+        "client",
+        "client_views",
+        "client_types",
+        "client_api"
+      ],
+      "existing": "discover/listTools(cursor:)/callTool/readResource/getPrompt/complete/listen, Page and typed results with raw where declared",
+      "gap": "CS3 B1 bounded convenience pagination, B2 annotations/execution, B3 typed retry classification, B4 validated structured decode; check actual admission before documenting",
+      "gate": "Core A2 audits, U03/U08; additive conveniences only after evidence"
+    },
+    {
+      "id": "DX03",
+      "area": "Host callbacks",
+      "sources": [
+        "client_config",
+        "client_types",
+        "client"
+      ],
+      "existing": "Typed sampling, elicitation, roots and additional handlers; answerInputRequests",
+      "gap": "Explicit user consent, file-root authority, capability policy, cancellation/round budgets; no blanket Apple UI/FS access",
+      "gate": "A2.2c/d and U06/U08; MF3 optional adapter"
+    },
+    {
+      "id": "DX04",
+      "area": "Remote MCP tools to Foundation Models",
+      "sources": [
+        "roadmap",
+        "client",
+        "client_views",
+        "client_transport",
+        "jf_typed"
+      ],
+      "existing": "Transport-independent callTool and catalog tool schemas; external bridge candidate",
+      "gap": "MF1 bounded pagination, identity mapping/allowlist, exact schema projection, content/error/task handling, actual public Tool conformance; no model-generated authority",
+      "gate": "Public feasibility before U08 API freeze; full MF1 optional product admission"
+    },
+    {
+      "id": "DX05",
+      "area": "Foundation Models tools to MCP",
+      "sources": [
+        "roadmap",
+        "tool_registration",
+        "request_context",
+        "request_budget",
+        "jf_nested"
+      ],
+      "existing": "Explicit ToolRegistration and server dispatcher own validation and identity",
+      "gap": "MF2 native Tool argument/output conformance, trust/context-aware registration, shared budget boundary, typed/structured output fidelity and cancellation",
+      "gate": "Public feasibility before freeze; full MF2 optional"
+    },
+    {
+      "id": "DX06",
+      "area": "Sampling integration",
+      "sources": [
+        "roadmap",
+        "client_config",
+        "client_types"
+      ],
+      "existing": "SamplingRequest raw+typed fields, SamplingResponse and configured async closure",
+      "gap": "MF3 model selection, multimodal/content projection, consent, allowed tool-use and exact capacity policy; frozen JSONValue authority issue remains",
+      "gate": "Core A2.2c and MF3; no automatic tool execution"
+    },
+    {
+      "id": "DX07",
+      "area": "Apple web authorization",
+      "sources": [
+        "roadmap",
+        "user_agent",
+        "oauth",
+        "http_auth_seam"
+      ],
+      "existing": "AuthorizationUserAgent returns callback URL; OAuthClient owns state/PKCE/issuer/resource/scopes",
+      "gap": "AI1 ASWebAuthenticationSession presentation/cancel/callback exactly once, actor/MainActor boundary; no replacement OAuth engine",
+      "gate": "AI1 interface probe before freeze, full adapter optional"
+    },
+    {
+      "id": "DX08",
+      "area": "Keychain persistence",
+      "sources": [
+        "roadmap",
+        "token_store",
+        "oauth"
+      ],
+      "existing": "TokenStore and StoredAuthorization, actor InMemoryTokenStore",
+      "gap": "AI2 host namespace/access policy, atomic semantics, redaction, endpoint isolation, signOut/refresh/cancellation races; no silent entitlement changes",
+      "gate": "AI2 interface probe before freeze, H5 security and full adapter optional"
+    },
+    {
+      "id": "DX09",
+      "area": "Federated identity",
+      "sources": [
+        "roadmap",
+        "verifier",
+        "oauth"
+      ],
+      "existing": "TokenVerifier/VerifiedAccessToken resource boundary",
+      "gap": "AI3 cooperative OAuth authorization server; AI4 native Apple ID broker additional; identity token never MCP resource token",
+      "gate": "Explicit identity boundary decision before freeze; deployment optional"
+    },
+    {
+      "id": "DX10",
+      "area": "Embedded and mobile host",
+      "sources": [
+        "loopback",
+        "server_service",
+        "http_transport",
+        "http_client",
+        "client_transport"
+      ],
+      "existing": "Testing LoopbackTransport and actual HTTP client/server, service orchestration",
+      "gap": "Production MCPInProcess, real HTTP loopback, user-owned foreground session, origin-scoped lifecycle and mobile reconnect; no SwiftUI requirement in portable SDK",
+      "gate": "All four agreed profiles mandatory RC1 U05/U06/U08"
+    },
+    {
+      "id": "DX11",
+      "area": "Developer Kit",
+      "sources": [
+        "dk_candidate",
+        "dk_skill",
+        "dk_compat",
+        "dk_acceptance",
+        "dk_eval",
+        "dk_package",
+        "dk_portable",
+        "dk_claude"
+      ],
+      "existing": "Swift-JSON instructions-only plugin/skill pattern, independent kit version",
+      "gap": "MCP-specific multi-skill plan, source-bound public API and recipe verification; no actual MCP kit files/install yet",
+      "gate": "Proposed initial kit core journeys at RC1; separate kit admission/release"
+    }
+  ],
+  "release_scope": {
+    "required": "Existing 20 products/four deployment profiles, existing conformance and security gates; public consumer MF1/MF2 feasibility and AI1/AI2 seam probes/identity decision before API freeze per original roadmap.",
+    "proposed": "Developer Kit core recipes and independent distribution at or alongside RC1; maintain separate publication gate.",
+    "optional": "Full JF5/MF1–4/AI1–4 adapter delivery not automatically RC1 blocking; separate admission unless maintainer explicitly expands scope."
+  }
+}
