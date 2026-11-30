@@ -1,0 +1,906 @@
+{
+  "schema": 1,
+  "status": "PENDING_OR_SCOPED_OVERLAYS_NOT_IMPORTED",
+  "baseline": {
+    "core": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+    "http": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+    "sdk": "f662faf1123825da700bd872239db6b8e072747a"
+  },
+  "note": "GitHub compare paths relative to reported merge base; not a direct two-tree diff for diverged branches. Qualification statuses derived from linked receipts, no raw archives reopened in this audit.",
+  "overlays": [
+    {
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "comparison_base": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "head": "aaeb70b8534501dd08a7e5ebac716cb9e6965a74",
+      "area": "A2.2b.3d combined",
+      "qualification": "OPEN; combined candidate; no Actions run found at exact head; require accepted native and combined CI",
+      "action": "Core StdioClientTransport, lifecycle tests and StdioFixture; do not import before admission",
+      "evidence": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/29",
+      "comparison_status": "ahead",
+      "merge_base": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "ahead": 10,
+      "behind": 0,
+      "files": [
+        {
+          "path": "Docs/Release/CORE_29_A22B3C_REAL_TEARDOWN.md",
+          "status": "added",
+          "additions": 117,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_29_A22B3_EOF_CORRELATION.md",
+          "status": "added",
+          "additions": 503,
+          "deletions": 0
+        },
+        {
+          "path": "Sources/MCPClientStdio/StdioClientTransport.swift",
+          "status": "modified",
+          "additions": 172,
+          "deletions": 31
+        },
+        {
+          "path": "Tests/MCPClientStdioLifecycleTests/StdioAbruptTeardownTests.swift",
+          "status": "added",
+          "additions": 289,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPClientStdioLifecycleTests/StdioEOFCorrelationTests.swift",
+          "status": "added",
+          "additions": 306,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPClientStdioLifecycleTests/StdioExactIdentityTests.swift",
+          "status": "added",
+          "additions": 217,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPClientStdioLifecycleTests/StdioRealTeardownTests.swift",
+          "status": "added",
+          "additions": 204,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPClientStdioLifecycleTests/StdioRetirementTests.swift",
+          "status": "added",
+          "additions": 302,
+          "deletions": 0
+        },
+        {
+          "path": "Tools/StdioFixture/Sources/StdioFixture/main.swift",
+          "status": "modified",
+          "additions": 41,
+          "deletions": 1
+        }
+      ]
+    },
+    {
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "comparison_base": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "head": "ae1fd5ffb81dabfc1e54d13682611ab4c8428d90",
+      "area": "A2.2c.2d R2",
+      "qualification": "OPEN; R2 test-only authority isolation, native NOT_RUN per receipt; shared Client.swift reconciliation",
+      "action": "Core Client.swift and MRTR tests; freeze authority decision separately",
+      "evidence": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/29#issuecomment-7264606231",
+      "comparison_status": "diverged",
+      "merge_base": "415f62594e87a573ebea1f2bb701d5c24ad92cc1",
+      "ahead": 27,
+      "behind": 1,
+      "files": [
+        {
+          "path": "Docs/Release/CORE_29_A22C2A_ENVELOPE_CONTRACTS.md",
+          "status": "added",
+          "additions": 211,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_29_A22C2B_BATCH_ADMISSION.md",
+          "status": "added",
+          "additions": 216,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_29_A22C2C_COOPERATIVE_CANCELLATION.md",
+          "status": "added",
+          "additions": 220,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_29_A22C2D_SAMPLING_SEMANTICS.md",
+          "status": "added",
+          "additions": 271,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_29_A22C_MRTR_CONTRACTS.md",
+          "status": "added",
+          "additions": 269,
+          "deletions": 0
+        },
+        {
+          "path": "Sources/MCPClient/Client.swift",
+          "status": "modified",
+          "additions": 111,
+          "deletions": 27
+        },
+        {
+          "path": "Tests/MCPClientTests/ClientBatchAdmissionTests.swift",
+          "status": "added",
+          "additions": 271,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPClientTests/ClientCancellationContractTests.swift",
+          "status": "added",
+          "additions": 279,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPClientTests/ClientEnvelopeContractTests.swift",
+          "status": "added",
+          "additions": 256,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPClientTests/ClientMRTRContractTests.swift",
+          "status": "added",
+          "additions": 420,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPClientTests/ClientSamplingContractTests.swift",
+          "status": "added",
+          "additions": 253,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "comparison_base": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "head": "fca6a5ff790b3683a7ee23e889286bf0dfb2a6d1",
+      "area": "A2.2d D1.2",
+      "qualification": "HOLD_MERGE; native Core scoped GREEN; external Debug build passes, witness startup timeout with zero POSTs, Release pending",
+      "action": "Shared Client.swift, retention tests; latest-base combined proof required",
+      "evidence": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/65#issuecomment-7265056935",
+      "comparison_status": "diverged",
+      "merge_base": "415f62594e87a573ebea1f2bb701d5c24ad92cc1",
+      "ahead": 6,
+      "behind": 1,
+      "files": [
+        {
+          "path": "Docs/Release/CORE_29_A22D_D12_CATALOG_IDENTITY.md",
+          "status": "added",
+          "additions": 111,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_29_A22D_RETAINED_STATE.md",
+          "status": "added",
+          "additions": 203,
+          "deletions": 0
+        },
+        {
+          "path": "Sources/MCPClient/Client.swift",
+          "status": "modified",
+          "additions": 11,
+          "deletions": 7
+        },
+        {
+          "path": "Tests/MCPClientTests/ClientCatalogIdentityBoundaryTests.swift",
+          "status": "added",
+          "additions": 134,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPClientTests/ClientRetainedStateTests.swift",
+          "status": "added",
+          "additions": 205,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPClientWireCacheTests/ClientDynamicSchemaRetentionTests.swift",
+          "status": "added",
+          "additions": 47,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "comparison_base": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "head": "51f2b871681d57cd1206d54657872ad00a31734d",
+      "area": "A2.3 GREEN3c",
+      "qualification": "OPEN; preceding GREEN3b 72 PASS / 8 RED, candidate 85 expected not native evidence",
+      "action": "TasksClient/SkillsClient, public consumer tests; remaining contracts and integrated qualification",
+      "evidence": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/29#issuecomment-7264633251",
+      "comparison_status": "diverged",
+      "merge_base": "415f62594e87a573ebea1f2bb701d5c24ad92cc1",
+      "ahead": 29,
+      "behind": 1,
+      "files": [
+        {
+          "path": "Docs/Release/CORE_29_A23_PUBLIC_CONSUMER_CONTRACTS.md",
+          "status": "added",
+          "additions": 891,
+          "deletions": 0
+        },
+        {
+          "path": "Sources/MCPSkillsClient/SkillsClient.swift",
+          "status": "modified",
+          "additions": 83,
+          "deletions": 17
+        },
+        {
+          "path": "Sources/MCPTasksClient/TasksClient.swift",
+          "status": "modified",
+          "additions": 161,
+          "deletions": 27
+        },
+        {
+          "path": "Tests/MCPClientTests/PublicConsumerContractTests.swift",
+          "status": "added",
+          "additions": 283,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPSkillsClientTests/PublicSkillsConsumerContractTests.swift",
+          "status": "added",
+          "additions": 722,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPSkillsClientTests/SkillsClientTests.swift",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1
+        },
+        {
+          "path": "Tests/MCPTasksClientTests/PublicTasksConsumerContractTests.swift",
+          "status": "added",
+          "additions": 546,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "comparison_base": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "head": "c99b65a9ee7879187e6d67e9771b8daa30115502",
+      "area": "B3 historical",
+      "qualification": "SCOPED_HISTORICAL; not shipping HTTP main",
+      "action": "Select two CS3 consumer adaptations (HTTPClientTransportTests and fixture ClientMain); do not replace newer H1 NativeListenerTests or copy branch lock wholesale",
+      "evidence": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/14#issuecomment-7226867541",
+      "comparison_status": "diverged",
+      "merge_base": "d2e4cb5a07b4f2453ccd8106d799ca548470c202",
+      "ahead": 6,
+      "behind": 1,
+      "files": [
+        {
+          "path": "Docs/Release/CORE_A16E_CONSUMER_PROOF.md",
+          "status": "added",
+          "additions": 113,
+          "deletions": 0
+        },
+        {
+          "path": "Package.resolved",
+          "status": "modified",
+          "additions": 5,
+          "deletions": 5
+        },
+        {
+          "path": "Scripts/check-core-a16e-consumer-receipts.py",
+          "status": "added",
+          "additions": 113,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/check-core-a16e-referee-receipts.py",
+          "status": "added",
+          "additions": 135,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/client-conformance.sh",
+          "status": "modified",
+          "additions": 19,
+          "deletions": 2
+        },
+        {
+          "path": "Scripts/conformance.sh",
+          "status": "modified",
+          "additions": 22,
+          "deletions": 3
+        },
+        {
+          "path": "Scripts/qualify-core-a16e-consumer.sh",
+          "status": "added",
+          "additions": 91,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a16e-referees.sh",
+          "status": "added",
+          "additions": 120,
+          "deletions": 0
+        },
+        {
+          "path": "Tests/MCPHTTPClientTests/HTTPClientTransportTests.swift",
+          "status": "modified",
+          "additions": 6,
+          "deletions": 2
+        },
+        {
+          "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+          "status": "modified",
+          "additions": 3,
+          "deletions": 3
+        },
+        {
+          "path": "Tools/Conformance/SwiftFixture/Package.resolved",
+          "status": "modified",
+          "additions": 5,
+          "deletions": 5
+        },
+        {
+          "path": "Tools/Conformance/SwiftFixture/Sources/SwiftConformanceClient/ClientMain.swift",
+          "status": "modified",
+          "additions": 9,
+          "deletions": 3
+        }
+      ]
+    },
+    {
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "comparison_base": "c99b65a9ee7879187e6d67e9771b8daa30115502",
+      "head": "51cd161d26209dad386254d82c8fbce547540e55",
+      "area": "A2.2b.2 external receipt",
+      "qualification": "ACCEPTED_SCOPED; Core candidate tree equals integrated main, B3/JSON1.9.0; not unified graph",
+      "action": "Preserve accepted diagnostic scripts and evidence; no duplicate run for historical gate",
+      "evidence": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/51cd161d26209dad386254d82c8fbce547540e55/Docs/Release/CORE_A22B2_HTTP_REGRESSION.md",
+      "comparison_status": "ahead",
+      "merge_base": "c99b65a9ee7879187e6d67e9771b8daa30115502",
+      "ahead": 28,
+      "behind": 0,
+      "files": [
+        {
+          "path": "Docs/Release/CORE_A16N4_COMBINED_QUALIFICATION.md",
+          "status": "added",
+          "additions": 68,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A16N_NOTIFICATION_PROOF.md",
+          "status": "added",
+          "additions": 37,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A21_HTTP_CONSUMER_PROOF.md",
+          "status": "added",
+          "additions": 72,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A22A_HTTP_QUALIFICATION.md",
+          "status": "added",
+          "additions": 223,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A22B1_HTTP_REGRESSION.md",
+          "status": "added",
+          "additions": 217,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A22B2_HTTP_REGRESSION.md",
+          "status": "added",
+          "additions": 133,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/check-core-a16n-notifications.py",
+          "status": "added",
+          "additions": 129,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/check-core-a22a-http-inventory.py",
+          "status": "added",
+          "additions": 143,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/check-core-a22b1-http-inventory.py",
+          "status": "added",
+          "additions": 143,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/check-core-a22b2-http-inventory.py",
+          "status": "added",
+          "additions": 143,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/probe-core-a22a-http.py",
+          "status": "added",
+          "additions": 213,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/probe-core-n32-wire.mjs",
+          "status": "added",
+          "additions": 192,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a16n-notifications.sh",
+          "status": "added",
+          "additions": 137,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a16n4-http.py",
+          "status": "added",
+          "additions": 241,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a21-http.py",
+          "status": "added",
+          "additions": 224,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a22a-http.py",
+          "status": "added",
+          "additions": 268,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a22b1-http.py",
+          "status": "added",
+          "additions": 268,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a22b2-http.py",
+          "status": "added",
+          "additions": 268,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/test-core-a21-http-receipts.py",
+          "status": "added",
+          "additions": 142,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/test-core-n32-wire.mjs",
+          "status": "added",
+          "additions": 71,
+          "deletions": 0
+        },
+        {
+          "path": "Tools/Diagnostics/A22AHTTPAdmissionProbe.swift",
+          "status": "added",
+          "additions": 104,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "comparison_base": "c99b65a9ee7879187e6d67e9771b8daa30115502",
+      "head": "234cdace564e4209289f33eead728279361fc7cb",
+      "area": "D1.2 HTTP identity diagnostic",
+      "qualification": "OPEN; original physical envelope rejection and later launcher/build/witness failures; no native full external PASS",
+      "action": "Preserve diagnostic tooling; coordinate with Core PR65, no speculative product fix",
+      "evidence": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/65#issuecomment-7265056935",
+      "comparison_status": "ahead",
+      "merge_base": "c99b65a9ee7879187e6d67e9771b8daa30115502",
+      "ahead": 32,
+      "behind": 0,
+      "files": [
+        {
+          "path": "Docs/Release/CORE_A16N4_COMBINED_QUALIFICATION.md",
+          "status": "added",
+          "additions": 68,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A16N_NOTIFICATION_PROOF.md",
+          "status": "added",
+          "additions": 37,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A21_HTTP_CONSUMER_PROOF.md",
+          "status": "added",
+          "additions": 72,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A22A_HTTP_QUALIFICATION.md",
+          "status": "added",
+          "additions": 223,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A22B1_HTTP_REGRESSION.md",
+          "status": "added",
+          "additions": 217,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A22D_D12_HTTP_FOCUSED_DIAGNOSTICS.md",
+          "status": "added",
+          "additions": 89,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/CORE_A22D_D12_HTTP_QUALIFICATION.md",
+          "status": "added",
+          "additions": 145,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/check-core-a16n-notifications.py",
+          "status": "added",
+          "additions": 129,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/check-core-a22a-http-inventory.py",
+          "status": "added",
+          "additions": 143,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/check-core-a22b1-http-inventory.py",
+          "status": "added",
+          "additions": 143,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/check-core-a22d-d12-http-inventory.py",
+          "status": "added",
+          "additions": 143,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/probe-core-a22a-http.py",
+          "status": "added",
+          "additions": 213,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/probe-core-a22d-d12-http-attempts.py",
+          "status": "added",
+          "additions": 228,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/probe-core-a22d-d12-http.py",
+          "status": "added",
+          "additions": 308,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/probe-core-n32-wire.mjs",
+          "status": "added",
+          "additions": 192,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a16n-notifications.sh",
+          "status": "added",
+          "additions": 137,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a16n4-http.py",
+          "status": "added",
+          "additions": 241,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a21-http.py",
+          "status": "added",
+          "additions": 224,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a22a-http.py",
+          "status": "added",
+          "additions": 268,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a22b1-http.py",
+          "status": "added",
+          "additions": 268,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a22d-d12-http-focused.py",
+          "status": "added",
+          "additions": 167,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/qualify-core-a22d-d12-http.py",
+          "status": "added",
+          "additions": 279,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/test-core-a21-http-receipts.py",
+          "status": "added",
+          "additions": 142,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/test-core-n32-wire.mjs",
+          "status": "added",
+          "additions": 71,
+          "deletions": 0
+        },
+        {
+          "path": "Tools/Diagnostics/A22AHTTPAdmissionProbe.swift",
+          "status": "added",
+          "additions": 104,
+          "deletions": 0
+        },
+        {
+          "path": "Tools/Diagnostics/A22DHTTPIdentityProbe.swift",
+          "status": "added",
+          "additions": 75,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "comparison_base": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "head": "ce47a4fabcb381f9d81d73b6855e4ac8393b2131",
+      "area": "H3.1",
+      "qualification": "PREPARED; official 0.5.0 optimized native link probe NOT_RUN in reviewed doc",
+      "action": "Diagnostic only; old PR21 stale, no backend admission",
+      "evidence": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/ce47a4fabcb381f9d81d73b6855e4ac8393b2131/Docs/Release/H3_HTTP_SERVER_REASSESSMENT.md",
+      "comparison_status": "ahead",
+      "merge_base": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "ahead": 2,
+      "behind": 0,
+      "files": [
+        {
+          "path": "Docs/Release/H3_HTTP_SERVER_REASSESSMENT.md",
+          "status": "added",
+          "additions": 94,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/probe-h3.py",
+          "status": "added",
+          "additions": 162,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "comparison_base": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "head": "3376d428eaf579da0b70ba900df3e4b8405ecd5b",
+      "area": "H4.1",
+      "qualification": "PREPARED; cooperative seam, not actual NIO suspension proof",
+      "action": "HTTPTransport and NativeListenerTests diagnostic; no production adoption before actual RED/GREEN and native proof",
+      "evidence": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/3376d428eaf579da0b70ba900df3e4b8405ecd5b/Docs/Release/H4_OUTPUT_BOUNDARY_DIAGNOSTIC.md",
+      "comparison_status": "ahead",
+      "merge_base": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "ahead": 3,
+      "behind": 0,
+      "files": [
+        {
+          "path": "Docs/Release/H4_OUTPUT_BOUNDARY_DIAGNOSTIC.md",
+          "status": "added",
+          "additions": 107,
+          "deletions": 0
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPTransport.swift",
+          "status": "modified",
+          "additions": 19,
+          "deletions": 1
+        },
+        {
+          "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+          "status": "modified",
+          "additions": 109,
+          "deletions": 1
+        }
+      ]
+    },
+    {
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "comparison_base": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "head": "9c87f45f0122f9112e862dc8b300e4c15b0b790b",
+      "area": "H5.1–4",
+      "qualification": "PREPARED; source/offline/historical replay; native gates pending",
+      "action": "Two missing catalogs, strict referee gates, external consumer and docs; reconcile with B3 harness and Core DocC",
+      "evidence": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/9c87f45f0122f9112e862dc8b300e4c15b0b790b/Docs/Release/H5_EXTERNAL_CONSUMER.md",
+      "comparison_status": "ahead",
+      "merge_base": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "ahead": 28,
+      "behind": 0,
+      "files": [
+        {
+          "path": "Docs/Release/APPLICATION_INTEGRATION_ROADMAP.md",
+          "status": "added",
+          "additions": 173,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/H1_SWIFTNIO_RELEASE_QUALIFICATION.md",
+          "status": "modified",
+          "additions": 8,
+          "deletions": 4
+        },
+        {
+          "path": "Docs/Release/H5_EXTERNAL_CONSUMER.md",
+          "status": "added",
+          "additions": 111,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/H5_PUBLIC_SDK_COVERAGE_AUDIT.md",
+          "status": "added",
+          "additions": 166,
+          "deletions": 0
+        },
+        {
+          "path": "Docs/Release/H5_SERVER_CONFORMANCE_GATE.md",
+          "status": "added",
+          "additions": 108,
+          "deletions": 0
+        },
+        {
+          "path": "Examples/HTTPServer/README.md",
+          "status": "modified",
+          "additions": 13,
+          "deletions": 4
+        },
+        {
+          "path": "README.md",
+          "status": "modified",
+          "additions": 30,
+          "deletions": 4
+        },
+        {
+          "path": "SECURITY.md",
+          "status": "modified",
+          "additions": 13,
+          "deletions": 2
+        },
+        {
+          "path": "Scripts/build-docs.sh",
+          "status": "added",
+          "additions": 61,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/client-conformance-gate.py",
+          "status": "added",
+          "additions": 174,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/client-conformance.sh",
+          "status": "modified",
+          "additions": 7,
+          "deletions": 31
+        },
+        {
+          "path": "Scripts/conformance.sh",
+          "status": "modified",
+          "additions": 7,
+          "deletions": 14
+        },
+        {
+          "path": "Scripts/conformance_summary.py",
+          "status": "modified",
+          "additions": 182,
+          "deletions": 71
+        },
+        {
+          "path": "Scripts/qualify-external-consumer.py",
+          "status": "added",
+          "additions": 332,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/test-client-conformance-gate.py",
+          "status": "added",
+          "additions": 96,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/test-external-consumer.py",
+          "status": "added",
+          "additions": 134,
+          "deletions": 0
+        },
+        {
+          "path": "Scripts/test-server-conformance-gate.py",
+          "status": "added",
+          "additions": 175,
+          "deletions": 0
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/MCPClientAuthorization.docc/MCPClientAuthorization.md",
+          "status": "added",
+          "additions": 55,
+          "deletions": 0
+        },
+        {
+          "path": "Sources/MCPHTTP/MCPHTTP.docc/MCPHTTP.md",
+          "status": "modified",
+          "additions": 6,
+          "deletions": 5
+        },
+        {
+          "path": "Sources/MCPHTTPAuthorization/MCPHTTPAuthorization.docc/MCPHTTPAuthorization.md",
+          "status": "modified",
+          "additions": 6,
+          "deletions": 3
+        },
+        {
+          "path": "Sources/MCPHTTPClient/MCPHTTPClient.docc/MCPHTTPClient.md",
+          "status": "added",
+          "additions": 38,
+          "deletions": 0
+        },
+        {
+          "path": "Tools/Conformance/README.md",
+          "status": "modified",
+          "additions": 33,
+          "deletions": 3
+        },
+        {
+          "path": "Tools/Conformance/SwiftFixture/PROVENANCE.md",
+          "status": "modified",
+          "additions": 3,
+          "deletions": 1
+        },
+        {
+          "path": "Tools/ExternalConsumer/Package.swift.in",
+          "status": "added",
+          "additions": 29,
+          "deletions": 0
+        },
+        {
+          "path": "Tools/ExternalConsumer/Sources/HTTPExternalConsumer/Consumer.swift",
+          "status": "added",
+          "additions": 73,
+          "deletions": 0
+        },
+        {
+          "path": "Tools/ExternalConsumer/Sources/HTTPExternalConsumer/Exchange.swift",
+          "status": "added",
+          "additions": 103,
+          "deletions": 0
+        },
+        {
+          "path": "Tools/ExternalConsumer/Sources/HTTPExternalConsumer/Host.swift",
+          "status": "added",
+          "additions": 96,
+          "deletions": 0
+        }
+      ]
+    }
+  ]
+}
