@@ -102,3 +102,37 @@ full/wire receipts remain bound to R1. Floor and WASI are separate lanes;
 the production graph, native minimum OS runtime and final release remain
 unadmitted. No native build or R2 selftest has been run in the editing
 session.
+
+
+## R2 — Mobile graph result (2026-11-30)
+
+Return archive SHA-256 `e6494b250e44369dce8fa6adedb8f0db8abbc0a7b47f7faf20af28f10ef5c3c4`
+(15,065 bytes; nine regular members; eight payload entries in the SHA256
+manifest, all eight verified). Exact source `dedefa06fc906a95df37210b37071ab6f1c4e35f`,
+tree `4772f8979ffae517f6d7ba187a5d35fbefae2ad7`, Darwin ARM64,
+Apple Swift 6.4.2 targeting macOS 27.3.
+
+- `dump-package`, `resolve`, and `show-dependencies`: 3/3 exit 0.
+- Eight declared exact direct requirements: all present, exact version,
+  revision and public URL; zero direct mismatches.
+- 25 versioned transitive/direct pins: 25/25 corresponding checkouts present,
+  clean and at the lockfile revision.
+- 100/100 source inventory entries; source recheck PASS.
+- No `swift-subprocess` or `swift-sqlite` in the resolved graph. Native
+  networking remains expected: SwiftNIO, AsyncHTTPClient and
+  swift-http-server 0.5.0 are present.
+- The only reference delta is transitive `swift-system` 1.9.0 versus the
+  full-graph catalog's 1.8.1. It is not a direct Mobile requirement and is
+  retained as the exact observed versioned lock entry, not forcibly pinned.
+  Its inspected Package.swift sets no package platform list by default;
+  macOS/iOS 26 package floors are conditional on `SYSTEM_ABI_STABLE`.
+  This does not constitute a compile/link or minimum-OS runtime proof.
+- Stage receipt has eight commands, all exit 0. Raw logs remain private on
+  Studio; archive contains stage names, exit codes, byte counts and hashes,
+  not the log bodies. The selftest runs before stages; its stdout was not
+  separately archived.
+
+Status: `PASS_RESOLUTION_ONLY`, diagnostic graph only. No source compile,
+link, iOS 18 execution, macOS 15 execution, HTTP runtime, WASI or browser
+admission. Next: static review of FloorProbe, then PA04 mobile cross-link
+and current-Mac witnesses. Keep minimum-runtime execution separate.
