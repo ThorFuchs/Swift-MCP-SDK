@@ -1,15 +1,13 @@
-# HCI1 — Unified Swift MCP SDK Backend Roadmap
+# Swift MCP SDK — RC1 Backward Roadmap
 
 **Status:** EXECUTION BASELINE PROPOSED · MAINTAINER REVIEW REQUIRED  
 **Snapshot date:** 2026-12-04  
-**Scope:** Unified Swift MCP SDK backend, donor qualification, integration and RC1  
+**Scope:** Unified Swift MCP SDK, donor qualification, integration and RC1  
 **Release disposition:** HOLD — no SDK library has been shipped and no RC1/release is authorized.
-
-> HCI1 is retained as the initiative identifier. This document does not expand or redefine that label.
 
 ## 1. Purpose
 
-HCI1 turns the already-approved unified-SDK direction and the existing U00–U08 control tower into an executable, evidence-led backend program. It is a coordination and execution baseline, not a new architecture proposal.
+The backward roadmap turns the already-approved unified-SDK direction and the existing U00–U08 control tower into an executable, evidence-led release plan. It is a coordination and execution baseline, not a new architecture proposal.
 
 The program has four outcomes:
 
@@ -18,7 +16,7 @@ The program has four outcomes:
 3. Transplant the accepted donor snapshots and deltas into `Swift-MCP-SDK`, then implement the production `MCPInProcess` product.
 4. Qualify the exact combined tree and dependency graph for RC1.
 
-HCI1 does not authorize donor merges, source cutover, public API changes, dependency upgrades, tags, publication or repository visibility changes. Those require the relevant maintainer decision and evidence.
+This roadmap does not authorize donor merges, source cutover, public API changes, dependency upgrades, tags, publication or repository visibility changes. Those require the relevant maintainer decision and evidence.
 
 ## 2. Governing decisions and source authority
 
@@ -32,13 +30,13 @@ The following immutable U02.1 snapshot contains the current architecture and pla
 - [Existing CI qualification contract](https://github.com/ThorFuchs/Swift-MCP-SDK/blob/fd6b52b6fe1920a2fd1860e69471e5682a072e62/Docs/Release/CI-PLAN.md)
 - [U02.1 platform feasibility record](https://github.com/ThorFuchs/Swift-MCP-SDK/blob/fd6b52b6fe1920a2fd1860e69471e5682a072e62/Docs/Release/U02.1-PLATFORM-FEASIBILITY.md)
 
-HCI1 supplements that roadmap; it does not replace U00–U08, amend the ADRs, or silently close any gate.
+This plan supplements that roadmap; it does not replace U00–U08, amend the ADRs, or silently close any gate.
 
 ### 2.1 Immutable working baselines
 
 | Repository | Baseline | Role |
 |---|---|---|
-| Swift-MCP-SDK | `41ad5f2284b0490edad862dcc907bc588d490865` | Main before HCI1; minimal private scaffold repository |
+| Swift-MCP-SDK | `41ad5f2284b0490edad862dcc907bc588d490865` | Main before this roadmap update; minimal private scaffold repository |
 | Swift-MCP-SDK | `fd6b52b6fe1920a2fd1860e69471e5682a072e62` | U02.1 planning/probe snapshot; not merged into main |
 | Swift-MCP-Server | `1b44c3c91d9f1ce128401e3ba2679555c11ab700` | Core donor main snapshot |
 | Swift-MCP-Server-HTTP | `2cbedd510b15f510c24373ea45ca4fc9cf754cbe` | HTTP donor main snapshot |
@@ -101,7 +99,7 @@ These are diagnostic/qualification candidates, not approved transplant snapshots
 | A2.2d D1.2 / PR #65 | `fca6a5ff790b3683a7ee23e889286bf0dfb2a6d1`, tree `791305759913a235aec493b1995ab52e13d2cc8f`. | See live PR #65 for exact current head, tree, CI and external HTTP identity gate. Never copy an abbreviated or unverified identity from a summary. |
 | A2.3.6 GREEN3c | `51f2b871681d57cd1206d54657872ad00a31734d`, tree `c3fc9bb0343db57037afe6dc232ffcea3558eb11` | 85/85 functional test receipts were observed, but one command failed with build database/build-service diagnostics. Accepted disposition is infrastructure HOLD, not formal GREEN. Preserve archive SHA-256 `eab5107f218c746070c10ba5efec079b74484801ccad70023a844565d9f42021` and rerun the unchanged candidate in a fresh workspace. |
 
-Re-fetch all branch/PR heads and exact trees at task start. The HCI1 snapshot above is a planning anchor, not permission to run a stale candidate.
+Re-fetch all branch/PR heads and exact trees at task start. The snapshot above is a planning anchor, not permission to run a stale candidate.
 
 ### 3.3 HTTP donor
 
@@ -131,38 +129,38 @@ Re-fetch current PRs and issue comments before running. A successful H1.4 diagno
 
 See [HTTP issue #13](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/13), [HTTP issue #14](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/14), [HTTP issue #25](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/25) and [HTTP PR #29](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/29).
 
-## 4. HCI1 execution phases
+## 4. RC1 execution phases
 
-HCI1 preserves U00–U08 as the governing gate model and adds sprint-level execution packets. Sprint numbers are sequence identifiers, not calendar commitments. A sprint is complete only when its exit criteria and evidence are reviewed; a green build on a different commit or graph cannot be carried forward.
+The execution plan preserves U00–U08 as the governing gate model and adds sprint-level execution packets. Sprint numbers are sequence identifiers, not calendar commitments. A sprint is complete only when its exit criteria and evidence are reviewed; a green build on a different commit or graph cannot be carried forward.
 
-| HCI1 sprint | U00–U08 mapping | Objective | Initial disposition |
+| Sprint | U00–U08 mapping | Objective | Initial disposition |
 |---|---|---|---|
-| HCI1-S00 | Control Tower | Establish roadmap, sprint plan and Codex execution contract | Prepared by this PR; review required |
-| HCI1-S01 | U00 + U01 | Finish evidence custody/preservation admission and native scaffold admission | Blocked on operator evidence and native run |
-| HCI1-S02 | U02 | Admit dependency/distribution graph and platform feasibility | Partial; resolution-only evidence exists |
-| HCI1-S03 | Donor Core closure | Close release-relevant Core audits and Core 1.0 gates | In progress; several exact gates pending |
-| HCI1-S04 | Donor HTTP closure | Close H3/H4/H5 and immutable Core compatibility | In progress; H3/H4/H5 pending |
-| HCI1-S05 | U03 | Transplant exact accepted Core snapshot and tests | Blocked on S03 and entry gates |
-| HCI1-S06 | U04 | Transplant four HTTP products on the admitted combined graph | Blocked on S04/S05 |
-| HCI1-S07 | U05 | Design, implement and qualify production MCPInProcess | Blocked on Core integration |
-| HCI1-S08 | U06 | Qualify deployment profiles A/B/C/D on the combined tree | Blocked on S05–S07 |
-| HCI1-S09 | U07 | Reconcile donor deltas, ownership, APIs, docs and supply chain | Blocked on S08 |
-| HCI1-S10 | U08 | Exact-tree RC1 admission and independent Go/No-Go | Blocked on all prior exits |
+| S00 | Control Tower | Establish roadmap, sprint plan and Codex execution contract | Prepared by this PR; review required |
+| S01 | U00 + U01 | Finish evidence custody/preservation admission and native scaffold admission | Blocked on operator evidence and native run |
+| S02 | U02 | Admit dependency/distribution graph and platform feasibility | Partial; resolution-only evidence exists |
+| S03 | Donor Core closure | Close release-relevant Core audits and Core 1.0 gates | In progress; several exact gates pending |
+| S04 | Donor HTTP closure | Close H3/H4/H5 and immutable Core compatibility | In progress; H3/H4/H5 pending |
+| S05 | U03 | Transplant exact accepted Core snapshot and tests | Blocked on S03 and entry gates |
+| S06 | U04 | Transplant four HTTP products on the admitted combined graph | Blocked on S04/S05 |
+| S07 | U05 | Design, implement and qualify production MCPInProcess | Blocked on Core integration |
+| S08 | U06 | Qualify deployment profiles A/B/C/D on the combined tree | Blocked on S05–S07 |
+| S09 | U07 | Reconcile donor deltas, ownership, APIs, docs and supply chain | Blocked on S08 |
+| S10 | U08 | Exact-tree RC1 admission and independent Go/No-Go | Blocked on all prior exits |
 
 ### 4.1 Dependency graph
 
 ```mermaid
 flowchart TD
-  S00["HCI1-S00 Control Tower"] --> S01["HCI1-S01 Preservation + Scaffold"]
-  S01 --> S02["HCI1-S02 Dependency + Platform Admission"]
-  S02 --> C["HCI1-S03 Core Donor Closure"]
-  S02 --> H["HCI1-S04 HTTP Donor Closure"]
-  C --> U03["HCI1-S05 Core Transplant"]
-  U03 --> U04["HCI1-S06 HTTP Transplant"]
-  U04 --> U05["HCI1-S07 MCPInProcess"]
-  U05 --> U06["HCI1-S08 Deployment Profiles A/B/C/D"]
-  U06 --> U07["HCI1-S09 Donor Reconciliation"]
-  U07 --> U08["HCI1-S10 RC1 Admission"]
+  S00["S00 Control Tower"] --> S01["S01 Preservation + Scaffold"]
+  S01 --> S02["S02 Dependency + Platform Admission"]
+  S02 --> C["S03 Core Donor Closure"]
+  S02 --> H["S04 HTTP Donor Closure"]
+  C --> U03["S05 Core Transplant"]
+  U03 --> U04["S06 HTTP Transplant"]
+  U04 --> U05["S07 MCPInProcess"]
+  U05 --> U06["S08 Deployment Profiles A/B/C/D"]
+  U06 --> U07["S09 Donor Reconciliation"]
+  U07 --> U08["S10 RC1 Admission"]
   H --> U04
 ```
 

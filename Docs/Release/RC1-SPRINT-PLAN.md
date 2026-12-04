@@ -1,8 +1,8 @@
-# HCI1 — Backend Sprint Plan
+# Swift MCP SDK — RC1 Sprint Plan
 
 **Status:** PROPOSED · sprint execution requires the gate-specific entry criteria  
 **Snapshot:** 2026-12-04  
-**Companion:** [HCI1 Backend Roadmap](HCI1-BACKEND-ROADMAP.md)
+**Companion:** [RC1 Backward Roadmap](RC1-BACKWARD-ROADMAP.md)
 
 Sprints are evidence-bounded work packets, not calendar estimates. No duration or delivery date is inferred. A sprint is not complete because code is written: its exit criteria must be met on the exact source identity and reviewed.
 
@@ -10,27 +10,27 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 | Sprint | Workstream | Primary outputs | Status / exit |
 |---|---|---|---|
-| HCI1-S00 | Control Tower and Codex enablement | Roadmap, sprint plan, `Agents-App.md`, `AGENTS.md`, README index | Prepared in this branch; maintainer review |
-| HCI1-S01 | U00-B.2/B.3 + U01 | Native evidence custody, preservation admission, Swift 6.4.2 scaffold receipts | Blocked on operator custody/native runs |
-| HCI1-S02 | U02 | Reviewed FloorProbe, actual platform consumers, admitted dependency/distribution decision | Partial; resolution-only graphs exist |
-| HCI1-S03 | Core donor closure | A2.2b/c/d, A2.3 and Core #30 gates closed | In progress; multiple gates pending |
-| HCI1-S04 | HTTP donor closure | H3/H4/H5 and HTTP #14 gates closed | In progress; multiple gates pending |
-| HCI1-S05 | U03 Core transplant | Byte-conserved Core source/tests/resources in SDK | Blocked on S01–S03 |
-| HCI1-S06 | U04 HTTP transplant | Four HTTP products integrated on exact admitted graph | Blocked on S01–S05 |
-| HCI1-S07 | U05 MCPInProcess | Production contract, implementation, RED/GREEN and consumer proof | Blocked on Core integration |
-| HCI1-S08 | U06 deployment matrix | Profiles A/B/C/D qualified on combined tree | Blocked on S05–S07 |
-| HCI1-S09 | U07 reconciliation | Final donor delta/ownership/API/dependency/docs reconciliation | Blocked on S08 |
-| HCI1-S10 | U08 RC1 | Exact-tree release evidence and independent Go/No-Go packet | Blocked on S01–S09 |
+| S00 | Control Tower and Codex enablement | Roadmap, sprint plan, `Agents-App.md`, `AGENTS.md`, README index | Prepared in this branch; maintainer review |
+| S01 | U00-B.2/B.3 + U01 | Native evidence custody, preservation admission, Swift 6.4.2 scaffold receipts | Blocked on operator custody/native runs |
+| S02 | U02 | Reviewed FloorProbe, actual platform consumers, admitted dependency/distribution decision | Partial; resolution-only graphs exist |
+| S03 | Core donor closure | A2.2b/c/d, A2.3 and Core #30 gates closed | In progress; multiple gates pending |
+| S04 | HTTP donor closure | H3/H4/H5 and HTTP #14 gates closed | In progress; multiple gates pending |
+| S05 | U03 Core transplant | Byte-conserved Core source/tests/resources in SDK | Blocked on S01–S03 |
+| S06 | U04 HTTP transplant | Four HTTP products integrated on exact admitted graph | Blocked on S01–S05 |
+| S07 | U05 MCPInProcess | Production contract, implementation, RED/GREEN and consumer proof | Blocked on Core integration |
+| S08 | U06 deployment matrix | Profiles A/B/C/D qualified on combined tree | Blocked on S05–S07 |
+| S09 | U07 reconciliation | Final donor delta/ownership/API/dependency/docs reconciliation | Blocked on S08 |
+| S10 | U08 RC1 | Exact-tree release evidence and independent Go/No-Go packet | Blocked on S01–S09 |
 
 ## 2. Execution packets
 
-### HCI1-S00 — Control Tower and Codex enablement
+### S00 — Control Tower and Codex enablement
 
-**Goal:** make the agreed backend program discoverable and executable without altering donor code or the existing U00–U02 stack.
+**Goal:** make the agreed SDK release plan discoverable and executable without altering donor code or the existing U00–U02 stack.
 
 | Task | Action | Execution class | Exit evidence |
 |---|---|---|---|
-| S00-T01 | Add HCI1 backend roadmap and gate baseline | CODEX_READY | Exact source refs, status snapshot and U00–U08 mapping reviewed |
+| S00-T01 | Add RC1 backward roadmap and gate baseline | CODEX_READY | Exact source refs, status snapshot and U00–U08 mapping reviewed |
 | S00-T02 | Add this sprint plan and dependency order | CODEX_READY | Every sprint has entry/exit criteria and a status |
 | S00-T03 | Add `Agents-App.md` and root `AGENTS.md` loader | CODEX_READY | Codex entry point and safety/approval contract present |
 | S00-T04 | Add README navigation links | CODEX_READY | Roadmap, sprint plan and agent contract discoverable |
@@ -38,7 +38,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 **Exit:** documentation PR reviewed and accepted. No runtime source, manifest, dependency or workflow change.
 
-### HCI1-S01 — Preservation and scaffold admission (U00/U01)
+### S01 — Preservation and scaffold admission (U00/U01)
 
 **Entry:** U00-A inventories and U00-B.1 scoped Git-custody PASS are available; the remaining U00-B holds are explicit.
 
@@ -53,7 +53,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 **Exit:** U00-B overall accepted, U01 native admission accepted, known evidence exclusions recorded, and runner/workflow policy explicitly approved. No source transplant yet.
 
-### HCI1-S02 — Dependency, distribution and platform feasibility (U02)
+### S02 — Dependency, distribution and platform feasibility (U02)
 
 **Entry:** S01 complete; use the existing U02.1 R1/R2 receipts without rerunning already accepted resolution legs.
 
@@ -69,7 +69,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 **Exit:** one reviewed distribution decision, actual resolved graph, no mutable branch/raw revision requirement in the shipping graph, desktop subprocess isolation, and only individually proven platform/product claims. HTTP H3 remains a separate blocker until its official optimized backend link is admitted.
 
-### HCI1-S03 — Core donor release closure
+### S03 — Core donor release closure
 
 **Entry:** S01/S02 complete for the applicable work; donor main remains authoritative until each module is cut over.
 
@@ -86,7 +86,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 **Exit:** every Core 1.0 blocker has a scoped accepted result on the final donor candidate; full native Debug/Release and supported Linux matrix pass; API and frozen-authority decisions are explicit. No transplant from a stale standalone branch.
 
-### HCI1-S04 — HTTP donor release closure
+### S04 — HTTP donor release closure
 
 **Entry:** S01/S02 complete; Core candidate and compatibility strategy coordinated.
 
@@ -101,7 +101,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 **Exit:** H3/H4/H5 and #14 accepted on the same official, version-based dependency graph; all required referee scenarios and applicable extensions pass without masked failures; no mutable Core branch dependency remains.
 
-### HCI1-S05 — Core transplant (U03)
+### S05 — Core transplant (U03)
 
 **Entry:** S01–S03 accepted and exact Core donor snapshot/delta set frozen.
 
@@ -116,7 +116,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 **Exit:** all Core products/targets and evidence are conserved; adaptations are explicit and reviewed; no duplicate engine or unreviewed API change; integrated Core tree is qualified.
 
-### HCI1-S06 — HTTP transplant (U04)
+### S06 — HTTP transplant (U04)
 
 **Entry:** S04 accepted and S05 provides the immutable compatible Core baseline.
 
@@ -129,7 +129,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 **Exit:** all four HTTP products work against the same admitted Core graph; H3/H4/H5 behavior and ownership contracts remain green after transplant.
 
-### HCI1-S07 — Production MCPInProcess (U05)
+### S07 — Production MCPInProcess (U05)
 
 **Entry:** Core and HTTP integration boundaries are stable; public contract reviewed before implementation.
 
@@ -142,7 +142,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 **Exit:** the 20th product is a distinct production transport with explicit trust, lifecycle and resource ownership; no dependency on `MCPServerTesting`.
 
-### HCI1-S08 — Deployment profiles A/B/C/D (U06)
+### S08 — Deployment profiles A/B/C/D (U06)
 
 **Entry:** S05–S07 complete on one exact combined tree and graph.
 
@@ -156,7 +156,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 **Exit:** every claimed product/platform combination is admitted; all four required profiles pass; no unsupported daemon, background SSE, Intel Mac or browser claim.
 
-### HCI1-S09 — Donor reconciliation and release documentation (U07)
+### S09 — Donor reconciliation and release documentation (U07)
 
 **Entry:** S08 complete.
 
@@ -170,7 +170,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 **Exit:** exact source/dependency ownership and all documentation/supply-chain decisions are reconciled; no donor delta is silently omitted or duplicated.
 
-### HCI1-S10 — RC1 admission (U08)
+### S10 — RC1 admission (U08)
 
 **Entry:** S01–S09 accepted.
 
@@ -196,7 +196,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 The root `AGENTS.md` loads `Agents-App.md`. Codex should:
 
-1. Read the HCI1 roadmap, this sprint plan and relevant ADR/issue/PR/evidence before modifying files.
+1. Read the RC1 backward roadmap, this sprint plan and relevant ADR/issue/PR/evidence before modifying files.
 2. Re-discover all branches and open PRs in the relevant repository; do not assume main is the only active source.
 3. Work one task packet at a time in a dedicated branch/worktree. Do not combine unrelated sprint tasks.
 4. Classify each task as `CODEX_READY`, `OPERATOR_REQUIRED`, `MAINTAINER_DECISION`, `REVIEW_REQUIRED` or `BLOCKED`.
@@ -209,7 +209,7 @@ Codex must not claim that a task is complete because code was generated, a scrip
 
 ## 5. Initial next-action queue
 
-The first executable queue after HCI1-S00 review is:
+The first executable queue after S00 review is:
 
 1. **S01-T01:** Codex prepares the evidence-custody inventory from existing exact records; it does not copy private archives.
 2. **S01-T02/T03:** operator reopens the actual native archives on the selected private volume, verifies hashes and resolves off-volume custody; reviewer admits U00-B.3.
