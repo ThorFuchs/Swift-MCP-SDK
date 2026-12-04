@@ -90,6 +90,19 @@ Open or not yet fully admitted work includes:
 
 See [Core issue #29](https://github.com/ThorFuchs/Swift-MCP-Server/issues/29) and [Core issue #30](https://github.com/ThorFuchs/Swift-MCP-Server/issues/30). No open branch is automatically accepted for transplant.
 
+#### 3.2.1 Exact active Core candidate anchors
+
+These are diagnostic/qualification candidates, not approved transplant snapshots:
+
+| Gate | Exact candidate | Current evidence and constraint |
+|---|---|---|
+| A2.2b.3c real teardown | `f40d373efcab14a10b139d84afe080cba208d582`, tree `59326aacd57dd3cc47492c4940184db9e0902c50` | Test-first/production candidate on a donor branch; its contract record says native execution NOT_RUN. Reconcile against current main before any execution or adoption. |
+| A2.2c.2d sampling GREEN | `055fdb82439b51f251b2bb5873cccadbce1fa78d`, tree `60ca68fd44c35ba19d7f077d88a2ac19e2cc5876` | Three-increment GREEN implementation and cancellation control prepared. Native GREEN is NOT_RUN. Prepared Studio launcher SHA-256: `eb75b7e97ba4b9da3e6122c865b8108adc13b704caba07674d9a44ff17c1edc9`. The authoritative audit/launcher expects 505 cumulative executions; preserve its exact inventory rather than recalculating from summary counts. |
+| A2.2d D1.2 / PR #65 | `fca6a5ff790b3683e7aa6b8d6` is not a valid complete SHA; use the exact PR head `fca6a5ff790b3683e7aa6b8d6` only after re-fetching. | See live PR #65 for exact current head, tree, CI and external HTTP identity gate. Never copy an abbreviated or unverified identity from a summary. |
+| A2.3.6 GREEN3c | `51f2b871681d57cd1206d54657872ad00a31734d`, tree `c3fc9bb0343db57037afe6dc232ffcea3558eb11` | 85/85 functional test receipts were observed, but one command failed with build database/build-service diagnostics. Accepted disposition is infrastructure HOLD, not formal GREEN. Preserve archive SHA-256 `eab5107f218c746070c10ba5efec079b74484801ccad70023a844565d9f42021` and rerun the unchanged candidate in a fresh workspace. |
+
+Re-fetch all branch/PR heads and exact trees at task start. The HCI1 snapshot above is a planning anchor, not permission to run a stale candidate.
+
 ### 3.3 HTTP donor
 
 HTTP main `2cbedd51` has successful main CI ([45628707858](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/actions/runs/45628707858)). H1/H2 are integrated. The H1.4 conservative cancellation branch has a successful four-job CI run ([46515207746](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/actions/runs/46515207746)), including Debug/Release referees, its isolated no-Early-EOF diagnostic lane and Linux ARM64 optimized compile. This lane uses an isolated local SwiftNIO revert; it is not an official no-patch shipping dependency admission.
@@ -100,6 +113,21 @@ Remaining gates:
 - H4: response-head and static-response write deadlines/cancellation/join. The cooperative pre-write diagnostic is prepared but does not prove actual NIO writer suspension.
 - H5: native qualification of the strict server/client referee gates, all four public products' DocC/symbol surfaces and the fresh external TLS/OAuth consumer is incomplete.
 - HTTP #14: immutable compatible Core version dependency, compatibility matrix, public API/docs/security/license review and fresh versioned consumer remain open.
+
+
+
+#### 3.3.1 Exact active HTTP candidate anchors
+
+These are diagnostic/qualification candidates, not approved transplant snapshots:
+
+| Gate | Exact candidate | Current evidence and constraint |
+|---|---|---|
+| H1.4 conservative cancellation | `a4e56a2a79ad9ee3829533cac7902dafb7839110`, tree `1566669eb446e851ddd2ee2eca9e40ed4a2de3a2` | Draft PR #29; CI run [46515207746](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/actions/runs/46515207746) passed four jobs. Its no-Early-EOF lane uses an isolated local SwiftNIO revert; it is not official no-patch dependency admission. |
+| H3 official server 0.5.0 | `3d9d6e94945fae0729cb70c220e32f46cbeec259`, tree `b1e460d29368ca986f04460bcbac4d04622ff961` | Draft PR #21; optimized macOS server fixture link failed. Do not ship the deprecated native backend or private metadata workaround. |
+| H4.1 write-boundary diagnostic | `3376d428eaf579da0b70ba900df3e4b8405ecd5b`, tree `10a6890c9f5fea5d87f76d090e1c930725392436` | Cooperative checkpoint/source audit prepared; native compilation, actual NIO write suspension and production deadline correction remain NOT_RUN. |
+| H5 external consumer/public surface | `9c87f45f0122f9112e862dc8b300e4c15b0b790b`, tree `76d5b3cdc15595ffcd610c409cc951ad67a575d2` | H5.2/H5.3/H5.4 source and runner preparation exists. Native exact-set referee and fresh external consumer execution remain pending. |
+
+Re-fetch current PRs and issue comments before running. A successful H1.4 diagnostic job does not close H3, H4, H5 or HTTP #14.
 
 See [HTTP issue #13](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/13), [HTTP issue #14](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/14), [HTTP issue #25](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/25) and [HTTP PR #29](https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/29).
 
