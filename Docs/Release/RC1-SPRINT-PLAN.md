@@ -1,6 +1,6 @@
 # Swift MCP SDK — RC1 Sprint Plan
 
-**Status:** PROPOSED · sprint execution requires the gate-specific entry criteria  
+**Status:** S00 RATIFIED · S01 ACTIVE · gate-specific entry criteria apply
 **Snapshot:** 2026-12-04  
 **Companion:** [RC1 Backward Roadmap](RC1-BACKWARD-ROADMAP.md)
 
@@ -10,8 +10,8 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 | Sprint | Workstream | Primary outputs | Status / exit |
 |---|---|---|---|
-| S00 | Control Tower and Codex enablement | Roadmap, sprint plan, `Agents-App.md`, `AGENTS.md`, README index | Prepared in this branch; maintainer review |
-| S01 | U00-B.2/B.3 + U01 | Native evidence custody, preservation admission, Swift 6.4.2 scaffold receipts | Blocked on operator custody/native runs |
+| S00 | Control Tower and Codex enablement | Roadmap, sprint plan, `Agents-App.md`, `AGENTS.md`, README index | Accepted via [PR #9](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/9) at `2664f20afa89a0623ff6e7f8166821321d8b0471` |
+| S01 | U00-B.2/B.3 + U01 | Native evidence custody, preservation admission, Swift 6.4.2 scaffold receipts | Active under [Issue #10](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/10). [T01](S01/EVIDENCE-CUSTODY-INVENTORY.md) awaits independent review. T02 custody and U01 native admission are pending. |
 | S02 | U02 | Reviewed FloorProbe, actual platform consumers, admitted dependency/distribution decision | Partial; resolution-only graphs exist |
 | S03 | Core donor closure | A2.2b/c/d, A2.3 and Core #30 gates closed | In progress; multiple gates pending |
 | S04 | HTTP donor closure | H3/H4/H5 and HTTP #14 gates closed | In progress; multiple gates pending |
