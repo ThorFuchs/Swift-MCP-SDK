@@ -207,15 +207,16 @@ The root `AGENTS.md` loads `Agents-App.md`. Codex should:
 
 Codex must not claim that a task is complete because code was generated, a script parsed, a synthetic stub passed or a different commit was green. Operator/device/native evidence and independent review remain explicit handoffs.
 
-## 5. Initial next-action queue
+## 5. Living execution queue
 
-The first executable queue after S00 review is:
+Read the [task dependency graph and critical path](RC1-EXECUTION-DAG.md) for admission boundaries. This queue orders work that can advance before M01. `PREPARED_NOT_RUN` means operator execution or decision remains pending.
 
-1. **S01-T01:** Codex prepares the evidence-custody inventory from existing exact records; it does not copy private archives.
-2. **S01-T02/T03:** operator reopens the actual native archives on the selected private volume, verifies hashes and resolves off-volume custody; reviewer admits U00-B.3.
-3. **S01-T04:** operator executes the exact U01 native scaffold acceptance on a quiet Mac Studio with Apple Swift 6.4.2.
-4. **S02-T01:** Codex performs static FloorProbe review and prepares the PA04/PA05 run packet.
-5. **S02-T02–T07:** operator and maintainer complete platform/graph witnesses and distribution decision.
-6. Start S03/S04 donor closures only against refreshed branch/PR state and with serialized heavy native runs.
+| Priority | Task and next action | Status and boundary |
+|---|---|---|
+| 1 | S01-T01 admitted metadata | Successor `4b5ca6e24b51b7f24ae127f541594ffc10ae5a26`, tree `073a71e94e2d4e4c20c02116310aafe10716ee84`, passed independent metadata review and received maintainer admission with #15 in the Codex session. [Admission note](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12#issuecomment-7440117429). |
+| 2 | S01-T02 private evidence rehash | [Verifier draft #13](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/13) contains the consolidated 135-ID coverage plan and bounded first wave. The first-wave preservation root and mappings are confirmed, but the root was unavailable on the host. Resume after availability is restored. |
+| 3 | S01-T03/T04/T05/T06 and M01 review | [Operator draft #14](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/14) prepares the decision and exact historical scaffold run. U00-B.3 precedes native U01. Host scope, Ubuntu lanes and runner policy are pending. |
+| 4 | S02-T01 static review and receipt controls | [FloorProbe review](S02/S02-T01-FLOOR-PROBE-REVIEW.md) and exact Mach-O/lock receipt checker prepared. PA04/PA05 native execution remains gated. |
+| 5 | M02 sequencing decision and M03 read-only preparation | Carry forward the accepted feasibility/final versioned graph sequencing. Keep official H3 open and use the [early H3.1 request packet](S02/H3-EARLY-DIAGNOSTIC-PACKET.md) only if it becomes a controlling blocker. Review the [Core real-teardown preflight](S03/S03-T01-TEARDOWN-PREFLIGHT.md), then refresh exact donor candidates and receipts. |
 
-This queue is not authorization to run native jobs, copy private evidence, merge PRs or modify donor repositories.
+Refresh live refs, receipts and the queue after an admission or material evidence change. Select a dependency-ready task within the [standing execution mandate](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12). Batch routine handoffs for M01–M06 and stop the dependent lane at a protected action or genuine prerequisite.
