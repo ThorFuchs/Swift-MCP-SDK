@@ -130,7 +130,13 @@ For every task packet:
 5. **Verify:** run checks actually available; distinguish static, synthetic, resolver, compile, link, runtime and device results.
 6. **Reconcile:** inspect the final diff, changed paths, dependency drift, source hashes and clean status.
 7. **Handoff:** prepare a focused PR or return packet with the exact source/evidence identity and unresolved risks.
-8. **Stop:** do not merge, release or mark the sprint accepted. Wait for the required reviewer/operator/maintainer decision.
+8. **Checkpoint:** return reviewable evidence for the assigned scope. Stop the dependent lane at an unmet prerequisite or protected decision. Under an explicit standing mandate, continue independent, dependency-ready work within the admitted scope.
+
+### Milestone-based delegation
+
+[Standing mandate #12](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12) delegates routine RC1 implementation and living execution planning within its stated scope. Maintain the prioritized queue in the sprint plan. Batch routine handoffs for Control Tower milestones M01–M06. Seek interim admission when a real prerequisite requires it, including T01 admission before S01-T02 private custody verification.
+
+Control Tower admission identifies the exact commit/tree, accepted scope, outstanding issues and next authorized wave. A changed candidate requires scope-aware revalidation. Independent review, explicit operator confirmation and the protected-action approvals in §§6–7 continue to apply. A checkpoint or prepared result does not grant acceptance, merge or release authorization.
 
 ### Required handoff format
 
