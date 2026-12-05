@@ -7,7 +7,7 @@
     "inventory_git_blob": "974a73b62a525977157e96f5235367a8e4f53d0d",
     "inventory_sha256": "7e678b6a2556dd06feac7b6be1293961564c22383eb4319e0baf1557ec87b428",
     "independent_review": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/11#pullrequestreview-6203632835",
-    "maintainer_admission": null
+    "maintainer_admission": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12#issuecomment-7440117429"
   },
   "operator_roots": [
     {
