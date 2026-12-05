@@ -1,0 +1,509 @@
+{
+  "schema": "rc1-t02-coverage-plan-v1",
+  "status": "PREPARED_NOT_RUN",
+  "source": {
+    "reviewed_commit": "4b5ca6e24b51b7f24ae127f541594ffc10ae5a26",
+    "reviewed_tree": "073a71e94e2d4e4c20c02116310aafe10716ee84",
+    "inventory_git_blob": "974a73b62a525977157e96f5235367a8e4f53d0d",
+    "inventory_sha256": "7e678b6a2556dd06feac7b6be1293961564c22383eb4319e0baf1557ec87b428",
+    "independent_review": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/11#pullrequestreview-6203632835",
+    "maintainer_admission": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12#issuecomment-7440117429"
+  },
+  "operator_roots": [
+    {
+      "id": "STUDIO_NATIVE",
+      "status": "UNCONFIRMED"
+    },
+    {
+      "id": "MACBOOK_NATIVE",
+      "status": "UNCONFIRMED"
+    },
+    {
+      "id": "PRIVATE_RETURNS",
+      "status": "UNCONFIRMED"
+    },
+    {
+      "id": "PRESERVATION",
+      "status": "CONFIRMED_UNAVAILABLE"
+    },
+    {
+      "id": "CI_PRIVATE",
+      "status": "UNCONFIRMED"
+    }
+  ],
+  "record_count": 237,
+  "lookup_count": 135,
+  "lookup_groups": {
+    "identified_native_and_metadata_returns": [
+      "C-A14-STUDIO",
+      "C-A15-STUDIO",
+      "C-A16E",
+      "C-A21-ARMS",
+      "C-A22A-GREEN",
+      "C-A22A-RED",
+      "C-A22B1-GREEN",
+      "C-A22B1-RED1",
+      "C-A22B1-RED2",
+      "C-A22B2-GREEN",
+      "C-A22B2-RED",
+      "C-A22B3-RED1",
+      "C-A22B3-RED2",
+      "C-A22B3A",
+      "C-A22B3B-GREEN1",
+      "C-BATCH-GREEN",
+      "C-BATCH-RED",
+      "C-BOUNDARY-RED3",
+      "C-CANCEL-GREEN",
+      "C-CANCEL-RED",
+      "C-CONSUMER-RED1",
+      "C-CONSUMER-RED2",
+      "C-D11",
+      "C-D12-FOCUSED",
+      "C-D12-RED",
+      "C-ENVELOPE-GREEN",
+      "C-ENVELOPE-RED",
+      "C-FRONTMATTER-GREEN3A",
+      "C-MRTR-GREEN",
+      "C-MRTR-RED",
+      "C-SAMPLING-RED1",
+      "C-TASKS-GREEN1",
+      "C-TASKS-GREEN3B",
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "H-A16E-B1",
+      "H-A16E-B2",
+      "H-A16N-N1",
+      "H-A16N-N2",
+      "H-A16N-N3",
+      "H-A21-FULL",
+      "H-A22A",
+      "H-A22B1",
+      "H-B3",
+      "H-D12-E",
+      "H-D12-E1",
+      "H-D12-E2",
+      "H-D12-E3",
+      "H-D12-E31",
+      "H-D12-E32",
+      "H-H2-OAUTH-GREEN",
+      "H-N44",
+      "H-NIO-EXCEPT",
+      "H-NIO-KQUEUE2",
+      "H-REFEREE-UPSTREAM-RETURN",
+      "H01",
+      "H02",
+      "H03",
+      "H04",
+      "H05",
+      "S-R1-RETURN",
+      "S-R2-RETURN"
+    ],
+    "identity_or_availability_recovery": [
+      "C-A12-STUDIO",
+      "C-GAP-D12-CI",
+      "H-A21-PREFLIGHT",
+      "H-H1-ORIGIN",
+      "H-H2-OAUTH-RED",
+      "H-H5-REPLAY",
+      "H-N3-OFFLINE",
+      "H-NIO-KQUEUE1",
+      "H-OAUTH-FOCUSED",
+      "H-PARITY-MACBOOK",
+      "H-PARITY-PR20",
+      "H-PARITY-PR21",
+      "H-PARITY-STUDIO",
+      "H-PARITY-STUDIO-NODE",
+      "H-RAW-H14",
+      "H-REFEREE-CANDIDATE",
+      "H-REFEREE-PUBLISHED",
+      "S-GAP-RAW"
+    ],
+    "prepared_launchers": [
+      "C-L-B2-GREEN",
+      "C-L-B2-RED",
+      "C-L-B3-RED2",
+      "C-L-B3A",
+      "C-L-B3B",
+      "C-L-B3B2",
+      "C-L-B3C",
+      "C-L-BATCH-GREEN",
+      "C-L-BATCH-RED",
+      "C-L-BOUNDARY",
+      "C-L-CANCEL-GREEN",
+      "C-L-CANCEL-RED",
+      "C-L-CONSUMER-RED1",
+      "C-L-CONSUMER-RED2",
+      "C-L-D12-GREEN",
+      "C-L-D12-RED",
+      "C-L-ENVELOPE-GREEN",
+      "C-L-ENVELOPE-RED",
+      "C-L-FRONTMATTER",
+      "C-L-MRTR-GREEN",
+      "C-L-MRTR-RED",
+      "C-L-POWER-DRAFT",
+      "C-L-POWER-FINAL",
+      "C-L-SAMPLE-R2",
+      "C-L-SAMPLE-RED",
+      "C-L-SKILLS2",
+      "C-L-SKILLS3",
+      "C-L-TASKS1",
+      "C-L-TASKS3",
+      "H-L-D12",
+      "H-L-D12-E1",
+      "H-L-D12-E2",
+      "H-L-D12-E3",
+      "H-L-D12-E31",
+      "H-L-D12-E32",
+      "H-L-D12-E33",
+      "H-L-G0",
+      "H-L-G11",
+      "H-L-G11R1",
+      "H-L-G11R2"
+    ],
+    "preservation_first_wave": [
+      "S-GIT-BUNDLE-C",
+      "S-GIT-BUNDLE-H",
+      "S-GIT-RETURN"
+    ],
+    "retained_ci_artifacts": [
+      "CI-H-ART-14721125486",
+      "CI-H-ART-14721956495",
+      "CI-H-ART-14768718116",
+      "CI-H-ART-14769440007",
+      "CI-H-ART-14775914736",
+      "CI-H-ART-14776934888",
+      "CI-H-ART-14800588323",
+      "CI-H-ART-14800629891",
+      "CI-H-ART-14853620111"
+    ]
+  },
+  "non_lookup_count": 102,
+  "non_lookup_groups": {
+    "future_expected_return": [
+      "C-GAP-AUTHORITY",
+      "C-GAP-BOUNDS",
+      "C-GAP-COMBINED",
+      "C-GAP-D12-OPT",
+      "C-GAP-D2",
+      "C-GAP-D3",
+      "C-GAP-D4",
+      "C-GAP-D5",
+      "C-GAP-D6",
+      "C-GAP-GREEN3C",
+      "C-GAP-HTTP-LIFECYCLE",
+      "C-GAP-RELEASE",
+      "C-GAP-SAMPLING",
+      "C-GAP-TEARDOWN",
+      "H-GAP-D12-E33",
+      "H-GAP-G11R2",
+      "H-GAP-G12",
+      "H-GAP-H14",
+      "H-GAP-H3",
+      "H-GAP-H4-COOP",
+      "H-GAP-H4-NIO",
+      "H-GAP-H52",
+      "H-GAP-H53",
+      "H-GAP-H54",
+      "H-GAP-RELEASE",
+      "S-GAP-ADMISSION",
+      "S-GAP-CI-POLICY",
+      "S-GAP-FLOOR",
+      "S-GAP-U01",
+      "S-GAP-UBUNTU"
+    ],
+    "git_actions_run": [
+      "CI-C-45029084821-A1",
+      "CI-C-45029084821-A2",
+      "CI-C-45029084821-A3",
+      "CI-C-45056194039-A1",
+      "CI-C-45056220826-A1",
+      "CI-C-45056220826-A2",
+      "CI-C-45265755646-A1",
+      "CI-C-45266798765-A1",
+      "CI-C-45369333372-A1",
+      "CI-C-45375891847-A1",
+      "CI-C-45386295443-A1",
+      "CI-C-45394061285-A1",
+      "CI-C-45424299020-A1",
+      "CI-C-45459143847-A1",
+      "CI-C-45459702591-A1",
+      "CI-C-45595014880-A1",
+      "CI-C-45601748853-A1",
+      "CI-C-45668520689-A1",
+      "CI-C-45669090782-A1",
+      "CI-C-45670519886-A1",
+      "CI-C-45693638165-A1",
+      "CI-C-45708242446-A1",
+      "CI-C-45714652639-A1",
+      "CI-C-45804200382-A1",
+      "CI-C-45988409553-A1",
+      "CI-C-45993815310-A1",
+      "CI-C-45993815310-A2",
+      "CI-C-46062633342-A1",
+      "CI-C-46083838703-A1",
+      "CI-C-46085239421-A1",
+      "CI-C-46166740638-A1",
+      "CI-C-46193913838-A1",
+      "CI-C-46193913838-A2",
+      "CI-H-44937813368-A1",
+      "CI-H-44940347042-A1",
+      "CI-H-44943304206-A1",
+      "CI-H-45041478538-A1",
+      "CI-H-45056947582-A1",
+      "CI-H-45057056699-A1",
+      "CI-H-45058598247-A1",
+      "CI-H-45059593224-A1",
+      "CI-H-45073773028-A1",
+      "CI-H-45075398908-A1",
+      "CI-H-45077961678-A1",
+      "CI-H-45137011997-A1",
+      "CI-H-45153913196-A1",
+      "CI-H-45231924025-A1",
+      "CI-H-45604079743-A1",
+      "CI-H-45628707858-A1",
+      "CI-H-46515207746-A1"
+    ],
+    "tracked_contract": [
+      "H-H1-RUNNER",
+      "H-H5-CATALOG",
+      "H-H5-CONSUMER",
+      "H-H5-GATE",
+      "H-L-H14",
+      "S-OVERLAYS",
+      "S-PRESERVE-RUNNER",
+      "S-U01-SCAFFOLD"
+    ],
+    "tracked_fixture": [
+      "C-FIXTURE-RESOURCES",
+      "C-STDIO-FIXTURE",
+      "H-FIXTURE",
+      "H-FIXTURE-B3"
+    ],
+    "tracked_notice": [
+      "C-CONFORMANCE-LICENSE",
+      "C-LICENSE",
+      "C-NOTICE",
+      "C-PROTOCOL-LICENSE",
+      "H-FIXTURE-LICENSE",
+      "H-LICENSE",
+      "H-NOTICE",
+      "S-LICENSE-CONSERVATION"
+    ],
+    "tracked_reference": [
+      "C-REFERENCE",
+      "H-NPM-LOCK"
+    ]
+  },
+  "unresolved_metadata_fields": {
+    "C-A12-STUDIO": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "candidate_identity"
+    ],
+    "C-A14-STUDIO": [
+      "expected_size_bytes"
+    ],
+    "C-A15-STUDIO": [
+      "expected_size_bytes"
+    ],
+    "C-GAP-D12-CI": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "filename"
+    ],
+    "C-L-B2-GREEN": [
+      "expected_size_bytes"
+    ],
+    "C-L-B2-RED": [
+      "expected_sha256",
+      "expected_size_bytes"
+    ],
+    "C-L-B3-RED2": [
+      "expected_size_bytes"
+    ],
+    "C-L-B3A": [
+      "expected_size_bytes"
+    ],
+    "C-L-B3B": [
+      "expected_size_bytes"
+    ],
+    "C-L-B3B2": [
+      "expected_size_bytes"
+    ],
+    "C-L-B3C": [
+      "expected_size_bytes"
+    ],
+    "C-L-BATCH-GREEN": [
+      "expected_size_bytes"
+    ],
+    "C-L-BATCH-RED": [
+      "expected_size_bytes"
+    ],
+    "C-L-BOUNDARY": [
+      "expected_size_bytes"
+    ],
+    "C-L-CANCEL-RED": [
+      "expected_size_bytes"
+    ],
+    "C-L-CONSUMER-RED1": [
+      "expected_sha256",
+      "expected_size_bytes"
+    ],
+    "C-L-CONSUMER-RED2": [
+      "expected_size_bytes"
+    ],
+    "C-L-D12-GREEN": [
+      "expected_size_bytes"
+    ],
+    "C-L-D12-RED": [
+      "expected_size_bytes"
+    ],
+    "C-L-ENVELOPE-GREEN": [
+      "expected_size_bytes"
+    ],
+    "C-L-ENVELOPE-RED": [
+      "expected_size_bytes"
+    ],
+    "C-L-FRONTMATTER": [
+      "expected_size_bytes"
+    ],
+    "C-L-MRTR-GREEN": [
+      "expected_size_bytes"
+    ],
+    "C-L-MRTR-RED": [
+      "expected_size_bytes"
+    ],
+    "C-L-SKILLS2": [
+      "expected_size_bytes"
+    ],
+    "C-L-TASKS1": [
+      "expected_size_bytes"
+    ],
+    "H-A21-PREFLIGHT": [
+      "expected_sha256",
+      "expected_size_bytes"
+    ],
+    "H-H1-ORIGIN": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "candidate_identity"
+    ],
+    "H-H2-OAUTH-GREEN": [
+      "expected_size_bytes"
+    ],
+    "H-H2-OAUTH-RED": [
+      "expected_sha256",
+      "expected_size_bytes"
+    ],
+    "H-H5-REPLAY": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-L-D12": [
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-L-D12-E1": [
+      "expected_size_bytes"
+    ],
+    "H-L-D12-E2": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-L-G0": [
+      "expected_size_bytes"
+    ],
+    "H-L-G11": [
+      "expected_size_bytes"
+    ],
+    "H-L-G11R1": [
+      "expected_size_bytes"
+    ],
+    "H-L-G11R2": [
+      "expected_size_bytes"
+    ],
+    "H-N3-OFFLINE": [
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-NIO-EXCEPT": [
+      "expected_size_bytes",
+      "candidate_identity"
+    ],
+    "H-NIO-KQUEUE1": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "candidate_identity"
+    ],
+    "H-NIO-KQUEUE2": [
+      "expected_size_bytes",
+      "candidate_identity"
+    ],
+    "H-OAUTH-FOCUSED": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-PARITY-MACBOOK": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-PARITY-PR20": [
+      "expected_sha256",
+      "expected_size_bytes"
+    ],
+    "H-PARITY-PR21": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-PARITY-STUDIO": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-PARITY-STUDIO-NODE": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-RAW-H14": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-REFEREE-CANDIDATE": [
+      "expected_size_bytes",
+      "filename"
+    ],
+    "H-REFEREE-UPSTREAM-RETURN": [
+      "expected_size_bytes",
+      "candidate_identity"
+    ],
+    "H02": [
+      "expected_size_bytes"
+    ],
+    "H03": [
+      "expected_size_bytes"
+    ],
+    "H04": [
+      "expected_size_bytes"
+    ],
+    "H05": [
+      "expected_size_bytes"
+    ],
+    "S-GAP-RAW": [
+      "expected_sha256",
+      "expected_size_bytes",
+      "filename",
+      "candidate_identity"
+    ]
+  },
+  "observed_count": 0
+}
