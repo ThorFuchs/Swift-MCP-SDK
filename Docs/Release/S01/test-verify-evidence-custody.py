@@ -110,14 +110,14 @@ class Controls(unittest.TestCase):
 
     def test_explicit_no_path_decision_requires_reason_and_provenance(self):
         self.plan["record_decisions"] = {"T": {
-            "decision": "NOT_APPLICABLE", "reason": "synthetic decision", "locator": "synthetic receipt",
+            "decision": "NOT_APPLICABLE", "reason": "synthetic decision", "locator": self.plan["admission"]["receipt"],
         }}
         with self.assertRaises(verifier.Refused):
             verifier.validate_plan(self.plan, self.inventory)
         self.plan["bindings"] = []
         rows = verifier.validate_plan(self.plan, self.inventory)
         self.assertEqual(verifier.collect(self.plan, rows)[0]["decision"], "NOT_APPLICABLE")
-        self.plan["record_decisions"]["T"]["locator"] = ""
+        self.plan["record_decisions"]["T"]["locator"] = "local self-exemption"
         with self.assertRaises(verifier.Refused):
             verifier.validate_plan(self.plan, self.inventory)
 
@@ -181,6 +181,19 @@ class Controls(unittest.TestCase):
         self.binding["rename_reason"] = "synthetic receipt ties name to digest"
         self.assertIn("T", verifier.validate_plan(self.plan, self.inventory))
 
+    def test_archive_plan_requires_named_members(self):
+        self.make_tar(["metadata/receipt.json"])
+        with self.assertRaises(verifier.Refused):
+            verifier.validate_plan(self.plan, self.inventory)
+        self.binding["members"] = {"metadata/receipt.json": None}
+        self.assertIn("T", verifier.validate_plan(self.plan, self.inventory))
+
+    def test_operator_budget_refuses_large_file_without_streaming(self):
+        self.binding["max_bytes"] = len(self.data) - 1
+        with patch.object(verifier, "digest_stream") as digest:
+            self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+            digest.assert_not_called()
+
     def test_archive_header_and_named_member(self):
         self.make_tar(["metadata/receipt.json"])
         self.binding["members"] = {"metadata/receipt.json": hashlib.sha256(self.data).hexdigest()}
@@ -235,7 +248,7 @@ class Controls(unittest.TestCase):
               "ci": {"run_id": 99, "attempt": 1}, "related_records": ["CI-H-ART-42"]}
         self.inventory["records"] = [row, ci]
         self.binding.update(record_id=row["id"], format="zip",
-                            ci={"run_id": 99, "attempt": 1, "artifact_id": 42})
+                            ci={"run_id": 99, "attempt": 1, "artifact_id": 42}, members={"ci/receipt.json": None})
         self.plan["requested_ids"] = [row["id"]]
         self.assertIn(row["id"], verifier.validate_plan(self.plan, self.inventory))
         self.binding["ci"]["attempt"] = 2
@@ -252,6 +265,7 @@ class Controls(unittest.TestCase):
         git("init")
         file = repo / verifier.INVENTORY
         file.parent.mkdir(parents=True)
+        self.inventory["records"].append(dict(self.row, id="UNREQUESTED"))
         payload = json.dumps(self.inventory).encode()
         file.write_bytes(payload)
         git("add", verifier.INVENTORY)
@@ -268,7 +282,12 @@ class Controls(unittest.TestCase):
         result = subprocess.run(command, capture_output=True, check=True)
         original = ledger.read_bytes()
         self.assertNotIn(str(self.root), result.stdout.decode())
-        self.assertEqual(json.loads(result.stdout)["ledger_sha256"], hashlib.sha256(original).hexdigest())
+        summary = json.loads(result.stdout)
+        self.assertEqual(summary["ledger_sha256"], hashlib.sha256(original).hexdigest())
+        self.assertEqual(summary["coverage"]["lookup_record_count"], 2)
+        self.assertEqual(summary["coverage"]["requested_ids"], ["T"])
+        self.assertEqual(summary["coverage"]["unrequested_ids"], ["UNREQUESTED"])
+        self.assertEqual(json.loads(original)["coverage"], summary["coverage"])
         self.assertEqual(stat.S_IMODE(ledger.stat().st_mode), 0o600)
         self.assertEqual(subprocess.run(command, capture_output=True).returncode, 2)
         self.assertEqual(ledger.read_bytes(), original)

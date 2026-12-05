@@ -19,12 +19,16 @@ import zipfile
 
 SCHEMA = "rc1-t02-ledger-v1"
 INVENTORY = "Docs/Release/S01/evidence-custody-inventory.json"
-VERSION = "1.0"
+VERSION = "1.1"
 BYTE_KINDS = {
     "historical_return_archive", "metadata_return", "git_bundle", "raw_log",
     "prepared_launcher", "diagnostic_record", "git_actions_artifact", "missing_evidence",
 }
 FORMATS = {"tar", "tar.gz", "zip"}
+ARCHIVE_KINDS = {"historical_return_archive", "metadata_return", "git_actions_artifact"}
+REVIEW_RECEIPT = re.compile(
+    r"https://github\.com/ThorFuchs/Swift-MCP-SDK/(?:pull|issues)/\d+#(?:issuecomment|pullrequestreview)-\d+"
+)
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
 DIRECTORY = os.O_RDONLY | NOFOLLOW | os.O_DIRECTORY
 CHUNK = 1024 * 1024
@@ -209,7 +213,9 @@ def check_binding(row, binding, root):
             root_checked = True
             with mapped_file(root_fd, relative, initial_root.st_dev) as (stream, first):
                 result["before"] = snapshot(first)
-                count, sha = digest_stream(stream)
+                limit = binding.get("max_bytes")
+                need(limit is None or first.st_size <= limit, "file exceeds operator-authorized byte budget")
+                count, sha = digest_stream(stream, limit)
                 result["observed_bytes"], result["observed_sha256"] = count, sha
                 expected_bytes, expected_sha = result["expected_bytes"], result["expected_sha256"]
                 if (expected_bytes is not None and count != expected_bytes) or (expected_sha and sha != expected_sha):
@@ -275,8 +281,7 @@ def validate_plan(plan, inventory):
     admission = plan["admission"]
     need(set(admission) == {"commit", "tree", "receipt"} and hex_id(admission["commit"], 40)
          and hex_id(admission["tree"], 40) and isinstance(admission["receipt"], str)
-         and re.fullmatch(r"https://github\.com/ThorFuchs/Swift-MCP-SDK/(?:pull|issues)/\d+#(?:issuecomment|pullrequestreview)-\d+",
-                          admission["receipt"]), "exact T01 admission receipt required")
+         and REVIEW_RECEIPT.fullmatch(admission["receipt"]), "exact T01 admission receipt required")
     need(hex_id(plan["inventory_sha256"], 64), "expected inventory SHA-256 required")
     roots = plan["roots"]
     need(set(roots) <= set(inventory["t02"]["root_ids"]), "unknown root ID")
@@ -295,10 +300,12 @@ def validate_plan(plan, inventory):
              and item["decision"] in {"UNAVAILABLE", "NOT_APPLICABLE"}
              and all(isinstance(item[k], str) and item[k].strip() for k in ("reason", "locator")),
              "explicit decision needs a reason and receipt locator")
+        if item["decision"] == "NOT_APPLICABLE":
+            need(REVIEW_RECEIPT.fullmatch(item["locator"]), "NOT_APPLICABLE needs an independent review receipt")
     paths = set()
     for binding in plan["bindings"]:
         need({"record_id", "root_id", "path"} <= set(binding) <= {
-            "record_id", "root_id", "path", "rename_reason", "format", "members", "ci"
+            "record_id", "root_id", "path", "rename_reason", "format", "members", "ci", "max_bytes"
         }, "unexpected mapping fields")
         row_id, root_id, relative = (binding[f] for f in ("record_id", "root_id", "path"))
         need(row_id in requested and root_id in roots, "mapping uses unrequested record or unconfirmed root")
@@ -313,10 +320,13 @@ def validate_plan(plan, inventory):
             need(isinstance(binding.get("rename_reason"), str) and binding["rename_reason"].strip(), "renamed file needs provenance")
         kind = binding.get("format")
         need(kind is None or kind in FORMATS, "unrecognized archive format")
-        if row["artifact_kind"] in {"historical_return_archive", "metadata_return", "git_actions_artifact"}:
+        limit = binding.get("max_bytes")
+        need(limit is None or (type(limit) is int and limit > 0), "invalid operator byte budget")
+        if row["artifact_kind"] in ARCHIVE_KINDS:
             need(kind in FORMATS, "archive mapping requires the declared container format")
         members = binding.get("members", {})
-        need(isinstance(members, dict) and (not members or kind), "provenance members require an archive")
+        need(isinstance(members, dict) and bool(members) == bool(kind),
+             "archive mappings require named provenance members")
         for name, sha in members.items():
             parts(name)
             need(sha is None or hex_id(sha, 64), "invalid provenance-member digest")
@@ -380,6 +390,16 @@ def main():
     need(plan.get("operator_confirmed") is True, "operator confirmation is required")
     inventory = bind_inventory(args.sdk_git, plan)
     rows = validate_plan(plan, inventory)
+    requested = sorted(plan["requested_ids"])
+    unrequested = sorted(rows.keys() - set(requested))
+    coverage = {
+        "inventory_record_count": len(inventory["records"]),
+        "lookup_record_count": len(rows),
+        "requested_record_count": len(requested),
+        "requested_ids": requested,
+        "unrequested_record_count": len(unrequested),
+        "unrequested_ids": unrequested,
+    }
     output = absolute(args.private_ledger)
     need(all(absolute(root["path"]) not in output.parents for root in plan["roots"].values()),
          "ledger must be outside read-only evidence roots")
@@ -391,7 +411,7 @@ def main():
                 "schema": SCHEMA, "verifier_version": VERSION, "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
                 "admission": plan["admission"], "inventory_sha256": plan["inventory_sha256"],
                 "operator_confirmed": True, "root_volume_ids": {k: v["volume_id"] for k, v in plan["roots"].items()},
-                "requested_ids": plan["requested_ids"], "results": items,
+                "requested_ids": plan["requested_ids"], "coverage": coverage, "results": items,
             }
             encoded = (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()
             ledger.write(encoded.decode())
@@ -406,7 +426,8 @@ def main():
               for decision in sorted({item["decision"] for item in items})}
     print(json.dumps({
         "schema": SCHEMA, "verifier_version": VERSION, "admission": plan["admission"],
-        "inventory_sha256": plan["inventory_sha256"], "counts": counts, "ledger_bytes": len(encoded),
+        "inventory_sha256": plan["inventory_sha256"], "coverage": coverage,
+        "counts": counts, "ledger_bytes": len(encoded),
         "ledger_sha256": hashlib.sha256(encoded).hexdigest(),
         "results": [{key: item[key] for key in reviewer_fields if key in item}
                     | {"member_state": item.get("members", {}).get("state")} for item in items],
