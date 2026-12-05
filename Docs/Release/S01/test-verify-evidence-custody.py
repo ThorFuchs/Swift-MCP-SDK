@@ -104,6 +104,23 @@ class Controls(unittest.TestCase):
         self.plan["bindings"] = []
         self.assertEqual(verifier.collect(self.plan, {"T": self.row})[0]["decision"], "MISSING")
 
+    def test_unavailable_root_is_distinct_from_missing_file(self):
+        self.root_spec["path"] = str(self.directory / "unmounted")
+        self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+
+    def test_explicit_no_path_decision_requires_reason_and_provenance(self):
+        self.plan["record_decisions"] = {"T": {
+            "decision": "NOT_APPLICABLE", "reason": "synthetic decision", "locator": "synthetic receipt",
+        }}
+        with self.assertRaises(verifier.Refused):
+            verifier.validate_plan(self.plan, self.inventory)
+        self.plan["bindings"] = []
+        rows = verifier.validate_plan(self.plan, self.inventory)
+        self.assertEqual(verifier.collect(self.plan, rows)[0]["decision"], "NOT_APPLICABLE")
+        self.plan["record_decisions"]["T"]["locator"] = ""
+        with self.assertRaises(verifier.Refused):
+            verifier.validate_plan(self.plan, self.inventory)
+
     def test_escape_and_unconfirmed_plan(self):
         self.binding["path"] = "../receipt.log"
         with self.assertRaises(verifier.Refused):

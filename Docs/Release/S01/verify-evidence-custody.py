@@ -201,10 +201,12 @@ def check_binding(row, binding, root):
         "members": {"state": "NOT_INSPECTED"}, "byte_comparison": "UNAVAILABLE",
         "decision": "UNAVAILABLE", "error": None,
     }
+    root_checked = False
     try:
         with directory(location) as root_fd:
             initial_root = os.fstat(root_fd)
             need(initial_root.st_dev == root["device"], "approved root device changed")
+            root_checked = True
             with mapped_file(root_fd, relative, initial_root.st_dev) as (stream, first):
                 result["before"] = snapshot(first)
                 count, sha = digest_stream(stream)
@@ -234,7 +236,8 @@ def check_binding(row, binding, root):
                 with mapped_file(final_root_fd, relative, initial_root.st_dev) as (_, current):
                     need(snapshot(current) == result["after"], "mapped path changed")
     except FileNotFoundError as error:
-        result.update(decision="MISSING" if result["before"] is None else "UNAVAILABLE", error=str(error))
+        result.update(decision="MISSING" if root_checked and result["before"] is None else "UNAVAILABLE",
+                      error=str(error))
     except (OSError, EOFError, ValueError, tarfile.TarError, zipfile.BadZipFile, RuntimeError) as error:
         result.update(decision="UNAVAILABLE", error=str(error))
     return result
@@ -264,14 +267,15 @@ def checked_ci(row, binding, data):
 
 
 def validate_plan(plan, inventory):
-    need(set(plan) == {"schema", "operator_confirmed", "admission", "inventory_sha256",
-                       "roots", "requested_ids", "bindings"}, "unexpected plan fields")
+    required = {"schema", "operator_confirmed", "admission", "inventory_sha256",
+                "roots", "requested_ids", "bindings"}
+    need(required <= plan.keys() <= required | {"record_decisions"}, "unexpected plan fields")
     need(plan["schema"] == "rc1-t02-plan-v1" and plan["operator_confirmed"] is True,
          "operator confirmation is required")
     admission = plan["admission"]
     need(set(admission) == {"commit", "tree", "receipt"} and hex_id(admission["commit"], 40)
          and hex_id(admission["tree"], 40) and isinstance(admission["receipt"], str)
-         and re.fullmatch(r"https://github\.com/ThorFuchs/Swift-MCP-SDK/(?:pull|issues)/\d+#issuecomment-\d+",
+         and re.fullmatch(r"https://github\.com/ThorFuchs/Swift-MCP-SDK/(?:pull|issues)/\d+#(?:issuecomment|pullrequestreview)-\d+",
                           admission["receipt"]), "exact T01 admission receipt required")
     need(hex_id(plan["inventory_sha256"], 64), "expected inventory SHA-256 required")
     roots = plan["roots"]
@@ -284,6 +288,13 @@ def validate_plan(plan, inventory):
     requested = plan["requested_ids"]
     need(isinstance(requested, list) and requested and len(requested) == len(set(requested))
          and set(requested) <= rows.keys(), "requested IDs must identify distinct lookup records")
+    decisions = plan.get("record_decisions", {})
+    need(isinstance(decisions, dict) and decisions.keys() <= set(requested), "decision uses unrequested record")
+    for item in decisions.values():
+        need(set(item) == {"decision", "reason", "locator"}
+             and item["decision"] in {"UNAVAILABLE", "NOT_APPLICABLE"}
+             and all(isinstance(item[k], str) and item[k].strip() for k in ("reason", "locator")),
+             "explicit decision needs a reason and receipt locator")
     paths = set()
     for binding in plan["bindings"]:
         need({"record_id", "root_id", "path"} <= set(binding) <= {
@@ -291,6 +302,7 @@ def validate_plan(plan, inventory):
         }, "unexpected mapping fields")
         row_id, root_id, relative = (binding[f] for f in ("record_id", "root_id", "path"))
         need(row_id in requested and root_id in roots, "mapping uses unrequested record or unconfirmed root")
+        need(row_id not in decisions, "record cannot have a mapping and an explicit no-path decision")
         basename = parts(relative)[-1]
         key = (root_id, relative)
         need(key not in paths, "path is attributed more than once")
@@ -329,12 +341,13 @@ def collect(plan, rows):
     for record_id in plan["requested_ids"]:
         if record_id not in mapped:
             row = rows[record_id]
+            decision = plan.get("record_decisions", {}).get(record_id)
             items.append({
                 "record_id": record_id, "historical_disposition": row["qualification"],
                 "artifact_kind": row["artifact_kind"], "candidate": row["candidate"],
                 "sources": row["sources"], "expected_bytes": row["expected_size_bytes"],
-                "expected_sha256": row["expected_sha256"], "decision": "MISSING",
-                "error": "no operator-provided mapping",
+                "expected_sha256": row["expected_sha256"], "decision": decision["decision"] if decision else "MISSING",
+                "decision_receipt": decision, "error": None if decision else "no operator-provided mapping",
             })
     return items
 
