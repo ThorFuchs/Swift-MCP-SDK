@@ -67,6 +67,12 @@ The arrows below name required evidence or an admission point. Preparation may p
 
 Scheduling constraint: treat Studio heavy Core/HTTP/SDK legs as one serialized resource unless the operator verifies otherwise. Treat MacBook runner services as one physical resource until verified. A queue slot requires host, toolchain, processes, work volume and measured free space. Parallel static review is independent of host booking. Avoid any duration forecast until the pending operator/owner decisions and exact missing witnesses are resolved.
 
+## Integrated M01 baseline
+
+PR #11 was squash-integrated as `cfbf1c892ecf9b88e75973a14cf01949a64c8408`, tree `073a71e94e2d4e4c20c02116310aafe10716ee84`, matching the independently reviewed T01 candidate tree. PR #15 followed as `d426c140d10a8c5997bd0893f94bf44a25a46afc`, tree `f01ce7a9ee373e6e9544e775f69f532731cb0530`. Integrated inventory blob `974a73b62a525977157e96f5235367a8e4f53d0d` preserves SHA-256 `7e678b6a2556dd06feac7b6be1293961564c22383eb4319e0baf1557ec87b428`. Integrated Agents-App blob is `109320c6e76721035e41dcd5138d9f62774b9770`.
+
+Focused successors #17, #19 and #18 target that combined main. Before updating root-status documentation, each predecessor's changed paths and blob identities matched its original branch, and the admitted inventory and contract were preserved. Original PR #13, #14 and #16 branches remain available for review. The first-wave preservation root and mappings were confirmed, but its path was unavailable on the host. No private bytes have been checked.
+
 ## Reconcile the M01 stack after authorized integration
 
 1. Preserve and compare exact independently reviewed PR #11 and #15 heads against actual live refs. The single [batched maintainer request](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12#issuecomment-7439705646) requests their exact scopes. After the authorized integration, record the actual new main commit/tree, both GitHub merge identities, the byte-identical T01 Git blob and SHA-256, and the Agents-App blob. A changed scope requires revalidation.
