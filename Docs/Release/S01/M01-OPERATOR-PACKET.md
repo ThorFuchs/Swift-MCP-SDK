@@ -1,6 +1,6 @@
 # M01 preservation and scaffold operator packet
 
-**Status** `PREPARED_NOT_RUN`. T01 successor `4b5ca6e24b51b7f24ae127f541594ffc10ae5a26`, tree `073a71e94e2d4e4c20c02116310aafe10716ee84`, is submitted for interim review. Private execution begins after independent admission and explicit root selection. [T01 admission request](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/11#issuecomment-7439298718)
+**Status** `PREPARED_NOT_RUN`. T01 successor `4b5ca6e24b51b7f24ae127f541594ffc10ae5a26`, tree `073a71e94e2d4e4c20c02116310aafe10716ee84`, passed independent metadata review. Private execution still requires maintainer admission at that identity and explicit operator root confirmation. [Batched maintainer ratification request](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12#issuecomment-7439705646)
 
 ## S01-T03 preservation admission decision
 
@@ -10,13 +10,15 @@ Use the T02 ledger bound to the admitted inventory. Quote its filename, byte cou
 
 | Decision | Required evidence | Owner |
 |---|---|---|
-| Completeness of T02 custody | Per-ID reconciliation of matched originals, RED/HOLD and diagnostic attempts, unknown hashes and missing or expired CI material. An observed unbound digest needs a specific review and receipt association. | Operator + independent reviewer |
+| Completeness of T02 custody | Reconcile the union of wave ledgers to all 135 lookup IDs and keep the 102 non-lookup inventory entries traceable. Retain every partial wave, unrequested ID, matched original, RED/HOLD, unresolved provenance member and missing or expired CI item. An observed unbound digest needs a specific review and receipt association. | Operator + independent reviewer |
 | Historical LFS and gitlink scope | Inspect the reviewed Git object inventories and named historical refs for LFS pointers and gitlink modes. For each hit record the commit/path/blob or referenced commit, matching retained payload/repository evidence, or explicit exclusion. The audited main snapshots reported none. | Operator + maintainer |
 | Local-only and omitted evidence | List the exact named material declared by owners, including inaccessible refs, worktrees, attachments, logs and omitted dependencies/binaries as applicable. Record expected retention, availability and an explicit decision for each material gap. | Owner + maintainer |
 | Physical and off-volume custody | Record primary and independent off-volume failure domains in the private control ledger. Compare repeat hashes and record a restore witness or a written residual-risk decision for absence of independent redundancy. Multiple APFS volumes on one device alone do not prove separate failure domains. | Operator + maintainer |
 | U00-B.3 | Exact Git and T02 ledger identities, signed/reviewed exclusion and physical custody decisions, independently recorded disposition and scope. | Control Tower |
 
 Suggested decision return fields are `record_id`, `category`, `evidence_locator`, `present_or_excluded`, `accepted_scope`, `owner`, `decision`, and `follow_up`. The top-level return records scope, exact candidate(s), private ledger digest, reviewed exclusions, approval locator and next gate. Return HOLD while a required ledger, exception or decision is absent. This packet authorizes no copy or cleanup.
+
+When a wave repeats a record, cite both ledger hashes and record the disposition of each original observation before selecting a reviewed aggregate status. Preserve `UNAVAILABLE`, `MISSING`, `AMBIGUOUS`, `MISMATCH` and `OBSERVED_UNBOUND` independently. An exclusion requires an explicit independent review locator and the applicable maintainer preservation/risk decision. Keep unrequested IDs pending. Check actual stage/exit, exact source and omitted input provenance separately from byte match. An isolated wave exit 0 does not close T02 or admit U00-B.3. [T02 consolidated plan draft](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/13)
 
 ## S01-T04 exact U01 native scaffold preparation
 
