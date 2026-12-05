@@ -14,7 +14,7 @@
 | `PRESERVATION` | Exact U00-B.1 output directory containing `u00b-return.tar.gz` and the designated `custody/core.bundle` and `custody/http.bundle` files |
 | `CI_PRIVATE` | Exact directory for already retained runner-local exports, with run, attempt and job mappings |
 
-Root paths are pending. Leave unused root IDs unassigned. Record the volume or device identifier in the private ledger. Resolve only operator-supplied relative file paths or explicitly named directories and exact basenames within those directories. For renamed or unnamed returns, the operator supplies each candidate path individually. A home directory, entire mounted volume or general backups directory is too broad.
+The first-wave preservation root and mappings were confirmed, but the root was unavailable on the execution host. Leave unused root IDs unassigned. Record the volume or device identifier in the private ledger. Resolve only operator-supplied relative file paths or explicitly named directories and exact basenames within those directories. For renamed or unnamed returns, the operator supplies each candidate path individually. A home directory, entire mounted volume or general backups directory is too broad.
 
 ## Exact lookup input
 
