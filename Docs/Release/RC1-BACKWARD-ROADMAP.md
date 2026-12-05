@@ -1,9 +1,11 @@
 # Swift MCP SDK — RC1 Backward Roadmap
 
-**Status:** EXECUTION BASELINE PROPOSED · MAINTAINER REVIEW REQUIRED  
+**Status:** S00 EXECUTION BASELINE RATIFIED · S01 ACTIVE
 **Snapshot date:** 2026-12-04  
 **Scope:** Unified Swift MCP SDK, donor qualification, integration and RC1  
 **Release disposition:** HOLD — no SDK library has been shipped and no RC1/release is authorized.
+
+S00 was ratified on 2026-12-04 and integrated at `2664f20afa89a0623ff6e7f8166821321d8b0471` ([PR #9](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/9)). S01 is active under [Issue #10](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/10). The [S01-T01 inventory and handoff](S01/EVIDENCE-CUSTODY-INVENTORY.md) are ready for independent review. The historical starting-position snapshot and U00–U08 gate criteria below remain the planning baseline.
 
 ## 1. Purpose
 
@@ -135,7 +137,7 @@ The execution plan preserves U00–U08 as the governing gate model and adds spri
 
 | Sprint | U00–U08 mapping | Objective | Initial disposition |
 |---|---|---|---|
-| S00 | Control Tower | Establish roadmap, sprint plan and Codex execution contract | Prepared by this PR; review required |
+| S00 | Control Tower | Establish roadmap, sprint plan and Codex execution contract | Accepted via [PR #9](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/9) at `2664f20afa89a0623ff6e7f8166821321d8b0471` |
 | S01 | U00 + U01 | Finish evidence custody/preservation admission and native scaffold admission | Blocked on operator evidence and native run |
 | S02 | U02 | Admit dependency/distribution graph and platform feasibility | Partial; resolution-only evidence exists |
 | S03 | Donor Core closure | Close release-relevant Core audits and Core 1.0 gates | In progress; several exact gates pending |

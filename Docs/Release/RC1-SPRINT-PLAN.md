@@ -1,6 +1,6 @@
 # Swift MCP SDK — RC1 Sprint Plan
 
-**Status:** PROPOSED · sprint execution requires the gate-specific entry criteria  
+**Status:** S00 RATIFIED · S01 ACTIVE · gate-specific entry criteria apply
 **Snapshot:** 2026-12-04  
 **Companion:** [RC1 Backward Roadmap](RC1-BACKWARD-ROADMAP.md)
 
@@ -10,8 +10,8 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 
 | Sprint | Workstream | Primary outputs | Status / exit |
 |---|---|---|---|
-| S00 | Control Tower and Codex enablement | Roadmap, sprint plan, `Agents-App.md`, `AGENTS.md`, README index | Prepared in this branch; maintainer review |
-| S01 | U00-B.2/B.3 + U01 | Native evidence custody, preservation admission, Swift 6.4.2 scaffold receipts | Blocked on operator custody/native runs |
+| S00 | Control Tower and Codex enablement | Roadmap, sprint plan, `Agents-App.md`, `AGENTS.md`, README index | Accepted via [PR #9](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/9) at `2664f20afa89a0623ff6e7f8166821321d8b0471` |
+| S01 | U00-B.2/B.3 + U01 | Native evidence custody, preservation admission, Swift 6.4.2 scaffold receipts | Active under [Issue #10](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/10). [T01](S01/EVIDENCE-CUSTODY-INVENTORY.md) awaits independent review. T02 custody and U01 native admission are pending. |
 | S02 | U02 | Reviewed FloorProbe, actual platform consumers, admitted dependency/distribution decision | Partial; resolution-only graphs exist |
 | S03 | Core donor closure | A2.2b/c/d, A2.3 and Core #30 gates closed | In progress; multiple gates pending |
 | S04 | HTTP donor closure | H3/H4/H5 and HTTP #14 gates closed | In progress; multiple gates pending |
@@ -80,7 +80,7 @@ Sprints are evidence-bounded work packets, not calendar estimates. No duration o
 | S03-T03 | Close A2.2b.5 physical HTTP-client lifecycle counterpart in coordination with HTTP owner | CODEX_READY + OPERATOR_REQUIRED | Exact HTTP consumer/cancellation/join evidence |
 | S03-T04 | Run the prepared A2.2c.2d candidate `055fdb82439b51f251b2bb5873cccadbce1fa78d` with launcher SHA-256 `eb75b7e97ba4b9da3e6122c865b8108adc13b704caba07674d9a44ff17c1edc9`; preserve the exact 101-function inventory and authoritative 505-execution plan | OPERATOR_REQUIRED | Exact source/tree, Debug/Release focused legs, full Debug, raw logs and zero unexpected exits |
 | S03-T05 | Resolve the frozen TypeScript-versus-generated-JSON-Schema JSONValue authority/compatibility decision and wider impact before API freeze | MAINTAINER_DECISION | Explicit decision record; no schema/reference change by inference |
-| S03-T06 | Complete A2.2d D2–D6: bounded retained catalog/schema state, extension/resource identity, authorization-context lifetime and combined qualification. Re-fetch PR #65 exact head before work (reviewed snapshot: `fca6a5ff790b3683c1eaa6b8d6`) | CODEX_READY + OPERATOR_REQUIRED + REVIEW_REQUIRED | Each finding closed or explicitly accepted as non-goal; PR #65 normal/optimized CI and dedicated external HTTP identity gate pass |
+| S03-T06 | Complete A2.2d D2–D6: bounded retained catalog/schema state, extension/resource identity, authorization-context lifetime and combined qualification. Re-fetch PR #65 exact head before work (reviewed snapshot: `fca6a5ff790b3683a7ee23e889286bf0dfb2a6d1`) | CODEX_READY + OPERATOR_REQUIRED + REVIEW_REQUIRED | Each finding closed or explicitly accepted as non-goal; PR #65 normal/optimized CI and dedicated external HTTP identity gate pass |
 | S03-T07 | Requalify A2.3.6 GREEN3c candidate `51f2b871681d57cd1206d54657872ad00a31734d` unchanged on a fresh workspace; preserve prior archive SHA-256 `eab5107f218c746070c10ba5efec079b74484801ccad70023a844565d9f42021` | OPERATOR_REQUIRED | All 13 legs clean, 85 named PASS, command/tee exits zero, integrity PASS |
 | S03-T08 | Close Core #30: public API inventory, DocC, README/SemVer, CHANGELOG/NOTICE/SECURITY, dependency licenses/SBOM and fresh external versioned consumer | CODEX_READY + OPERATOR_REQUIRED + REVIEW_REQUIRED | Exact Core release candidate and reviewer decision |
 
