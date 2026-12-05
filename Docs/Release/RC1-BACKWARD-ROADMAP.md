@@ -137,7 +137,7 @@ The execution plan preserves U00–U08 as the governing gate model and adds spri
 
 | Sprint | U00–U08 mapping | Objective | Initial disposition |
 |---|---|---|---|
-| S00 | Control Tower | Establish roadmap, sprint plan and Codex execution contract | Prepared by this PR; review required |
+| S00 | Control Tower | Establish roadmap, sprint plan and Codex execution contract | Accepted via [PR #9](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/9) at `2664f20afa89a0623ff6e7f8166821321d8b0471` |
 | S01 | U00 + U01 | Finish evidence custody/preservation admission and native scaffold admission | Blocked on operator evidence and native run |
 | S02 | U02 | Admit dependency/distribution graph and platform feasibility | Partial; resolution-only evidence exists |
 | S03 | Donor Core closure | Close release-relevant Core audits and Core 1.0 gates | In progress; several exact gates pending |
