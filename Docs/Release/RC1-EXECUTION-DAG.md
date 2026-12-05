@@ -1,6 +1,6 @@
 # RC1 task dependencies and milestone admissions
 
-**Status** Proposed sequencing refinement under the standing mandate. The [sprint plan](RC1-SPRINT-PLAN.md) holds the prioritized queue and stable task IDs. The backward roadmap and U00–U08 still govern release gates. [Mandate #12](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12)
+**Status** Control Tower accepted the sequencing direction. Native lanes, protected actions and exact milestone admissions remain pending. The [sprint plan](RC1-SPRINT-PLAN.md) holds the prioritized queue and stable task IDs. The backward roadmap and U00–U08 still govern release gates. [Mandate #12](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12)
 
 ## Critical path and current control points
 
@@ -40,9 +40,9 @@ The first unclosed controlling chain is exact T01 review → explicit private ro
 S02-T07 currently combines two different subjects. Split its execution in the living queue while preserving its task ID and complete exit criteria.
 
 - **S02-T07 feasibility substep.** After the applicable floor/graph evidence and a proposed layout, inspect the exact diagnostic dependencies and external consumer isolation proof. Diagnostic consumers may use upstream versions and a local subject. Resolve exact conflicts and present provisional versus admitted scope to the Control Tower at M02. M02 owns the explicit layout/release dependency decision and any proposed exception.
-- **S02-T07 final substep.** Complete the fresh versioned SDK consumer and exact shipping manifest/lock/checkout proof after a versionable combined tree exists under M04. A designated private or locally versioned, explicitly approved witness can be proposed if necessary. Final acceptance awaits an independently reviewed authentic versioned external consumer. Gate M05 and M06 on the final proof.
+- **S02-T07 final substep.** Complete the fresh versioned SDK consumer and exact shipping manifest/lock/checkout proof after a versionable combined tree exists under M04. A designated private or locally versioned, explicitly approved witness can be proposed if necessary. Final acceptance awaits an independently reviewed authentic versioned external consumer. Gate M05 and M06 on the final proof. Revalidate it whenever S09/M05 freeze changes relevant source, manifests, locks, checkout identities, product layout or versioned consumer binding. M06 uses evidence for its exact final candidate.
 
-The split removes the cycle in which S05 would await a versioned combined SDK consumer before there is a combined SDK. Any dependency-layout or gate-order interpretation that affects admission requires an explicit scoped Control Tower decision. It does not silently waive S02-T07 or H3.
+The split removes the cycle in which S05 would await a versioned combined SDK consumer before there is a combined SDK. The Control Tower accepted this sequencing direction. The final S02-T07 and applicable official H3 gates remain required. Distribution/layout and early H3.1 host/owner decisions retain their protected scope. [Accepted direction](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/16#pullrequestreview-6203633331) · [Early H3.1 decision packet](S02/H3-EARLY-DIAGNOSTIC-PACKET.md)
 
 ## Task-level predecessor and boundary matrix
 
@@ -66,6 +66,13 @@ The arrows below name required evidence or an admission point. Preparation may p
 | S10-T01 → T02 → T03 → T04 → M06 | M01–M05 admitted. Freeze exact source/graph, execute named qualification matrix, obtain independent Go/No-Go and record explicit maintainer decision. Tag/publication approval remains separate. |
 
 Scheduling constraint: treat Studio heavy Core/HTTP/SDK legs as one serialized resource unless the operator verifies otherwise. Treat MacBook runner services as one physical resource until verified. A queue slot requires host, toolchain, processes, work volume and measured free space. Parallel static review is independent of host booking. Avoid any duration forecast until the pending operator/owner decisions and exact missing witnesses are resolved.
+
+## Reconcile the M01 stack after authorized integration
+
+1. Preserve and compare exact independently reviewed PR #11 and #15 heads against actual live refs. The single [batched maintainer request](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12#issuecomment-7439705646) requests their exact scopes. After the authorized integration, record the actual new main commit/tree, both GitHub merge identities, the byte-identical T01 Git blob and SHA-256, and the Agents-App blob. A changed scope requires revalidation.
+2. Preserve the original PR #13, #14 and #16 branch heads as review history. Compare each complete current stacked patch against the historical #11 base `4b5ca6e24b51b7f24ae127f541594ffc10ae5a26`. Create a fresh successor review branch per packet from actual integrated main. Apply only that stack slice. Compare (a) the path set against the old focused delta, (b) every changed target blob against its exact reviewed/current predecessor, and (c) the inventory and all unrelated main paths against actual main. Do not fast-forward or retarget as though a squash preserved ancestry.
+3. Re-run each packet's appropriate static/synthetic controls against the new base. Add successor PR links to the prior review thread when authorized. Preserve the independently reviewed and later prepared source identities in each return. Unrelated change, conflict, dependency drift or different evidence bytes require review. Keep PRs #2–#8 and both donor histories intact.
+4. Reconcile the U01 scaffold separately after the respective exit decisions. PR #2 stays the native scaffold test subject at its exact historical commit/tree. A successor including roadmap or custody docs receives a fresh docket and scope-aware revalidation.
 
 ## Source and milestone return
 

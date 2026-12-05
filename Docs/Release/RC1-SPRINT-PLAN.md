@@ -213,10 +213,10 @@ Read the [task dependency graph and critical path](RC1-EXECUTION-DAG.md) for adm
 
 | Priority | Task and next action | Status and boundary |
 |---|---|---|
-| 1 | S01-T01 independent admission | Successor `4b5ca6e24b51b7f24ae127f541594ffc10ae5a26`, tree `073a71e94e2d4e4c20c02116310aafe10716ee84`, submitted under [PR #11](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/11#issuecomment-7439298718). |
-| 2 | S01-T02 private evidence rehash | [Verifier draft #13](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/13) passed synthetic controls. Private execution requires T01 admission and explicit operator-selected roots. |
+| 1 | S01-T01 maintainer admission | Successor `4b5ca6e24b51b7f24ae127f541594ffc10ae5a26`, tree `073a71e94e2d4e4c20c02116310aafe10716ee84`, passed independent metadata review. [Batched maintainer ratification](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12#issuecomment-7439705646) covers #11 and the separately reviewed #15 contract. |
+| 2 | S01-T02 private evidence rehash | [Verifier draft #13](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/13) contains the consolidated 135-ID coverage plan and bounded first wave. Private execution requires actual maintainer T01 admission and explicit operator-selected roots. |
 | 3 | S01-T03/T04/T05/T06 and M01 review | [Operator draft #14](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/14) prepares the decision and exact historical scaffold run. U00-B.3 precedes native U01. Host scope, Ubuntu lanes and runner policy are pending. |
 | 4 | S02-T01 static review and receipt controls | [FloorProbe review](S02/S02-T01-FLOOR-PROBE-REVIEW.md) and exact Mach-O/lock receipt checker prepared. PA04/PA05 native execution remains gated. |
-| 5 | M02 sequencing decision and M03 read-only preparation | Present feasibility/final versioned graph split and any H3 early-diagnostic exception to Control Tower. Review exact individual donor candidates and existing gate evidence without ownership or native-action changes. |
+| 5 | M02 sequencing decision and M03 read-only preparation | Carry forward the accepted feasibility/final versioned graph sequencing. Keep official H3 open and use the [early H3.1 request packet](S02/H3-EARLY-DIAGNOSTIC-PACKET.md) only if it becomes a controlling blocker. Refresh exact donor candidates and receipts. |
 
 Refresh live refs, receipts and the queue after an admission or material evidence change. Select a dependency-ready task within the [standing execution mandate](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12). Batch routine handoffs for M01–M06 and stop the dependent lane at a protected action or genuine prerequisite.
