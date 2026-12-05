@@ -57,3 +57,54 @@ Each row provides its stable ID, original or runner-generated basename when know
 The result ledger carries `schema`, UTC time, verifier version, input SDK commit/tree, inventory SHA-256, operator confirmation and root volume IDs. Each result carries `record_id`, root ID, private relative path, artifact kind and historical disposition, expected and observed size/SHA-256, before/after identity, source receipt locator, Git candidate/related identities, member verification status, raw log/exit coverage, error detail and decision. Report one of `MATCH`, `OBSERVED_UNBOUND`, `MISSING`, `AMBIGUOUS`, `MISMATCH`, `UNAVAILABLE` or `NOT_APPLICABLE`. A digest match still leaves omitted logs or underlying binaries as explicit coverage gaps. A zero verifier exit requires all requested byte checks to match or be explicitly classified as inapplicable. Use nonzero for an incomplete or failed comparison and preserve the ledger.
 
 Return a small redacted ledger and exact counts by decision, with the ledger filename, bytes and SHA-256. The reviewer packet omits physical paths, host serials, raw logs, credentials and executable content. T03 receives explicit decisions needed for missing custody, historical LFS/gitlinks, local-only evidence and independent off-volume placement. U01 remains its own exact-tree qualification.
+
+## Verifier implementation and synthetic controls
+
+The SDK verifier is prepared for operator use after independent T01 admission and explicit root confirmation. The operator checks that the linked Control Tower receipt actually admits the exact T01 commit and tree. The verifier checks the receipt locator's form, the local Git tree and the SHA-256 of the inventory bytes read directly from that Git object. It performs no network lookup.
+
+Run the synthetic suite without private input using Python 3.9 or later.
+
+```sh
+python3 -B Docs/Release/S01/test-verify-evidence-custody.py
+```
+
+Author the private plan with the exact selected paths and declared volume/device identities. The snippet below uses fictional paths, hashes and identities. Substitute the actual values from the admitted inventory and the operator's confirmation. Use `stat -f %d /canonical/approved/root` on macOS or `stat -c %d /canonical/approved/root` on Linux for the device number. A volume ID is an independently recorded operator identifier, separate from the local device number.
+
+```json
+{
+  "schema": "rc1-t02-plan-v1",
+  "operator_confirmed": true,
+  "admission": {
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "receipt": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/11#issuecomment-1"
+  },
+  "inventory_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "roots": {
+    "PRESERVATION": {
+      "path": "/canonical/approved/preservation-run",
+      "device": 123,
+      "volume_id": "operator-recorded-private-identifier"
+    }
+  },
+  "requested_ids": ["S-GIT-RETURN", "S-GIT-BUNDLE-C", "S-GIT-BUNDLE-H"],
+  "bindings": [
+    {"record_id": "S-GIT-RETURN", "root_id": "PRESERVATION", "path": "u00b-return.tar.gz", "format": "tar.gz"},
+    {"record_id": "S-GIT-BUNDLE-C", "root_id": "PRESERVATION", "path": "custody/core.bundle"},
+    {"record_id": "S-GIT-BUNDLE-H", "root_id": "PRESERVATION", "path": "custody/http.bundle"}
+  ]
+}
+```
+
+Use one exact relative path per binding. Add `rename_reason` for renamed originals. Archive bindings declare `tar`, `tar.gz` or `zip`. Supply `members` as exact provenance-member paths mapped to documented digests or null to record an observed digest. CI artifacts use a `ci` object with `run_id`, `attempt` and `artifact_id`. A linked private CI job return uses `job_id` instead. Explicitly include missing record IDs in the requested set. Keep the requested set in the private ledger so reviewers can detect a partial wave.
+
+```sh
+python3 -B Docs/Release/S01/verify-evidence-custody.py \
+  --sdk-git /canonical/sdk-checkout \
+  --plan /canonical/private/operator-plan.json \
+  --private-ledger /canonical/private/reviewer-work/s01-t02-ledger.json
+```
+
+The output path must be new and outside all evidence roots. Private output is created with mode 0600. Standard output contains per-ID status and hashes, the ledger byte count/SHA-256 and the exact inventory provenance. Exit 0 means the requested comparisons passed, 1 means incomplete or refused comparisons with a ledger, and 2 means setup or ledger failure. Check archive header/member status separately from byte agreement. Inspect the intended provenance member contents independently in private for source, raw-log and exit coverage. Legacy, unsupported, oversized or inaccessible artifacts stay open for operator review. The declared container and decoded limits constrain header inspection. Raw file hashing streams without those container limits.
+
+Authoring validation was synthetic only. Nineteen controls passed, covering exact and unbound bytes, size and digest mismatch, absent files, symlinks, traversal, FIFO, mutation and mount identity, hard-link attribution, malformed or oversized archives, required members, CI binding, Git identity, private permissions and overwrite refusal. No private roots were opened.
