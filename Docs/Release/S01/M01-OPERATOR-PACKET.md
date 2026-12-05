@@ -1,6 +1,6 @@
 # M01 preservation and scaffold operator packet
 
-**Status** `PREPARED_NOT_RUN`. T01 successor `4b5ca6e24b51b7f24ae127f541594ffc10ae5a26`, tree `073a71e94e2d4e4c20c02116310aafe10716ee84`, passed independent metadata review. Private execution still requires maintainer admission at that identity and explicit operator root confirmation. [Batched maintainer ratification request](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12#issuecomment-7439705646)
+**Status** `PREPARED_NOT_RUN`. T01 successor `4b5ca6e24b51b7f24ae127f541594ffc10ae5a26`, tree `073a71e94e2d4e4c20c02116310aafe10716ee84`, passed independent metadata review and received maintainer admission in the Codex session. Private execution requires explicit operator root confirmation. [Admission note](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12#issuecomment-7440117429)
 
 ## S01-T03 preservation admission decision
 
