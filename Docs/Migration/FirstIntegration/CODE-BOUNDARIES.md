@@ -1,5 +1,7 @@
 # Direct delivery and HTTP floor: review inputs
 
+> The maintainer authorized the narrow package seam in the Codex chat on 2026-12-06. See [the implementation and check receipt](DIRECT-EVENT-RESULTS.md). The public session/product contract remains a separate decision.
+
 This is scoped implementation preparation, not a public API, production transport, platform waiver, or qualification. The consolidated implementation source was `0aad46239dd36e41fc151a04463f448a84d342d0`; assurance merges do not change its `Sources`, `Tests`, root manifest or lock. No production source changed during this review.
 
 ## Direct in-process delivery
@@ -18,7 +20,7 @@ On the consolidated source at `66189fd3893c3980afa5c8c3915de2a856034fc7`, `swift
 
 ## Maintainer approval request: package-scoped direct delivery
 
-The [independent architecture review](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/20#pullrequestreview-6211119081) recommends the following production scope on this integration line. **Status: AWAITING EXPLICIT MAINTAINER AUTHORIZATION.** The review itself is not authorization.
+The [independent architecture review](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/20#pullrequestreview-6211119081) recommends the following production scope on this integration line. **Status: AUTHORIZED for the narrow package seam in the maintainer chat; the review itself was not authorization.** The public product contract remains separate.
 
 1. Decouple the dispatcher's internal single-response versus bounded-event selection from its diagnostic transport identity. Preserve every existing Core public signature and the existing nil, STDIO and HTTP semantics; leave the public `DeliveryMode` cases unchanged.
 2. Add only a Swift `package`-visible `Server.dispatchInProcessEvents(_ ingress: AdmittedIngress, send: ResponseSink)` or equivalent equally narrow package seam. It must check server ownership before instrumentation and reuse the admitted ingress's principal, origin, single-use claim, budget and deadline; existing request ownership, cancellation, `EventChannel`, `EventLedger` and terminal coordinator remain authoritative. Do not expose a public SPI or accept caller replacement identity or budgets. If package visibility cannot work in the actual graph, stop for a new decision.
