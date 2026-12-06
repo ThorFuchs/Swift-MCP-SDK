@@ -17,6 +17,15 @@ private func sessionServer(tool: ToolRegistration, events: EventPolicy? = nil) a
         catalog:ServerCatalog(tools:[tool]),
         cursors:CursorProtector(keys:[.init(identifier:ScalarText("test"),material:Data(repeating:1,count:32))],active:ScalarText("test"),clock:{1000}),events:events)
 }
+private func expectedSessionCharge(_ server: Server, body: Data) async throws -> Int {
+    // Core retained-byte accounting depends on identity byte lengths. The
+    // independent UUID has the same encoded length as a real session origin.
+    let origin = ScalarText("sdk:inprocess:" + UUID().uuidString.lowercased())
+    guard case .request(let ticket) = try await server.inspectIngress(body,principal:sessionPrincipal,origin:origin,acceptNotifications:false) else { throw CoreFailure.invalidInput }
+    let charge = max(body.count,ticket.retainedBytes)
+    _ = await ticket.discard()
+    return charge
+}
 private func waitForSessions(_ predicate: @escaping @Sendable () -> Bool) async throws {
     let deadline = ContinuousClock.now.advanced(by:.seconds(5))
     while !predicate() {
@@ -414,20 +423,23 @@ private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
         let server = try await sessionServer(tool:tool)
         let session = try InProcessSession(server:server,principal:sessionPrincipal,limits:InProcessSession.Limits(maximumActiveExchanges:1,maximumQueuedExchanges:2))
         let one = request(1), two = request(2), three = request(3)
+        let firstCharge = try await expectedSessionCharge(server,body:one.body)
+        let secondCharge = try await expectedSessionCharge(server,body:two.body)
+        let thirdCharge = try await expectedSessionCharge(server,body:three.body)
         let a = Task { try await session.exchange(one) { _ in } }
         var b: Task<Void,any Error>?, c: Task<Void,any Error>?
         do {
             try await waitForSessions { order.withLock { $0 == [1] } }
             let activeCharge = await session.activity.retainedBytes
-            #expect(activeCharge > one.body.count)
+            #expect(activeCharge == firstCharge)
             let second = Task { try await session.exchange(two) { _ in } }; b = second
             let deadline = ContinuousClock.now.advanced(by:.seconds(5))
             while await session.activity.inspected != 2 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
             let afterSecond = await session.activity.retainedBytes
-            #expect(afterSecond > activeCharge + two.body.count)
+            #expect(afterSecond == firstCharge + secondCharge)
             let third = Task { try await session.exchange(three) { _ in } }; c = third
             while await session.activity.inspected != 3 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
-            #expect(await session.activity.retainedBytes > afterSecond + three.body.count)
+            #expect(await session.activity.retainedBytes == firstCharge + secondCharge + thirdCharge)
             third.cancel(); await #expect(throws:CancellationError.self) { try await third.value }
             #expect(await session.activity.retainedBytes == afterSecond)
             let replacement = Task { try await session.exchange(three) { _ in } }; c = replacement
