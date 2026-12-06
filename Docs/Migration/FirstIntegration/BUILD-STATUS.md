@@ -1,5 +1,7 @@
 # Integrated SDK development checks
 
+> This is the initial integration snapshot. See [the later direct-delivery results](DIRECT-EVENT-RESULTS.md) for the authorized Core seam and its separate tests.
+
 These are local development observations on Apple Swift 6.4.2, arm64 macOS 27.3, Xcode 27.2. They are not native release qualification, donor cutover, platform admission or RC1 approval. The source-conservation commit is `75772b8a344be8eef045fa9b15948d2629b18654`. The graph/source checkout at the later checks was `8d8f6354d3997ec55c4246f70e8c6457d2464de9` (tree `5f16446b7a8d966f1ecbe1426cabee5db42f6b76`). The full root build ran at `14859c2f41ea019d244c5c8be6adeee6a8285fe1` (tree `7daedec1dd86a2da0785ef05ca8e3f1d2ec06f4a`). The first protocol and HTTP builds started at the preceding graph commit with fixture/lock changes uncommitted; `Sources`, `Tests`, `Reference`, `Contracts` and the root manifest are unchanged at the later checkout. See [development-checks.json](development-checks.json) for exact commands, exits, timing and local log hashes.
 
 | Check | Result | Scope |
