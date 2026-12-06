@@ -53,6 +53,8 @@ let package = Package(
         .target(name: "MCPProtocol", dependencies: [.product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])), .product(name: "JSON", package: "swift-json"), .product(name: "JSONSchema", package: "swift-json")], resources: [.copy("Resources")]),
         .target(name: "MCPJSONSchemaAdapter", dependencies: ["MCPProtocol", .product(name: "JSON", package: "swift-json"), .product(name: "JSONSchema", package: "swift-json")]),
         .target(name: "MCPServer", dependencies: [.product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])), "MCPProtocol", "MCPJSONSchemaAdapter", .product(name: "JSON", package: "swift-json"), .product(name: "JSONSchema", package: "swift-json"), .product(name: "Logging", package: "swift-log")]),
+        // Internal development target; the public product awaits source review.
+        .target(name: "MCPInProcess", dependencies: ["MCPClient", "MCPServer", "MCPProtocol"]),
         .target(name: "MCPStdio", dependencies: ["MCPServer", "MCPProtocol", .product(name: "SystemPackage", package: "swift-system")]),
         .target(name: "MCPServiceLifecycle", dependencies: ["MCPServer", .product(name: "Logging", package: "swift-log"), .product(name: "ServiceLifecycle", package: "swift-service-lifecycle")]),
         .target(name: "MCPObservability", dependencies: ["MCPServer", "MCPProtocol", .product(name: "Logging", package: "swift-log"), .product(name: "Metrics", package: "swift-metrics"), .product(name: "ServiceContextModule", package: "swift-service-context")]),
@@ -69,6 +71,7 @@ let package = Package(
         .target(name: "MCPTasksClient", dependencies: ["MCPClient", .product(name: "JSON", package: "swift-json")]),
         .target(name: "MCPSkillsClient", dependencies: [.product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])), "MCPClient", "MCPSkillsFormat", .product(name: "JSON", package: "swift-json")]),
         .target(name: "MCPApps", dependencies: ["MCPServer", "MCPProtocol", .product(name: "JSON", package: "swift-json")]),
+        .testTarget(name: "MCPInProcessTests", dependencies: ["MCPInProcess", "MCPClient", "MCPServer", "MCPProtocol", .product(name: "JSON", package: "swift-json")]),
         .testTarget(name: "MCPAppsTests", dependencies: ["MCPApps", "MCPServer", "MCPProtocol", .product(name: "JSON", package: "swift-json")]),
         .testTarget(name: "MCPProtocolTests", dependencies: [.product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])), "MCPProtocol"], exclude: ["TEST_PLAN.md"], resources: [.copy("Resources")]),
         .testTarget(name: "MCPServerTests", dependencies: [.product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])), "MCPServer", "MCPProtocol", "MCPServerTesting", .product(name: "JSON", package: "swift-json")], exclude: ["TEST_PLAN.md"], resources: [.copy("Resources")]),
