@@ -104,6 +104,8 @@ def check(commit, manifest_dump, current_commit):
         if (not expected_sources.issubset(sources) or not expected_tests.issubset(tests)
                 or not expected_products.issubset(products) or not allowed_development):
             raise ValueError('evaluated product or target inventory differs from the donor map and admitted development states')
+        if dev_products and next(x for x in actual['products'] if x['name'] == 'MCPInProcess')['targets'] != ['MCPInProcess']:
+            raise ValueError('in-process product target differs from the admitted contract')
         result['inprocess_public_development'] = bool(dev_products)
         if any('Swift-MCP-Server.git' in json.dumps(x) for x in actual['dependencies']):
             raise ValueError('root graph still depends on the Core donor package')
