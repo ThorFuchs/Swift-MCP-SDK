@@ -171,6 +171,72 @@ private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
         #expect(owned.active == 0 && owned.queued == 0 && owned.retainedBytes == 0)
     }
 
+    @Test func closeCancelsActiveAndQueuedExchangesAndRejectsNewWork() async throws {
+        let entered = Mutex(false), cancelled = Mutex(false)
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"hold","inputSchema":{"type":"object"}}"#)) { _,_ in
+            entered.withLock { $0 = true }
+            do { try await Task.sleep(for:.seconds(600)) }
+            catch { cancelled.withLock { $0 = true }; throw error }
+            return try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let limits = try InProcessSession.Limits(maximumActiveExchanges:1,maximumQueuedExchanges:1)
+        let session = try InProcessSession(server:server,principal:sessionPrincipal,limits:limits)
+        let client = Client(transport:session)
+        let first = Task { try await client.callTool("hold") }
+        var second: Task<ToolResult,any Error>?
+        do {
+            try await waitForSessions { entered.withLock { $0 } }
+            let queued = Task { try await client.callTool("hold") }; second = queued
+            let deadline = ContinuousClock.now.advanced(by:.seconds(5))
+            while await session.activity.inspected != 2 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
+            #expect(await session.activity.queued == 1)
+            try await session.close()
+            await #expect(throws:(any Error).self) { try await first.value }
+            await #expect(throws:(any Error).self) { try await queued.value }
+            await #expect(throws:InProcessSession.Failure.closed) { try await session.exchange(sessionListRequest(id:3)) { _ in } }
+            #expect(cancelled.withLock { $0 })
+            let core = await server.activity, owned = await session.activity
+            #expect(core.requests == 0 && core.inspections == 0 && core.bufferedBytes == 0 && core.eventBytes == 0)
+            #expect(owned.active == 0 && owned.queued == 0 && owned.retainedBytes == 0)
+        } catch { first.cancel(); second?.cancel(); _ = await first.result; if let second { _ = await second.result }; try await session.close(); throw error }
+    }
+
+    @Test func gracefulFinishBeforeQueuedListenDoesNotCloseFutureSubscription() async throws {
+        let entered = Mutex(false), acknowledged = Mutex(false)
+        let release = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"hold","inputSchema":{"type":"object"}}"#)) { _,_ in
+            entered.withLock { $0 = true }
+            for await _ in release.stream { break }
+            try Task.checkCancellation()
+            return try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let limits = try InProcessSession.Limits(maximumActiveExchanges:1,maximumQueuedExchanges:1)
+        let session = try InProcessSession(server:server,principal:sessionPrincipal,limits:limits)
+        let client = Client(transport:session)
+        let first = Task { try await client.callTool("hold") }
+        var listen: Task<Void,any Error>?
+        do {
+            try await waitForSessions { entered.withLock { $0 } }
+            let pending = Task { try await client.listen(.init(toolsListChanged:true)) { event in
+                if case .acknowledged = event { acknowledged.withLock { $0 = true } }
+            } }; listen = pending
+            let deadline = ContinuousClock.now.advanced(by:.seconds(5))
+            while await session.activity.inspected != 2 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
+            #expect(await server.activity.subscriptions == 0)
+            try await session.finishSubscriptions()
+            release.continuation.finish(); _ = try await first.value
+            try await waitForSessions { acknowledged.withLock { $0 } }
+            #expect(await server.activity.subscriptions == 1)
+            try await session.finishSubscriptions(); try await pending.value; try await session.close()
+            #expect(await server.activity.subscriptions == 0)
+        } catch {
+            release.continuation.finish(); first.cancel(); listen?.cancel(); _ = await first.result
+            if let listen { _ = await listen.result }; try await session.close(); throw error
+        }
+    }
+
     @Test func cancelledCloseWaiterCannotAbortSharedTeardown() async throws {
         let entered = Mutex(false), cancelling = Mutex(false), release = SessionLatch()
         let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"hold","inputSchema":{"type":"object"}}"#)) { _,_ in
