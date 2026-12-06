@@ -12,10 +12,10 @@ private func sessionJSON(_ text: String) throws -> JSON {
     try JSONParser().parseWithReport(Array(text.utf8)).result
 }
 private let sessionPrincipal = VerifiedPrincipal(subject:ScalarText("session-test"),issuer:ScalarText("host"),resource:ScalarText("local"),scopes:[])
-private func sessionServer(tool: ToolRegistration) async throws -> Server {
+private func sessionServer(tool: ToolRegistration, events: EventPolicy? = nil) async throws -> Server {
     try await Server.make(info:sessionJSON(#"{"name":"session-test","version":"1"}"#),
         catalog:ServerCatalog(tools:[tool]),
-        cursors:CursorProtector(keys:[.init(identifier:ScalarText("test"),material:Data(repeating:1,count:32))],active:ScalarText("test"),clock:{1000}))
+        cursors:CursorProtector(keys:[.init(identifier:ScalarText("test"),material:Data(repeating:1,count:32))],active:ScalarText("test"),clock:{1000}),events:events)
 }
 private func waitForSessions(_ predicate: @escaping @Sendable () -> Bool) async throws {
     let deadline = ContinuousClock.now.advanced(by:.seconds(5))
@@ -25,7 +25,208 @@ private func waitForSessions(_ predicate: @escaping @Sendable () -> Bool) async 
     }
 }
 
+private enum SessionSinkFailure: Error { case stopped }
+private final class SessionLatch: Sendable {
+    private struct State: Sendable { var released = false; var continuation: CheckedContinuation<Void,Never>? }
+    private let state = Mutex(State())
+    func wait() async {
+        await withCheckedContinuation { continuation in
+            let released = state.withLock { state in
+                if state.released { return true }
+                state.continuation = continuation; return false
+            }
+            if released { continuation.resume() }
+        }
+    }
+    func release() {
+        let continuation = state.withLock { state in
+            state.released = true; let value = state.continuation; state.continuation = nil; return value
+        }
+        continuation?.resume()
+    }
+}
+private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
+    let body = Data("{\"jsonrpc\":\"2.0\",\"id\":\(id),\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}".utf8)
+    return OutgoingRequest(id:.integer(JSONNumber(integer:id)),method:"tools/list",name:nil,body:body)
+}
+
 @Suite(.serialized) struct SessionIntegrationTests {
+    @Test func encodedBodyIsAuthorityNotTransportRoutingMetadata() async throws {
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"noop","inputSchema":{"type":"object"}}"#)) { _,_ in
+            try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let session = try InProcessSession(server:server,principal:sessionPrincipal)
+        let canonical = sessionListRequest(id:1)
+        let request = OutgoingRequest(id:.integer(JSONNumber(integer:99)),method:"other",name:"wrong",body:canonical.body,
+            parameterHeaders:[(name:"unused",value:String(repeating:"x",count:100_000))])
+        let received = Mutex<Data?>(nil)
+        try await session.exchange(request) { frame in received.withLock { $0 = frame } }
+        let data = try #require(received.withLock { $0 })
+        let response = try JSONParser().parseWithReport(Array(data)).result
+        #expect(try response.objectValue?["id"]?.numberValue?.integer(as:Int.self,limits:.balanced) == 1)
+        #expect(response.objectValue?["result"] != nil)
+        try await session.close()
+    }
+
+    @Test func slowSinkPreservesEventAndTerminalOrder() async throws {
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"events","inputSchema":{"type":"object"}}"#)) { _,context in
+            #expect(try await context.progress(JSONNumber(integer:1)))
+            #expect(try await context.log(.warning,data:.string("safe")))
+            return try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool,events:EventPolicy(logRedactor: { $0 }))
+        let session = try InProcessSession(server:server,principal:sessionPrincipal)
+        let body = Data(#"{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"events","_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"progressToken":"p","io.modelcontextprotocol/logLevel":"debug"}}}"#.utf8)
+        let request = OutgoingRequest(id:.integer(JSONNumber(integer:9)),method:"tools/call",name:"events",body:body)
+        let frames = Mutex<[Data]>([]), entered = Mutex(false), release = SessionLatch()
+        let call = Task { try await session.exchange(request) { frame in
+            frames.withLock { $0.append(frame) }
+            let first = entered.withLock { value in if value { return false }; value = true; return true }
+            if first { await release.wait() }
+        } }
+        defer { release.release() }
+        do {
+            try await waitForSessions { entered.withLock { $0 } }
+            #expect(await server.activity.requests == 1)
+            #expect(frames.withLock { $0.count } == 1)
+            release.release(); try await call.value
+            let decoded = try frames.withLock { try $0.map { try JSONParser().parseWithReport(Array($0)).result } }
+            #expect(decoded.count == 3)
+            #expect(decoded[0].objectValue?["method"]?.stringValue == "notifications/progress")
+            #expect(decoded[1].objectValue?["method"]?.stringValue == "notifications/message")
+            #expect(try decoded[2].objectValue?["id"]?.numberValue?.integer(as:Int.self,limits:.balanced) == 9)
+            #expect(decoded[2].objectValue?["result"] != nil)
+            try await session.close()
+        } catch { release.release(); call.cancel(); _ = await call.result; try await session.close(); throw error }
+    }
+
+    @Test func cancelingReceiveJoinsTheExchangeWithoutRetry() async throws {
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"noop","inputSchema":{"type":"object"}}"#)) { _,_ in
+            try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let session = try InProcessSession(server:server,principal:sessionPrincipal)
+        let entered = Mutex(false), cancelled = Mutex(false), attempts = Mutex(0)
+        let call = Task { try await session.exchange(sessionListRequest()) { _ in
+            entered.withLock { $0 = true }; attempts.withLock { $0 += 1 }
+            do { try await Task.sleep(for:.seconds(600)) }
+            catch { cancelled.withLock { $0 = true }; throw error }
+        } }
+        do {
+            try await waitForSessions { entered.withLock { $0 } }
+            call.cancel(); await #expect(throws:CancellationError.self) { try await call.value }
+            #expect(cancelled.withLock { $0 } && attempts.withLock { $0 } == 1)
+            try await session.close()
+            let core = await server.activity, owned = await session.activity
+            #expect(core.requests == 0 && core.eventBytes == 0 && core.bufferedBytes == 0)
+            #expect(owned.active == 0 && owned.queued == 0 && owned.retainedBytes == 0)
+        } catch { call.cancel(); _ = await call.result; try await session.close(); throw error }
+    }
+
+    @Test func throwingSinkIsNotRetriedAndReleasesOwners() async throws {
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"noop","inputSchema":{"type":"object"}}"#)) { _,_ in
+            try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let session = try InProcessSession(server:server,principal:sessionPrincipal)
+        let attempts = Mutex(0)
+        await #expect(throws:SessionSinkFailure.self) {
+            try await session.exchange(sessionListRequest()) { _ in attempts.withLock { $0 += 1 }; throw SessionSinkFailure.stopped }
+        }
+        #expect(attempts.withLock { $0 } == 1)
+        try await session.close()
+        let core = await server.activity, owned = await session.activity
+        #expect(core.requests == 0 && core.bufferedBytes == 0 && core.eventBytes == 0)
+        #expect(owned.active == 0 && owned.queued == 0 && owned.retainedBytes == 0)
+    }
+
+    @Test func cancelledCloseWaiterCannotAbortSharedTeardown() async throws {
+        let entered = Mutex(false), cancelling = Mutex(false), release = SessionLatch()
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"hold","inputSchema":{"type":"object"}}"#)) { _,_ in
+            entered.withLock { $0 = true }
+            do { try await Task.sleep(for:.seconds(600)) }
+            catch { cancelling.withLock { $0 = true }; await release.wait(); throw error }
+            return try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let session = try InProcessSession(server:server,principal:sessionPrincipal)
+        let client = Client(transport:session)
+        let call = Task { try await client.callTool("hold") }
+        var firstClose: Task<Void,any Error>?, secondClose: Task<Void,any Error>?
+        defer { release.release() }
+        do {
+            try await waitForSessions { entered.withLock { $0 } }
+            let a = Task { try await session.close() }; firstClose = a
+            try await waitForSessions { cancelling.withLock { $0 } }
+            let b = Task { try await session.close() }; secondClose = b; b.cancel()
+            await #expect(throws:InProcessSession.Failure.closed) { try await session.exchange(sessionListRequest(id:2)) { _ in } }
+            release.release()
+            try await a.value; try await b.value
+            await #expect(throws:(any Error).self) { try await call.value }
+            try await session.close()
+            let core = await server.activity, owned = await session.activity
+            #expect(core.requests == 0 && core.bufferedBytes == 0 && core.eventBytes == 0)
+            #expect(owned.active == 0 && owned.queued == 0 && owned.retainedBytes == 0)
+        } catch {
+            release.release(); call.cancel(); _ = await call.result
+            if let firstClose { _ = await firstClose.result }; if let secondClose { _ = await secondClose.result }
+            throw error
+        }
+    }
+
+    @Test func realClientReceivesOrderedProgressAndLogBeforeTerminal() async throws {
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"events","inputSchema":{"type":"object"}}"#)) { _,context in
+            #expect(try await context.progress(JSONNumber(integer:1)))
+            #expect(try await context.log(.warning,data:.string("safe")))
+            return try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool,events:EventPolicy(logRedactor: { $0 }))
+        let session = try InProcessSession(server:server,principal:sessionPrincipal)
+        let client = Client(transport:session,configuration:.init(logLevel:.debug))
+        let sequence = Mutex<[String]>([])
+        let result = try await client.callTool("events",onProgress:{ _ in sequence.withLock { $0.append("progress") } },onLog:{ _ in sequence.withLock { $0.append("log") } })
+        sequence.withLock { $0.append("terminal") }
+        #expect(result.resultType == "complete")
+        #expect(sequence.withLock { $0 } == ["progress","log","terminal"])
+        try await session.close()
+        let activity = await server.activity
+        #expect(activity.requests == 0 && activity.eventBytes == 0 && activity.bufferedBytes == 0)
+    }
+
+    @Test func gracefulFinishClosesOnlyTheSelectedSessionSubscriptions() async throws {
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"noop","inputSchema":{"type":"object"}}"#)) { _,_ in
+            try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let first = try InProcessSession(server:server,principal:sessionPrincipal)
+        let second = try InProcessSession(server:server,principal:sessionPrincipal)
+        let one = Client(transport:first), two = Client(transport:second)
+        let firstEvents = Mutex<[String]>([]), secondEvents = Mutex<[String]>([])
+        let a = Task { try await one.listen(.init(toolsListChanged:true)) { event in
+            switch event { case .acknowledged: firstEvents.withLock { $0.append("ack") }; case .toolsChanged: firstEvents.withLock { $0.append("changed") }; default: break }
+        } }
+        let b = Task { try await two.listen(.init(toolsListChanged:true)) { event in
+            switch event { case .acknowledged: secondEvents.withLock { $0.append("ack") }; case .toolsChanged: secondEvents.withLock { $0.append("changed") }; default: break }
+        } }
+        do {
+            try await waitForSessions { firstEvents.withLock { $0.contains("ack") } && secondEvents.withLock { $0.contains("ack") } }
+            #expect(await server.activity.subscriptions == 2)
+            try await first.finishSubscriptions(); try await a.value
+            #expect(await server.activity.subscriptions == 1)
+            try await server.publish(.toolsChanged,audience:.principal(sessionPrincipal))
+            try await waitForSessions { secondEvents.withLock { $0.contains("changed") } }
+            #expect(!firstEvents.withLock { $0.contains("changed") })
+            try await first.close()
+            #expect(await server.activity.subscriptions == 1)
+            try await second.finishSubscriptions(); try await b.value; try await second.close()
+            #expect(await server.activity.subscriptions == 0)
+        } catch {
+            a.cancel(); b.cancel(); _ = await a.result; _ = await b.result
+            try await first.close(); try await second.close(); throw error
+        }
+    }
+
     @Test func independentClientsWithSameIDHaveIndependentOrigins() async throws {
         let entered = Mutex(0), origins = Mutex<Set<ScalarText>>([])
         let release = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1))
@@ -53,6 +254,66 @@ private func waitForSessions(_ predicate: @escaping @Sendable () -> Bool) async 
             _ = await firstCall.result; _ = await secondCall.result
             try await first.close(); try await second.close()
             throw error
+        }
+    }
+
+    @Test func inspectedTicketOverBudgetIsDiscardedWithoutDelivery() async throws {
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"noop","inputSchema":{"type":"object"}}"#)) { _,_ in
+            try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool), request = sessionListRequest()
+        let limits = try InProcessSession.Limits(maximumRetainedRequestBytes:request.body.count)
+        let session = try InProcessSession(server:server,principal:sessionPrincipal,limits:limits)
+        let writes = Mutex(0)
+        await #expect(throws:InProcessSession.Failure.saturated) {
+            try await session.exchange(request) { _ in writes.withLock { $0 += 1 } }
+        }
+        #expect(writes.withLock { $0 } == 0)
+        let core = await server.activity, owned = await session.activity
+        #expect(core.requests == 0 && core.inspections == 0 && core.bufferedBytes == 0)
+        #expect(owned.active == 0 && owned.queued == 0 && owned.retainedBytes == 0)
+        try await session.close()
+    }
+
+    @Test func queuedRequestsRetainTheirBytesAndStartFIFO() async throws {
+        let order = Mutex<[Int]>([]), release = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"hold","inputSchema":{"type":"object"}}"#)) { _,context in
+            if case .integer(let number) = context.id {
+                let value = try number.integer(as:Int.self,limits:.balanced)
+                order.withLock { $0.append(value) }
+            }
+            for await _ in release.stream { break }
+            try Task.checkCancellation()
+            return try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        func request(_ id:Int) -> OutgoingRequest {
+            let body = Data("{\"jsonrpc\":\"2.0\",\"id\":\(id),\"method\":\"tools/call\",\"params\":{\"name\":\"hold\",\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}".utf8)
+            return OutgoingRequest(id:.integer(JSONNumber(integer:id)),method:"tools/call",name:"hold",body:body)
+        }
+        let server = try await sessionServer(tool:tool)
+        let session = try InProcessSession(server:server,principal:sessionPrincipal,limits:InProcessSession.Limits(maximumActiveExchanges:1,maximumQueuedExchanges:2))
+        let one = request(1), two = request(2), three = request(3)
+        let a = Task { try await session.exchange(one) { _ in } }
+        var b: Task<Void,any Error>?, c: Task<Void,any Error>?
+        do {
+            try await waitForSessions { order.withLock { $0 == [1] } }
+            let activeCharge = await session.activity.retainedBytes
+            #expect(activeCharge > one.body.count)
+            let second = Task { try await session.exchange(two) { _ in } }; b = second
+            let deadline = ContinuousClock.now.advanced(by:.seconds(5))
+            while await session.activity.queued != 1 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
+            #expect(await session.activity.retainedBytes == activeCharge + two.body.count)
+            let third = Task { try await session.exchange(three) { _ in } }; c = third
+            while await session.activity.queued != 2 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
+            #expect(await session.activity.retainedBytes == activeCharge + two.body.count + three.body.count)
+            release.continuation.finish(); try await a.value; try await second.value; try await third.value
+            #expect(order.withLock { $0 } == [1,2,3])
+            try await session.close()
+            #expect(await session.activity.retainedBytes == 0)
+        } catch {
+            release.continuation.finish(); a.cancel(); b?.cancel(); c?.cancel(); _ = await a.result
+            if let b { _ = await b.result }; if let c { _ = await c.result }
+            try await session.close(); throw error
         }
     }
 
