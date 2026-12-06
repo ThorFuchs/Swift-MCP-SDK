@@ -356,12 +356,17 @@ private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
             #expect(activeCharge > one.body.count)
             let second = Task { try await session.exchange(two) { _ in } }; b = second
             let deadline = ContinuousClock.now.advanced(by:.seconds(5))
-            while await session.activity.queued != 1 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
-            #expect(await session.activity.retainedBytes == activeCharge + two.body.count)
+            while await session.activity.inspected != 2 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
+            let afterSecond = await session.activity.retainedBytes
+            #expect(afterSecond > activeCharge + two.body.count)
             let third = Task { try await session.exchange(three) { _ in } }; c = third
-            while await session.activity.queued != 2 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
-            #expect(await session.activity.retainedBytes == activeCharge + two.body.count + three.body.count)
-            release.continuation.finish(); try await a.value; try await second.value; try await third.value
+            while await session.activity.inspected != 3 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
+            #expect(await session.activity.retainedBytes > afterSecond + three.body.count)
+            third.cancel(); await #expect(throws:CancellationError.self) { try await third.value }
+            #expect(await session.activity.retainedBytes == afterSecond)
+            let replacement = Task { try await session.exchange(three) { _ in } }; c = replacement
+            while await session.activity.inspected != 3 { guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5)) }
+            release.continuation.finish(); try await a.value; try await second.value; try await replacement.value
             #expect(order.withLock { $0 } == [1,2,3])
             try await session.close()
             #expect(await session.activity.retainedBytes == 0)
@@ -509,7 +514,7 @@ private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
             while !finished.withLock({ $0 }) && ContinuousClock.now < deadline { try await Task.sleep(for:.milliseconds(5)) }
             #expect(finished.withLock { $0 } && rejected.withLock { $0 })
             #expect(entered.withLock { $0 } == 1)
-            duplicate.cancel(); release.continuation.finish(); try await a.value; await duplicate.value
+            duplicate.cancel(); release.continuation.finish(); _ = try await a.value; await duplicate.value
             try await session.close()
         } catch {
             release.continuation.finish(); a.cancel(); b?.cancel(); _ = await a.result

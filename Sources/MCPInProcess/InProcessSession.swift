@@ -33,6 +33,7 @@ public actor InProcessSession: ClientTransport {
         var active: Bool
         var charge: Int
         var correlation: RequestCorrelation?
+        var inspected: Bool
     }
     private let server: Server, principal: VerifiedPrincipal, origin: ScalarText, limits: Limits
     private let identity = UUID()
@@ -44,8 +45,9 @@ public actor InProcessSession: ClientTransport {
     private var controls: [UUID:Task<Void, Never>] = [:]
     private var closing: Task<Void, Never>?
 
-    struct Activity: Sendable { let active: Int, queued: Int, retainedBytes: Int }
-    var activity: Activity { .init(active:active,queued:queue.count,retainedBytes:retained) }
+    struct Activity: Sendable { let active: Int, queued: Int, retainedBytes: Int, inspected: Int }
+    var activity: Activity { .init(active:active,queued:queue.count,retainedBytes:retained,
+                                   inspected:operations.values.filter { $0.inspected }.count) }
 
     public init(server: Server, principal: VerifiedPrincipal, limits: Limits? = nil) throws {
         self.server = server; self.principal = principal; self.limits = try limits ?? Limits()
@@ -72,7 +74,7 @@ public actor InProcessSession: ClientTransport {
         guard starts || queue.count < limits.maximumQueuedExchanges else { throw Failure.saturated }
         let id = UUID(), gate = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1))
         let task = Task { try await self.perform(id,bytes:bytes,receive:receive,gate:gate.stream) }
-        operations[id] = .init(task:task,gate:gate.continuation,active:starts,charge:bytes.count,correlation:nil)
+        operations[id] = .init(task:task,gate:gate.continuation,active:starts,charge:bytes.count,correlation:nil,inspected:false)
         retained += bytes.count
         if starts { active += 1; gate.continuation.yield(()) }
         else { queue.append(id) }
@@ -87,13 +89,17 @@ public actor InProcessSession: ClientTransport {
                          receive: @escaping @Sendable (Data) async throws -> Void,
                          gate: AsyncStream<Void>) async throws {
         defer { finished(id) }
-        var iterator = gate.makeAsyncIterator()
-        guard await iterator.next() != nil else { throw CancellationError() }
         try Task.checkCancellation()
         guard state == .open else { throw Failure.closed }
+        // Bounded session admission and body reservation already happened.
+        // Inspect queued requests too so a canonical duplicate cannot hide
+        // behind a dispatch permit held by another client of this session.
         let result = try await server.inspectIngress(bytes,principal:principal,origin:origin,acceptNotifications:false)
         switch result {
-        case .notification: throw Failure.nonRequest
+        case .notification:
+            try Task.checkCancellation()
+            guard state == .open else { throw Failure.closed }
+            throw Failure.nonRequest
         case .request(let ticket):
             do {
                 try Task.checkCancellation()
@@ -105,8 +111,12 @@ public actor InProcessSession: ClientTransport {
                     guard correlations.insert(correlation).inserted else { throw CoreFailure.duplicate }
                     operation.correlation = correlation
                 }
-                operation.charge += extra; retained += extra; operations[id] = operation
+                operation.charge += extra; operation.inspected = true
+                retained += extra; operations[id] = operation
+                var iterator = gate.makeAsyncIterator()
+                guard await iterator.next() != nil else { throw CancellationError() }
                 try Task.checkCancellation()
+                guard state == .open else { throw Failure.closed }
                 let sessionID = identity
                 try await server.dispatchInProcessEvents(ticket) { bytes in
                     try await Self.$callbackSession.withValue(sessionID) { try await receive(bytes) }
