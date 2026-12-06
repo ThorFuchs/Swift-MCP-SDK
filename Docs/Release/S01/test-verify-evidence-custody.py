@@ -201,6 +201,131 @@ class Controls(unittest.TestCase):
         self.assertEqual(result["decision"], "MATCH")
         self.assertEqual(result["members"]["provenance"][0]["state"], "MATCH")
 
+    def test_tar_root_and_dot_prefixed_members(self):
+        path = self.root / "return.tar.gz"
+        with tarfile.open(path, "w:gz") as archive:
+            root = tarfile.TarInfo(".")
+            root.type = tarfile.DIRTYPE
+            archive.addfile(root)
+            member = tarfile.TarInfo("./metadata/receipt.json")
+            member.size = len(self.data)
+            archive.addfile(member, io.BytesIO(self.data))
+        self.use_archive(path, "tar.gz")
+        self.binding["members"] = {"metadata/receipt.json": hashlib.sha256(self.data).hexdigest()}
+        result = self.check()
+        self.assertEqual(result["decision"], "MATCH")
+        self.assertEqual(result["members"]["provenance"][0]["raw_name"], "./metadata/receipt.json")
+        self.assertEqual(result["members"]["provenance"][0]["state"], "MATCH")
+
+    def test_tar_dot_prefix_cannot_hide_unsafe_paths_or_collisions(self):
+        for names in (["./receipt.json", "receipt.json"], ["./../receipt.json"],
+                      ["././receipt.json"], ["/receipt.json"], ["."]):
+            with self.subTest(names=names):
+                self.make_tar(names)
+                self.binding["members"] = {"receipt.json": None}
+                self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+
+    def test_dot_prefixed_tar_links_are_rejected(self):
+        self.make_tar(["./receipt.json"], linked=True)
+        self.binding["members"] = {"receipt.json": None}
+        self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+
+    def test_dot_prefixed_tar_devices_and_hard_links_are_rejected(self):
+        path = self.root / "return.tar.gz"
+        for kind in (tarfile.CHRTYPE, tarfile.BLKTYPE, tarfile.FIFOTYPE, tarfile.LNKTYPE):
+            with self.subTest(kind=kind):
+                with tarfile.open(path, "w:gz") as archive:
+                    member = tarfile.TarInfo("./receipt.json")
+                    member.type = kind
+                    member.linkname = "elsewhere"
+                    archive.addfile(member)
+                self.use_archive(path, "tar.gz")
+                self.binding["members"] = {"receipt.json": None}
+                self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+
+    def test_pax_sparse_tar_member_is_rejected(self):
+        path = self.root / "return.tar.gz"
+        with tarfile.open(path, "w:gz", format=tarfile.PAX_FORMAT) as archive:
+            member = tarfile.TarInfo("./receipt.json")
+            member.size = 1
+            member.pax_headers = {"GNU.sparse.map": "0,1", "GNU.sparse.size": "1"}
+            archive.addfile(member, io.BytesIO(b"x"))
+        with tarfile.open(path, "r:gz") as archive:
+            self.assertEqual(archive.next().sparse, [(0, 1)])
+        self.use_archive(path, "tar.gz")
+        self.binding["members"] = {"receipt.json": None}
+        self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+
+    def test_empty_sparse_map_is_not_a_regular_tar_member(self):
+        member = tarfile.TarInfo("receipt.json")
+        member.sparse = []
+
+        class FakeArchive:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def __iter__(self): return iter([member])
+            def extractfile(self, _): return io.BytesIO(b"")
+
+        with patch.object(verifier.tarfile, "open", return_value=FakeArchive()):
+            with self.assertRaises(verifier.Refused):
+                verifier.inspect_members(io.BytesIO(b""), "tar", {"receipt.json": None}, 0)
+
+    def test_sparse_root_directory_is_rejected(self):
+        member = tarfile.TarInfo(".")
+        member.type = tarfile.DIRTYPE
+        member.sparse = []
+
+        class FakeArchive:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def __iter__(self): return iter([member])
+
+        with patch.object(verifier.tarfile, "open", return_value=FakeArchive()):
+            with self.assertRaises(verifier.Refused):
+                verifier.inspect_members(io.BytesIO(b""), "tar", {"receipt.json": None}, 0)
+
+    def test_uncompressed_tar_dot_prefix(self):
+        path = self.root / "return.tar"
+        with tarfile.open(path, "w") as archive:
+            member = tarfile.TarInfo("./receipt.json")
+            member.size = len(self.data)
+            archive.addfile(member, io.BytesIO(self.data))
+        self.use_archive(path, "tar")
+        self.binding["members"] = {"receipt.json": None}
+        result = self.check()
+        self.assertEqual(result["decision"], "MATCH")
+        self.assertEqual(result["members"]["provenance"][0]["raw_name"], "./receipt.json")
+
+    def test_tar_duplicate_root_markers_are_rejected(self):
+        path = self.root / "return.tar.gz"
+        with tarfile.open(path, "w:gz") as archive:
+            for name in (".", "./"):
+                root = tarfile.TarInfo(name)
+                root.type = tarfile.DIRTYPE
+                archive.addfile(root)
+        self.use_archive(path, "tar.gz")
+        self.binding["members"] = {"receipt.json": None}
+        self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+
+    def test_tar_root_directory_with_data_is_rejected(self):
+        path = self.root / "return.tar.gz"
+        with tarfile.open(path, "w:gz") as archive:
+            root = tarfile.TarInfo(".")
+            root.type = tarfile.DIRTYPE
+            root.size = 1
+            archive.addfile(root, io.BytesIO(b"x"))
+        self.use_archive(path, "tar.gz")
+        self.binding["members"] = {"receipt.json": None}
+        self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+
+    def test_zip_dot_prefix_remains_rejected(self):
+        path = self.root / "return.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("./receipt.json", self.data)
+        self.use_archive(path, "zip")
+        self.binding["members"] = {"receipt.json": None}
+        self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+
     def test_missing_and_wrong_provenance_member(self):
         self.make_tar(["receipt.json"])
         self.binding["members"] = {"missing.json": None, "receipt.json": "a" * 64}
