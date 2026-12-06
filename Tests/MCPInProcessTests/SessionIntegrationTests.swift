@@ -626,4 +626,117 @@ private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
             throw error
         }
     }
+
+    @Test func cancelledQueuedInspectionRemainsChargedUntilCleanup() async throws {
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"noop","inputSchema":{"type":"object"}}"#)) { _,_ in
+            try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let inspections = Mutex(0), blocked = Mutex(false), firstEntered = Mutex(false), thirdEntered = Mutex(false)
+        let inspectRelease = SessionLatch(), firstRelease = SessionLatch(), thirdRelease = SessionLatch()
+        let hooks = InProcessSession.TestHooks(afterInspection: {
+            let number = inspections.withLock { $0 += 1; return $0 }
+            if number == 2 { blocked.withLock { $0 = true }; await inspectRelease.wait() }
+        })
+        let session = try InProcessSession(server:server,principal:sessionPrincipal,
+            limits:InProcessSession.Limits(maximumActiveExchanges:1,maximumQueuedExchanges:1),testHooks:hooks)
+        let first = Task { try await session.exchange(sessionListRequest(id:1)) { _ in
+            firstEntered.withLock { $0 = true }; await firstRelease.wait()
+        } }
+        var second: Task<Void,any Error>?, third: Task<Void,any Error>?, probe: Task<Void,Never>?
+        defer { inspectRelease.release(); firstRelease.release(); thirdRelease.release() }
+        do {
+            try await waitForSessions { firstEntered.withLock { $0 } }
+            let queued = Task { try await session.exchange(sessionListRequest(id:2)) { _ in } }; second = queued
+            try await waitForSessions { blocked.withLock { $0 } }
+            queued.cancel(); firstRelease.release(); try await first.value
+            let deadline = ContinuousClock.now.advanced(by:.seconds(5))
+            while await session.activity.queued != 0 {
+                guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5))
+            }
+            let abandoned = await session.activity
+            #expect(abandoned.outstanding == 1 && abandoned.nonActive == 1 && abandoned.retainedBytes > 0)
+            let replacement = Task { try await session.exchange(sessionListRequest(id:3)) { _ in
+                thirdEntered.withLock { $0 = true }; await thirdRelease.wait()
+            } }; third = replacement
+            try await waitForSessions { thirdEntered.withLock { $0 } }
+            let occupied = await session.activity
+            #expect(occupied.active == 1 && occupied.outstanding == 2 && occupied.nonActive == 1 && occupied.queued == 0)
+            let outcome = Mutex(0)
+            let attempt = Task {
+                do { try await session.exchange(sessionListRequest(id:4)) { _ in }; outcome.withLock { $0 = 2 } }
+                catch InProcessSession.Failure.saturated { outcome.withLock { $0 = 1 } }
+                catch { outcome.withLock { $0 = 3 } }
+            }; probe = attempt
+            let promptDeadline = ContinuousClock.now.advanced(by:.seconds(1))
+            while outcome.withLock({ $0 }) == 0 && ContinuousClock.now < promptDeadline { try await Task.sleep(for:.milliseconds(5)) }
+            #expect(outcome.withLock { $0 } == 1)
+            attempt.cancel(); inspectRelease.release(); await attempt.value
+            await #expect(throws:CancellationError.self) { try await queued.value }
+            let recovered = await session.activity
+            #expect(recovered.active == 1 && recovered.outstanding == 1 && recovered.nonActive == 0)
+            let final = Task { try await session.exchange(sessionListRequest(id:5)) { _ in } }
+            let recoveryDeadline = ContinuousClock.now.advanced(by:.seconds(5))
+            while await session.activity.queued != 1 {
+                guard ContinuousClock.now < recoveryDeadline else { final.cancel(); _ = await final.result; throw CoreFailure.deadline }
+                try await Task.sleep(for:.milliseconds(5))
+            }
+            thirdRelease.release(); try await replacement.value; try await final.value
+            let done = await session.activity, core = await server.activity
+            #expect(done.outstanding == 0 && done.nonActive == 0 && done.retainedBytes == 0)
+            #expect(core.requests == 0 && core.inspections == 0 && core.bufferedBytes == 0)
+            try await session.close()
+        } catch {
+            inspectRelease.release(); firstRelease.release(); thirdRelease.release()
+            first.cancel(); second?.cancel(); third?.cancel(); probe?.cancel()
+            _ = await first.result; if let second { _ = await second.result }; if let third { _ = await third.result }; if let probe { await probe.value }
+            try await session.close(); throw error
+        }
+    }
+
+    @Test func concurrentFinishSaturatesAndCloseJoinsOwnedControl() async throws {
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"noop","inputSchema":{"type":"object"}}"#)) { _,_ in
+            try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let entered = Mutex(false), calls = Mutex(0), release = SessionLatch(), closed = Mutex(false)
+        let hooks = InProcessSession.TestHooks(beforeFinish: {
+            let number = calls.withLock { $0 += 1; return $0 }
+            if number == 1 { entered.withLock { $0 = true }; await release.wait() }
+        })
+        let session = try InProcessSession(server:server,principal:sessionPrincipal,testHooks:hooks)
+        let independent = try InProcessSession(server:server,principal:sessionPrincipal)
+        let otherClient = Client(transport:independent), events = Mutex<[String]>([])
+        let listen = Task { try await otherClient.listen(.init(toolsListChanged:true)) { event in
+            switch event { case .acknowledged: events.withLock { $0.append("ack") }; case .toolsChanged: events.withLock { $0.append("changed") }; default: break }
+        } }
+        var finish: Task<Void,any Error>?, closing: Task<Void,any Error>?
+        defer { release.release() }
+        do {
+            try await waitForSessions { events.withLock { $0.contains("ack") } }
+            let operation = Task { try await session.finishSubscriptions() }; finish = operation
+            try await waitForSessions { entered.withLock { $0 } }
+            #expect(await session.activity.controls == 1)
+            await #expect(throws:InProcessSession.Failure.saturated) { try await session.finishSubscriptions() }
+            #expect(await session.activity.controls == 1)
+            let close = Task { try await session.close(); closed.withLock { $0 = true } }; closing = close
+            let deadline = ContinuousClock.now.advanced(by:.seconds(5))
+            while !(await session.activity.isClosing) {
+                guard ContinuousClock.now < deadline else { throw CoreFailure.deadline }; try await Task.sleep(for:.milliseconds(5))
+            }
+            #expect(!closed.withLock { $0 })
+            release.release(); try await operation.value; try await close.value
+            #expect(await session.activity.controls == 0)
+            #expect(await server.activity.subscriptions == 1)
+            try await server.publish(.toolsChanged,audience:.principal(sessionPrincipal))
+            try await waitForSessions { events.withLock { $0.contains("changed") } }
+            try await independent.finishSubscriptions(); try await listen.value; try await independent.close()
+            #expect(await server.activity.subscriptions == 0)
+        } catch {
+            release.release(); finish?.cancel(); closing?.cancel(); listen.cancel()
+            if let finish { _ = await finish.result }; if let closing { _ = await closing.result }; _ = await listen.result
+            try await session.close(); try await independent.close(); throw error
+        }
+    }
+
 }

@@ -35,7 +35,12 @@ public actor InProcessSession: ClientTransport {
         var correlation: RequestCorrelation?
         var inspected: Bool
     }
+    struct TestHooks: Sendable {
+        var afterInspection: (@Sendable () async -> Void)? = nil
+        var beforeFinish: (@Sendable () async -> Void)? = nil
+    }
     private let server: Server, principal: VerifiedPrincipal, origin: ScalarText, limits: Limits
+    private let testHooks: TestHooks
     private let identity = UUID()
     private var state: State = .open
     private var operations: [UUID:Operation] = [:]
@@ -45,14 +50,26 @@ public actor InProcessSession: ClientTransport {
     private var controls: [UUID:Task<Void, Never>] = [:]
     private var closing: Task<Void, Never>?
 
-    struct Activity: Sendable { let active: Int, queued: Int, retainedBytes: Int, inspected: Int }
+    struct Activity: Sendable {
+        let active: Int, queued: Int, retainedBytes: Int, inspected: Int
+        let outstanding: Int, nonActive: Int, controls: Int, isClosing: Bool
+    }
     var activity: Activity { .init(active:active,queued:queue.count,retainedBytes:retained,
-                                   inspected:operations.values.filter { $0.inspected }.count) }
+        inspected:operations.values.filter { $0.inspected }.count, outstanding:operations.count,
+        nonActive:operations.count - active, controls:controls.count, isClosing:state == .closing) }
 
     public init(server: Server, principal: VerifiedPrincipal, limits: Limits? = nil) throws {
         self.server = server; self.principal = principal; self.limits = try limits ?? Limits()
+        self.testHooks = .init()
         // Origin is a stable ownership namespace, not a credential. UUID avoids
         // a process-wide allocator and is never supplied by the caller.
+        self.origin = ScalarText("sdk:inprocess:" + UUID().uuidString.lowercased())
+    }
+
+    // Internal synchronization points let tests hold owned work across cancellation.
+    init(server: Server, principal: VerifiedPrincipal, limits: Limits? = nil, testHooks: TestHooks) throws {
+        self.server = server; self.principal = principal; self.limits = try limits ?? Limits()
+        self.testHooks = testHooks
         self.origin = ScalarText("sdk:inprocess:" + UUID().uuidString.lowercased())
     }
 
@@ -95,6 +112,7 @@ public actor InProcessSession: ClientTransport {
         // Inspect queued requests too so a canonical duplicate cannot hide
         // behind a dispatch permit held by another client of this session.
         let result = try await server.inspectIngress(bytes,principal:principal,origin:origin,acceptNotifications:false)
+        if let hook = testHooks.afterInspection { await hook() }
         switch result {
         case .notification:
             try Task.checkCancellation()
@@ -147,7 +165,11 @@ public actor InProcessSession: ClientTransport {
     public func finishSubscriptions() async throws {
         guard state == .open else { throw Failure.closed }
         let id = UUID(), server = self.server, principal = self.principal, origin = self.origin
-        let task = Task { await server.closeSubscriptions(for:principal,origin:origin) }
+        let hook = testHooks.beforeFinish
+        let task = Task {
+            if let hook { await hook() }
+            await server.closeSubscriptions(for:principal,origin:origin)
+        }
         controls[id] = task
         await task.value
         controls.removeValue(forKey:id)
