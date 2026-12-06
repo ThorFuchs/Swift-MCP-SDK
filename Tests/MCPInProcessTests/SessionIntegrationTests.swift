@@ -30,7 +30,7 @@ private func waitForSessions(_ predicate: @escaping @Sendable () -> Bool) async 
         let entered = Mutex(0), origins = Mutex<Set<ScalarText>>([])
         let release = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1))
         let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"hold","inputSchema":{"type":"object"}}"#)) { _,context in
-            entered.withLock { $0 += 1 }; origins.withLock { $0.insert(context.origin) }
+            entered.withLock { $0 += 1 }; origins.withLock { _ = $0.insert(context.origin) }
             for await _ in release.stream { break }
             try Task.checkCancellation()
             return try sessionJSON(#"{"resultType":"complete","content":[]}"#)

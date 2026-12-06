@@ -1,1 +1,159 @@
 // SPDX-License-Identifier: Apache-2.0
+import Foundation
+import MCPClient
+import MCPProtocol
+import MCPServer
+
+/// A trusted, bounded direct connection to one Core server.
+///
+/// Give each `Client` its own session. Sharing a session between clients is
+/// unsupported because each client allocates request IDs independently.
+public actor InProcessSession: ClientTransport {
+    public struct Limits: Sendable {
+        let maximumActiveExchanges: Int
+        let maximumQueuedExchanges: Int
+        let maximumRetainedRequestBytes: Int
+        public init(maximumActiveExchanges: Int = 16, maximumQueuedExchanges: Int = 16,
+                    maximumRetainedRequestBytes: Int = 16_777_216) throws {
+            guard (1...1024).contains(maximumActiveExchanges), (1...4096).contains(maximumQueuedExchanges),
+                  (1...268_435_456).contains(maximumRetainedRequestBytes) else { throw Failure.invalidLimits }
+            self.maximumActiveExchanges = maximumActiveExchanges
+            self.maximumQueuedExchanges = maximumQueuedExchanges
+            self.maximumRetainedRequestBytes = maximumRetainedRequestBytes
+        }
+    }
+    public enum Failure: Error, Sendable, Equatable {
+        case invalidLimits, closed, saturated, nonRequest, reentrantClose, reentrantExchange
+    }
+    @TaskLocal private static var callbackSession: UUID?
+    private enum State { case open, closing, closed }
+    private struct Operation {
+        let task: Task<Void, any Error>
+        let gate: AsyncStream<Void>.Continuation
+        var active: Bool
+        var charge: Int
+        var correlation: RequestCorrelation?
+    }
+    private let server: Server, principal: VerifiedPrincipal, origin: ScalarText, limits: Limits
+    private let identity = UUID()
+    private var state: State = .open
+    private var operations: [UUID:Operation] = [:]
+    private var queue: [UUID] = []
+    private var active = 0, retained = 0
+    private var correlations: Set<RequestCorrelation> = []
+    private var controls: [UUID:Task<Void, Never>] = [:]
+    private var closing: Task<Void, Never>?
+
+    struct Activity: Sendable { let active: Int, queued: Int, retainedBytes: Int }
+    var activity: Activity { .init(active:active,queued:queue.count,retainedBytes:retained) }
+
+    public init(server: Server, principal: VerifiedPrincipal, limits: Limits? = nil) throws {
+        self.server = server; self.principal = principal; self.limits = try limits ?? Limits()
+        // Origin is a stable ownership namespace, not a credential. UUID avoids
+        // a process-wide allocator and is never supplied by the caller.
+        self.origin = ScalarText("sdk:inprocess:" + UUID().uuidString.lowercased())
+    }
+
+    public func exchange(_ request: OutgoingRequest,
+                         receive: @escaping @Sendable (Data) async throws -> Void) async throws {
+        guard Self.callbackSession != identity else { throw Failure.reentrantExchange }
+        try Task.checkCancellation()
+        guard state == .open else { throw Failure.closed }
+        guard request.body.count <= server.configuration.messageBytes else { throw CoreFailure.limit }
+        guard request.body.count <= limits.maximumRetainedRequestBytes - retained else { throw Failure.saturated }
+        let starts = active < limits.maximumActiveExchanges
+        guard starts || queue.count < limits.maximumQueuedExchanges else { throw Failure.saturated }
+        let id = UUID(), gate = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let task = Task { try await self.perform(id,request:request,receive:receive,gate:gate.stream) }
+        operations[id] = .init(task:task,gate:gate.continuation,active:starts,charge:request.body.count,correlation:nil)
+        retained += request.body.count
+        if starts { active += 1; gate.continuation.yield(()) }
+        else { queue.append(id) }
+        try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel(); gate.continuation.finish()
+        }
+    }
+
+    private func perform(_ id: UUID, request: OutgoingRequest,
+                         receive: @escaping @Sendable (Data) async throws -> Void,
+                         gate: AsyncStream<Void>) async throws {
+        defer { finished(id) }
+        var iterator = gate.makeAsyncIterator()
+        guard await iterator.next() != nil else { throw CancellationError() }
+        try Task.checkCancellation()
+        guard state == .open else { throw Failure.closed }
+        let result = try await server.inspectIngress(request.body,principal:principal,origin:origin,acceptNotifications:false)
+        switch result {
+        case .notification: throw Failure.nonRequest
+        case .request(let ticket):
+            do {
+                try Task.checkCancellation()
+                guard state == .open else { throw Failure.closed }
+                guard var operation = operations[id] else { throw Failure.closed }
+                let extra = max(0,ticket.retainedBytes - operation.charge)
+                guard extra <= limits.maximumRetainedRequestBytes - retained else { throw Failure.saturated }
+                if let correlation = ticket.correlation {
+                    guard correlations.insert(correlation).inserted else { throw CoreFailure.duplicate }
+                    operation.correlation = correlation
+                }
+                operation.charge += extra; retained += extra; operations[id] = operation
+                try Task.checkCancellation()
+                let sessionID = identity
+                try await server.dispatchInProcessEvents(ticket) { bytes in
+                    try await Self.$callbackSession.withValue(sessionID) { try await receive(bytes) }
+                }
+            } catch {
+                _ = await ticket.discard()
+                throw error
+            }
+        }
+    }
+
+    private func finished(_ id: UUID) {
+        guard let operation = operations.removeValue(forKey:id) else { return }
+        retained -= operation.charge
+        if let correlation = operation.correlation { correlations.remove(correlation) }
+        operation.gate.finish()
+        if operation.active { active -= 1 }
+        else { queue.removeAll { $0 == id } }
+        while state == .open && active < limits.maximumActiveExchanges && !queue.isEmpty {
+            let next = queue.removeFirst()
+            guard var waiting = operations[next], !waiting.task.isCancelled else { continue }
+            waiting.active = true; operations[next] = waiting; active += 1
+            waiting.gate.yield(())
+        }
+    }
+
+    /// Request graceful termination of subscriptions currently registered for this origin.
+    public func finishSubscriptions() async throws {
+        guard state == .open else { throw Failure.closed }
+        let id = UUID(), server = self.server, principal = self.principal, origin = self.origin
+        let task = Task { await server.closeSubscriptions(for:principal,origin:origin) }
+        controls[id] = task
+        await task.value
+        controls.removeValue(forKey:id)
+    }
+
+    /// Cancel and join this session's work without stopping the shared server.
+    public func close() async throws {
+        guard Self.callbackSession != identity else { throw Failure.reentrantClose }
+        if let closing { await closing.value; return }
+        guard state == .open else { return }
+        state = .closing
+        let owned = operations.values.map(\.task), acceptedControls = Array(controls.values)
+        for operation in operations.values { operation.task.cancel(); operation.gate.finish() }
+        let server = self.server, principal = self.principal, origin = self.origin
+        let task = Task {
+            for operation in owned { _ = await operation.result }
+            for control in acceptedControls { await control.value }
+            await server.closeSubscriptions(for:principal,origin:origin)
+            self.markClosed()
+        }
+        closing = task
+        await task.value
+    }
+
+    private func markClosed() { state = .closed }
+}
