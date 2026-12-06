@@ -4,6 +4,7 @@ import argparse
 import collections
 import hashlib
 import json
+import stat
 from pathlib import Path
 import subprocess
 import sys
@@ -14,7 +15,7 @@ CONSERVATION_COMMIT = '75772b8a344be8eef045fa9b15948d2629b18654'
 def git(*args, input=None):
     return subprocess.check_output(['git', '-C', str(ROOT), *args], input=input)
 
-def check(commit, manifest_dump):
+def check(commit, manifest_dump, current_commit):
     record = json.loads((ROOT / 'Docs/Migration/FirstIntegration/source-conservation.json').read_bytes())
     if record['schema'] != 'rc1-development-source-conservation-v1':
         raise ValueError('unexpected source-conservation schema')
@@ -49,6 +50,38 @@ def check(commit, manifest_dump):
     result = {'conservation_commit': commit, 'records': len(rows),
               'dispositions': dict(collections.Counter(x['disposition'] for x in rows)),
               'excluded_donor_paths': len(record['excluded_records'])}
+    current_commit = git('rev-parse', '--verify', current_commit + '^{commit}').decode().strip()
+    current_tree = {}
+    for item in git('ls-tree', '-r', '-z', '--full-tree', current_commit).split(b'\0'):
+        if item:
+            info, path = item.split(b'\t', 1)
+            mode, kind, blob = info.decode().split()
+            current_tree[path.decode()] = (mode, kind, blob)
+    adaptation_file = ROOT / 'Docs/Migration/FirstIntegration/compatibility-adaptations.json'
+    adaptations = json.loads(adaptation_file.read_bytes())['adaptations'] if adaptation_file.exists() else []
+    adapted = {x['path']: x for x in adaptations}
+    if len(adapted) != len(adaptations):
+        raise ValueError('duplicate adaptation path')
+    relevant = [x for x in rows if x['disposition'] in {'SOURCE', 'TEST', 'REFERENCE'}]
+    if set(adapted) - {x['destination'] for x in relevant}:
+        raise ValueError('adaptation has no conserved source')
+    for x in relevant:
+        path = x['destination']
+        change = adapted.get(path)
+        if change and change['base_blob'] != x['origin_blob']:
+            raise ValueError('adaptation base differs: ' + path)
+        expected_blob = change['adapted_blob'] if change else x['origin_blob']
+        expected_sha = change['adapted_sha256'] if change else x['sha256']
+        if current_tree.get(path) != (x['mode'], 'blob', expected_blob):
+            raise ValueError('current Git identity or mode differs: ' + path)
+        current = ROOT / path
+        info = current.lstat()
+        if not stat.S_ISREG(info.st_mode) or ('100755' if info.st_mode & 0o111 else '100644') != x['mode']:
+            raise ValueError('current file type or mode differs: ' + path)
+        if hashlib.sha256(current.read_bytes()).hexdigest() != expected_sha:
+            raise ValueError('current file SHA-256 differs: ' + path)
+    result.update(current_commit=current_commit, current_source_test_reference_records=len(relevant),
+                  documented_adaptations=len(adapted))
     if manifest_dump:
         actual = json.loads(Path(manifest_dump).read_bytes())
         target_map = json.loads((ROOT / 'Docs/Migration/Audit/target-map.json').read_bytes())
@@ -69,9 +102,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--commit', default=CONSERVATION_COMMIT)
     parser.add_argument('--manifest-dump', help='JSON from swift package dump-package')
+    parser.add_argument('--current-commit', default='HEAD', help='commit whose current source tree is checked')
     args = parser.parse_args()
     try:
-        print(json.dumps(check(args.commit, args.manifest_dump), indent=2, sort_keys=True))
+        print(json.dumps(check(args.commit, args.manifest_dump, args.current_commit), indent=2, sort_keys=True))
         return 0
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         print('FAIL: ' + str(error), file=sys.stderr)

@@ -176,8 +176,115 @@
       "source_tree": "7daedec1dd86a2da0785ef05ca8e3f1d2ec06f4a",
       "stop_reason": null,
       "time_utc": "2026-12-06T13:08:38.968139+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTP"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13950607360,
+      "free_before_bytes": 18030292992,
+      "name": "diagnostic-http27",
+      "scope": "separate diagnostic checkout with macOS floor set to 27; not the integrated SDK manifest or a platform admission",
+      "seconds": 237.35,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:17:19.139613+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTPTests"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13821005824,
+      "free_before_bytes": 13949853696,
+      "name": "diagnostic-http27-tests",
+      "scope": "separate diagnostic checkout with macOS floor set to 27; compile only, no test execution or platform admission",
+      "seconds": 18.03,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:18:27.837736+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTPClientTests"
+      ],
+      "exit": 1,
+      "free_after_bytes": 13632032768,
+      "free_before_bytes": 13820973056,
+      "name": "diagnostic-http27-MCPHTTPClientTests",
+      "scope": "separate macOS 27 diagnostic checkout; compile only, no test execution or platform admission",
+      "seconds": 30.04,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:19:13.049977+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPClientAuthorizationTests"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13510213632,
+      "free_before_bytes": 13632012288,
+      "name": "diagnostic-http27-MCPClientAuthorizationTests",
+      "scope": "separate macOS 27 diagnostic checkout; compile only, no test execution or platform admission",
+      "seconds": 12.02,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:19:25.073608+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTPClientTests"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13439483904,
+      "free_before_bytes": 13510291456,
+      "name": "diagnostic-http27-clienttests-b3",
+      "scope": "macOS 27 diagnostic only; B3 typed test adaptation, compile only",
+      "seconds": 12.03,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:20:35.887312+00:00"
     }
   ],
+  "diagnostic_http27": {
+    "candidate_after_b3_commit": "5901e4332c7903130020238d492bbc6f33f8529d",
+    "candidate_after_b3_tree": "e1fd6a4be64a244ac53520ab52bc52e82707f289",
+    "dependency_lock_byte_identical": true,
+    "manifest_sha256": "a77630e2721c117c0f90c838efd27b0abda2a9b62a1fb51944169a68bbdb39cd",
+    "sole_manifest_change": "macOS floor set to 27 in a separate diagnostic checkout only",
+    "source_and_test_directories_byte_identical_after_b3": true,
+    "source_base_commit": "6a65faccceda0bd88abc990b74f280f78d03ffd9",
+    "source_base_tree": "13b3e88e36a30eab959a1802cb3ca21372b694ba",
+    "status": "COMPILE_ONLY_DIAGNOSTIC_NOT_ADMITTED",
+    "test_execution": "NOT_RUN"
+  },
   "environment": {
     "platform": "arm64 macOS 27.3",
     "swift": "Apple Swift 6.4.2",
@@ -363,6 +470,56 @@
       "bytes": 26499,
       "name": "build-root.stderr",
       "sha256": "5c00bb6b5cf720be41c0e7c9b8ddd33b1224131fb5f15c4d2300c6ce5d89e502"
+    },
+    {
+      "bytes": 22740,
+      "name": "diagnostic-http27.stdout",
+      "sha256": "c071e0a8ca249b3839fdb3cebb03c4953d993e98874d0a27571e2ab7f388dbae"
+    },
+    {
+      "bytes": 8394,
+      "name": "diagnostic-http27.stderr",
+      "sha256": "2854184cbdc2b8045ef1a26c8b1c8464532e5d0e803cd18ade7313227a2437f2"
+    },
+    {
+      "bytes": 1180,
+      "name": "diagnostic-http27-tests.stdout",
+      "sha256": "85c45841515feb94b3cd817ba8f3689df9748e67fc092f2440bb8dde1fbfd62b"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-http27-tests.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2837,
+      "name": "diagnostic-http27-MCPHTTPClientTests.stdout",
+      "sha256": "62d8ce6ad37dfe05f53a4fcdc651811753f06f477acd0b53d3f6dc4137cf8a1d"
+    },
+    {
+      "bytes": 13689,
+      "name": "diagnostic-http27-MCPHTTPClientTests.stderr",
+      "sha256": "c4bca7269c9acfff2e4d03f2cccae7b52418b5c32b9ce83651794688034be23c"
+    },
+    {
+      "bytes": 862,
+      "name": "diagnostic-http27-MCPClientAuthorizationTests.stdout",
+      "sha256": "d7c62f452b36175b83873d88296a95ba7dd4148394d8d9a699a755bda8d7cc42"
+    },
+    {
+      "bytes": 2517,
+      "name": "diagnostic-http27-MCPClientAuthorizationTests.stderr",
+      "sha256": "f86343c5225161de510351541211d9fe6ae6ae6b20636d63b40945a4d12e7977"
+    },
+    {
+      "bytes": 448,
+      "name": "diagnostic-http27-clienttests-b3.stdout",
+      "sha256": "be1649dd0194c1c4855f72af28ba883e4ba31dba1679e0b0e6ccc715ade1b5d0"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-http27-clienttests-b3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ],
   "manifest_dump": {

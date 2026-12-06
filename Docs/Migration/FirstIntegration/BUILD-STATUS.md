@@ -13,6 +13,8 @@ These are local development observations on Apple Swift 6.4.2, arm64 macOS 27.3,
 | Debug target `MCPHTTPClient` | PASS | HTTP client target and dependencies |
 | Debug target `MCPClientAuthorization` | PASS | HTTP authorization client target and dependencies |
 | Debug target `MCPHTTP` | FAIL | Donor backend APIs are available only on macOS 27; the root manifest preserves the approved macOS 15 floor |
+| macOS 27 diagnostic `MCPHTTP`, `MCPHTTPTests`, `MCPClientAuthorizationTests` | PASS, compile only | Separate checkout with only a diagnostic platform-floor change; no tests executed |
+| macOS 27 diagnostic `MCPHTTPClientTests` | RED then GREEN, compile only | Two typed-Core API errors; the exact [B3 test adaptation](compatibility-adaptations.json) preserves assertions and compiles |
 | Full root `swift build --disable-automatic-resolution --jobs 2` | FAIL | Same macOS 27 HTTP backend availability conflict; 28 checkout identities and the lock remained unchanged |
 | Root `swift test --filter MCPProtocolTests` | FAIL before tests | SwiftPM builds the HTTP server target, hitting the same platform availability error |
 | Unchanged inherited `MCPProtocolTests` in an isolated local consumer | PASS | 24 tests in one suite; 11 copied test/schema files checked against the conservation record, and all 28 pin states matched the root lock |
@@ -20,3 +22,7 @@ These are local development observations on Apple Swift 6.4.2, arm64 macOS 27.3,
 The isolated test run used a temporary package depending on the local integrated SDK and the unchanged inherited `MCPProtocolTests`, not the complete root test suite. Its manifest, lock and raw output remain private local evidence; only their byte counts and hashes are recorded in the machine-readable receipt. The root build/test failures are retained and are not converted into a platform waiver.
 
 The first resolver selected Swift-SQLite 1.5.0; a separate, recorded resolution selected the Core donor's 1.2.0. Other graph differences from the donor locks are documented in [DEVELOPMENT-GRAPH.md](DEVELOPMENT-GRAPH.md). The HTTP donor's provisional raw backend revision, H3 optimized linking, official version-based graph, mobile and minimum-runtime support, Linux, release consumers, donor gates and preservation admission remain open.
+
+To prepare the same isolated protocol witness without modifying the SDK or deleting an existing directory, run `python3 -B Tools/IntegrationChecks/prepare-protocol-probe.py /path/to/new/probe`, then run `swift test --disable-prefetching --skip-update --jobs 2` in that directory. The preparation tool verifies the copied inherited test/schema files against the conservation ledger and the starting lock against the recorded resolution; it does not run tests. This remains a scoped witness, not a root-suite pass.
+
+The macOS 27 diagnostic used a separate checkout at `6a65faccceda0bd88abc990b74f280f78d03ffd9` with the root manifest's macOS floor changed only in that checkout. Its 28 dependency pins were byte-identical to the integrated lock. After the exact B3 test adaptation, its `Sources` and `Tests` directories matched the integration branch at `5901e4332c7903130020238d492bbc6f33f8529d`. This is a compilation diagnostic, not support at the SDK floor or a runtime test.
