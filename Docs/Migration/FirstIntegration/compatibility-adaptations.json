@@ -1,0 +1,81 @@
+{
+  "adaptations": [
+    {
+      "adapted_blob": "4a67080704741268f7016f86b14b7529d9f49c21",
+      "adapted_sha256": "ed3c4338f89b157c3889595f32a327249b21eaef408105a5d86fda3f71e5343e",
+      "after": "PASS compiling MCPHTTPClientTests with the exact B3 file in that same diagnostic checkout; tests were not run",
+      "b3_source_commit": "c99b65a9ee7879187e6d67e9771b8daa30115502",
+      "b3_source_tree": "7b5f93ce363ba0fef2a48452e8d6a5fdd3ede66f",
+      "base_blob": "4202cf028f62f51c43ce3ab4da9bc6e51fa226d8",
+      "base_commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "base_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "before": "FAIL compiling MCPHTTPClientTests in the isolated macOS 27 diagnostic checkout",
+      "kind": "typed-consumer-test-compatibility",
+      "origin_commit": "2d5449f0c8aae7f145a48232b7c15a5e9b336609",
+      "origin_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "origin_tree": "a98bdf936b7f710e7a99b227752b354ccb657fd7",
+      "path": "Tests/MCPHTTPClientTests/HTTPClientTransportTests.swift",
+      "qualification": "development diagnostic only; inherited B3 qualification is not transferred",
+      "reason": "Diagnostic compilation against the imported Core main reported JSON-to-ElicitationResponse and JSON-to-SubscriptionFilter type errors. The exact two-call B3 migration addresses both without changing assertions."
+    }
+  ],
+  "diagnostic_base_commit": "6a65faccceda0bd88abc990b74f280f78d03ffd9",
+  "diagnostic_base_tree": "13b3e88e36a30eab959a1802cb3ca21372b694ba",
+  "diagnostic_manifest_change": "macOS floor set to 27 only in a separate temporary checkout; SDK manifest remains at macOS 15",
+  "diagnostic_manifest_sha256": "a77630e2721c117c0f90c838efd27b0abda2a9b62a1fb51944169a68bbdb39cd",
+  "diagnostic_pin_states_match_integrated_lock": true,
+  "local_log_digests": [
+    {
+      "bytes": 22740,
+      "name": "diagnostic-http27.stdout",
+      "sha256": "c071e0a8ca249b3839fdb3cebb03c4953d993e98874d0a27571e2ab7f388dbae"
+    },
+    {
+      "bytes": 8394,
+      "name": "diagnostic-http27.stderr",
+      "sha256": "2854184cbdc2b8045ef1a26c8b1c8464532e5d0e803cd18ade7313227a2437f2"
+    },
+    {
+      "bytes": 1180,
+      "name": "diagnostic-http27-tests.stdout",
+      "sha256": "85c45841515feb94b3cd817ba8f3689df9748e67fc092f2440bb8dde1fbfd62b"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-http27-tests.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2837,
+      "name": "diagnostic-http27-MCPHTTPClientTests.stdout",
+      "sha256": "62d8ce6ad37dfe05f53a4fcdc651811753f06f477acd0b53d3f6dc4137cf8a1d"
+    },
+    {
+      "bytes": 13689,
+      "name": "diagnostic-http27-MCPHTTPClientTests.stderr",
+      "sha256": "c4bca7269c9acfff2e4d03f2cccae7b52418b5c32b9ce83651794688034be23c"
+    },
+    {
+      "bytes": 862,
+      "name": "diagnostic-http27-MCPClientAuthorizationTests.stdout",
+      "sha256": "d7c62f452b36175b83873d88296a95ba7dd4148394d8d9a699a755bda8d7cc42"
+    },
+    {
+      "bytes": 2517,
+      "name": "diagnostic-http27-MCPClientAuthorizationTests.stderr",
+      "sha256": "f86343c5225161de510351541211d9fe6ae6ae6b20636d63b40945a4d12e7977"
+    },
+    {
+      "bytes": 448,
+      "name": "diagnostic-http27-clienttests-b3.stdout",
+      "sha256": "be1649dd0194c1c4855f72af28ba883e4ba31dba1679e0b0e6ccc715ade1b5d0"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-http27-clienttests-b3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "schema": "rc1-development-compatibility-adaptations-v1",
+  "sdk_conservation_commit": "75772b8a344be8eef045fa9b15948d2629b18654"
+}
