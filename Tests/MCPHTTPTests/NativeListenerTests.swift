@@ -4,10 +4,14 @@ import Darwin
 import Synchronization
 import Testing
 import JSON
+import NIOCore
 import MCPProtocol
 import MCPServer
-import MCPHTTP
+@testable import MCPHTTP
 import MCPHTTPAuthorization
+#if os(macOS) || os(iOS)
+import NIOTransportServices
+#endif
 
 private func parseHTTP(_ text:String) throws -> JSON { try JSONParser().parseWithReport(Array(text.utf8)).result }
 private func httpResource(_ name:String) throws -> URL {
@@ -24,10 +28,15 @@ private func rpcHTTP(method:String = "tools/list", id:Int = 1, params:String = "
 private func withHTTP(_ server:Server,security:HTTPTransport.Security = .loopbackDevelopment(anonymousHTTP),
     mode:HTTPTransport.ResponseMode = .json, io:Int64 = 5000,drain:Int64 = 100,
     maximumBody:Int = 1_048_576,connections:Int = 8,
+    makeEventLoops:(@Sendable () -> HTTPEventLoopOwner)? = nil,
+    observeBoundChannel:@escaping @Sendable (any NIOCore.Channel) -> Void = { _ in },
     body:@escaping @Sendable (HTTPTransport.Address,HTTPTransport) async throws -> Void) async throws {
-    let transport = try HTTPTransport(server:server,configuration:.init(
+    let configuration = try HTTPTransport.Configuration(
         admission:HTTPAdmission(maximumBodyBytes:maximumBody),authority:AuthorityPolicy(authorities:["localhost"],origins:["https://allowed.example"]),
-        security:security,responseMode:mode,connections:connections,ioMilliseconds:io,drainMilliseconds:drain))
+        security:security,responseMode:mode,connections:connections,ioMilliseconds:io,drainMilliseconds:drain)
+    let transport: HTTPTransport
+    if let makeEventLoops { transport = try HTTPTransport(server:server,configuration:configuration,makeEventLoops:makeEventLoops,observeBoundChannel:observeBoundChannel) }
+    else { transport = try HTTPTransport(server:server,configuration:configuration) }
     let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
     async let run:Void = runHTTP(transport,ready:ready.continuation)
     var iterator = ready.stream.makeAsyncIterator()
@@ -383,6 +392,25 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
             #expect(calls.count == 0)
         }
     }
+
+    #if os(macOS) || os(iOS)
+    @Test func ownedNIOTSListenerServesHTTPAndTLSAndJoins() async throws {
+        let observed = Mutex(0)
+        let factory: @Sendable () -> HTTPEventLoopOwner = { HTTPEventLoopOwner(testingTransportServices:()) }
+        let observer: @Sendable (any NIOCore.Channel) -> Void = { channel in
+            if NIOTSListenerBootstrap(validatingGroup:channel.eventLoop) != nil { observed.withLock { $0 += 1 } }
+        }
+        try await withHTTP(httpCore(),makeEventLoops:factory,observeBoundChannel:observer) { address,_ in
+            let result = try await curlHTTP(address,data:rpcHTTP())
+            #expect(result.exit == 0 && result.status == 200)
+        }
+        try await withHTTP(httpCore(),security:httpSecurity(),makeEventLoops:factory,observeBoundChannel:observer) { address,_ in
+            let result = try await curlHTTP(address,method:"GET",path:"/.well-known/oauth-protected-resource/mcp")
+            #expect(result.exit == 0 && result.status == 200)
+        }
+        #expect(observed.withLock { $0 } == 2)
+    }
+    #endif
 
     @Test func nativeTLSValidatesTrustAndServesProtectedMetadata() async throws {
         let calls = HTTPCallCounter()

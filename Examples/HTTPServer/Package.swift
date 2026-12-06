@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "ExampleHTTPServer",
-    platforms: [.macOS("27.0")],
+    platforms: [.macOS(.v15)],
     dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.8.0"),
         .package(url: "https://github.com/apple/swift-system.git", from: "1.8.1"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),

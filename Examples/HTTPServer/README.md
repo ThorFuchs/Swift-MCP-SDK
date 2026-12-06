@@ -1,9 +1,15 @@
 # Standalone HTTP/TLS example
 
-Requires macOS27/SDK27/Swift tools6.4/language6. `Scripts/example_consumers.py HTTP`
-builds outside the source root and captures actual locks/graph/binary/resources.
-Hosts explicitly declare the SDK path and SDK/Vendor/swift-nio. The candidate is
-qualified locally; a public inherited dependency is still a release prerequisite.
+Requires macOS 15 or later, Swift tools 6.4, and Swift language mode 6.
+From the repository root, resolve and build the standalone example with:
+
+```sh
+swift package --package-path Examples/HTTPServer resolve
+swift build --package-path Examples/HTTPServer --disable-automatic-resolution --jobs 2
+```
+
+This path-based example is a development consumer. A fresh versioned external
+consumer remains a separate release qualification.
 
 ExampleHTTPServer binds127.0.0.1 with `--port 0` by default. Stderr readiness reports
 the actual port after lifecycle readiness. `--sse` selects streamed responses;

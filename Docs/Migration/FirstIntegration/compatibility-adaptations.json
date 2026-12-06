@@ -74,15 +74,15 @@
       "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics."
     },
     {
-      "adapted_blob": "960a380bdfce58d46a6d43834f8ee69ba11d4912",
-      "adapted_sha256": "c7f66af6ced852ddf304cc02978b9b013534803bc652d4d2760b39990e0a51b1",
+      "adapted_blob": "0d7e7fa553eebf10c2abad1f3b9cc8df2241045c",
+      "adapted_sha256": "92a6cb411ddc6ba2d4c8b38b2c89eba02cd085fde77c408c7721cfea9c44fe96",
       "base_blob": "1561da03862e2ccf19264ecba2acd101e70d3eac",
       "base_commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
       "base_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
       "kind": "authorized-hummingbird-http-migration",
       "path": "Sources/MCPHTTP/HTTPTransport.swift",
       "qualification": "Development checks only; independent review and native/release qualification remain open.",
-      "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics."
+      "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics. Successor also adds owned iOS NIOTS group selection and a real macOS NIOTS HTTP/TLS listener witness."
     },
     {
       "adapted_blob": "bfea5a647d9c1edd08c68e957f9bca44fc7d0ea8",
@@ -96,15 +96,15 @@
       "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics."
     },
     {
-      "adapted_blob": "6bcdc907b424ae67335a5e947d052db9848bf504",
-      "adapted_sha256": "5b037936205d055fe51fbb5c0c7021c078736b8b4d35f55bd4b37d3fbd952ecd",
+      "adapted_blob": "5a6378adaf90aea2ad39ca92a4e6a1d6f894553b",
+      "adapted_sha256": "05fb487ba06cdb2d1f3a5524459dc1478da90f0489a9aa8b2b334d3a40f1c47f",
       "base_blob": "72897a3e870be972ce3a91cc3db27c3608a5dfca",
       "base_commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
       "base_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
       "kind": "authorized-hummingbird-http-migration",
       "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
       "qualification": "Development checks only; independent review and native/release qualification remain open.",
-      "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics."
+      "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics. Successor also adds owned iOS NIOTS group selection and a real macOS NIOTS HTTP/TLS listener witness."
     }
   ],
   "diagnostic_base_commit": "6a65faccceda0bd88abc990b74f280f78d03ffd9",

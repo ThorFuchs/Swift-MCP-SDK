@@ -33,6 +33,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.37.2"),
         .package(url: "https://github.com/apple/swift-http-types.git", from: "1.8.0", traits: []),
         .package(url: "https://github.com/apple/swift-nio-extras.git", from: "1.34.1"),
+        .package(url: "https://github.com/apple/swift-nio-transport-services.git", from: "1.20.0"),
         .package(url: "https://github.com/apple/swift-collections.git", exact: "1.6.0"),
         .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.35.0"),
         // Swift-JSON 1.9.0 (macOS 15 / iOS 18 / Linux, like this package).
@@ -94,6 +95,7 @@ let package = Package(
             .product(name: "HummingbirdTLS", package: "hummingbird"), .product(name: "HTTPTypes", package: "swift-http-types"),
             .product(name: "NIOSSL", package: "swift-nio-ssl"), .product(name: "NIOHTTPTypes", package: "swift-nio-extras"),
             .product(name: "NIOCore", package: "swift-nio"), .product(name: "NIOPosix", package: "swift-nio"),
+            .product(name: "NIOTransportServices", package: "swift-nio-transport-services", condition: .when(platforms: [.macOS, .iOS])),
             .product(name: "Logging", package: "swift-log"),
             .product(name: "BasicContainers", package: "swift-collections")]),
         .target(name: "MCPHTTPClient", dependencies: [
@@ -107,6 +109,8 @@ let package = Package(
             "MCPServer", "MCPProtocol",
             .product(name: "JSON", package: "swift-json")]),
         .testTarget(name: "MCPHTTPTests", dependencies: ["MCPHTTPAuthorization", "MCPHTTP",
+            .product(name: "NIOCore", package: "swift-nio"), .product(name: "NIOPosix", package: "swift-nio"),
+            .product(name: "NIOTransportServices", package: "swift-nio-transport-services", condition: .when(platforms: [.macOS, .iOS])),
             "MCPServiceLifecycle",
             "MCPServerTesting", "MCPServer",
             "MCPProtocol", .product(name: "JSON", package: "swift-json")],

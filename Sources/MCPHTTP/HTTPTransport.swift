@@ -7,7 +7,6 @@ import HummingbirdTLS
 import HTTPTypes
 import NIOCore
 import NIOHTTPTypes
-import NIOPosix
 import NIOSSL
 import Logging
 import JSON
@@ -51,9 +50,22 @@ public actor HTTPTransport {
     private let server: MCPServer.Server, configuration: Configuration
     private let stop: AsyncStream<Void>, signal: AsyncStream<Void>.Continuation
     private let requests = HTTPRequestOwners()
+    private let makeEventLoops: @Sendable () -> HTTPEventLoopOwner
+    private let observeBoundChannel: @Sendable (any Channel) -> Void
     public init(server: MCPServer.Server, configuration: Configuration) throws {
         guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
         self.server = server; self.configuration = configuration
+        self.makeEventLoops = { HTTPEventLoopOwner() }; self.observeBoundChannel = { _ in }
+        let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
+    }
+    // Internal injection lets the same listener/TLS implementation be exercised
+    // with an owned NIOTS group on macOS, where production uses POSIX.
+    init(server: MCPServer.Server, configuration: Configuration,
+         makeEventLoops: @escaping @Sendable () -> HTTPEventLoopOwner,
+         observeBoundChannel: @escaping @Sendable (any Channel) -> Void) throws {
+        guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
+        self.server = server; self.configuration = configuration
+        self.makeEventLoops = makeEventLoops; self.observeBoundChannel = observeBoundChannel
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
     }
     public struct Activity:Sendable { public let connections:Int, requests:Int; public let writeTimeouts:UInt64 }
@@ -79,32 +91,43 @@ public actor HTTPTransport {
             tls = true; child = try TLSChannel(limited,tlsConfiguration:credentials.configuration)
         }
         let addresses = AsyncStream<NIOCore.SocketAddress>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let eventLoops = makeEventLoops()
+        let observeBoundChannel = self.observeBoundChannel
         let listener = child.server(configuration:.init(address:.hostname(configuration.host,port:configuration.port)),
             onServerRunning: { channel in
+                observeBoundChannel(channel)
                 if let address = channel.localAddress { addresses.continuation.yield(address) }
                 addresses.continuation.finish()
-            }, eventLoopGroup:MultiThreadedEventLoopGroup.singleton,logger:Logger(label:"MCPHTTP"))
-        try await withThrowingTaskGroup(of:Completion.self) { group in
-            group.addTask { try await listener.run(); return .listener }
-            group.addTask { [requests] in
-                var iterator = addresses.stream.makeAsyncIterator()
-                guard let bound = await iterator.next(), let host = bound.ipAddress, let port = bound.port else { throw CoreFailure.invalidPolicy }
-                await requests.bind(bound)
-                try await ready(.init(host:host,port:port,tls:tls))
-                return .ready
-            }
-            group.addTask { [stop, requests, server, configuration] in
-                for await _ in stop { break }
-                await requests.stop(server:server)
-                let deadline = ContinuousClock.now.advanced(by:.milliseconds(configuration.drainMilliseconds))
-                while await requests.count > 0 && ContinuousClock.now < deadline {
-                    try await Task.sleep(for:.milliseconds(10))
+            }, eventLoopGroup:eventLoops.group,logger:Logger(label:"MCPHTTP"))
+        do {
+            try await withThrowingTaskGroup(of:Completion.self) { group in
+                group.addTask { try await listener.run(); return .listener }
+                group.addTask { [requests] in
+                    var iterator = addresses.stream.makeAsyncIterator()
+                    guard let bound = await iterator.next(), let host = bound.ipAddress, let port = bound.port else { throw CoreFailure.invalidPolicy }
+                    await requests.bind(bound)
+                    try await ready(.init(host:host,port:port,tls:tls))
+                    return .ready
                 }
-                return .stopped
+                group.addTask { [stop, requests, server, configuration] in
+                    for await _ in stop { break }
+                    await requests.stop(server:server)
+                    let deadline = ContinuousClock.now.advanced(by:.milliseconds(configuration.drainMilliseconds))
+                    while await requests.count > 0 && ContinuousClock.now < deadline {
+                        try await Task.sleep(for:.milliseconds(10))
+                    }
+                    return .stopped
+                }
+                defer { group.cancelAll() }
+                while let result = try await group.next() { if result != .ready { break } }
             }
-            defer { group.cancelAll() }
-            while let result = try await group.next() { if result != .ready { break } }
+        } catch {
+            let operationError = error
+            do { try await eventLoops.shutdown() }
+            catch { throw HTTPEventLoopCleanupFailure(operationError:operationError,shutdownError:error) }
+            throw operationError
         }
+        try await eventLoops.shutdown()
     }
 }
 
