@@ -1,4 +1,5 @@
 {
+  "originHash" : "1d2a6d47e73a93edba4790ca8f7e2998c2a03a999f9e52806e172aba8d4ba445",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -7,6 +8,15 @@
       "state" : {
         "revision" : "4603a8036d921ea999fadb742931546c341f4bd7",
         "version" : "1.35.0"
+      }
+    },
+    {
+      "identity" : "hummingbird",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hummingbird-project/hummingbird.git",
+      "state" : {
+        "revision" : "aa61ccf3fe6e6c012823a0c08a45d79855a26ee0",
+        "version" : "2.29.0"
       }
     },
     {
@@ -91,23 +101,6 @@
       }
     },
     {
-      "identity" : "swift-http-api-proposal",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-http-api-proposal.git",
-      "state" : {
-        "revision" : "638af2b908d8109857389689d361e1f45f6617ea",
-        "version" : "0.2.0"
-      }
-    },
-    {
-      "identity" : "swift-http-server",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/swift-server/swift-http-server.git",
-      "state" : {
-        "revision" : "0b8f1691b83a6cedbe1c15096e6b8d7f485d59a9"
-      }
-    },
-    {
       "identity" : "swift-http-structured-headers",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-http-structured-headers.git",
@@ -141,15 +134,6 @@
       "state" : {
         "revision" : "e3da04078777e6a1b72ce19981fbd6539b0847d8",
         "version" : "1.17.0"
-      }
-    },
-    {
-      "identity" : "swift-mcp-server",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/ThorFuchs/Swift-MCP-Server.git",
-      "state" : {
-        "branch" : "main",
-        "revision" : "d892bd34add1ad067ae6f286bd74c824486d8c07"
       }
     },
     {
@@ -238,8 +222,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ThorFuchs/Swift-SQLite.git",
       "state" : {
-        "revision" : "448cc8d9507f1ff6adce3eeac44568cc364ed5c3",
-        "version" : "0.2.0"
+        "revision" : "df12fe55265de81e2fc4bca91cb85704343b528f",
+        "version" : "1.2.0"
       }
     },
     {

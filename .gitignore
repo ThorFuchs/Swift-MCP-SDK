@@ -67,3 +67,6 @@ fastlane/test_output
 
 # Private local custody workspaces (never commit raw evidence)
 /.t02-private*/
+
+# Installed conformance referee; reproduced from its npm lockfile.
+/Tools/Conformance/node_modules/

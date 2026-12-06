@@ -20,6 +20,9 @@ struct ConformanceClient {
             exit(2)
         }
         do {
+            if let requested = environment["MCP_CONFORMANCE_PROTOCOL_VERSION"], requested != Client.protocolVersion {
+                throw ClientError.invalidResponse("unsupported conformance protocol version \(requested)")
+            }
             let context = try environment["MCP_CONFORMANCE_CONTEXT"].map { try parse($0) }
             if scenario.hasPrefix("auth/") {
                 try await authorize(endpoint: endpoint, context: context)
@@ -27,9 +30,9 @@ struct ConformanceClient {
             }
             let client = Client(transport: HTTPClientTransport(endpoint: endpoint, timeout: .seconds(60)), configuration: .init(
                 info: try parse(#"{"name":"swift-conformance-client","version":"0.1.0"}"#),
-                elicitation: .init { _ in try parse(#"{"action":"accept","content":{"confirmed":true}}"#) },
-                sampling: { _ in try parse(#"{"role":"assistant","content":{"type":"text","text":"ok"},"model":"conformance"}"#) },
-                roots: { _ in try parse(#"{"roots":[]}"#) }))
+                elicitation: .init { _ in .accept(content: try parse(#"{"confirmed":true}"#).objectValue) },
+                sampling: { _ in try .text("ok", model: "conformance") },
+                roots: { [] }))
             try await run(scenario, client: client, context: context)
             exit(0)
         } catch {

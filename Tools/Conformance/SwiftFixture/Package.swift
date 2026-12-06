@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import PackageDescription
 let package = Package(
-    name: "SwiftConformanceServer", platforms: [.macOS("27.0")],
+    name: "SwiftConformanceServer", platforms: [.macOS(.v15)],
     dependencies: [
         .package(name: "Swift-MCP-SDK", path: "../../.."),
         .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
@@ -10,6 +10,7 @@ let package = Package(
         // This is a direct dependency of the fixture target, not an assumed transitive import.
         .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),
+        .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.35.0"),
         .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.12.1"),
     ],
     targets: [
@@ -32,6 +33,8 @@ let package = Package(
             .product(name: "Logging", package: "swift-log"),
         ]),
         .executableTarget(name: "SwiftConformanceClient", dependencies: [
+            .product(name: "AsyncHTTPClient", package: "async-http-client"),
+            .product(name: "MCPProtocol", package: "Swift-MCP-SDK"),
             .product(name: "MCPClient", package: "Swift-MCP-SDK"),
             .product(name: "MCPSkillsClient", package: "Swift-MCP-SDK"),
             .product(name: "MCPHTTPClient", package: "Swift-MCP-SDK"),
