@@ -102,7 +102,7 @@ public struct Server: Sendable {
     public func dispatchEvents(_ bytes: Data, principal: VerifiedPrincipal, origin: ScalarText,
         mode: DeliveryMode, mirror: RequestMirrorValidator? = nil, send: @escaping ResponseSink) async throws {
         try await observed(.init(method:nil,transport: mode == .stdio ? .stdio : .http,principal:principal)) { observer in
-            try await dispatcher.dispatch(bytes, principal: principal, origin: origin, mirror: mirror, send: send, mode: mode,observeError:observer)
+            try await dispatcher.dispatch(bytes, principal: principal, origin: origin, mirror: mirror, send: send, delivery: .events,observeError:observer)
         }
     }
     public func publish(_ event: SubscriptionEvent, audience: SubscriptionAudience) async throws {
@@ -160,7 +160,17 @@ public struct Server: Sendable {
         // host's diagnostic facade. The original owner may still consume them.
         guard ingress.owner == dispatcher.instance else { throw CoreFailure.invalidInput }
         try await observed(.init(method:ingress.method,transport:diagnosticTransport ?? (mode == .stdio ? .stdio : mode == nil ? .inProcess : .http),principal:ingress.principal),errorObserver:observeError,unclaimed:ingress) { observer in
-            try await dispatcher.dispatch(ingress, send:send, mode:mode, validate:validate, validateEnvelope:validateEnvelope, validateScopes:validateScopes, mirror:mirror,observeError:observer)
+            try await dispatcher.dispatch(ingress, send:send, delivery:mode == nil ? .singleResponse : .events, validate:validate, validateEnvelope:validateEnvelope, validateScopes:validateScopes, mirror:mirror,observeError:observer)
+        }
+    }
+    /// Direct delivery of an already admitted request. The caller owns task
+    /// cancellation and must join its work; identity and budget come from ingress.
+    package func dispatchInProcessEvents(_ ingress: AdmittedIngress,
+        send: @escaping ResponseSink) async throws {
+        guard ingress.owner == dispatcher.instance else { throw CoreFailure.invalidInput }
+        try await observed(.init(method: ingress.method, transport: .inProcess, principal: ingress.principal), unclaimed: ingress) { observer in
+            try await dispatcher.dispatch(ingress, send: send, delivery: .events, validate: nil,
+                validateEnvelope: nil, validateScopes: nil, mirror: nil, observeError: observer)
         }
     }
     public func replaceCatalog(_ catalog: ServerCatalog) async throws {

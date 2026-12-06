@@ -83,7 +83,7 @@ actor SubscriptionHub {
         filters.extensions = agreed; filters.activations = activations
         return filters
     }
-    func run(filters: SubscriptionFilters, context: RequestContext, channel: EventChannel, mode _: DeliveryMode, info: JSON) async throws -> JSON {
+    func run(filters: SubscriptionFilters, context: RequestContext, channel: EventChannel, info: JSON) async throws -> JSON {
         let key = try await RequestKey.make(context.id,principal:context.principal,origin:context.origin,budget:context.budget)
         guard entries.count < policy.subscriptions,
               entries.values.filter({ PrincipalKey($0.context.principal) == PrincipalKey(context.principal) }).count < policy.subscriptionsPerPrincipal else { throw CoreFailure.limit }

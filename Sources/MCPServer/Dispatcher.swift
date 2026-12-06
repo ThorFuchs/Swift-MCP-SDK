@@ -38,6 +38,8 @@ enum RuntimePolicy {
     }
 }
 
+enum EventDelivery: Sendable { case singleResponse, events }
+
 /// In-process owner. The host verifies identity and transport admission before
 /// calling it. Every callback must cooperate with cancellation. A cancelled or
 /// disconnected sink has at most one attempt; delivery cannot be guaranteed.
@@ -72,7 +74,7 @@ struct Dispatcher: Sendable {
     }
 
     func dispatch(_ bytes: Data, principal: VerifiedPrincipal, origin: ScalarText,
-                  mirror: RequestMirrorValidator?, send: @escaping ResponseSink, mode: DeliveryMode? = nil,observeError:ResponseErrorObserver? = nil) async throws {
+                  mirror: RequestMirrorValidator?, send: @escaping ResponseSink, delivery: EventDelivery = .singleResponse,observeError:ResponseErrorObserver? = nil) async throws {
         try RuntimePolicy.principal(principal, origin: origin)
         guard bytes.count <= configuration.messageBytes else { throw CoreFailure.limit }
         let weight = bytes.count * 4 + configuration.resultBytes
@@ -87,7 +89,7 @@ struct Dispatcher: Sendable {
                 let lease = CatalogLeaseOwner(store: catalogs, lease: await catalogs.acquire())
                 do {
                     try await owned(bytes, principal: principal, origin: origin, lease: lease,
-                        budget: budget, terminal: terminal, response: response, mirror: mirror, send: send, mode: mode,observeError:observeError)
+                        budget: budget, terminal: terminal, response: response, mirror: mirror, send: send, delivery: delivery,observeError:observeError)
                 } catch { try await lease.releaseIfOwned(); throw error }
                 try await lease.releaseIfOwned()
             }
@@ -176,7 +178,7 @@ struct Dispatcher: Sendable {
         return .notification(cancelled:nil)
     }
 
-    func dispatch(_ ingress: AdmittedIngress, send: @escaping ResponseSink, mode: DeliveryMode?,
+    func dispatch(_ ingress: AdmittedIngress, send: @escaping ResponseSink, delivery: EventDelivery,
                   validate: RequestIngressValidator?, validateEnvelope: RequestEnvelopeValidator?, validateScopes: RequestScopeValidator?, mirror: RequestMirrorValidator?,observeError:ResponseErrorObserver?) async throws {
         try ingress.claim(owner:instance)
         guard ContinuousClock.now < ingress.deadline else { await ingress.budget.terminate(); throw CoreFailure.deadline }
@@ -205,7 +207,7 @@ struct Dispatcher: Sendable {
                     do {
                         try await owned(ingress.bytes,principal:ingress.principal,origin:ingress.origin,lease:lease,
                             budget:ingress.budget,terminal:TerminalCoordinator(),response:ingress.response,mirror:mirror,send:send,
-                            mode:mode,preparsed:ingress.raw,admittedDeadline:ingress.deadline,validate:validate,validateEnvelope:validateEnvelope,validateScopes:validateScopes,observeError:observeError)
+                            delivery:delivery,preparsed:ingress.raw,admittedDeadline:ingress.deadline,validate:validate,validateEnvelope:validateEnvelope,validateScopes:validateScopes,observeError:observeError)
                     } catch { try await lease.releaseIfOwned(); throw error }
                     try await lease.releaseIfOwned()
                 }
@@ -218,13 +220,13 @@ struct Dispatcher: Sendable {
 
     private func owned(_ bytes: Data, principal: VerifiedPrincipal, origin: ScalarText, lease: CatalogLeaseOwner,
         budget: RequestBudget, terminal: TerminalCoordinator, response: TerminalResponse,
-        mirror: RequestMirrorValidator?, send: @escaping ResponseSink, mode: DeliveryMode?,
+        mirror: RequestMirrorValidator?, send: @escaping ResponseSink, delivery: EventDelivery,
         preparsed: JSON? = nil, admittedDeadline: ContinuousClock.Instant? = nil, validate: RequestIngressValidator? = nil, validateEnvelope: RequestEnvelopeValidator? = nil, validateScopes: RequestScopeValidator? = nil,observeError:ResponseErrorObserver? = nil) async throws {
         let slot = RequestSlot()
         let cancellation = RequestCancellation()
         let deadline = admittedDeadline ?? ContinuousClock.now.advanced(by: .milliseconds(configuration.deadlineMilliseconds))
         let cursor = await cursors.current
-        let channel: EventChannel? = mode.map { _ in EventChannel(policy: eventPolicy, ledger: eventLedger, principal: principal, budget: budget, wire: wire) }
+        let channel: EventChannel? = delivery == .events ? EventChannel(policy: eventPolicy, ledger: eventLedger, principal: principal, budget: budget, wire: wire) : nil
         let writerWork = channel == nil ? 0 : min(UInt64(configuration.deadlineMilliseconds / 5 + 2), await budget.remaining)
         if writerWork > 0 { try await budget.consume(writerWork) }
         // The finite observer allowance is consumed in full from this request.
@@ -237,7 +239,7 @@ struct Dispatcher: Sendable {
                 group.addTask {
                     try await pipeline(bytes, principal: principal, origin: origin, lease: lease, cursor: cursor,
                         budget: budget, terminal: terminal, response: response, slot: slot, cancellation: cancellation,
-                        deadline: deadline, mirror: mirror, channel: channel, mode: mode, preparsed:preparsed, validate:validate, validateEnvelope:validateEnvelope, validateScopes:validateScopes,observeError:observeError, send: { bytes in
+                        deadline: deadline, mirror: mirror, channel: channel, preparsed:preparsed, validate:validate, validateEnvelope:validateEnvelope, validateScopes:validateScopes,observeError:observeError, send: { bytes in
                             if let channel { try await channel.finish(bytes) } else { try await send(bytes) }
                         })
                     if let channel { await channel.sealIfOpen() }
@@ -293,7 +295,7 @@ struct Dispatcher: Sendable {
     private func pipeline(_ bytes: Data, principal: VerifiedPrincipal, origin: ScalarText, lease: CatalogLeaseOwner,
         cursor: CursorProtector, budget: RequestBudget, terminal: TerminalCoordinator, response: TerminalResponse,
         slot: RequestSlot, cancellation: RequestCancellation, deadline: ContinuousClock.Instant,
-        mirror: RequestMirrorValidator?, channel: EventChannel?, mode: DeliveryMode?, preparsed: JSON? = nil, validate: RequestIngressValidator? = nil, validateEnvelope: RequestEnvelopeValidator? = nil, validateScopes: RequestScopeValidator? = nil,observeError:ResponseErrorObserver? = nil, send: @escaping ResponseSink) async throws {
+        mirror: RequestMirrorValidator?, channel: EventChannel?, preparsed: JSON? = nil, validate: RequestIngressValidator? = nil, validateEnvelope: RequestEnvelopeValidator? = nil, validateScopes: RequestScopeValidator? = nil,observeError:ResponseErrorObserver? = nil, send: @escaping ResponseSink) async throws {
         var id: RequestID?, raw: JSON?, phase = 0, notification = false
         let encoded: Data
         let outcome: TerminalCoordinator.Outcome
@@ -364,10 +366,10 @@ struct Dispatcher: Sendable {
                 phase = 2
                 let result: JSON
                 if method == .listen {
-                    guard let channel, let mode else { throw CoreFailure.unknownMethod }
+                    guard let channel else { throw CoreFailure.unknownMethod }
                     let filters = try await SubscriptionHub.prepare(request.params["notifications"]!, snapshot: lease.snapshot, context: context, policy: eventPolicy, wire: wire)
                     try await lease.releaseIfOwned()
-                    result = try await subscriptions.run(filters: filters, context: context, channel: channel, mode: mode, info: info)
+                    result = try await subscriptions.run(filters: filters, context: context, channel: channel, info: info)
                     guard try await wire.validate(result, as: .SubscriptionsListenResult, budget: budget) else { throw CoreFailure.invalidOutput }
                 } else if let supplemental {
                     result = try await SupplementalDispatch.execute(request, context: context, plan: supplemental, wire: wire,

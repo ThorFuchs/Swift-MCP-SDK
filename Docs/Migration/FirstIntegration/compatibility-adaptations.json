@@ -17,6 +17,39 @@
       "path": "Tests/MCPHTTPClientTests/HTTPClientTransportTests.swift",
       "qualification": "development diagnostic only; inherited B3 qualification is not transferred",
       "reason": "Diagnostic compilation against the imported Core main reported JSON-to-ElicitationResponse and JSON-to-SubscriptionFilter type errors. The exact two-call B3 migration addresses both without changing assertions."
+    },
+    {
+      "adapted_blob": "6702ba7832ec7cc24176ba441131c1cf3bd1244c",
+      "adapted_sha256": "0a24a8afe52ed5c4c246b3804fd49d9935c7f99189c0d471c4fe15961ba8317d",
+      "base_blob": "589cc827b9e5e3fcad9e19eae80886cad1933a69",
+      "base_commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "base_repository": "ThorFuchs/Swift-MCP-Server",
+      "kind": "authorized-package-direct-event-delivery",
+      "path": "Sources/MCPServer/Dispatcher.swift",
+      "qualification": "Development checks only; independent review and release qualification remain open.",
+      "reason": "Maintainer-authorized narrow package seam; preserve existing public Core signatures and canonical bounded event machinery."
+    },
+    {
+      "adapted_blob": "f9cdeace057a9677a97134ff8557740f38f4331a",
+      "adapted_sha256": "93160c6e0bf858d4a6f15a0c4b2736ef6a3378e0427087414499aa06b4b7f914",
+      "base_blob": "6819f80d3d23f4b5808ad806753dd08b6910a1a3",
+      "base_commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "base_repository": "ThorFuchs/Swift-MCP-Server",
+      "kind": "authorized-package-direct-event-delivery",
+      "path": "Sources/MCPServer/Server.swift",
+      "qualification": "Development checks only; independent review and release qualification remain open.",
+      "reason": "Maintainer-authorized narrow package seam; preserve existing public Core signatures and canonical bounded event machinery."
+    },
+    {
+      "adapted_blob": "6f7ed586414e2c069e41c6284c4606e4d55a8e43",
+      "adapted_sha256": "6508574280b8d72d137cbcb517c0841c0a687ad565a6af021128e9709b77826e",
+      "base_blob": "c68ebf95dbec85e9207888fe71028fa151dcc285",
+      "base_commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "base_repository": "ThorFuchs/Swift-MCP-Server",
+      "kind": "authorized-package-direct-event-delivery",
+      "path": "Sources/MCPServer/SubscriptionHub.swift",
+      "qualification": "Development checks only; independent review and release qualification remain open.",
+      "reason": "Maintainer-authorized narrow package seam; preserve existing public Core signatures and canonical bounded event machinery."
     }
   ],
   "diagnostic_base_commit": "6a65faccceda0bd88abc990b74f280f78d03ffd9",
