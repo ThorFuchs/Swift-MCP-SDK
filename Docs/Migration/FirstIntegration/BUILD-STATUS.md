@@ -1,6 +1,6 @@
 # Integrated SDK development checks
 
-These are local development observations on Apple Swift 6.4.2, arm64 macOS 27.3, Xcode 27.2. They are not native release qualification, donor cutover, platform admission or RC1 approval. The source-conservation commit is `75772b8a344be8eef045fa9b15948d2629b18654`. The graph/source checkout at the later checks was `8d8f6354d3997ec55c4246f70e8c6457d2464de9` (tree `5f16446b7a8d966f1ecbe1426cabee5db42f6b76`). The first protocol and HTTP builds started at the preceding graph commit with fixture/lock changes uncommitted; `Sources`, `Tests`, `Reference`, `Contracts` and the root manifest are unchanged at the later checkout. See [development-checks.json](development-checks.json) for exact commands, exits, timing and local log hashes.
+These are local development observations on Apple Swift 6.4.2, arm64 macOS 27.3, Xcode 27.2. They are not native release qualification, donor cutover, platform admission or RC1 approval. The source-conservation commit is `75772b8a344be8eef045fa9b15948d2629b18654`. The graph/source checkout at the later checks was `8d8f6354d3997ec55c4246f70e8c6457d2464de9` (tree `5f16446b7a8d966f1ecbe1426cabee5db42f6b76`). The full root build ran at `14859c2f41ea019d244c5c8be6adeee6a8285fe1` (tree `7daedec1dd86a2da0785ef05ca8e3f1d2ec06f4a`). The first protocol and HTTP builds started at the preceding graph commit with fixture/lock changes uncommitted; `Sources`, `Tests`, `Reference`, `Contracts` and the root manifest are unchanged at the later checkout. See [development-checks.json](development-checks.json) for exact commands, exits, timing and local log hashes.
 
 | Check | Result | Scope |
 |---|---|---|
@@ -13,6 +13,7 @@ These are local development observations on Apple Swift 6.4.2, arm64 macOS 27.3,
 | Debug target `MCPHTTPClient` | PASS | HTTP client target and dependencies |
 | Debug target `MCPClientAuthorization` | PASS | HTTP authorization client target and dependencies |
 | Debug target `MCPHTTP` | FAIL | Donor backend APIs are available only on macOS 27; the root manifest preserves the approved macOS 15 floor |
+| Full root `swift build --disable-automatic-resolution --jobs 2` | FAIL | Same macOS 27 HTTP backend availability conflict; 28 checkout identities and the lock remained unchanged |
 | Root `swift test --filter MCPProtocolTests` | FAIL before tests | SwiftPM builds the HTTP server target, hitting the same platform availability error |
 | Unchanged inherited `MCPProtocolTests` in an isolated local consumer | PASS | 24 tests in one suite; 11 copied test/schema files checked against the conservation record, and all 28 pin states matched the root lock |
 

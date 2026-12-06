@@ -158,6 +158,24 @@
       "seconds": 9.02,
       "stop_reason": null,
       "time_utc": "2026-12-06T13:04:46.310118+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2"
+      ],
+      "exit": 1,
+      "free_after_bytes": 18304462848,
+      "free_before_bytes": 18305986560,
+      "name": "build-root",
+      "seconds": 15.02,
+      "source_head": "14859c2f41ea019d244c5c8be6adeee6a8285fe1",
+      "source_tree": "7daedec1dd86a2da0785ef05ca8e3f1d2ec06f4a",
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:08:38.968139+00:00"
     }
   ],
   "environment": {
@@ -335,6 +353,16 @@
       "bytes": 7927,
       "name": "protocol-probe-Package.resolved",
       "sha256": "dd4110a2cd306a2d34fe69d9597e07988251bfdecde6876c9b304a3e2866ed1f"
+    },
+    {
+      "bytes": 426,
+      "name": "build-root.stdout",
+      "sha256": "9ef3130b000a2b9a4eeb20738e9f3d1d5d09576a5f589523e6d1076ea26888f8"
+    },
+    {
+      "bytes": 26499,
+      "name": "build-root.stderr",
+      "sha256": "5c00bb6b5cf720be41c0e7c9b8ddd33b1224131fb5f15c4d2300c6ce5d89e502"
     }
   ],
   "manifest_dump": {
@@ -350,6 +378,9 @@
     "checkouts_without_tracked_changes": 28,
     "lock_sha256": "dd4110a2cd306a2d34fe69d9597e07988251bfdecde6876c9b304a3e2866ed1f",
     "pin_count": 28,
+    "post_build_checkout_commits_matching": 28,
+    "post_build_checkouts_without_tracked_changes": 28,
+    "post_build_pin_count": 28,
     "status": "RESOLUTION_ONLY_NOT_ADMITTED"
   },
   "schema": "rc1-development-checks-v1",
