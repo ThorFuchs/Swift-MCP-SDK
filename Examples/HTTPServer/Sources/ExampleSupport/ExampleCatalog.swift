@@ -1,1 +1,1 @@
-../../../Shared/ExampleCatalog.swift
+../../../HTTPShared/ExampleCatalog.swift

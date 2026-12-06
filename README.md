@@ -1,6 +1,8 @@
 # Swift-MCP-SDK
 
-Private unified Swift Model Context Protocol SDK program. The repository is a development scaffold; **no SDK library is shipped and RC1 remains HOLD**.
+Private unified Swift Model Context Protocol SDK program. This branch is an integrated development candidate containing the 19 inherited Core and HTTP library products. **No SDK release is shipped and RC1 remains HOLD.** The planned production `MCPInProcess` product is not yet implemented.
+
+See the [development graph](Docs/Migration/FirstIntegration/DEVELOPMENT-GRAPH.md) and [source-conservation record](Docs/Migration/FirstIntegration/source-conservation.json) for exact donor identities and open qualification gates.
 
 ## RC1 release control tower
 
