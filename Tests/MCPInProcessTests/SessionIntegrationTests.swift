@@ -25,6 +25,17 @@ private func waitForSessions(_ predicate: @escaping @Sendable () -> Bool) async 
     }
 }
 
+private final class RecordingSessionTransport: ClientTransport {
+    let session: InProcessSession
+    let frames = Mutex<[Data]>([])
+    init(session: InProcessSession) { self.session = session }
+    func exchange(_ request:OutgoingRequest,receive:@escaping @Sendable (Data) async throws -> Void) async throws {
+        try await session.exchange(request) { frame in
+            self.frames.withLock { $0.append(frame) }
+            try await receive(frame)
+        }
+    }
+}
 private enum SessionSinkFailure: Error { case stopped }
 private final class SessionLatch: Sendable {
     private struct State: Sendable { var released = false; var continuation: CheckedContinuation<Void,Never>? }
@@ -93,10 +104,11 @@ private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
             release.release(); try await call.value
             let decoded = try frames.withLock { try $0.map { try JSONParser().parseWithReport(Array($0)).result } }
             #expect(decoded.count == 3)
-            #expect(decoded[0].objectValue?["method"]?.stringValue == "notifications/progress")
-            #expect(decoded[1].objectValue?["method"]?.stringValue == "notifications/message")
-            #expect(try decoded[2].objectValue?["id"]?.numberValue?.integer(as:Int.self,limits:.balanced) == 9)
-            #expect(decoded[2].objectValue?["result"] != nil)
+            let progress = try #require(decoded.first), log = try #require(decoded.dropFirst().first), terminal = try #require(decoded.last)
+            #expect(progress.objectValue?["method"]?.stringValue == "notifications/progress")
+            #expect(log.objectValue?["method"]?.stringValue == "notifications/message")
+            #expect(try terminal.objectValue?["id"]?.numberValue?.integer(as:Int.self,limits:.balanced) == 9)
+            #expect(terminal.objectValue?["result"] != nil)
             try await session.close()
         } catch { release.release(); call.cancel(); _ = await call.result; try await session.close(); throw error }
     }
@@ -173,6 +185,31 @@ private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
             if let firstClose { _ = await firstClose.result }; if let secondClose { _ = await secondClose.result }
             throw error
         }
+    }
+
+    @Test func realClientExchangeCarriesNegotiatedExtensionNotification() async throws {
+        let namespace = ScalarText("com.example/demo"), method = ScalarText("com.example/demo/note")
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"notify","inputSchema":{"type":"object"}}"#)) { _,context in
+            try await context.notify(extensionMethod:method,parameters:sessionJSON(#"{"seq":1}"#))
+            return try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let ext = ExtensionRegistration(identifier:namespace,settingsSchema:try sessionJSON(#"{"type":"object","properties":{"version":{"const":1}},"required":["version"]}"#),
+            notifications:[.init(method:method,parametersSchema:try sessionJSON(#"{"type":"object","properties":{"seq":{"type":"integer"}},"required":["seq"]}"#))])
+        let server = try await Server.make(info:sessionJSON(#"{"name":"extension-test","version":"1"}"#),catalog:ServerCatalog(tools:[tool],extensions:[ext]),
+            cursors:CursorProtector(keys:[.init(identifier:ScalarText("test"),material:Data(repeating:1,count:32))],active:ScalarText("test"),clock:{1000}))
+        let session = try InProcessSession(server:server,principal:sessionPrincipal)
+        let transport = RecordingSessionTransport(session:session)
+        let client = Client(transport:transport,
+            configuration:.init(extensions:[namespace.description:try sessionJSON(#"{"version":1}"#)]))
+        let result = try await client.callTool("notify")
+        #expect(result.resultType == "complete")
+        let decoded = try transport.frames.withLock { try $0.map { try JSONParser().parseWithReport(Array($0)).result } }
+        #expect(decoded.count == 2)
+        let notification = try #require(decoded.first), terminal = try #require(decoded.last)
+        #expect(notification.objectValue?["method"]?.stringValue == method.description)
+        #expect(try terminal.objectValue?["id"]?.numberValue?.integer(as:Int.self,limits:.balanced) == 1)
+        #expect(terminal.objectValue?["result"] != nil)
+        try await session.close()
     }
 
     @Test func realClientReceivesOrderedProgressAndLogBeforeTerminal() async throws {
@@ -380,16 +417,24 @@ private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
         let session = try InProcessSession(server:server,principal:sessionPrincipal)
         let body = Data(#"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#.utf8)
         let request = OutgoingRequest(id:.integer(JSONNumber(integer:1)),method:"tools/list",name:nil,body:body)
+        let other = try InProcessSession(server:server,principal:sessionPrincipal)
         let closeFailure = Mutex<InProcessSession.Failure?>(nil), exchangeFailure = Mutex<InProcessSession.Failure?>(nil)
+        let inheritedFailure = Mutex<InProcessSession.Failure?>(nil), independentWrites = Mutex(0)
         try await session.exchange(request) { _ in
             do { try await session.close(); Issue.record("reentrant close unexpectedly succeeded") }
             catch let failure as InProcessSession.Failure { closeFailure.withLock { $0 = failure } }
             do { try await session.exchange(request) { _ in }; Issue.record("reentrant exchange unexpectedly succeeded") }
             catch let failure as InProcessSession.Failure { exchangeFailure.withLock { $0 = failure } }
+            let inherited = Task { try await session.close() }
+            do { try await inherited.value; Issue.record("inherited reentrant close unexpectedly succeeded") }
+            catch let failure as InProcessSession.Failure { inheritedFailure.withLock { $0 = failure } }
+            try await other.exchange(sessionListRequest(id:2)) { _ in independentWrites.withLock { $0 += 1 } }
         }
         #expect(closeFailure.withLock { $0 } == .reentrantClose)
         #expect(exchangeFailure.withLock { $0 } == .reentrantExchange)
-        try await session.close()
+        #expect(inheritedFailure.withLock { $0 } == .reentrantClose)
+        #expect(independentWrites.withLock { $0 } == 1)
+        try await session.close(); try await other.close()
     }
 
     @Test func rejectedNotificationDoesNotCancelAnOwnedRequest() async throws {
