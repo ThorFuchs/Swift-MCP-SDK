@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {spawn, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {parse as parseYAML} from 'yaml';
+import {matchesScenario, classifyChecks} from './results.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 process.chdir(root); process.umask(0o077);
@@ -69,11 +70,10 @@ function summarize(leg,dir,formal=true) {
   const expected=formal?[...requirements[leg].map(name=>({name,classification:'REQUIRED'})),...requirements.not_scored.filter(x=>x.leg===leg).map(x=>({name:x.scenario,classification:'NOT_SCORED',reason:x.reason}))]:[];
   const files=allChecks(dir); const results=[];
   for(const item of expected) {
-    const matches=files.filter(f=>{ const rel=path.relative(dir,path.dirname(f)).replaceAll('\\','/'); const prefix=leg==='server'?`server-${item.name}-`:`${item.name}-`; return rel.startsWith(prefix) && /\d{4}-\d\d-\d\dT/.test(rel.slice(prefix.length)); });
+    const matches=files.filter(f=>{ const rel=path.relative(dir,path.dirname(f)).replaceAll('\\','/'); return matchesScenario(rel,leg,item.name); });
     if(matches.length!==1) {results.push({...item,status:matches.length?'HARNESS_ERROR':'SKIPPED',checks_files:matches.length});continue;}
-    let checks;try{checks=readjson(matches[0]); if(!Array.isArray(checks)||!checks.length) throw Error('empty checks');}catch{results.push({...item,status:'HARNESS_ERROR'});continue;}
-    const statuses=checks.map(c=>c.status), harness=checks.some(c=>String(c.id).includes('wire-schema-harness-error'))||statuses.some(x=>!['SUCCESS','FAILURE','WARNING','INFO'].includes(x));
-    results.push({...item,status:harness?'HARNESS_ERROR':statuses.includes('FAILURE')?'FAILURE':statuses.includes('WARNING')?'WARNING':'SUCCESS',checks:statuses.length,wire_schema:checks.filter(c=>String(c.id).includes('wire-schema')).map(c=>({id:c.id,status:c.status})),path:path.relative(out,matches[0])});
+    let classification;try{classification=classifyChecks(readjson(matches[0]));}catch{classification={status:'HARNESS_ERROR'};}
+    results.push({...item,...classification,path:path.relative(out,matches[0])});
   }
   const summary={leg,expected:expected.length,required:expected.filter(x=>x.classification==='REQUIRED').length,not_scored:expected.filter(x=>x.classification==='NOT_SCORED').length,results};save(path.join(out,leg,'summary.json'),summary);return summary;
 }
@@ -90,11 +90,11 @@ async function serverFixture(bin,body,dir=path.join(out,'server')) {
 }
 function extensionResult(leg,scenario,dir,passed) {
   const files=allChecks(path.join(dir,'results'));if(files.length!==1)return {leg,scenario,status:'HARNESS_ERROR',checks:files.map(x=>path.relative(out,x))};
-  try {const checks=readjson(files[0]);if(!Array.isArray(checks)||!checks.length)throw Error('empty checks');const statuses=checks.map(c=>c.status);const harness=checks.some(c=>String(c.id).includes('wire-schema-harness-error'))||statuses.some(x=>!['SUCCESS','FAILURE','WARNING','INFO'].includes(x));return {leg,scenario,status:harness?'HARNESS_ERROR':!passed||statuses.includes('FAILURE')?'FAILURE':statuses.includes('WARNING')?'WARNING':'SUCCESS',checks:checks.length,wire_schema:checks.filter(c=>String(c.id).includes('wire-schema')).map(c=>({id:c.id,status:c.status})),path:path.relative(out,files[0])};}catch{return {leg,scenario,status:'HARNESS_ERROR'};}
+  try {return {leg,scenario,...classifyChecks(readjson(files[0]),passed),path:path.relative(out,files[0])};}catch{return {leg,scenario,status:'HARNESS_ERROR'};}
 }
 const serverExtensions=['sep-2640-skills-enumeration','sep-2640-skills-manifest','sep-2640-skills-directory'];
 const clientExtensions=['sep-2640-client-no-prefetch','sep-2640-client-verify-digest','sep-2640-client-verify-size','sep-2640-client-verify-frontmatter'];
-let ok=true, serverBin,clientBin; const extensionResults=[];
+let ok=true, hold=false, serverBin,clientBin; const extensionResults=[];
 try {
   for (const [label,packagePath] of [['root',root],['fixture',pkg]]) { const graph=exec('swift',['package','--package-path',packagePath,'--disable-automatic-resolution','show-dependencies','--format','json']); const file=path.join(out,`${label}-dependency-graph.json`);fs.writeFileSync(file,graph+'\n',{mode:0o600});manifest.dependencies[`${label}_graph_sha256`]=hash(file); }
   if(['all','server','extensions','smoke'].includes(mode)) serverBin=await build('SwiftConformanceServer');
@@ -108,9 +108,9 @@ try {
     for(const scenario of clientExtensions){noOtherSwift();const dir=path.join(out,'extensions/client',scenario);let passed=await run(referee,['client','--command',clientBin,'--scenario',scenario,'--spec-version',revision,'--force','--output-dir',path.join(dir,'results'),'--timeout','180000'],dir,'referee');extensionResults.push(extensionResult('client',scenario,dir,passed));}
   }
   if(['all','extensions'].includes(mode))save(path.join(out,'extensions','summary.json'),{classification:'additional_diagnostics',results:extensionResults});
-  for(const leg of ['server','client']) {const p=path.join(out,leg,'summary.json');if(fs.existsSync(p)){const summary=readjson(p);if(summary.results.some(x=>x.status==='HARNESS_ERROR'||x.status==='SKIPPED'||(x.classification==='REQUIRED'&&x.status==='FAILURE')))ok=false;}}
+  for(const leg of ['server','client']) {const p=path.join(out,leg,'summary.json');if(fs.existsSync(p)){const summary=readjson(p);if(summary.results.some(x=>x.classification==='REQUIRED'&&['FAILURE','HARNESS_ERROR','SKIPPED'].includes(x.status)))ok=false;if(summary.results.some(x=>x.classification==='NOT_SCORED'&&['HARNESS_ERROR','SKIPPED'].includes(x.status)))hold=true;}}
 } catch(e) {ok=false;manifest.harness_error=String(e);console.error(String(e));}
-manifest.finished=new Date().toISOString();manifest.disposition=ok?'SUCCESS':'FAILURE';save(path.join(out,'run-manifest.json'),manifest);
+manifest.finished=new Date().toISOString();manifest.disposition=!ok?'FAILURE':hold?'HOLD':'SUCCESS';save(path.join(out,'run-manifest.json'),manifest);
 const summaries={};for(const leg of ['server','client']) {const p=path.join(out,leg,'summary.json');if(fs.existsSync(p))summaries[leg]=readjson(p);}
 const counts={};for(const [leg,summary] of Object.entries(summaries)){counts[leg]={};for(const item of summary.results){const key=`${item.classification}:${item.status}`;counts[leg][key]=(counts[leg][key]??0)+1;}}
-save(path.join(out,'final-summary.json'),{disposition:manifest.disposition,mode,configuration,counts,summaries,additional_diagnostics:extensionResults,server_shutdowns:manifest.server_shutdowns??[],harness_error:manifest.harness_error??null,admission:'NOT_ASSESSED'});console.log(`Conformance ${manifest.disposition}: ${out}`);process.exit(ok?0:1);
+save(path.join(out,'final-summary.json'),{disposition:manifest.disposition,mode,configuration,counts,summaries,additional_diagnostics:extensionResults,server_shutdowns:manifest.server_shutdowns??[],harness_error:manifest.harness_error??null,admission:'NOT_ASSESSED'});console.log(`Conformance ${manifest.disposition}: ${out}`);process.exit(ok&&!hold?0:1);
