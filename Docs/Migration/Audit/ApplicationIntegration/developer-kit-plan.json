@@ -1,0 +1,424 @@
+{
+  "schema": 1,
+  "status": "DESIGN_ONLY_NOT_INSTALLABLE",
+  "proposed_plugin_name": "swift-mcp-sdk",
+  "version_policy": "Independent kit version and immutable admitted SDK version/commit/tree; no initial version/tag assigned; no latest-library change.",
+  "skills": [
+    {
+      "name": "swift-mcp-sdk",
+      "tier": "entry",
+      "description": "Select actual package, version, supported profile and minimal products; route to matching skill; never upgrade implicitly.",
+      "bindings": [
+        "DX01",
+        "DX02",
+        "DX10",
+        "DX11"
+      ],
+      "status": "PLANNED",
+      "activation": "Only explicit ThorFuchs SDK task and version/capability match; no generic MCP/other package trigger."
+    },
+    {
+      "name": "swift-mcp-client",
+      "tier": "core",
+      "description": "Typed discovery/call, resources/prompts, structured/raw results, subscriptions, sampling/elicitation/roots.",
+      "bindings": [
+        "DX02",
+        "DX03"
+      ],
+      "status": "PLANNED",
+      "activation": "Only explicit ThorFuchs SDK task and version/capability match; no generic MCP/other package trigger."
+    },
+    {
+      "name": "swift-mcp-server",
+      "tier": "core",
+      "description": "Explicit providers, typed registration, canonical schema, scopes, context, budgets, terminal and extension boundaries.",
+      "bindings": [
+        "DX01",
+        "DX09"
+      ],
+      "status": "PLANNED",
+      "activation": "Only explicit ThorFuchs SDK task and version/capability match; no generic MCP/other package trigger."
+    },
+    {
+      "name": "swift-mcp-transports",
+      "tier": "core",
+      "description": "STDIO desktop only, actual HTTP/JSON/SSE, direct MCPInProcess vs HTTP loopback, owned run/stop/join.",
+      "bindings": [
+        "DX02",
+        "DX10"
+      ],
+      "status": "PLANNED",
+      "activation": "Only explicit ThorFuchs SDK task and version/capability match; no generic MCP/other package trigger."
+    },
+    {
+      "name": "swift-mcp-authorization",
+      "tier": "core",
+      "description": "OAuth discovery, injected verifier/user agent/token store, TLS, scope policy and redacted secrets; distinguish native adapters.",
+      "bindings": [
+        "DX07",
+        "DX08",
+        "DX09"
+      ],
+      "status": "PLANNED",
+      "activation": "Only explicit ThorFuchs SDK task and version/capability match; no generic MCP/other package trigger."
+    },
+    {
+      "name": "swift-mcp-extensions",
+      "tier": "core",
+      "description": "Tasks, Skills, Apps, persistent TaskStore; capability gates and exact payload verification.",
+      "bindings": [
+        "DX01",
+        "DX02",
+        "DX03"
+      ],
+      "status": "PLANNED",
+      "activation": "Only explicit ThorFuchs SDK task and version/capability match; no generic MCP/other package trigger."
+    },
+    {
+      "name": "swift-mcp-testing",
+      "tier": "core",
+      "description": "Public testing products, deterministic recipes, finite negative cases, real transport/fixture qualification.",
+      "bindings": [
+        "DX01",
+        "DX02",
+        "DX10",
+        "DX11"
+      ],
+      "status": "PLANNED",
+      "activation": "Only explicit ThorFuchs SDK task and version/capability match; no generic MCP/other package trigger."
+    },
+    {
+      "name": "swift-mcp-apple-host",
+      "tier": "core",
+      "description": "App-owned lifecycle, iOS client/foreground/embedded profiles, consent, reconnect, host hooks; optional Apple adapter examples only when admitted.",
+      "bindings": [
+        "DX03",
+        "DX07",
+        "DX08",
+        "DX10"
+      ],
+      "status": "PLANNED",
+      "activation": "Only explicit ThorFuchs SDK task and version/capability match; no generic MCP/other package trigger."
+    },
+    {
+      "name": "swift-mcp-foundation-models",
+      "tier": "optional",
+      "description": "Bidirectional native Tool adaptation, canonical schema and exact conversion, host-owned sampling. Do not activate released recipes until MF/JF product admission.",
+      "bindings": [
+        "DX04",
+        "DX05",
+        "DX06"
+      ],
+      "status": "PLANNED",
+      "activation": "Only explicit ThorFuchs SDK task and version/capability match; no generic MCP/other package trigger."
+    }
+  ],
+  "recipes": [
+    {
+      "id": "DK-R01",
+      "name": "new-package",
+      "skill": "swift-mcp-sdk",
+      "profiles": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "assertion": "Select minimal released products and exact qualified version; verify graph and no unrequested platform dependencies.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R02",
+      "name": "typed-server",
+      "skill": "swift-mcp-server",
+      "profiles": [
+        "A",
+        "C",
+        "D"
+      ],
+      "assertion": "Register a typed tool; valid/invalid args, structured output, explicit scopes, no provider effects on rejection.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R03",
+      "name": "client-discover-call",
+      "skill": "swift-mcp-client",
+      "profiles": [
+        "B",
+        "C"
+      ],
+      "assertion": "Discover and bounded list, call, distinguish application error/transport failure and preserve raw result.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R04",
+      "name": "resources-prompts-completion",
+      "skill": "swift-mcp-client",
+      "profiles": [
+        "B",
+        "C"
+      ],
+      "assertion": "Read typed text/blob and prompt content, exact result/cursor and completion.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R05",
+      "name": "mrtr-host",
+      "skill": "swift-mcp-client",
+      "profiles": [
+        "B",
+        "C"
+      ],
+      "assertion": "Typed elicitation, roots, sampling stub, deny/cancel before continuation; no real model required.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R06",
+      "name": "listen-recovery",
+      "skill": "swift-mcp-client",
+      "profiles": [
+        "B",
+        "C"
+      ],
+      "assertion": "Observe correlated notification, cancellation and cleanup; recovery, no fabricated terminal.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R07",
+      "name": "stdio-roundtrip",
+      "skill": "swift-mcp-transports",
+      "profiles": [
+        "A"
+      ],
+      "assertion": "Actual desktop subprocess and server fixture, independent request/cancellation, join/EOF.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R08",
+      "name": "http-remote",
+      "skill": "swift-mcp-transports",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "assertion": "Actual TLS/HTTP client and server, JSON/SSE, cancellation/peer teardown, no TLS bypass.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R09",
+      "name": "direct-in-process",
+      "skill": "swift-mcp-transports",
+      "profiles": [
+        "C"
+      ],
+      "assertion": "Actual production MCPInProcess without socket/process, host principal/origin, reentrancy, join.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R10",
+      "name": "http-loopback",
+      "skill": "swift-mcp-transports",
+      "profiles": [
+        "C"
+      ],
+      "assertion": "Actual TCP loopback, JSON/SSE, explicit trust, no assumption localhost authenticates.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R11",
+      "name": "oauth-host",
+      "skill": "swift-mcp-authorization",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "assertion": "Synthetic issuer and host seams, PKCE, resource scopes, persistence, restore/signOut, negative token tests.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R12",
+      "name": "tasks-durable",
+      "skill": "swift-mcp-extensions",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "assertion": "Task creation/update/cancel and store reopen, capability and terminal integrity.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R13",
+      "name": "skills-apps",
+      "skill": "swift-mcp-extensions",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "assertion": "Explicit extension activation, fixed manifest/bytes/digest, application resources; no automatic skill instructions execution.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R14",
+      "name": "testing-contract",
+      "skill": "swift-mcp-testing",
+      "profiles": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "assertion": "Use public deterministic test kit; distinguish simulated transport and physical proof.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R15",
+      "name": "mobile-remote",
+      "skill": "swift-mcp-apple-host",
+      "profiles": [
+        "B"
+      ],
+      "assertion": "Real mobile host consumer, suspend/reconnect/cancel, no desktop subprocess or guaranteed background SSE.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R16",
+      "name": "mobile-foreground",
+      "skill": "swift-mcp-apple-host",
+      "profiles": [
+        "D"
+      ],
+      "assertion": "Explicit sharing session, authenticated LAN/loopback, lifecycle stop/join and fresh session recovery on actual device.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "proposed_rc1_kit_core",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R17",
+      "name": "native-authentication",
+      "skill": "swift-mcp-apple-host",
+      "profiles": [
+        "B"
+      ],
+      "assertion": "Apple web auth and Keychain using admitted optional adapter; callback/cancellation and isolated store tests.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "optional_adapter_after_admission",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R18",
+      "name": "mcp-to-model-tool",
+      "skill": "swift-mcp-foundation-models",
+      "profiles": [
+        "B",
+        "C"
+      ],
+      "assertion": "Admitted tool schema and exact args, deterministic result/error mapping via public client, no automatic discovery-to-execution.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "optional_adapter_after_admission",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R19",
+      "name": "model-tool-to-mcp",
+      "skill": "swift-mcp-foundation-models",
+      "profiles": [
+        "A",
+        "C",
+        "D"
+      ],
+      "assertion": "Native Tool registration, explicit scopes/context, exact values, reject lossy/unsupported schema; real local/remote dispatch.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "optional_adapter_after_admission",
+      "source_bindings": [],
+      "consumer_fixture": null
+    },
+    {
+      "id": "DK-R20",
+      "name": "model-sampling",
+      "skill": "swift-mcp-foundation-models",
+      "profiles": [
+        "B",
+        "C"
+      ],
+      "assertion": "Host-controlled model policy, deterministic consent and mapping; opt-in live model smoke separate.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "scope": "optional_adapter_after_admission",
+      "source_bindings": [],
+      "consumer_fixture": null
+    }
+  ],
+  "planned_core_recipe_count": 16,
+  "planned_optional_recipe_count": 4,
+  "delivery": {
+    "canonical": "plugins/swift-mcp-sdk/skills/",
+    "plugin_manifests": [
+      "plugins/swift-mcp-sdk/plugin.json",
+      "plugins/swift-mcp-sdk/.claude-plugin/plugin.json"
+    ],
+    "marketplace": ".claude-plugin/marketplace.json",
+    "evaluation": "Tools/DeveloperKitAcceptance/ (never distributed)",
+    "archives": "Reproducible plugin and standalone skill payloads, same canonical bytes; no published assets"
+  },
+  "admission": [
+    "source-bound public declarations/DocC and exact compatibility map",
+    "all recipe assertions native Debug/Release on applicable profiles",
+    "real mobile device evidence for mobile claims",
+    "host discovery/install/invocation and isolated compile/run agent tasks with withheld rubrics",
+    "old pin, unsupported product, non-trigger, untrusted metadata and credential negative controls",
+    "deterministic archives, manifest schemas and exact hashes, explicit publication approval"
+  ],
+  "limitations": [
+    "No skills installed, manifests activated, recipe sources created, source-map hashes for future APIs fabricated or agent tests executed.",
+    "MCPSkills is a runtime protocol extension; this developer kit is static consumer guidance and independent of SDK runtime dependencies."
+  ]
+}
