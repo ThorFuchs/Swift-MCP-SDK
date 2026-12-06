@@ -12,6 +12,8 @@ These are local development observations on Apple Swift 6.4.2, arm64 macOS 27.3,
 | Debug target `MCPServer` | PASS | Core server target and dependencies |
 | Debug target `MCPHTTPClient` | PASS | HTTP client target and dependencies |
 | Debug target `MCPClientAuthorization` | PASS | HTTP authorization client target and dependencies |
+| 13 additional inherited Core product targets | PASS | Individual Debug builds at `4506691ea4ef24a3c434d2d4488d4ed79e671d84`; all 28 dependency checkouts remained unchanged |
+| Debug target `MCPHTTPAuthorization` | BLOCKED | Depends on the HTTP server target; not separately run |
 | Debug target `MCPHTTP` | FAIL | Donor backend APIs are available only on macOS 27; the root manifest preserves the approved macOS 15 floor |
 | macOS 27 diagnostic `MCPHTTP`, `MCPHTTPTests`, `MCPClientAuthorizationTests` | PASS, compile only | Separate checkout with only a diagnostic platform-floor change; no tests executed |
 | macOS 27 diagnostic `MCPHTTPClientTests` | RED then GREEN, compile only | Two typed-Core API errors; the exact [B3 test adaptation](compatibility-adaptations.json) preserves assertions and compiles |
@@ -26,3 +28,5 @@ The first resolver selected Swift-SQLite 1.5.0; a separate, recorded resolution 
 To prepare the same isolated protocol witness without modifying the SDK or deleting an existing directory, run `python3 -B Tools/IntegrationChecks/prepare-protocol-probe.py /path/to/new/probe`, then run `swift test --disable-prefetching --skip-update --jobs 2` in that directory. The preparation tool verifies the copied inherited test/schema files against the conservation ledger and the starting lock against the recorded resolution; it does not run tests. This remains a scoped witness, not a root-suite pass.
 
 The macOS 27 diagnostic used a separate checkout at `6a65faccceda0bd88abc990b74f280f78d03ffd9` with the root manifest's macOS floor changed only in that checkout. Its 28 dependency pins were byte-identical to the integrated lock. After the exact B3 test adaptation, its `Sources` and `Tests` directories matched the integration branch at `5901e4332c7903130020238d492bbc6f33f8529d`. This is a compilation diagnostic, not support at the SDK floor or a runtime test.
+
+The individual development checks built 17 of the 19 inherited public product targets. The 13 additional targets and their separate command receipts are listed in the machine-readable record. `git diff --check` over the exact source-conservation commit reports inherited whitespace in 12 conserved files; it is retained to preserve donor bytes. The adaptation commits after source conservation pass `git diff --check`.
