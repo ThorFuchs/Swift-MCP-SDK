@@ -14,7 +14,7 @@
 | `PRESERVATION` | Exact U00-B.1 output directory containing `u00b-return.tar.gz` and the designated `custody/core.bundle` and `custody/http.bundle` files |
 | `CI_PRIVATE` | Exact directory for already retained runner-local exports, with run, attempt and job mappings |
 
-Root paths are pending. Leave unused root IDs unassigned. Record the volume or device identifier in the private ledger. Resolve only operator-supplied relative file paths or explicitly named directories and exact basenames within those directories. For renamed or unnamed returns, the operator supplies each candidate path individually. A home directory, entire mounted volume or general backups directory is too broad.
+The first-wave preservation root and mappings were confirmed, but the root was unavailable on the execution host. Leave unused root IDs unassigned. Record the volume or device identifier in the private ledger. Resolve only operator-supplied relative file paths or explicitly named directories and exact basenames within those directories. For renamed or unnamed returns, the operator supplies each candidate path individually. A home directory, entire mounted volume or general backups directory is too broad.
 
 ## Exact lookup input
 
@@ -57,3 +57,15 @@ Each row provides its stable ID, original or runner-generated basename when know
 The result ledger carries `schema`, UTC time, verifier version, input SDK commit/tree, inventory SHA-256, operator confirmation and root volume IDs. Each result carries `record_id`, root ID, private relative path, artifact kind and historical disposition, expected and observed size/SHA-256, before/after identity, source receipt locator, Git candidate/related identities, member verification status, raw log/exit coverage, error detail and decision. Report one of `MATCH`, `OBSERVED_UNBOUND`, `MISSING`, `AMBIGUOUS`, `MISMATCH`, `UNAVAILABLE` or `NOT_APPLICABLE`. A digest match still leaves omitted logs or underlying binaries as explicit coverage gaps. A zero verifier exit requires all requested byte checks to match or be explicitly classified as inapplicable. Use nonzero for an incomplete or failed comparison and preserve the ledger.
 
 Return a small redacted ledger and exact counts by decision, with the ledger filename, bytes and SHA-256. The reviewer packet omits physical paths, host serials, raw logs, credentials and executable content. T03 receives explicit decisions needed for missing custody, historical LFS/gitlinks, local-only evidence and independent off-volume placement. U01 remains its own exact-tree qualification.
+
+## Execution packet
+
+Use the [consolidated T02 operator plan](S01-T02-OPERATOR-PLAN.md) and its complete coverage register. The verifier adds requested and unrequested lookup IDs to each receipt, requires named archive members, checks the form of reviewer locators for inapplicable rows, and can enforce an operator-selected per-file byte budget. Actual authority and semantic receipt evidence require independent review.
+
+Run the synthetic suite without private input using Python 3.9 or later.
+
+```sh
+python3 -B Docs/Release/S01/test-verify-evidence-custody.py
+```
+
+Authoring validation was synthetic only. Twenty-three controls passed. No private roots were opened.
