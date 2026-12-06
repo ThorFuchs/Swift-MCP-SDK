@@ -62,6 +62,24 @@ private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
 }
 
 @Suite(.serialized) struct SessionIntegrationTests {
+    @Test func malformedBodyUsesTheCanonicalParseError() async throws {
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"noop","inputSchema":{"type":"object"}}"#)) { _,_ in
+            try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let session = try InProcessSession(server:server,principal:sessionPrincipal)
+        let malformed = OutgoingRequest(id:.integer(JSONNumber(integer:1)),method:"tools/list",name:nil,body:Data("{bad".utf8))
+        let frames = Mutex<[Data]>([])
+        try await session.exchange(malformed) { frame in frames.withLock { $0.append(frame) } }
+        let received = frames.withLock { $0 }
+        #expect(received.count == 1)
+        let frame = try #require(received.first)
+        let response = try JSONParser().parseWithReport(Array(frame)).result
+        #expect(response.objectValue?["id"]?.isNull == true)
+        #expect(try response.objectValue?["error"]?.objectValue?["code"]?.numberValue?.integer(as:Int.self,limits:.balanced) == -32700)
+        try await session.close()
+    }
+
     @Test func encodedBodyIsAuthorityNotTransportRoutingMetadata() async throws {
         let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"noop","inputSchema":{"type":"object"}}"#)) { _,_ in
             try sessionJSON(#"{"resultType":"complete","content":[]}"#)
@@ -461,6 +479,41 @@ private func sessionListRequest(id: Int = 1) -> OutgoingRequest {
         } catch {
             release.continuation.finish(); call.cancel(); _ = await call.result
             try await session.close(); throw error
+        }
+    }
+
+    @Test func queuedDuplicateClientIDIsRejectedBeforeFirstCompletes() async throws {
+        let entered = Mutex(0), finished = Mutex(false), rejected = Mutex(false)
+        let release = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let tool = ToolRegistration(definition:try sessionJSON(#"{"name":"hold","inputSchema":{"type":"object"}}"#)) { _,_ in
+            entered.withLock { $0 += 1 }
+            for await _ in release.stream { break }
+            try Task.checkCancellation()
+            return try sessionJSON(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await sessionServer(tool:tool)
+        let limits = try InProcessSession.Limits(maximumActiveExchanges:1,maximumQueuedExchanges:1)
+        let session = try InProcessSession(server:server,principal:sessionPrincipal,limits:limits)
+        let first = Client(transport:session), second = Client(transport:session)
+        let a = Task { try await first.callTool("hold") }
+        var b: Task<Void,Never>?
+        do {
+            try await waitForSessions { entered.withLock { $0 } == 1 }
+            let duplicate = Task {
+                do { _ = try await second.callTool("hold") }
+                catch { rejected.withLock { $0 = true } }
+                finished.withLock { $0 = true }
+            }
+            b = duplicate
+            let deadline = ContinuousClock.now.advanced(by:.seconds(1))
+            while !finished.withLock({ $0 }) && ContinuousClock.now < deadline { try await Task.sleep(for:.milliseconds(5)) }
+            #expect(finished.withLock { $0 } && rejected.withLock { $0 })
+            #expect(entered.withLock { $0 } == 1)
+            duplicate.cancel(); release.continuation.finish(); try await a.value; await duplicate.value
+            try await session.close()
+        } catch {
+            release.continuation.finish(); a.cancel(); b?.cancel(); _ = await a.result
+            if let b { await b.value }; try await session.close(); throw error
         }
     }
 
