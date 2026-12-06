@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import PackageDescription
 
-// This consumer becomes buildable only after MCPInProcess product admission.
+// Standalone development consumer of the admitted MCPInProcess product.
 let package = Package(
     name: "ExampleInProcessClient",
     platforms: [.macOS(.v15), .iOS(.v18)],

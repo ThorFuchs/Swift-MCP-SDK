@@ -25,6 +25,7 @@ let package = Package(
         .library(name: "MCPHTTPAuthorization", targets: ["MCPHTTPAuthorization"]),
         .library(name: "MCPHTTPClient", targets: ["MCPHTTPClient"]),
         .library(name: "MCPClientAuthorization", targets: ["MCPClientAuthorization"]),
+        .library(name: "MCPInProcess", targets: ["MCPInProcess"]),
     ],
     dependencies: [
         // Provisional development graph; official dependency admission remains open.

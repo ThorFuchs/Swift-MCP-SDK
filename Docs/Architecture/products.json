@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "PLANNED_NOT_ADVERTISED",
+  "status": "INTEGRATED_DEVELOPMENT",
   "platform_contract": {
     "swift_tools": "6.4",
     "swift_language_mode": "6",
@@ -260,9 +260,9 @@
       ],
       "owner": "unified",
       "source_path": "Sources/MCPInProcess",
-      "status": "PLANNED_NEW",
+      "status": "PUBLIC_DEVELOPMENT",
       "capability": "portable_candidate",
-      "development_status": "INTERNAL_IMPLEMENTATION_REVIEW"
+      "development_status": "NARROW_ADMISSION"
     }
   ],
   "internal_donor_targets": [

@@ -91,15 +91,20 @@ def check(commit, manifest_dump, current_commit):
         sources = {x['name'] for x in actual['targets'] if x['type'] == 'regular'}
         tests = {x['name'] for x in actual['targets'] if x['type'] == 'test'}
         products = {x['name'] for x in actual['products']}
-        # A reviewed development session target may exist without an admitted
-        # public product. The inherited donor inventory remains exact.
+        # Preserve the donor inventory while allowing the separately admitted
+        # session product only when its matching source and test targets exist.
         dev_sources = sources - expected_sources
         dev_tests = tests - expected_tests
-        allowed_development = (dev_sources, dev_tests) in ((set(), set()), ({'MCPInProcess'}, {'MCPInProcessTests'}))
+        dev_products = products - expected_products
+        allowed_development = (dev_sources, dev_tests, dev_products) in (
+            (set(), set(), set()),
+            ({'MCPInProcess'}, {'MCPInProcessTests'}, set()),
+            ({'MCPInProcess'}, {'MCPInProcessTests'}, {'MCPInProcess'}),
+        )
         if (not expected_sources.issubset(sources) or not expected_tests.issubset(tests)
-                or products != expected_products or not allowed_development):
-            raise ValueError('evaluated product or target inventory differs from the donor map and allowed internal development target')
-        result['internal_inprocess_candidate'] = bool(dev_sources)
+                or not expected_products.issubset(products) or not allowed_development):
+            raise ValueError('evaluated product or target inventory differs from the donor map and admitted development states')
+        result['inprocess_public_development'] = bool(dev_products)
         if any('Swift-MCP-Server.git' in json.dumps(x) for x in actual['dependencies']):
             raise ValueError('root graph still depends on the Core donor package')
         result.update(products=len(products), source_targets=len(sources), test_targets=len(tests))

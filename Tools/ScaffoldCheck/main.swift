@@ -110,7 +110,7 @@ private func check(root: URL) throws {
     let graph = try read("Docs/Architecture/dependency-plan.json", as: Graph.self)
     try require(inventory.schema == 1 && registry.schema == 1 && graph.schema == 1, "unsupported schema")
     try require(inventory.status == "INVENTORY_CAPTURED_NOT_BACKED_UP", "unexpected inventory state")
-    try require(registry.status == "PLANNED_NOT_ADVERTISED", "unexpected product state")
+    try require(["PLANNED_NOT_ADVERTISED", "INTEGRATED_DEVELOPMENT"].contains(registry.status), "unexpected product state")
     try require(graph.status == "NOT_RESOLVED_NOT_ADMITTED", "unexpected graph state")
     try require(inventory.donors.map(\.role) == ["core", "http"], "unexpected donor roles")
     let core = inventory.donors[0]
@@ -141,7 +141,7 @@ private func check(root: URL) throws {
         }
     }
     let planned = registry.products.filter { $0.owner == "unified" }
-    try require(planned.count == 1 && planned.first?.name == "MCPInProcess" && planned.first?.targets == ["MCPInProcess"] && planned.first?.status == "PLANNED_NEW", "new product mismatch")
+    try require(planned.count == 1 && planned.first?.name == "MCPInProcess" && planned.first?.targets == ["MCPInProcess"] && ["PLANNED_NEW", "PUBLIC_DEVELOPMENT"].contains(planned.first?.status ?? ""), "new product mismatch")
     let desktop = registry.products.filter { $0.capability == "desktop_only" }.map(\.name)
     try require(Set(desktop) == ["MCPStdio", "MCPClientStdio", "MCPServiceLifecycle"], "desktop capability mismatch")
     let foreground = registry.products.filter { $0.capability == "mobile_foreground_only_on_ios" }.map(\.name)
