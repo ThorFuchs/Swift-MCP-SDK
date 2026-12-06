@@ -54,19 +54,26 @@ public actor InProcessSession: ClientTransport {
         self.origin = ScalarText("sdk:inprocess:" + UUID().uuidString.lowercased())
     }
 
-    public func exchange(_ request: OutgoingRequest,
-                         receive: @escaping @Sendable (Data) async throws -> Void) async throws {
+    public nonisolated func exchange(_ request: OutgoingRequest,
+                                     receive: @escaping @Sendable (Data) async throws -> Void) async throws {
+        // Routing metadata is not authority for this transport and must not be
+        // retained by its bounded queue. Core inspects only the encoded body.
+        try await exchangeBody(request.body,receive:receive)
+    }
+
+    private func exchangeBody(_ bytes: Data,
+                              receive: @escaping @Sendable (Data) async throws -> Void) async throws {
         guard Self.callbackSession != identity else { throw Failure.reentrantExchange }
         try Task.checkCancellation()
         guard state == .open else { throw Failure.closed }
-        guard request.body.count <= server.configuration.messageBytes else { throw CoreFailure.limit }
-        guard request.body.count <= limits.maximumRetainedRequestBytes - retained else { throw Failure.saturated }
+        guard bytes.count <= server.configuration.messageBytes else { throw CoreFailure.limit }
+        guard bytes.count <= limits.maximumRetainedRequestBytes - retained else { throw Failure.saturated }
         let starts = active < limits.maximumActiveExchanges
         guard starts || queue.count < limits.maximumQueuedExchanges else { throw Failure.saturated }
         let id = UUID(), gate = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1))
-        let task = Task { try await self.perform(id,request:request,receive:receive,gate:gate.stream) }
-        operations[id] = .init(task:task,gate:gate.continuation,active:starts,charge:request.body.count,correlation:nil)
-        retained += request.body.count
+        let task = Task { try await self.perform(id,bytes:bytes,receive:receive,gate:gate.stream) }
+        operations[id] = .init(task:task,gate:gate.continuation,active:starts,charge:bytes.count,correlation:nil)
+        retained += bytes.count
         if starts { active += 1; gate.continuation.yield(()) }
         else { queue.append(id) }
         try await withTaskCancellationHandler {
@@ -76,7 +83,7 @@ public actor InProcessSession: ClientTransport {
         }
     }
 
-    private func perform(_ id: UUID, request: OutgoingRequest,
+    private func perform(_ id: UUID, bytes: Data,
                          receive: @escaping @Sendable (Data) async throws -> Void,
                          gate: AsyncStream<Void>) async throws {
         defer { finished(id) }
@@ -84,7 +91,7 @@ public actor InProcessSession: ClientTransport {
         guard await iterator.next() != nil else { throw CancellationError() }
         try Task.checkCancellation()
         guard state == .open else { throw Failure.closed }
-        let result = try await server.inspectIngress(request.body,principal:principal,origin:origin,acceptNotifications:false)
+        let result = try await server.inspectIngress(bytes,principal:principal,origin:origin,acceptNotifications:false)
         switch result {
         case .notification: throw Failure.nonRequest
         case .request(let ticket):
