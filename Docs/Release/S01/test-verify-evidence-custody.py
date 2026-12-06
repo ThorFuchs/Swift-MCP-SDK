@@ -230,6 +230,60 @@ class Controls(unittest.TestCase):
         self.binding["members"] = {"receipt.json": None}
         self.assertEqual(self.check()["decision"], "UNAVAILABLE")
 
+    def test_dot_prefixed_tar_devices_and_hard_links_are_rejected(self):
+        path = self.root / "return.tar.gz"
+        for kind in (tarfile.CHRTYPE, tarfile.BLKTYPE, tarfile.FIFOTYPE, tarfile.LNKTYPE):
+            with self.subTest(kind=kind):
+                with tarfile.open(path, "w:gz") as archive:
+                    member = tarfile.TarInfo("./receipt.json")
+                    member.type = kind
+                    member.linkname = "elsewhere"
+                    archive.addfile(member)
+                self.use_archive(path, "tar.gz")
+                self.binding["members"] = {"receipt.json": None}
+                self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+
+    def test_pax_sparse_tar_member_is_rejected(self):
+        path = self.root / "return.tar.gz"
+        with tarfile.open(path, "w:gz", format=tarfile.PAX_FORMAT) as archive:
+            member = tarfile.TarInfo("./receipt.json")
+            member.size = 1
+            member.pax_headers = {"GNU.sparse.map": "0,1", "GNU.sparse.size": "1"}
+            archive.addfile(member, io.BytesIO(b"x"))
+        with tarfile.open(path, "r:gz") as archive:
+            self.assertEqual(archive.next().sparse, [(0, 1)])
+        self.use_archive(path, "tar.gz")
+        self.binding["members"] = {"receipt.json": None}
+        self.assertEqual(self.check()["decision"], "UNAVAILABLE")
+
+    def test_empty_sparse_map_is_not_a_regular_tar_member(self):
+        member = tarfile.TarInfo("receipt.json")
+        member.sparse = []
+
+        class FakeArchive:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def __iter__(self): return iter([member])
+            def extractfile(self, _): return io.BytesIO(b"")
+
+        with patch.object(verifier.tarfile, "open", return_value=FakeArchive()):
+            with self.assertRaises(verifier.Refused):
+                verifier.inspect_members(io.BytesIO(b""), "tar", {"receipt.json": None}, 0)
+
+    def test_sparse_root_directory_is_rejected(self):
+        member = tarfile.TarInfo(".")
+        member.type = tarfile.DIRTYPE
+        member.sparse = []
+
+        class FakeArchive:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def __iter__(self): return iter([member])
+
+        with patch.object(verifier.tarfile, "open", return_value=FakeArchive()):
+            with self.assertRaises(verifier.Refused):
+                verifier.inspect_members(io.BytesIO(b""), "tar", {"receipt.json": None}, 0)
+
     def test_uncompressed_tar_dot_prefix(self):
         path = self.root / "return.tar"
         with tarfile.open(path, "w") as archive:

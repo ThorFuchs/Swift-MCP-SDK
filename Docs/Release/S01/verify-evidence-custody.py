@@ -19,7 +19,7 @@ import zipfile
 
 SCHEMA = "rc1-t02-ledger-v1"
 INVENTORY = "Docs/Release/S01/evidence-custody-inventory.json"
-VERSION = "1.2"
+VERSION = "1.3"
 BYTE_KINDS = {
     "historical_return_archive", "metadata_return", "git_bundle", "raw_log",
     "prepared_launcher", "diagnostic_record", "git_actions_artifact", "missing_evidence",
@@ -189,7 +189,8 @@ def inspect_members(stream, kind, requested, size):
         def read_tar(body):
             with tarfile.open(fileobj=BoundedReader(body), mode="r|") as archive:
                 for item in archive:
-                    check_member(item.name, item.isfile() and not item.sparse, item.isdir(),
+                    need(item.sparse is None, "sparse tar member")
+                    check_member(item.name, item.isfile(), item.isdir(),
                                  item.size, lambda: archive.extractfile(item))
 
         if kind == "tar.gz":
