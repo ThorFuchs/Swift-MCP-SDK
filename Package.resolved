@@ -1,5 +1,5 @@
 {
-  "originHash" : "aec2e18615562d7d7409e2faa06b97e3140c7661d7dfec65ecb520c5a63626d1",
+  "originHash" : "a09f5ee9720316994b560f6b430e4a0b47c9e6e9ac74c23c02349595d70b5784",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "4603a8036d921ea999fadb742931546c341f4bd7",
         "version" : "1.35.0"
+      }
+    },
+    {
+      "identity" : "hummingbird",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hummingbird-project/hummingbird.git",
+      "state" : {
+        "revision" : "aa61ccf3fe6e6c012823a0c08a45d79855a26ee0",
+        "version" : "2.29.0"
       }
     },
     {
@@ -89,23 +98,6 @@
       "state" : {
         "revision" : "9f982a7ec8dd815bf57024e39de592813ca14399",
         "version" : "1.7.4"
-      }
-    },
-    {
-      "identity" : "swift-http-api-proposal",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-http-api-proposal.git",
-      "state" : {
-        "revision" : "638af2b908d8109857389689d361e1f45f6617ea",
-        "version" : "0.2.0"
-      }
-    },
-    {
-      "identity" : "swift-http-server",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/swift-server/swift-http-server.git",
-      "state" : {
-        "revision" : "0b8f1691b83a6cedbe1c15096e6b8d7f485d59a9"
       }
     },
     {

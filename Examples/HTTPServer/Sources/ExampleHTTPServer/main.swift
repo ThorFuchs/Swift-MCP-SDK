@@ -8,7 +8,6 @@ import MCPServer
 import MCPHTTP
 import MCPHTTPAuthorization
 import MCPServiceLifecycle
-import NIOHTTPServer
 import Logging
 import ServiceLifecycle
 import ExampleSupport
@@ -52,7 +51,7 @@ private struct ExampleVerifier: TokenVerifier {
                 guard data.count <= 65536 else { throw CoreFailure.limit }; return data
             }
             let cert = try boundedFile(certificate), key = try boundedFile(privateKey)
-            security = .protectedResource(try HTTPAuthorizationPolicy(middleware: middleware, metadata: metadata), .x509(.pemBytes(certificateChain: Array(cert), privateKey: Array(key))))
+            security = .protectedResource(try HTTPAuthorizationPolicy(middleware: middleware, metadata: metadata), try HTTPServerTLSIdentity(pemCertificateChain: cert, pemPrivateKey: key))
             tls = true
         } else {
             guard certificate == nil, privateKey == nil else { throw CoreFailure.invalidInput }

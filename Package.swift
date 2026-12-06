@@ -27,10 +27,12 @@ let package = Package(
         .library(name: "MCPClientAuthorization", targets: ["MCPClientAuthorization"]),
     ],
     dependencies: [
-        // HTTP donor graph; revision is a provisional development witness, not a release admission.
+        // Provisional development graph; official dependency admission remains open.
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.105.2"),
-        .package(url: "https://github.com/swift-server/swift-http-server.git", revision: "0b8f1691b83a6cedbe1c15096e6b8d7f485d59a9", traits: []),
-        .package(url: "https://github.com/apple/swift-http-api-proposal.git", exact: "0.2.0", traits: []),
+        .package(url: "https://github.com/hummingbird-project/hummingbird.git", exact: "2.29.0"),
+        .package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.37.2"),
+        .package(url: "https://github.com/apple/swift-http-types.git", from: "1.8.0", traits: []),
+        .package(url: "https://github.com/apple/swift-nio-extras.git", from: "1.34.1"),
         .package(url: "https://github.com/apple/swift-collections.git", exact: "1.6.0"),
         .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.35.0"),
         // Swift-JSON 1.9.0 (macOS 15 / iOS 18 / Linux, like this package).
@@ -88,8 +90,11 @@ let package = Package(
         // HTTP donor targets use the in-package Core modules above.
         .target(name: "MCPHTTP", dependencies: [
             "MCPServer", "MCPProtocol",
-            .product(name: "JSON", package: "swift-json"), .product(name: "NIOHTTPServer", package: "swift-http-server"),
-            .product(name: "NIOCore", package: "swift-nio"), .product(name: "HTTPAPIs", package: "swift-http-api-proposal"),
+            .product(name: "JSON", package: "swift-json"), .product(name: "HummingbirdCore", package: "hummingbird"),
+            .product(name: "HummingbirdTLS", package: "hummingbird"), .product(name: "HTTPTypes", package: "swift-http-types"),
+            .product(name: "NIOSSL", package: "swift-nio-ssl"), .product(name: "NIOHTTPTypes", package: "swift-nio-extras"),
+            .product(name: "NIOCore", package: "swift-nio"), .product(name: "NIOPosix", package: "swift-nio"),
+            .product(name: "Logging", package: "swift-log"),
             .product(name: "BasicContainers", package: "swift-collections")]),
         .target(name: "MCPHTTPClient", dependencies: [
             "MCPClient", .product(name: "AsyncHTTPClient", package: "async-http-client"),
@@ -102,7 +107,7 @@ let package = Package(
             "MCPServer", "MCPProtocol",
             .product(name: "JSON", package: "swift-json")]),
         .testTarget(name: "MCPHTTPTests", dependencies: ["MCPHTTPAuthorization", "MCPHTTP",
-            "MCPServiceLifecycle", .product(name: "NIOHTTPServer", package: "swift-http-server"),
+            "MCPServiceLifecycle",
             "MCPServerTesting", "MCPServer",
             "MCPProtocol", .product(name: "JSON", package: "swift-json")],
             exclude: ["TEST_PLAN.md"], resources: [.copy("Resources")]),

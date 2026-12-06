@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import Synchronization
 import BasicContainers
-import NIOHTTPServer
+import HummingbirdCore
+import HummingbirdTLS
+import HTTPTypes
 import NIOCore
-import HTTPAPIs
+import NIOHTTPTypes
+import NIOPosix
+import NIOSSL
+import Logging
 import JSON
 import MCPProtocol
 import MCPServer
@@ -13,7 +19,7 @@ import MCPServer
 public actor HTTPTransport {
     public enum Security: Sendable {
         case loopbackDevelopment(VerifiedPrincipal)
-        case protectedResource(any HTTPAccessPolicy, NIOHTTPServerConfiguration.TransportSecurity.TLSCredentials)
+        case protectedResource(any HTTPAccessPolicy, HTTPServerTLSIdentity)
     }
     public enum ResponseMode: Sendable { case json, sse }
     public struct Configuration: Sendable {
@@ -42,10 +48,10 @@ public actor HTTPTransport {
     private enum Completion:Sendable { case listener, ready, stopped }
     private enum State { case idle, running, stopping, stopped }
     private var state = State.idle
-    private let server: Server, configuration: Configuration
+    private let server: MCPServer.Server, configuration: Configuration
     private let stop: AsyncStream<Void>, signal: AsyncStream<Void>.Continuation
     private let requests = HTTPRequestOwners()
-    public init(server: Server, configuration: Configuration) throws {
+    public init(server: MCPServer.Server, configuration: Configuration) throws {
         guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
         self.server = server; self.configuration = configuration
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
@@ -57,31 +63,34 @@ public actor HTTPTransport {
         guard state == .idle else { throw CoreFailure.duplicate }
         state = .running
         defer { state = .stopped; signal.finish() }
-        let tls: Bool, transportSecurity: NIOHTTPServerConfiguration.TransportSecurity
-        switch configuration.security {
-        case .loopbackDevelopment: tls = false; transportSecurity = .plaintext
-        case .protectedResource(_, let credentials): tls = true; transportSecurity = .tls(credentials:credentials)
-        }
-        var nio = try NIOHTTPServerConfiguration(bindTarget:.hostAndPort(host:configuration.host,port:configuration.port),
-            supportedHTTPVersions:[.http1_1], transportSecurity:transportSecurity)
-        nio.maxConnections = configuration.connections
-        nio.backpressureStrategy = .watermark(low:1,high:2)
-        // The pinned H1 readHeader timer re-arms at request body end,
-        // while that response may still be active. Its finite idle timer already
-        // bounds initial/partial headers and pauses exactly at decoded head.
-        // Body, active core deadline and writer watchdog have independent bounds.
-        nio.connectionTimeouts = .init(idle:.milliseconds(configuration.ioMilliseconds),
-            readHeader:nil,readBody:.milliseconds(configuration.ioMilliseconds))
-        nio.gracefulShutdown = .init(maximumGracefulShutdownDuration:.milliseconds(configuration.drainMilliseconds))
-        let listener = NIOHTTPServer(configuration:nio)
+        let tls: Bool
         let handler = MCPHTTPRequestHandler(server:server,configuration:configuration,owners:requests)
+        let http = HTTP1Channel(responder: { request, writer, channel in
+            try await handler.handle(request:request, responseSender:writer, channel:channel)
+        }, configuration: .init(additionalChannelHandlers:[RejectRequestTrailers()],
+            idleTimeout:.milliseconds(configuration.ioMilliseconds),
+            httpDecoderConfiguration:.init(maxHeaderFieldSize:configuration.headerBytes,
+                maxHeaderListSize:configuration.headerBytes,maxHeaderFieldCount:configuration.headerCount)))
+        let limited = LimitedHTTPChannel(base:http,owners:requests,limit:configuration.connections)
+        let child: any ServerChildChannel
+        switch configuration.security {
+        case .loopbackDevelopment: tls = false; child = limited
+        case .protectedResource(_, let credentials):
+            tls = true; child = try TLSChannel(limited,tlsConfiguration:credentials.configuration)
+        }
+        let addresses = AsyncStream<NIOCore.SocketAddress>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let listener = child.server(configuration:.init(address:.hostname(configuration.host,port:configuration.port)),
+            onServerRunning: { channel in
+                if let address = channel.localAddress { addresses.continuation.yield(address) }
+                addresses.continuation.finish()
+            }, eventLoopGroup:MultiThreadedEventLoopGroup.singleton,logger:Logger(label:"MCPHTTP"))
         try await withThrowingTaskGroup(of:Completion.self) { group in
-            group.addTask { [configuration] in try await listener.serve(connectionHandler:MCPHTTPConnectionHandler(handler:handler,limit:configuration.connections)); return .listener }
+            group.addTask { try await listener.run(); return .listener }
             group.addTask { [requests] in
-                let addresses = try await listener.listeningAddresses
-                guard addresses.count == 1, let bound = addresses.first else { throw CoreFailure.invalidPolicy }
-                try await requests.bind(bound)
-                try await ready(.init(host:bound.host,port:bound.port,tls:tls))
+                var iterator = addresses.stream.makeAsyncIterator()
+                guard let bound = await iterator.next(), let host = bound.ipAddress, let port = bound.port else { throw CoreFailure.invalidPolicy }
+                await requests.bind(bound)
+                try await ready(.init(host:host,port:port,tls:tls))
                 return .ready
             }
             group.addTask { [stop, requests, server, configuration] in
@@ -105,10 +114,7 @@ private actor HTTPRequestOwners {
     private var writeTimeouts:UInt64 = 0
     var activity:HTTPTransport.Activity { .init(connections:channels.count,requests:active.count,writeTimeouts:writeTimeouts) }
     func writerTimedOut() { if writeTimeouts < UInt64.max { writeTimeouts += 1 } }
-    // Admission is a nonthrowing reservation. The caller must consume the
-    // noncopyable NIOHTTPServer.Connection even when admission is refused.
-    // NIO's maxConnections backs up accept(), but does not immediately reject
-    // already accepted sockets: preserve the strict public connection ceiling.
+    // Reservation is independent of the listener's accept backpressure.
     func connect(limit:Int) -> UUID? {
         guard !Task.isCancelled, !stopped, channels.count < limit else { return nil }
         let token = UUID(); channels.insert(token); return token
@@ -118,9 +124,9 @@ private actor HTTPRequestOwners {
     private var correlations:[UUID:RequestCorrelation] = [:]
     private var stopped = false
     private var bound:NIOCore.SocketAddress?
-    func bind(_ address:NIOHTTPServer.SocketAddress) throws { bound = try NIOCore.SocketAddress(ipAddress: address.host, port: address.port) }
-    func isBound(_ local:NIOHTTPServer.SocketAddress) -> Bool {
-        guard let bound, let endpoint = try? NIOCore.SocketAddress(ipAddress: local.host, port: local.port), bound.port == endpoint.port else { return false }
+    func bind(_ address:NIOCore.SocketAddress) { bound = address }
+    func isBound(_ endpoint:NIOCore.SocketAddress) -> Bool {
+        guard let bound, bound.port == endpoint.port else { return false }
         return bound == endpoint || bound.ipAddress == "0.0.0.0" || bound.ipAddress == "::"
     }
     var count: Int { active.count }
@@ -130,67 +136,86 @@ private actor HTTPRequestOwners {
     }
     func attach(_ correlation:RequestCorrelation?,to id:UUID) { if let correlation { correlations[id] = correlation } }
     func remove(_ id:UUID) { active.removeValue(forKey:id); correlations.removeValue(forKey:id) }
-    func stop(server:Server) async {
+    func stop(server:MCPServer.Server) async {
         stopped = true
         for correlation in correlations.values { await server.closeSubscription(correlation) }
     }
 }
 
-private struct MCPHTTPConnectionHandler:NIOHTTPServerConnectionHandler {
-    let handler:MCPHTTPRequestHandler, limit:Int
-    func handleConnection(connection:consuming sending NIOHTTPServer.Connection,context:NIOHTTPServer.ConnectionContext) async throws {
-        // Both paths must transfer the ~Copyable connection to swift-http-server
-        // without throwing or dropping it in MCPHTTP. The upstream listener's
-        // maxConnections is backpressure, not rejection of accepted sockets.
-        guard let token = await handler.owners.connect(limit:limit) else {
-            // This callback already runs as an upstream per-connection child
-            // task. Cancelling only *this* task avoids escaping the ~Copyable
-            // connection into a Task closure, which Swift 6.4 forbids.
-            // The upstream request loop observes cancellation before reading
-            // a request; its dispatcher retains ownership of channel teardown.
-            withUnsafeCurrentTask { $0?.cancel() }
-            try await NIOHTTPServerDefaultConnectionHandler(handler:handler)
-                .handleConnection(connection:connection,context:context)
+private struct LimitedHTTPChannel: ServerChildChannel {
+    let base: HTTP1Channel, owners: HTTPRequestOwners, limit: Int
+    func setup(channel:any Channel, logger:Logger) -> EventLoopFuture<HTTP1Channel.Value> {
+        base.setup(channel:channel,logger:logger)
+    }
+    func handle(value:HTTP1Channel.Value,logger:Logger) async {
+        guard let token = await owners.connect(limit:limit) else {
+            do { try await value.executeThenClose { _, _ in } }
+            catch { logger.debug("Rejected connection closed: \(error)") }
             return
         }
-        // Keep the noncopyable Connection's internal destruction in swift-http-server.
-        do {
-            try await NIOHTTPServerDefaultConnectionHandler(handler:handler)
-                .handleConnection(connection:connection,context:context)
-        } catch {
-            await handler.owners.disconnect(token)
-            throw error
+        await base.handle(value:value,logger:logger)
+        await owners.disconnect(token)
+    }
+}
+
+/// Hummingbird's request body sequence discards trailers; reject them before it does.
+private final class RejectRequestTrailers: ChannelInboundHandler, RemovableChannelHandler, Sendable {
+    private struct State: Sendable { var closed = false; var watcher: HTTPMailboxCancellation? }
+    private let state = Mutex(State())
+    typealias InboundIn = NIOHTTPTypes.HTTPRequestPart
+    func watch(_ watcher: HTTPMailboxCancellation) {
+        let closed = state.withLock { state in state.watcher = watcher; return state.closed }
+        if closed { watcher.signal() }
+    }
+    func unwatch() { state.withLock { $0.watcher = nil } }
+    private func signalClose() {
+        let watcher = state.withLock { state in state.closed = true; return state.watcher }
+        watcher?.signal()
+    }
+    func userInboundEventTriggered(context:ChannelHandlerContext,event:Any) {
+        if let event = event as? ChannelEvent, event == .inputClosed { signalClose() }
+        context.fireUserInboundEventTriggered(event)
+    }
+    func channelInactive(context:ChannelHandlerContext) {
+        signalClose()
+        context.fireChannelInactive()
+    }
+    func channelRead(context:ChannelHandlerContext,data:NIOAny) {
+        if case .end(let trailers) = unwrapInboundIn(data), let trailers, !trailers.isEmpty {
+            context.fireErrorCaught(HTTPAdmission.Failure.malformed)
+            context.close(promise:nil)
+            return
         }
-        await handler.owners.disconnect(token)
+        context.fireChannelRead(data)
     }
 }
 private struct HTTPConnectionComplete:Error {}
 
-private struct MCPHTTPRequestHandler: HTTPServerRequestHandler {
-    let server:Server, configuration:HTTPTransport.Configuration, owners:HTTPRequestOwners
-    func handle(request:HTTPRequest, requestContext:consuming NIOHTTPServer.RequestContext,
-                reader:consuming sending NIOHTTPServer.Reader,
-                responseSender:consuming sending NIOHTTPServer.ResponseSender) async throws {
+private struct MCPHTTPRequestHandler {
+    let server:MCPServer.Server, configuration:HTTPTransport.Configuration, owners:HTTPRequestOwners
+    func handle(request:HummingbirdCore.Request, responseSender:consuming HummingbirdCore.ResponseWriter,
+                channel:any Channel) async throws {
         var sender = Optional(responseSender)
-        var reader = Optional(reader)
+        let disconnect = try await channel.pipeline.handler(type:RejectRequestTrailers.self).get()
+        var bodyRead = false
         do {
-            guard request.headerFields.count <= configuration.headerCount,
-                  (request.authority?.utf8.count ?? 0) <= 1024, (request.path?.utf8.count ?? 0) <= 8192 else { throw HeaderFailure.tooLarge }
-            let headers = try HeaderFields(request.headerFields.map { .init($0.name.rawName,$0.value) },
+            guard request.head.headerFields.count <= configuration.headerCount,
+                  (request.head.authority?.utf8.count ?? 0) <= 1024, (request.head.path?.utf8.count ?? 0) <= 8192 else { throw HeaderFailure.tooLarge }
+            let headers = try HeaderFields(request.head.headerFields.map { .init($0.name.rawName,$0.value) },
                 maximumCount:configuration.headerCount,maximumBytes:configuration.headerBytes,allowObsoleteText:true)
-            guard !request.headerFields.contains(where:{ $0.name.rawName.lowercased() == "host" }), let host = request.authority, let local = requestContext.localAddress else {
+            guard !request.head.headerFields.contains(where:{ $0.name.rawName.lowercased() == "host" }), let host = request.head.authority, let local = channel.localAddress else {
                 throw AuthorityPolicy.Failure.forbidden
             }
             guard await owners.isBound(local) else { throw AuthorityPolicy.Failure.forbidden }
             // No forwarded header changes either the peer, local bind, Host or Origin.
             let requestOrigin:String?
             do { requestOrigin = try headers.uniqueValue("Origin") } catch { throw AuthorityPolicy.Failure.forbidden }
-            try configuration.authority.validate(authority:host,origin:requestOrigin,boundPort:local.port)
+            try configuration.authority.validate(authority:host,origin:requestOrigin,boundPort:local.port ?? -1)
             if case .protectedResource(let access, _) = configuration.security,
-               request.method == .get, let response = access.metadata(path:request.path ?? "") {
+               request.method == .get, let response = access.metadata(path:request.head.path ?? "") {
                 try await response.send(sender.take()!); return
             }
-            try configuration.admission.validate(method:request.method.rawValue,path:request.path ?? "",headers:headers)
+            try configuration.admission.validate(method:request.method.rawValue,path:request.head.path ?? "",headers:headers)
             let principal:VerifiedPrincipal
             switch configuration.security {
             case .loopbackDevelopment(let anonymous):
@@ -202,7 +227,8 @@ private struct MCPHTTPRequestHandler: HTTPServerRequestHandler {
             let origin = ScalarText(host.lowercased() + "|" + (try headers.uniqueValue("Origin") ?? ""))
             let owner = try await owners.insert(.init(principal:principal,origin:origin))
             do {
-                let bytes = try await HTTPRequestReader.collect(reader.take()!,maximumBytes:configuration.admission.maximumBodyBytes)
+                let bytes = try await HTTPRequestReader.collect(request.body,maximumBytes:configuration.admission.maximumBodyBytes)
+                bodyRead = true
                 // HTTP core defines no client notifications. Reject without invoking
                 // stdio cancellation/control behavior or making a JSON-RPC attempt.
                 let ingress = try await server.inspectIngress(bytes,principal:principal,origin:origin,acceptNotifications:false,responseCopyMultiplier:4,responseFixedWork:UInt64(min(server.configuration.deadlineMilliseconds,configuration.ioMilliseconds) / 10 + 258))
@@ -212,6 +238,8 @@ private struct MCPHTTPRequestHandler: HTTPServerRequestHandler {
                 case .request(let ticket):
                     await owners.attach(ticket.correlation,to:owner)
                     let mailbox = HTTPResponseMailbox(maximumBytes:server.configuration.resultBytes)
+                    disconnect.watch(mailbox.cancellation)
+                    defer { disconnect.unwatch() }
                     let envelopeValidation:RequestEnvelopeValidator = { raw,budget in
                         try await budget.consume(UInt64(bytes.count) * 2 + UInt64(headers.logicalBytes) * 4 + UInt64(server.configuration.deadlineMilliseconds / 10 + 2) * 2 + 256)
                         guard let object = raw.objectValue, object["jsonrpc"]?.stringValue == "2.0", let requestID = object["id"],(try? RequestID(requestID)) != nil,
@@ -254,9 +282,8 @@ private struct MCPHTTPRequestHandler: HTTPServerRequestHandler {
                             head.headerFields[.contentType] = streaming && first.status == 200 ? "text/event-stream" : "application/json"
                             head.headerFields[.cacheControl] = "no-store"
                             if streaming && first.status == 200 { head.headerFields[HTTPField.Name("X-Accel-Buffering")!] = "no" }
-                            let writer = try await sender.take()!.send(head)
-                            let outputWriter = HTTPStreamWriter(writer)
-                            async let output:Void = outputWriter.write(first:first,streaming:streaming && first.status == 200,mailbox:mailbox,maximumBytes:server.configuration.resultBytes,ioMilliseconds:configuration.ioMilliseconds,maximumTicks:Int(server.configuration.deadlineMilliseconds / 10 + 2))
+                            let writer = try await sender.take()!.writeHead(head)
+                            async let output:Void = HTTPStreamWriter.write(writer,first:first,streaming:streaming && first.status == 200,mailbox:mailbox,maximumBytes:server.configuration.resultBytes,ioMilliseconds:configuration.ioMilliseconds,maximumTicks:Int(server.configuration.deadlineMilliseconds / 10 + 2))
                             try await mailbox.waitForCompletion()
                             try await output
                         }
@@ -283,7 +310,7 @@ private struct MCPHTTPRequestHandler: HTTPServerRequestHandler {
             // A rejection before the body was read leaves it on the connection, so the
             // connection cannot carry another request. Say so instead of letting a client
             // reuse it and fail ("other side closed"), then end it deliberately.
-            let unread = reader != nil
+            let unread = !bodyRead
             try await response.send(responseSender, closing:unread)
             if unread { throw HTTPConnectionComplete() }
         }
@@ -301,7 +328,7 @@ private struct MCPHTTPRequestHandler: HTTPServerRequestHandler {
             return principal
         }
     }
-    private func produce(server:Server,ticket:AdmittedIngress,mailbox:HTTPResponseMailbox,streaming:Bool,
+    private func produce(server:MCPServer.Server,ticket:AdmittedIngress,mailbox:HTTPResponseMailbox,streaming:Bool,
                          validate:@escaping RequestIngressValidator,validateEnvelope:@escaping RequestEnvelopeValidator,validateScopes:@escaping RequestScopeValidator,mirror:@escaping RequestMirrorValidator) async throws {
         do { try await server.dispatchEvents(ticket,mode:streaming ? .http : nil,validate:validate,validateEnvelope:validateEnvelope,validateScopes:validateScopes,mirror:mirror,observeError:{ await mailbox.observeError($0) },diagnosticTransport:.http) { try await mailbox.send($0) } }
         catch { await mailbox.finish(); throw error }

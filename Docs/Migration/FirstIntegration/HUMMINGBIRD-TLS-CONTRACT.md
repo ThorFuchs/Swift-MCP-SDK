@@ -1,6 +1,6 @@
 # Hummingbird candidate and TLS contract for approval
 
-**Status (2026-12-06): backend selection and public TLS contract await maintainer approval.** This is a concrete proposal, not an implementation, dependency admission, security clearance, or release approval. The [Control Tower review](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/20#pullrequestreview-6212547359) recommends a 2.29.0 qualification candidate; it does not ratify the selection. SDK baseline `b6605527f05e129761129a2df96d83e2af60912b`, tree `e97d5d95b858f6d1a7d93303c4eb00feaa98b673`.
+**Status (2026-12-06):** the maintainer ratified Hummingbird 2.29.0 as the backend qualification candidate and explicitly approved this TLS contract and its source break in the Codex chat. This decision does not admit the official dependency graph, security review, platform runtime, merge, or release. The [Control Tower review](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/20#pullrequestreview-6212547359) was the preceding recommendation. SDK baseline `b6605527f05e129761129a2df96d83e2af60912b`, tree `e97d5d95b858f6d1a7d93303c4eb00feaa98b673`.
 
 ## Candidate verification
 
@@ -24,9 +24,9 @@ case protectedResource(any HTTPAccessPolicy, HTTPServerTLSIdentity)
 
 Proposed initial contract: PEM certificate chain and private-key bytes; nonempty, at most 1 MiB for the chain and 64 KiB for the key, at most 16 certificates; reject malformed input and a leaf/key mismatch before listener startup. Reject rather than falling back to plaintext. Keep private-key material out of diagnostics; Swift `Data` may be copied, so no zeroization guarantee is implied. Parsing, key matching and exact error mapping still need implementation and executable verification. A client loads the bytes itself, constructs the identity with `try`, and supplies it to the existing protected-resource case. Loopback development and its restrictions remain unchanged.
 
-**Source-breaking and narrower:** the existing public associated value is `NIOHTTPServerConfiguration.TransportSecurity.TLSCredentials`; its opaque backing has no public extraction API. Existing examples and tests using `.x509(.pemBytes(...))` must migrate. This PEM-only proposal does not preserve the old credential factory surface for DER and files, typed X.509 values, reloading, or other credential modes. The maintainer must explicitly accept this narrower contract or specify required additions before implementation. This proposal does not establish mutual TLS support. No shim that retains the obsolete server dependency is proposed.
+**Source-breaking and narrower:** the existing public associated value is `NIOHTTPServerConfiguration.TransportSecurity.TLSCredentials`; its opaque backing has no public extraction API. Existing examples and tests using `.x509(.pemBytes(...))` must migrate. This PEM-only proposal does not preserve the old credential factory surface for DER and files, typed X.509 values, reloading, or other credential modes. The maintainer explicitly accepted this narrower contract for the development candidate. This proposal does not establish mutual TLS support. No shim that retains the obsolete server dependency is proposed.
 
-## Implementation and qualification after approval
+## Implementation and outstanding qualification
 
 Use `HummingbirdCore` and `HummingbirdTLS`; add the whole framework only for a demonstrated missing capability. Replace the listener, body reader, response writer and lifecycle integration while retaining the domain, authorization, ingress/admission, authority/origin, request-owner, mailbox, SSE, cancellation and deadline logic. Read local authority from the actual socket channel, not forwarded headers. Enforce a strict SDK-owned connection limit: the candidate's available-connections read gate alone is not proof of a hard cap. Respect request-body consumption rules for inbound-close handling, and test disconnect/half-close, blocked writer and concurrent saturation rather than assuming them.
 

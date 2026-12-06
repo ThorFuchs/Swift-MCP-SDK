@@ -8,7 +8,6 @@ import MCPProtocol
 import MCPServer
 import MCPHTTP
 import MCPHTTPAuthorization
-import NIOHTTPServer
 
 private func parseHTTP(_ text:String) throws -> JSON { try JSONParser().parseWithReport(Array(text.utf8)).result }
 private func httpResource(_ name:String) throws -> URL {
@@ -118,7 +117,7 @@ private func httpSecurity(_ calls:HTTPCallCounter = HTTPCallCounter(),verifier:(
         policy:ScopePolicy(baseline:[ScalarText("read")]),now:{100})
     let cert = try Data(contentsOf:httpResource("test-cert"))
     let key = try Data(contentsOf:httpResource("test-key"))
-    return .protectedResource(try HTTPAuthorizationPolicy(middleware:middleware,metadata:metadata),.x509(.pemBytes(certificateChain:Array(cert),privateKey:Array(key))))
+    return .protectedResource(try HTTPAuthorizationPolicy(middleware:middleware,metadata:metadata),try HTTPServerTLSIdentity(pemCertificateChain:cert,pemPrivateKey:key))
 }
 
 
@@ -362,6 +361,26 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
                 let result = try await curlHTTP(address,data:Data(notification.utf8))
                 #expect(result.status == 400 && result.body.isEmpty)
             }
+        }
+    }
+
+    @Test func nativeHTTPRejectsTrailersBeforeProviderEffects() async throws {
+        let calls = HTTPCallCounter()
+        let tool = ToolRegistration(definition:try parseHTTP(#"{"name":"wait","inputSchema":{"type":"object"}}"#)) { _,_ in
+            calls.increment()
+            return try parseHTTP(#"{"resultType":"complete","content":[]}"#)
+        }
+        try await withHTTP(httpCore(tools:[tool])) { address,_ in
+            let socket = try HTTPTestSocket(address); defer { socket.closeSocket() }
+            let body = rpcHTTP(method:"tools/call",params:#""name":"wait","arguments":{},"#)
+            let head = "POST /mcp HTTP/1.1\r\nHost: localhost\r\nAccept: application/json, text/event-stream\r\nContent-Type: application/json\r\nMCP-Protocol-Version: 2026-07-28\r\nMcp-Method: tools/call\r\nMcp-Name: wait\r\nTransfer-Encoding: chunked\r\n\r\n"
+            var bytes = Data(head.utf8)
+            bytes.append(Data("\(String(body.count,radix:16))\r\n".utf8)); bytes.append(body)
+            bytes.append(Data("\r\n0\r\nMcp-Name: other\r\n\r\n".utf8))
+            try socket.send(bytes)
+            let response = try await socket.receive()
+            #expect(!String(decoding:response,as:UTF8.self).contains("HTTP/1.1 200"))
+            #expect(calls.count == 0)
         }
     }
 

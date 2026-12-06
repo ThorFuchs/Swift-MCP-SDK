@@ -62,7 +62,7 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
         let security:HTTPTransport.Security
         if tls {
             let cert = try #require(Bundle.module.url(forResource:"test-cert",withExtension:"pem",subdirectory:"Resources")), key = try #require(Bundle.module.url(forResource:"test-key",withExtension:"pem",subdirectory:"Resources"))
-            security = .protectedResource(LifecycleAccess(principal:principal),.x509(.pemBytes(certificateChain:Array(try Data(contentsOf:cert)),privateKey:Array(try Data(contentsOf:key)))))
+            security = .protectedResource(LifecycleAccess(principal:principal),try HTTPServerTLSIdentity(pemCertificateChain:Data(contentsOf:cert),pemPrivateKey:Data(contentsOf:key)))
         } else { security = .loopbackDevelopment(principal) }
         let transport = try HTTPTransport(server:core,configuration:.init(admission:HTTPAdmission(),authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:security,drainMilliseconds:100))
         let address = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))

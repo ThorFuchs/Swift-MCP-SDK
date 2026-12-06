@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
-import BasicContainers
-import NIOHTTPServer
+import HummingbirdCore
+import HTTPTypes
+import NIOCore
 import MCPProtocol
 import MCPServer
 
@@ -91,26 +92,20 @@ final class HTTPMailboxCancellation: Sendable {
 extension HTTPStaticResponse {
     /// - Parameter closing: announce `Connection: close`, for responses after which the
     ///   connection cannot carry another request (for example an unread request body).
-    func send(_ sender: consuming NIOHTTPServer.ResponseSender, closing: Bool = false) async throws {
+    func send(_ sender: consuming HummingbirdCore.ResponseWriter, closing: Bool = false) async throws {
         var response = HTTPResponse(status:.init(code:status))
         for field in fields { response.headerFields.append(.init(name:HTTPField.Name(field.name)!, value:field.value)) }
         if closing { response.headerFields[.connection] = "close" }
         response.headerFields[.contentLength] = String(body.count)
         response.headerFields[.cacheControl] = "no-store"
-        var bytes = UniqueArray<UInt8>(copying:body)
-        try await sender.sendAndFinish(response, buffer:&bytes)
+        try await sender.write(response: response, body: .init(byteBuffer: ByteBuffer(bytes: body)))
     }
 }
 
-/// Actor isolation retains exclusive ownership of the non-Sendable raw writer.
-/// It is taken once, then lives only on this actor while the structured child
-/// performs I/O. No unchecked Sendable conformance or pointer escape is used.
-actor HTTPStreamWriter {
-    private var writer:NIOHTTPServer.ResponseSender.Writer?
-    init(_ writer:consuming sending NIOHTTPServer.ResponseSender.Writer) { self.writer = consume writer }
-    func write(first:HTTPResponseMailbox.Frame,streaming:Bool,mailbox:HTTPResponseMailbox,maximumBytes:Int,ioMilliseconds:Int64,maximumTicks:Int) async throws {
-        guard let owned = writer.take() else { throw CoreFailure.duplicate }
-        var writer = owned
+/// The structured writer task exclusively owns the response body writer.
+enum HTTPStreamWriter {
+    static func write<W: ResponseBodyWriter>(_ initialWriter: consuming W, first:HTTPResponseMailbox.Frame,streaming:Bool,mailbox:HTTPResponseMailbox,maximumBytes:Int,ioMilliseconds:Int64,maximumTicks:Int) async throws {
+        var writer = initialWriter
         var current:HTTPResponseMailbox.Frame? = first
         var ticks = maximumTicks
         let heartbeat = Duration.milliseconds(max(10,min(ioMilliseconds / 2,10_000)))
@@ -118,9 +113,9 @@ actor HTTPStreamWriter {
         do {
             while let frame = current {
                 try Task.checkCancellation()
-                var bytes = UniqueArray<UInt8>(copying:streaming ? try SSEFrame.message(Array(frame.bytes),maximumBytes:maximumBytes+8) : Array(frame.bytes))
+                let bytes = ByteBuffer(bytes: streaming ? try SSEFrame.message(Array(frame.bytes),maximumBytes:maximumBytes+8) : Array(frame.bytes))
                 await mailbox.beginWrite()
-                try await writer.write(buffer:&bytes)
+                try await writer.write(bytes)
                 await mailbox.acknowledge()
                 if streaming {
                     waiting: while true {
@@ -131,8 +126,8 @@ actor HTTPStreamWriter {
                         case .waiting:
                             guard ticks > 0 else { throw CoreFailure.deadline }; ticks -= 1
                             if ContinuousClock.now >= nextHeartbeat {
-                                var comment = UniqueArray<UInt8>(copying:SSEFrame.keepalive())
-                                await mailbox.beginWrite(); try await writer.write(buffer:&comment); await mailbox.endWrite()
+                                let comment = ByteBuffer(bytes:SSEFrame.keepalive())
+                                await mailbox.beginWrite(); try await writer.write(comment); await mailbox.endWrite()
                                 nextHeartbeat = ContinuousClock.now.advanced(by:heartbeat)
                             }
                             try await Task.sleep(for:.milliseconds(10))
@@ -142,8 +137,7 @@ actor HTTPStreamWriter {
                 if !streaming && current != nil { throw CoreFailure.invalidOutput }
             }
             await mailbox.beginWrite()
-            var end = UniqueArray<UInt8>()
-            try await writer.finish(buffer:&end,finalElement:nil)
+            try await writer.finish(nil)
             await mailbox.writingFinished()
         } catch { await mailbox.fail(); throw error }
     }
