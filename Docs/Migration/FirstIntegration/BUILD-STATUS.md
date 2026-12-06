@@ -1,0 +1,21 @@
+# Integrated SDK development checks
+
+These are local development observations on Apple Swift 6.4.2, arm64 macOS 27.3, Xcode 27.2. They are not native release qualification, donor cutover, platform admission or RC1 approval. The source-conservation commit is `75772b8a344be8eef045fa9b15948d2629b18654`. The graph/source checkout at the later checks was `8d8f6354d3997ec55c4246f70e8c6457d2464de9` (tree `5f16446b7a8d966f1ecbe1426cabee5db42f6b76`). The first protocol and HTTP builds started at the preceding graph commit with fixture/lock changes uncommitted; `Sources`, `Tests`, `Reference`, `Contracts` and the root manifest are unchanged at the later checkout. See [development-checks.json](development-checks.json) for exact commands, exits, timing and local log hashes.
+
+| Check | Result | Scope |
+|---|---|---|
+| `swift package dump-package` | PASS | 19 products, 21 source targets, 20 inherited test targets |
+| Source-conservation checker | PASS | 579 origin records checked against Git blob, mode and SHA-256; inventory sets match the evaluated manifest |
+| Resolution | PASS, resolution only | 28 checkout HEADs match the provisional lock and have no tracked changes |
+| Four example/fixture manifest dumps | PASS | Manifest evaluation only; nested lockfiles and runtime remain unqualified |
+| Debug target `MCPProtocol` | PASS | Core protocol target and dependencies |
+| Debug target `MCPServer` | PASS | Core server target and dependencies |
+| Debug target `MCPHTTPClient` | PASS | HTTP client target and dependencies |
+| Debug target `MCPClientAuthorization` | PASS | HTTP authorization client target and dependencies |
+| Debug target `MCPHTTP` | FAIL | Donor backend APIs are available only on macOS 27; the root manifest preserves the approved macOS 15 floor |
+| Root `swift test --filter MCPProtocolTests` | FAIL before tests | SwiftPM builds the HTTP server target, hitting the same platform availability error |
+| Unchanged inherited `MCPProtocolTests` in an isolated local consumer | PASS | 24 tests in one suite; 11 copied test/schema files checked against the conservation record, and all 28 pin states matched the root lock |
+
+The isolated test run used a temporary package depending on the local integrated SDK and the unchanged inherited `MCPProtocolTests`, not the complete root test suite. Its manifest, lock and raw output remain private local evidence; only their byte counts and hashes are recorded in the machine-readable receipt. The root build/test failures are retained and are not converted into a platform waiver.
+
+The first resolver selected Swift-SQLite 1.5.0; a separate, recorded resolution selected the Core donor's 1.2.0. Other graph differences from the donor locks are documented in [DEVELOPMENT-GRAPH.md](DEVELOPMENT-GRAPH.md). The HTTP donor's provisional raw backend revision, H3 optimized linking, official version-based graph, mobile and minimum-runtime support, Linux, release consumers, donor gates and preservation admission remain open.

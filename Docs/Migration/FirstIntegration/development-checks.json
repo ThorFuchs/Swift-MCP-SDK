@@ -1,0 +1,357 @@
+{
+  "checks": [
+    {
+      "command": [
+        "swift",
+        "package",
+        "--disable-prefetching",
+        "--skip-update",
+        "--jobs",
+        "2",
+        "resolve"
+      ],
+      "exit": 0,
+      "name": "resolve",
+      "seconds": 32.39,
+      "time_utc": "2026-12-06T12:50:48.330602+00:00",
+      "timed_out": false
+    },
+    {
+      "command": [
+        "swift",
+        "package",
+        "--disable-prefetching",
+        "--skip-update",
+        "--jobs",
+        "2",
+        "resolve",
+        "swift-sqlite",
+        "--version",
+        "1.2.0"
+      ],
+      "exit": 0,
+      "name": "resolve-sqlite-1.2",
+      "seconds": 18.76
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPProtocol"
+      ],
+      "exit": 0,
+      "free_after_bytes": 19571531776,
+      "free_before_bytes": 19712368640,
+      "name": "build-protocol",
+      "seconds": 42.06,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T12:52:50.688667+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTP"
+      ],
+      "exit": 1,
+      "free_after_bytes": 18863063040,
+      "free_before_bytes": 19564101632,
+      "name": "build-http",
+      "seconds": 159.2,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T12:56:20.053397+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "test",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--filter",
+        "MCPProtocolTests"
+      ],
+      "exit": 1,
+      "free_after_bytes": 18805534720,
+      "free_before_bytes": 18863120384,
+      "name": "test-protocol",
+      "seconds": 15.05,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T12:57:20.535130+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTPClient"
+      ],
+      "exit": 0,
+      "free_after_bytes": 18628562944,
+      "free_before_bytes": 18808025088,
+      "name": "build-http-client",
+      "seconds": 30.07,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T12:58:39.943360+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "test",
+        "--disable-prefetching",
+        "--skip-update",
+        "--jobs",
+        "2"
+      ],
+      "exit": 0,
+      "free_after_bytes": 18298826752,
+      "free_before_bytes": 18622939136,
+      "name": "isolated-inherited-protocol-tests",
+      "scope": "isolated package; unchanged imported MCPProtocolTests and schema; depends on integrated SDK local package",
+      "seconds": 195.29,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:03:52.682840+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPServer"
+      ],
+      "exit": 0,
+      "free_after_bytes": 18303213568,
+      "free_before_bytes": 18298368000,
+      "name": "build-MCPServer",
+      "seconds": 9.01,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:04:37.288984+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPClientAuthorization"
+      ],
+      "exit": 0,
+      "free_after_bytes": 18303152128,
+      "free_before_bytes": 18303201280,
+      "name": "build-MCPClientAuthorization",
+      "seconds": 9.02,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:04:46.310118+00:00"
+    }
+  ],
+  "environment": {
+    "platform": "arm64 macOS 27.3",
+    "swift": "Apple Swift 6.4.2",
+    "xcode": "27.2"
+  },
+  "fixture_manifest_dumps": [
+    {
+      "command": [
+        "swift",
+        "package",
+        "--package-path",
+        "Examples/StdioServer",
+        "dump-package"
+      ],
+      "exit": 0,
+      "path": "Examples/StdioServer",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "swift",
+        "package",
+        "--package-path",
+        "Examples/HTTPServer",
+        "dump-package"
+      ],
+      "exit": 0,
+      "path": "Examples/HTTPServer",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "swift",
+        "package",
+        "--package-path",
+        "Tools/StdioFixture",
+        "dump-package"
+      ],
+      "exit": 0,
+      "path": "Tools/StdioFixture",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "swift",
+        "package",
+        "--package-path",
+        "Tools/Conformance/SwiftFixture",
+        "dump-package"
+      ],
+      "exit": 0,
+      "path": "Tools/Conformance/SwiftFixture",
+      "stderr": ""
+    }
+  ],
+  "graph_source_commit": "8d8f6354d3997ec55c4246f70e8c6457d2464de9",
+  "graph_source_tree": "5f16446b7a8d966f1ecbe1426cabee5db42f6b76",
+  "isolated_protocol_tests": {
+    "copied_inherited_files_verified": 11,
+    "pin_states_match_root": true,
+    "reported_suites": 1,
+    "reported_tests": 24,
+    "result": "PASS",
+    "scope": "standalone temporary package consuming the local integrated SDK; not the integrated root test suite"
+  },
+  "limitations": [
+    "HTTP server Debug build and root protocol test command fail before tests because NIOHTTPServer requires macOS 27 while the approved SDK floor remains macOS 15.",
+    "The isolated protocol test package is a scoped development witness, not full SDK qualification.",
+    "No optimized build, official H3 backend link, minimum-runtime device, Linux lane or release admission."
+  ],
+  "local_log_digests": [
+    {
+      "bytes": 47605,
+      "name": "manifest-dump.json",
+      "sha256": "959314524f445c6bc8c7deb75d406e45a1cba9b2c59ab640b7eec66ee2ea0ee7"
+    },
+    {
+      "bytes": 0,
+      "name": "resolve.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 12355,
+      "name": "resolve.stderr",
+      "sha256": "ca3473bfb36a2deb7273dd40d934f9f8f4d9d0ddc86eb422d225f950b6c43329"
+    },
+    {
+      "bytes": 0,
+      "name": "resolve-sqlite-1.2.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4041,
+      "name": "resolve-sqlite-1.2.stderr",
+      "sha256": "c804da7a5b72d8ccf8098fbee39f83be48bfc5b6099cd2c2d96ceee17925f22b"
+    },
+    {
+      "bytes": 1353,
+      "name": "build-protocol.stdout",
+      "sha256": "2996ced9d6c8486754e6fbc7070f38f884732ddf1cb2be333402eb66137056f5"
+    },
+    {
+      "bytes": 0,
+      "name": "build-protocol.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 19320,
+      "name": "build-http.stdout",
+      "sha256": "499a6eda6138b9a9a09baeb39da08b19b727ab05bcf6777c7a2c656e11f0e060"
+    },
+    {
+      "bytes": 26499,
+      "name": "build-http.stderr",
+      "sha256": "5c00bb6b5cf720be41c0e7c9b8ddd33b1224131fb5f15c4d2300c6ce5d89e502"
+    },
+    {
+      "bytes": 0,
+      "name": "test-protocol.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27068,
+      "name": "test-protocol.stderr",
+      "sha256": "d5ddb37b89021b0276dfbecc7cf33df88b65cafb6a08adb456776bdc605ddf00"
+    },
+    {
+      "bytes": 2968,
+      "name": "build-http-client.stdout",
+      "sha256": "98b60fc8e62374b0adcaac9246ab1f7b2f9f7a996b07288ef925d46149834646"
+    },
+    {
+      "bytes": 0,
+      "name": "build-http-client.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6945,
+      "name": "isolated-inherited-protocol-tests.stdout",
+      "sha256": "b0adfa557c861e34ee2337a19b5ac0c7b6d1c8008c79ae1a34fc92f8a5aa4ee6"
+    },
+    {
+      "bytes": 14152,
+      "name": "isolated-inherited-protocol-tests.stderr",
+      "sha256": "d87bb1bb0acd888664bbbbdf79a0c532c52243d13db0fadffae5fbab53f9b334"
+    },
+    {
+      "bytes": 167,
+      "name": "build-MCPServer.stdout",
+      "sha256": "ed122b76f03b75ee87665aa17db4b0a77be995fa734906cbccf08b14ec1c3817"
+    },
+    {
+      "bytes": 0,
+      "name": "build-MCPServer.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 497,
+      "name": "build-MCPClientAuthorization.stdout",
+      "sha256": "e323cb146c243de2c0b058266ac853e45f6267e2e963e5e406ceace70eba4ba4"
+    },
+    {
+      "bytes": 0,
+      "name": "build-MCPClientAuthorization.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 862,
+      "name": "protocol-probe-Package.swift",
+      "sha256": "101c8fbb2fe12db13db20a998ded771ef23f6dc3a30c26e8b9e6896f7e6c225e"
+    },
+    {
+      "bytes": 7927,
+      "name": "protocol-probe-Package.resolved",
+      "sha256": "dd4110a2cd306a2d34fe69d9597e07988251bfdecde6876c9b304a3e2866ed1f"
+    }
+  ],
+  "manifest_dump": {
+    "exit": 0,
+    "products": 19,
+    "source_targets": 21,
+    "test_targets": 20
+  },
+  "note": "The first two target builds began at the earlier graph commit with fixture adaptations and lock not yet committed; Sources, Tests, Reference, Contracts and root manifest match graph_source_commit. Later documentation changes do not affect compiled sources.",
+  "recorded_at_utc": "2026-12-06T13:06:48.640758+00:00",
+  "resolution": {
+    "checkout_commits_matching": 28,
+    "checkouts_without_tracked_changes": 28,
+    "lock_sha256": "dd4110a2cd306a2d34fe69d9597e07988251bfdecde6876c9b304a3e2866ed1f",
+    "pin_count": 28,
+    "status": "RESOLUTION_ONLY_NOT_ADMITTED"
+  },
+  "schema": "rc1-development-checks-v1",
+  "source_conservation_commit": "75772b8a344be8eef045fa9b15948d2629b18654"
+}
