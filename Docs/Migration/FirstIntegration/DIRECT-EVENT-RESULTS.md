@@ -20,6 +20,12 @@ Before and after the final new-test run, 68 candidate source, fixture and lock f
 
 An external typecheck against the actual root-built `MCPServer` module failed as expected with `dispatchInProcessEvents` inaccessible due to package protection; this is a visibility control, not an external consumer runtime test. The donor conservation checker passed 579 historical records and 446 current source/test/reference records with four documented adaptations. The integration diff passed `git diff --check`.
 
+## Notification admission witness (2026-12-06)
+
+Test-only commit `a89839bfea26718493501a0bd84e0eecd4c094a4`, tree `47d0676133591449a168bede882c7217f6be8769`, extends `InProcessDeliveryTests` without changing the product or public API. In the same reduced Core-only package described above, `swift test --package-path <private-probe> --disable-prefetching --skip-update --jobs 2 --filter disabledNotificationAdmissionDoesNotCancelOwnedRequest` exited 0 (one test). With a request held open, the test verifies that the same cancellation-shaped notification leaves it active when notifications are disabled, then cancels it when enabled, and that activity returns to idle. This validates a Core prerequisite for the proposed session; it does not implement or qualify that session.
+
+All 68 captured source, fixture and lock files matched before and after the run; the probe test copy matched the committed test. The two dependency checkouts remained at the revisions listed above with no tracked changes. Raw stdout was 455 bytes, SHA-256 `4a5345e9adb6738f62aa6db17d315e0d452d1aab367d7cba0598a458948aa195`; stderr was 286 bytes, SHA-256 `931fd680b41cdaa56fa80e2cdcf0cc67fba408da0adfab8c294aa9ee5e58244a`.
+
 ## Retained local log identities
 
 Raw outputs remain private; the following SHA-256 values bind their bytes:
