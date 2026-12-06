@@ -19,7 +19,7 @@ import zipfile
 
 SCHEMA = "rc1-t02-ledger-v1"
 INVENTORY = "Docs/Release/S01/evidence-custody-inventory.json"
-VERSION = "1.1"
+VERSION = "1.2"
 BYTE_KINDS = {
     "historical_return_archive", "metadata_return", "git_bundle", "raw_log",
     "prepared_launcher", "diagnostic_record", "git_actions_artifact", "missing_evidence",
@@ -147,7 +147,18 @@ def inspect_members(stream, kind, requested, size):
 
     def check_member(name, regular, is_dir, length, open_body):
         nonlocal expanded
+        raw_name = name
         name = name.rstrip("/") if is_dir else name
+        # Tar commonly prefixes every member with './' and adds a root directory.
+        # Canonicalize only that single prefix, then apply the usual path and
+        # duplicate checks. ZIP paths retain the original strict policy.
+        if kind in {"tar", "tar.gz"} and name == "." and is_dir:
+            need(length == 0, "tar root directory has data")
+            need(name not in seen and len(seen) < MAX_MEMBERS, "duplicate members or member count exceeds bound")
+            seen.add(name)
+            return
+        if kind in {"tar", "tar.gz"} and name.startswith("./"):
+            name = name[2:]
         parts(name)
         need(name not in seen and len(seen) < MAX_MEMBERS, "duplicate members or member count exceeds bound")
         need(is_dir or regular, "non-regular archive member")
@@ -162,7 +173,7 @@ def inspect_members(stream, kind, requested, size):
         need(count == length, "provenance member size mismatch")
         expected = requested[name]
         observations.append({
-            "name": name, "bytes": count, "sha256": sha,
+            "name": name, "raw_name": raw_name, "bytes": count, "sha256": sha,
             "state": "OBSERVED" if expected is None else "MATCH" if expected == sha else "MISMATCH",
         })
 
