@@ -1,0 +1,1664 @@
+{
+  "schema": 1,
+  "status": "STATIC_TARGET_TO_SOURCE_AUDIT_NOT_ADMITTED",
+  "baseline": {
+    "sdk": "f662faf1123825da700bd872239db6b8e072747a",
+    "donors": [
+      {
+        "role": "core",
+        "repo": "ThorFuchs/Swift-MCP-Server",
+        "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+        "tree": "0e48f0d522a45115f7acfa6b38c45d0742ffa082",
+        "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+        "blobs": 592
+      },
+      {
+        "role": "http",
+        "repo": "ThorFuchs/Swift-MCP-Server-HTTP",
+        "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+        "tree": "fabf6c96283058dad4fc9cae4667d0b73966dba1",
+        "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+        "blobs": 95
+      }
+    ]
+  },
+  "products_existing": 19,
+  "planned_public_products": 20,
+  "source_targets_existing": 21,
+  "planned_source_targets": 22,
+  "test_targets_existing": 20,
+  "targets": [
+    {
+      "name": "MCPProtocol",
+      "kind": "source",
+      "internal_dependencies": [],
+      "external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPProtocol\", dependencies: [.product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux])), .product(name: \"JSON\", package: \"swift-json\"), .product(name: \"JSONSchema\", package: \"swift-json\")], resources: [.copy(\"Resources\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPProtocol",
+      "file_count": 15,
+      "swift_count": 12,
+      "docc_count": 1,
+      "resource_count": 2,
+      "planned_destination": "Sources/MCPProtocol",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPProtocol",
+      "direct_test_targets": [
+        "MCPAppsTests",
+        "MCPClientAuthorizationTests",
+        "MCPClientStdioLifecycleTests",
+        "MCPClientTests",
+        "MCPClientWireCacheTests",
+        "MCPHTTPAuthorizationTests",
+        "MCPHTTPClientTests",
+        "MCPHTTPTests",
+        "MCPObservabilityTests",
+        "MCPProtocolTests",
+        "MCPServerTestingTests",
+        "MCPServerTests",
+        "MCPServiceLifecycleTests",
+        "MCPSkillsClientTests",
+        "MCPSkillsTests",
+        "MCPStdioTests",
+        "MCPTasksClientTests",
+        "MCPTasksTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPJSONSchemaAdapter",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPProtocol"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPJSONSchemaAdapter\", dependencies: [\"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\"), .product(name: \"JSONSchema\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPJSONSchemaAdapter",
+      "file_count": 5,
+      "swift_count": 5,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPJSONSchemaAdapter",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": null,
+      "direct_test_targets": [
+        "MCPJSONSchemaAdapterTests"
+      ],
+      "planned_profile": "internal"
+    },
+    {
+      "name": "MCPServer",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPJSONSchemaAdapter",
+        "MCPProtocol"
+      ],
+      "external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPServer\", dependencies: [.product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux])), \"MCPProtocol\", \"MCPJSONSchemaAdapter\", .product(name: \"JSON\", package: \"swift-json\"), .product(name: \"JSONSchema\", package: \"swift-json\"), .product(name: \"Logging\", package: \"swift-log\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPServer",
+      "file_count": 44,
+      "swift_count": 43,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPServer",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPServer",
+      "direct_test_targets": [
+        "MCPAppsTests",
+        "MCPClientAuthorizationTests",
+        "MCPClientTests",
+        "MCPHTTPAuthorizationTests",
+        "MCPHTTPClientTests",
+        "MCPHTTPTests",
+        "MCPObservabilityTests",
+        "MCPServerTestingTests",
+        "MCPServerTests",
+        "MCPServiceLifecycleTests",
+        "MCPSkillsClientTests",
+        "MCPSkillsTests",
+        "MCPStdioTests",
+        "MCPTasksClientTests",
+        "MCPTasksTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPStdio",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "external_products": [
+        {
+          "product": "SystemPackage",
+          "package": "swift-system",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPStdio\", dependencies: [\"MCPServer\", \"MCPProtocol\", .product(name: \"SystemPackage\", package: \"swift-system\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPStdio",
+      "file_count": 6,
+      "swift_count": 5,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPStdio",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPStdio",
+      "direct_test_targets": [
+        "MCPServiceLifecycleTests",
+        "MCPStdioTests"
+      ],
+      "planned_profile": "desktop_only"
+    },
+    {
+      "name": "MCPServiceLifecycle",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPServer"
+      ],
+      "external_products": [
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        },
+        {
+          "product": "ServiceLifecycle",
+          "package": "swift-service-lifecycle",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPServiceLifecycle\", dependencies: [\"MCPServer\", .product(name: \"Logging\", package: \"swift-log\"), .product(name: \"ServiceLifecycle\", package: \"swift-service-lifecycle\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPServiceLifecycle",
+      "file_count": 5,
+      "swift_count": 4,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPServiceLifecycle",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPServiceLifecycle",
+      "direct_test_targets": [
+        "MCPHTTPTests",
+        "MCPServiceLifecycleTests"
+      ],
+      "planned_profile": "desktop_only"
+    },
+    {
+      "name": "MCPObservability",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "external_products": [
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        },
+        {
+          "product": "Metrics",
+          "package": "swift-metrics",
+          "platform_condition": null
+        },
+        {
+          "product": "ServiceContextModule",
+          "package": "swift-service-context",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPObservability\", dependencies: [\"MCPServer\", \"MCPProtocol\", .product(name: \"Logging\", package: \"swift-log\"), .product(name: \"Metrics\", package: \"swift-metrics\"), .product(name: \"ServiceContextModule\", package: \"swift-service-context\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPObservability",
+      "file_count": 5,
+      "swift_count": 4,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPObservability",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPObservability",
+      "direct_test_targets": [
+        "MCPObservabilityTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPServerTesting",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "external_products": [],
+      "manifest_declaration": "name: \"MCPServerTesting\", dependencies: [\"MCPServer\", \"MCPProtocol\", \"MCPClient\"]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPServerTesting",
+      "file_count": 6,
+      "swift_count": 5,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPServerTesting",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPServerTesting",
+      "direct_test_targets": [
+        "MCPClientTests",
+        "MCPHTTPAuthorizationTests",
+        "MCPHTTPTests",
+        "MCPObservabilityTests",
+        "MCPServerTestingTests",
+        "MCPServerTests",
+        "MCPServiceLifecycleTests",
+        "MCPSkillsClientTests",
+        "MCPStdioTests",
+        "MCPTasksClientTests",
+        "MCPTasksTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPClient",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPJSONSchemaAdapter",
+        "MCPProtocol"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPClient\", dependencies: [\"MCPProtocol\", \"MCPJSONSchemaAdapter\", .product(name: \"JSON\", package: \"swift-json\"), .product(name: \"JSONSchema\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPClient",
+      "file_count": 11,
+      "swift_count": 9,
+      "docc_count": 2,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPClient",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPClient",
+      "direct_test_targets": [
+        "MCPClientAuthorizationTests",
+        "MCPClientStdioLifecycleTests",
+        "MCPClientTests",
+        "MCPClientWireCacheTests",
+        "MCPHTTPClientTests",
+        "MCPSkillsClientTests",
+        "MCPTasksClientTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPClientStdio",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "Subprocess",
+          "package": "swift-subprocess",
+          "platform_condition": null
+        },
+        {
+          "product": "SystemPackage",
+          "package": "swift-system",
+          "platform_condition": ".linux"
+        }
+      ],
+      "manifest_declaration": "name: \"MCPClientStdio\", dependencies: [\"MCPClient\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\"),\n            .product(name: \"Subprocess\", package: \"swift-subprocess\"),\n            .product(name: \"SystemPackage\", package: \"swift-system\", condition: .when(platforms: [.linux]))]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPClientStdio",
+      "file_count": 3,
+      "swift_count": 1,
+      "docc_count": 2,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPClientStdio",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPClientStdio",
+      "direct_test_targets": [
+        "MCPClientStdioLifecycleTests",
+        "MCPClientTests"
+      ],
+      "planned_profile": "desktop_only"
+    },
+    {
+      "name": "MCPTasks",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPTasks\", dependencies: [\"MCPServer\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\"), .product(name: \"JSONSchema\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPTasks",
+      "file_count": 5,
+      "swift_count": 4,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPTasks",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPTasks",
+      "direct_test_targets": [
+        "MCPTasksClientTests",
+        "MCPTasksSQLiteTests",
+        "MCPTasksTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPTasksTesting",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPTasks"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPTasksTesting\", dependencies: [\"MCPTasks\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPTasksTesting",
+      "file_count": 2,
+      "swift_count": 1,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPTasksTesting",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPTasksTesting",
+      "direct_test_targets": [
+        "MCPTasksSQLiteTests",
+        "MCPTasksTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPTasksSQLite",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPTasks"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "SQLiteSwift",
+          "package": "Swift-SQLite",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPTasksSQLite\", dependencies: [\"MCPTasks\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\"), .product(name: \"SQLiteSwift\", package: \"Swift-SQLite\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPTasksSQLite",
+      "file_count": 2,
+      "swift_count": 1,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPTasksSQLite",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPTasksSQLite",
+      "direct_test_targets": [
+        "MCPTasksSQLiteTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPSkills",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer",
+        "MCPSkillsFormat"
+      ],
+      "external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPSkills\", dependencies: [.product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux])), \"MCPServer\", \"MCPProtocol\", \"MCPSkillsFormat\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPSkills",
+      "file_count": 4,
+      "swift_count": 3,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPSkills",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPSkills",
+      "direct_test_targets": [
+        "MCPSkillsClientTests",
+        "MCPSkillsTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPSkillsFormat",
+      "kind": "source",
+      "internal_dependencies": [],
+      "external_products": [],
+      "manifest_declaration": "name: \"MCPSkillsFormat\"",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPSkillsFormat",
+      "file_count": 1,
+      "swift_count": 1,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPSkillsFormat",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": null,
+      "direct_test_targets": [
+        "MCPSkillsTests"
+      ],
+      "planned_profile": "internal"
+    },
+    {
+      "name": "MCPTasksClient",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPClient"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPTasksClient\", dependencies: [\"MCPClient\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPTasksClient",
+      "file_count": 2,
+      "swift_count": 1,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPTasksClient",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPTasksClient",
+      "direct_test_targets": [
+        "MCPTasksClientTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPSkillsClient",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPClient",
+        "MCPSkillsFormat"
+      ],
+      "external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPSkillsClient\", dependencies: [.product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux])), \"MCPClient\", \"MCPSkillsFormat\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPSkillsClient",
+      "file_count": 2,
+      "swift_count": 1,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPSkillsClient",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPSkillsClient",
+      "direct_test_targets": [
+        "MCPSkillsClientTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPApps",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPApps\", dependencies: [\"MCPServer\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Sources/MCPApps",
+      "file_count": 2,
+      "swift_count": 1,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPApps",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPApps",
+      "direct_test_targets": [
+        "MCPAppsTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPHTTP",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOHTTPServer",
+          "package": "swift-http-server",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOCore",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "HTTPAPIs",
+          "package": "swift-http-api-proposal",
+          "platform_condition": null
+        },
+        {
+          "product": "BasicContainers",
+          "package": "swift-collections",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPHTTP\", dependencies: [\n            .product(name: \"MCPServer\", package: \"Swift-MCP-Server\"), .product(name: \"MCPProtocol\", package: \"Swift-MCP-Server\"),\n            .product(name: \"JSON\", package: \"swift-json\"), .product(name: \"NIOHTTPServer\", package: \"swift-http-server\"),\n            .product(name: \"NIOCore\", package: \"swift-nio\"), .product(name: \"HTTPAPIs\", package: \"swift-http-api-proposal\"),\n            .product(name: \"BasicContainers\", package: \"swift-collections\")]",
+      "donor": "http",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+      "source_directory": "Sources/MCPHTTP",
+      "file_count": 10,
+      "swift_count": 9,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPHTTP",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPHTTP",
+      "direct_test_targets": [
+        "MCPClientAuthorizationTests",
+        "MCPHTTPAuthorizationTests",
+        "MCPHTTPClientTests",
+        "MCPHTTPTests"
+      ],
+      "planned_profile": "mobile_foreground_only_on_ios"
+    },
+    {
+      "name": "MCPHTTPClient",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPClient"
+      ],
+      "external_products": [
+        {
+          "product": "AsyncHTTPClient",
+          "package": "async-http-client",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOCore",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOHTTP1",
+          "package": "swift-nio",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPHTTPClient\", dependencies: [\n            .product(name: \"MCPClient\", package: \"Swift-MCP-Server\"), .product(name: \"AsyncHTTPClient\", package: \"async-http-client\"),\n            .product(name: \"NIOCore\", package: \"swift-nio\"), .product(name: \"NIOHTTP1\", package: \"swift-nio\")]",
+      "donor": "http",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+      "source_directory": "Sources/MCPHTTPClient",
+      "file_count": 2,
+      "swift_count": 2,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPHTTPClient",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPHTTPClient",
+      "direct_test_targets": [
+        "MCPClientAuthorizationTests",
+        "MCPHTTPClientTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPClientAuthorization",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPHTTPClient",
+        "MCPProtocol"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "AsyncHTTPClient",
+          "package": "async-http-client",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOCore",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        }
+      ],
+      "manifest_declaration": "name: \"MCPClientAuthorization\", dependencies: [\"MCPHTTPClient\",\n            .product(name: \"MCPProtocol\", package: \"Swift-MCP-Server\"), .product(name: \"JSON\", package: \"swift-json\"),\n            .product(name: \"AsyncHTTPClient\", package: \"async-http-client\"), .product(name: \"NIOCore\", package: \"swift-nio\"),\n            .product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux]))]",
+      "donor": "http",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+      "source_directory": "Sources/MCPClientAuthorization",
+      "file_count": 6,
+      "swift_count": 6,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPClientAuthorization",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPClientAuthorization",
+      "direct_test_targets": [
+        "MCPClientAuthorizationTests"
+      ],
+      "planned_profile": "portable_candidate"
+    },
+    {
+      "name": "MCPHTTPAuthorization",
+      "kind": "source",
+      "internal_dependencies": [
+        "MCPHTTP",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPHTTPAuthorization\", dependencies: [\"MCPHTTP\",\n            .product(name: \"MCPServer\", package: \"Swift-MCP-Server\"), .product(name: \"MCPProtocol\", package: \"Swift-MCP-Server\"),\n            .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "http",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+      "source_directory": "Sources/MCPHTTPAuthorization",
+      "file_count": 7,
+      "swift_count": 6,
+      "docc_count": 1,
+      "resource_count": 0,
+      "planned_destination": "Sources/MCPHTTPAuthorization",
+      "status": "DONOR_MAIN_NOT_IMPORTED",
+      "public_product": "MCPHTTPAuthorization",
+      "direct_test_targets": [
+        "MCPHTTPAuthorizationTests",
+        "MCPHTTPTests"
+      ],
+      "planned_profile": "mobile_foreground_only_on_ios"
+    }
+  ],
+  "tests": [
+    {
+      "name": "MCPAppsTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPApps",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPAppsTests\", dependencies: [\"MCPApps\", \"MCPServer\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPAppsTests",
+      "file_count": 1,
+      "swift_count": 1,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPAppsTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPProtocolTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPProtocol"
+      ],
+      "external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        }
+      ],
+      "manifest_declaration": "name: \"MCPProtocolTests\", dependencies: [.product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux])), \"MCPProtocol\"], exclude: [\"TEST_PLAN.md\"], resources: [.copy(\"Resources\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPProtocolTests",
+      "file_count": 10,
+      "swift_count": 8,
+      "docc_count": 0,
+      "resource_count": 1,
+      "planned_destination": "Tests/MCPProtocolTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPServerTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting"
+      ],
+      "external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPServerTests\", dependencies: [.product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux])), \"MCPServer\", \"MCPProtocol\", \"MCPServerTesting\", .product(name: \"JSON\", package: \"swift-json\")], exclude: [\"TEST_PLAN.md\"], resources: [.copy(\"Resources\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPServerTests",
+      "file_count": 35,
+      "swift_count": 28,
+      "docc_count": 0,
+      "resource_count": 6,
+      "planned_destination": "Tests/MCPServerTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPStdioTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting",
+        "MCPStdio"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "SystemPackage",
+          "package": "swift-system",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPStdioTests\", dependencies: [\"MCPStdio\", \"MCPServerTesting\", \"MCPServer\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\"), .product(name: \"SystemPackage\", package: \"swift-system\")], exclude: [\"TEST_PLAN.md\"]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPStdioTests",
+      "file_count": 7,
+      "swift_count": 6,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPStdioTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPServiceLifecycleTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting",
+        "MCPServiceLifecycle",
+        "MCPStdio"
+      ],
+      "external_products": [
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        },
+        {
+          "product": "ServiceLifecycle",
+          "package": "swift-service-lifecycle",
+          "platform_condition": null
+        },
+        {
+          "product": "SystemPackage",
+          "package": "swift-system",
+          "platform_condition": null
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPServiceLifecycleTests\", dependencies: [\"MCPServiceLifecycle\", \"MCPServerTesting\", \"MCPServer\", \"MCPProtocol\", \"MCPStdio\", .product(name:\"Logging\",package:\"swift-log\"), .product(name:\"ServiceLifecycle\",package:\"swift-service-lifecycle\"), .product(name:\"SystemPackage\",package:\"swift-system\"), .product(name:\"JSON\",package:\"swift-json\")], exclude: [\"TEST_PLAN.md\"]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPServiceLifecycleTests",
+      "file_count": 4,
+      "swift_count": 3,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPServiceLifecycleTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPObservabilityTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPObservability",
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting"
+      ],
+      "external_products": [
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        },
+        {
+          "product": "Metrics",
+          "package": "swift-metrics",
+          "platform_condition": null
+        },
+        {
+          "product": "ServiceContextModule",
+          "package": "swift-service-context",
+          "platform_condition": null
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPObservabilityTests\", dependencies: [\"MCPObservability\", \"MCPServerTesting\", \"MCPServer\", \"MCPProtocol\", .product(name:\"Logging\",package:\"swift-log\"), .product(name:\"Metrics\",package:\"swift-metrics\"), .product(name:\"ServiceContextModule\",package:\"swift-service-context\"), .product(name:\"JSON\",package:\"swift-json\")], exclude: [\"TEST_PLAN.md\"]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPObservabilityTests",
+      "file_count": 3,
+      "swift_count": 2,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPObservabilityTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPTasksSQLiteTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPTasks",
+        "MCPTasksSQLite",
+        "MCPTasksTesting"
+      ],
+      "external_products": [
+        {
+          "product": "SQLiteSwift",
+          "package": "Swift-SQLite",
+          "platform_condition": null
+        },
+        {
+          "product": "SQLiteSwiftTesting",
+          "package": "Swift-SQLite",
+          "platform_condition": null
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPTasksSQLiteTests\", dependencies: [\"MCPTasksSQLite\", \"MCPTasks\", \"MCPTasksTesting\", .product(name: \"SQLiteSwift\", package: \"Swift-SQLite\"), .product(name: \"SQLiteSwiftTesting\", package: \"Swift-SQLite\"), .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPTasksSQLiteTests",
+      "file_count": 1,
+      "swift_count": 1,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPTasksSQLiteTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPTasksTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting",
+        "MCPTasks",
+        "MCPTasksTesting"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPTasksTests\", dependencies: [\"MCPTasks\", \"MCPTasksTesting\", \"MCPServer\", \"MCPProtocol\", \"MCPServerTesting\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPTasksTests",
+      "file_count": 1,
+      "swift_count": 1,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPTasksTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPClientTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPClient",
+        "MCPClientStdio",
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPClientTests\", dependencies: [\"MCPClient\", \"MCPClientStdio\", \"MCPServerTesting\", \"MCPServer\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPClientTests",
+      "file_count": 10,
+      "swift_count": 10,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPClientTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPClientWireCacheTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPClientWireCacheTests\", dependencies: [\"MCPClient\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPClientWireCacheTests",
+      "file_count": 1,
+      "swift_count": 1,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPClientWireCacheTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPTasksClientTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting",
+        "MCPTasks",
+        "MCPTasksClient"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPTasksClientTests\", dependencies: [\"MCPTasksClient\", \"MCPTasks\", \"MCPClient\", \"MCPServer\", \"MCPServerTesting\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPTasksClientTests",
+      "file_count": 1,
+      "swift_count": 1,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPTasksClientTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPSkillsClientTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting",
+        "MCPSkills",
+        "MCPSkillsClient"
+      ],
+      "external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPSkillsClientTests\", dependencies: [.product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux])), \"MCPSkillsClient\", \"MCPSkills\", \"MCPClient\", \"MCPServer\", \"MCPServerTesting\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPSkillsClientTests",
+      "file_count": 1,
+      "swift_count": 1,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPSkillsClientTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPSkillsTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer",
+        "MCPSkills",
+        "MCPSkillsFormat"
+      ],
+      "external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPSkillsTests\", dependencies: [.product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux])), \"MCPSkills\", \"MCPSkillsFormat\", \"MCPServer\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPSkillsTests",
+      "file_count": 1,
+      "swift_count": 1,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPSkillsTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPServerTestingTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPServerTestingTests\", dependencies: [\"MCPServerTesting\", \"MCPServer\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\")], exclude: [\"TEST_PLAN.md\"]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPServerTestingTests",
+      "file_count": 4,
+      "swift_count": 3,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPServerTestingTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPClientStdioLifecycleTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPClient",
+        "MCPClientStdio",
+        "MCPProtocol"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "Subprocess",
+          "package": "swift-subprocess",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPClientStdioLifecycleTests\", dependencies: [\"MCPClientStdio\", \"MCPClient\", \"MCPProtocol\", .product(name: \"JSON\", package: \"swift-json\"), .product(name: \"Subprocess\", package: \"swift-subprocess\")]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPClientStdioLifecycleTests",
+      "file_count": 5,
+      "swift_count": 5,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPClientStdioLifecycleTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPJSONSchemaAdapterTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPJSONSchemaAdapter"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPJSONSchemaAdapterTests\", dependencies: [\"MCPJSONSchemaAdapter\", .product(name: \"JSON\", package: \"swift-json\"), .product(name: \"JSONSchema\", package: \"swift-json\")], exclude: [\"TEST_PLAN.md\"]",
+      "donor": "core",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "source_directory": "Tests/MCPJSONSchemaAdapterTests",
+      "file_count": 3,
+      "swift_count": 2,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPJSONSchemaAdapterTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPHTTPTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPHTTP",
+        "MCPHTTPAuthorization",
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting",
+        "MCPServiceLifecycle"
+      ],
+      "external_products": [
+        {
+          "product": "NIOHTTPServer",
+          "package": "swift-http-server",
+          "platform_condition": null
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPHTTPTests\", dependencies: [\"MCPHTTPAuthorization\", \"MCPHTTP\",\n            .product(name: \"MCPServiceLifecycle\", package: \"Swift-MCP-Server\"), .product(name: \"NIOHTTPServer\", package: \"swift-http-server\"),\n            .product(name: \"MCPServerTesting\", package: \"Swift-MCP-Server\"), .product(name: \"MCPServer\", package: \"Swift-MCP-Server\"),\n            .product(name: \"MCPProtocol\", package: \"Swift-MCP-Server\"), .product(name: \"JSON\", package: \"swift-json\")],\n            exclude: [\"TEST_PLAN.md\"], resources: [.copy(\"Resources\")]",
+      "donor": "http",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+      "source_directory": "Tests/MCPHTTPTests",
+      "file_count": 10,
+      "swift_count": 7,
+      "docc_count": 0,
+      "resource_count": 2,
+      "planned_destination": "Tests/MCPHTTPTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPHTTPClientTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPClient",
+        "MCPHTTP",
+        "MCPHTTPClient",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "AsyncHTTPClient",
+          "package": "async-http-client",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOCore",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOPosix",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOHTTP1",
+          "package": "swift-nio",
+          "platform_condition": null
+        }
+      ],
+      "manifest_declaration": "name: \"MCPHTTPClientTests\", dependencies: [\"MCPHTTPClient\", \"MCPHTTP\",\n            .product(name: \"MCPClient\", package: \"Swift-MCP-Server\"), .product(name: \"MCPServer\", package: \"Swift-MCP-Server\"),\n            .product(name: \"MCPProtocol\", package: \"Swift-MCP-Server\"), .product(name: \"JSON\", package: \"swift-json\"),\n            .product(name: \"AsyncHTTPClient\", package: \"async-http-client\"), .product(name: \"NIOCore\", package: \"swift-nio\"),\n            .product(name: \"NIOPosix\", package: \"swift-nio\"), .product(name: \"NIOHTTP1\", package: \"swift-nio\")]",
+      "donor": "http",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+      "source_directory": "Tests/MCPHTTPClientTests",
+      "file_count": 2,
+      "swift_count": 2,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPHTTPClientTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPClientAuthorizationTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPClient",
+        "MCPClientAuthorization",
+        "MCPHTTP",
+        "MCPHTTPClient",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "AsyncHTTPClient",
+          "package": "async-http-client",
+          "platform_condition": null
+        },
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        }
+      ],
+      "manifest_declaration": "name: \"MCPClientAuthorizationTests\", dependencies: [\"MCPClientAuthorization\", \"MCPHTTPClient\", \"MCPHTTP\",\n            .product(name: \"MCPClient\", package: \"Swift-MCP-Server\"), .product(name: \"MCPServer\", package: \"Swift-MCP-Server\"),\n            .product(name: \"MCPProtocol\", package: \"Swift-MCP-Server\"), .product(name: \"JSON\", package: \"swift-json\"),\n            .product(name: \"AsyncHTTPClient\", package: \"async-http-client\"),\n            .product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux]))]",
+      "donor": "http",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+      "source_directory": "Tests/MCPClientAuthorizationTests",
+      "file_count": 1,
+      "swift_count": 1,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPClientAuthorizationTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    },
+    {
+      "name": "MCPHTTPAuthorizationTests",
+      "kind": "test",
+      "internal_dependencies": [
+        "MCPHTTP",
+        "MCPHTTPAuthorization",
+        "MCPProtocol",
+        "MCPServer",
+        "MCPServerTesting"
+      ],
+      "external_products": [],
+      "manifest_declaration": "name: \"MCPHTTPAuthorizationTests\", dependencies: [\"MCPHTTPAuthorization\", \"MCPHTTP\",\n            .product(name: \"MCPProtocol\", package: \"Swift-MCP-Server\"), .product(name: \"MCPServer\", package: \"Swift-MCP-Server\"),\n            .product(name: \"MCPServerTesting\", package: \"Swift-MCP-Server\")],\n            exclude: [\"TEST_PLAN.md\"]",
+      "donor": "http",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+      "source_directory": "Tests/MCPHTTPAuthorizationTests",
+      "file_count": 5,
+      "swift_count": 4,
+      "docc_count": 0,
+      "resource_count": 0,
+      "planned_destination": "Tests/MCPHTTPAuthorizationTests",
+      "status": "DONOR_MAIN_NOT_IMPORTED"
+    }
+  ],
+  "dependency_topological_layers": [
+    [
+      "MCPProtocol",
+      "MCPSkillsFormat"
+    ],
+    [
+      "MCPJSONSchemaAdapter"
+    ],
+    [
+      "MCPClient",
+      "MCPServer"
+    ],
+    [
+      "MCPApps",
+      "MCPClientStdio",
+      "MCPHTTP",
+      "MCPHTTPClient",
+      "MCPObservability",
+      "MCPServerTesting",
+      "MCPServiceLifecycle",
+      "MCPSkills",
+      "MCPSkillsClient",
+      "MCPStdio",
+      "MCPTasks",
+      "MCPTasksClient"
+    ],
+    [
+      "MCPClientAuthorization",
+      "MCPHTTPAuthorization",
+      "MCPTasksSQLite",
+      "MCPTasksTesting"
+    ]
+  ],
+  "planned_new": {
+    "name": "MCPInProcess",
+    "public_product": "MCPInProcess",
+    "internal_dependencies": [
+      "MCPClient",
+      "MCPProtocol",
+      "MCPServer"
+    ],
+    "donor_seed": {
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServerTesting/LoopbackTransport.swift",
+      "blob": "ee058ccc5ee0a89fafb91f9f18b32b4e7cc74c81"
+    },
+    "status": "NEW_IMPLEMENTATION_REQUIRED",
+    "constraints": [
+      "No MCPServerTesting dependency in production",
+      "No socket or subprocess",
+      "Host trust and per-session origin",
+      "No silent global stop of shared core",
+      "Exact terminal/cancellation/join and bounded backpressure",
+      "Preserve existing test API"
+    ]
+  },
+  "reference": {
+    "manifest_blob": "e2ebf22287fdde5b012e375c7aad2ece3141d58d",
+    "entries": 194,
+    "metadata_matches": 194,
+    "bundled_schema_blob": "213c58f6d9a1c2ce6ad055afe90bbdb095a29ee8",
+    "authority_conflict": "Frozen schema.ts permits recursive number/null; bundled schema.json JSONValue limits scalars to string/integer/boolean. Core A2.2c R2 authority HOLD."
+  },
+  "same_path_collisions": [
+    {
+      "path": ".editorconfig",
+      "identical_blob": true,
+      "core": "33cb97cfe2ad56099cfe1c4920010d127981cbfc",
+      "http": "33cb97cfe2ad56099cfe1c4920010d127981cbfc"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "identical_blob": false,
+      "core": "73f084dd49718340f938c0829d57973e763bc24e",
+      "http": "9f9c9450f1cbaf25d446bf0b153bb25fb8958fc8"
+    },
+    {
+      "path": ".gitignore",
+      "identical_blob": false,
+      "core": "a3481c2ce5df9986a393447f7b0e9bb0f358e35a",
+      "http": "b3419dfc0759807b1f31f1b29543e3ee249defaf"
+    },
+    {
+      "path": "AGENTS.md",
+      "identical_blob": false,
+      "core": "64dd2834e6b414a836e565bba994e93a91e52e49",
+      "http": "7fd75099e4f2dd4f1070e827c3d74e5fe80fd7dc"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "identical_blob": true,
+      "core": "3672dde1e5c557f0186b0fdd078010d7ebdc97d7",
+      "http": "3672dde1e5c557f0186b0fdd078010d7ebdc97d7"
+    },
+    {
+      "path": "Docs/ADR/0001-lean-process.md",
+      "identical_blob": false,
+      "core": "1ce15319389bc1729adac66fe9fa703b6000a151",
+      "http": "9c6cdf5d6d9f322ad2535ed74a1d6ff06e0bdb11"
+    },
+    {
+      "path": "Examples/Shared/ExampleCatalog.swift",
+      "identical_blob": false,
+      "core": "06e2a7927d2cf52c9ccab9883ff59cd0917e59c2",
+      "http": "9433d2a26002cd5b7258a501dc0431baa935e862"
+    },
+    {
+      "path": "LICENSE",
+      "identical_blob": true,
+      "core": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "http": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+    },
+    {
+      "path": "NOTICE",
+      "identical_blob": false,
+      "core": "94371cdca5931b2d7ede99c2f3fb7301b06c9aca",
+      "http": "163ae370fec8c581669f9ea42b60b0f630306edf"
+    },
+    {
+      "path": "Package.resolved",
+      "identical_blob": false,
+      "core": "dfb7b3c9663db897deefdec8164685c32db8c46e",
+      "http": "41ab82305cb3e38029e26f8e686937aedd5f8f2f"
+    },
+    {
+      "path": "Package.swift",
+      "identical_blob": false,
+      "core": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "http": "e785b3717b21306fd08fc3f598d419440ad93d18"
+    },
+    {
+      "path": "README.md",
+      "identical_blob": false,
+      "core": "5276943c029d5c4e7f26ec1f3a34b6b69b1f4bbb",
+      "http": "dec76f790cb487291751278d72e15a385f731cf3"
+    },
+    {
+      "path": "SECURITY.md",
+      "identical_blob": true,
+      "core": "eb1129e6629f6cdda51fb1ab76156b44910fd26e",
+      "http": "eb1129e6629f6cdda51fb1ab76156b44910fd26e"
+    },
+    {
+      "path": "Scripts/test.sh",
+      "identical_blob": false,
+      "core": "80fa6d11897fb5af9de99169cdf0535ef41d6bd2",
+      "http": "e5e6f8316c01dd9cea17753d75d97ee627083a8b"
+    }
+  ],
+  "limitations": [
+    "Literal manifest declarations, not SwiftPM evaluation or actual import/build graph.",
+    "Root source/test targets exclude nested fixture/example targets.",
+    "Remote tree entries compared against scaffold inventories; not independently hashed source bytes for every path.",
+    "No native test, final API freeze, backup or transplantation."
+  ]
+}

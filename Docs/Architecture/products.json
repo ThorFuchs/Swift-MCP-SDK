@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "status": "PLANNED_NOT_ADVERTISED",
+  "platform_contract": {
+    "swift_tools": "6.4",
+    "swift_language_mode": "6",
+    "macos": "15.0",
+    "ios": "18.0",
+    "linux_distribution": "Ubuntu",
+    "linux_architectures": [
+      "arm64",
+      "x86_64"
+    ]
+  },
+  "required_deployment_profiles": [
+    {
+      "id": "A",
+      "name": "Dedicated server",
+      "platforms": [
+        "macOS",
+        "Ubuntu"
+      ],
+      "transports": [
+        "stdio",
+        "http"
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Remote client",
+      "platforms": [
+        "macOS",
+        "iOS/iPadOS",
+        "Ubuntu"
+      ],
+      "transports": [
+        "http"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Embedded provider",
+      "platforms": [
+        "macOS",
+        "iOS/iPadOS",
+        "Ubuntu"
+      ],
+      "transports": [
+        "direct_in_process",
+        "http_loopback"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Foreground mobile server",
+      "platforms": [
+        "iOS/iPadOS"
+      ],
+      "transports": [
+        "http"
+      ],
+      "lifecycle": "foreground_session_no_daemon"
+    }
+  ],
+  "products": [
+    {
+      "name": "MCPProtocol",
+      "targets": [
+        "MCPProtocol"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPProtocol",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPServer",
+      "targets": [
+        "MCPServer"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPServer",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPStdio",
+      "targets": [
+        "MCPStdio"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPStdio",
+      "status": "NOT_IMPORTED",
+      "capability": "desktop_only"
+    },
+    {
+      "name": "MCPServiceLifecycle",
+      "targets": [
+        "MCPServiceLifecycle"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPServiceLifecycle",
+      "status": "NOT_IMPORTED",
+      "capability": "desktop_only"
+    },
+    {
+      "name": "MCPObservability",
+      "targets": [
+        "MCPObservability"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPObservability",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPServerTesting",
+      "targets": [
+        "MCPServerTesting"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPServerTesting",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPClient",
+      "targets": [
+        "MCPClient"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPClient",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPClientStdio",
+      "targets": [
+        "MCPClientStdio"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPClientStdio",
+      "status": "NOT_IMPORTED",
+      "capability": "desktop_only"
+    },
+    {
+      "name": "MCPTasks",
+      "targets": [
+        "MCPTasks"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPTasks",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPTasksTesting",
+      "targets": [
+        "MCPTasksTesting"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPTasksTesting",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPTasksSQLite",
+      "targets": [
+        "MCPTasksSQLite"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPTasksSQLite",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPSkills",
+      "targets": [
+        "MCPSkills"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPSkills",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPSkillsClient",
+      "targets": [
+        "MCPSkillsClient"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPSkillsClient",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPTasksClient",
+      "targets": [
+        "MCPTasksClient"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPTasksClient",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPApps",
+      "targets": [
+        "MCPApps"
+      ],
+      "owner": "core",
+      "source_path": "Sources/MCPApps",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPHTTP",
+      "targets": [
+        "MCPHTTP"
+      ],
+      "owner": "http",
+      "source_path": "Sources/MCPHTTP",
+      "status": "NOT_IMPORTED",
+      "capability": "mobile_foreground_only_on_ios"
+    },
+    {
+      "name": "MCPHTTPAuthorization",
+      "targets": [
+        "MCPHTTPAuthorization"
+      ],
+      "owner": "http",
+      "source_path": "Sources/MCPHTTPAuthorization",
+      "status": "NOT_IMPORTED",
+      "capability": "mobile_foreground_only_on_ios"
+    },
+    {
+      "name": "MCPHTTPClient",
+      "targets": [
+        "MCPHTTPClient"
+      ],
+      "owner": "http",
+      "source_path": "Sources/MCPHTTPClient",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPClientAuthorization",
+      "targets": [
+        "MCPClientAuthorization"
+      ],
+      "owner": "http",
+      "source_path": "Sources/MCPClientAuthorization",
+      "status": "NOT_IMPORTED",
+      "capability": "portable_candidate"
+    },
+    {
+      "name": "MCPInProcess",
+      "targets": [
+        "MCPInProcess"
+      ],
+      "owner": "unified",
+      "source_path": null,
+      "status": "PLANNED_NEW",
+      "capability": "portable_candidate"
+    }
+  ],
+  "internal_donor_targets": [
+    {
+      "name": "MCPJSONSchemaAdapter",
+      "owner": "core",
+      "status": "NOT_IMPORTED"
+    },
+    {
+      "name": "MCPSkillsFormat",
+      "owner": "core",
+      "status": "NOT_IMPORTED"
+    }
+  ]
+}

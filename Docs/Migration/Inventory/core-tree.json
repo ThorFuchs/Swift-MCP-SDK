@@ -1,0 +1,5514 @@
+{
+  "schema": 1,
+  "repository": "ThorFuchs/Swift-MCP-Server",
+  "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+  "tree": "0e48f0d522a45115f7acfa6b38c45d0742ffa082",
+  "entries": [
+    {
+      "path": ".editorconfig",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33cb97cfe2ad56099cfe1c4920010d127981cbfc",
+      "size": 153
+    },
+    {
+      "path": ".gitattributes",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4125eff9f9b7f2fb20066654ad31c355fde84cfd",
+      "size": 117
+    },
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b551d01ab69c692b648764daeda6af20a09b7020"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "23e8af835aaa6a65a2daa70fc380969f126ef84a"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73f084dd49718340f938c0829d57973e763bc24e",
+      "size": 4096
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3481c2ce5df9986a393447f7b0e9bb0f358e35a",
+      "size": 61
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64dd2834e6b414a836e565bba994e93a91e52e49",
+      "size": 1393
+    },
+    {
+      "path": "CHANGELOG.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6cff117ec8c9bd5301e7d22ab08b2927c613192",
+      "size": 2845
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3672dde1e5c557f0186b0fdd078010d7ebdc97d7",
+      "size": 755
+    },
+    {
+      "path": "Contracts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fb5d838f2dd9efb477ca13fa2ea6b78310f3ed6a"
+    },
+    {
+      "path": "Contracts/reference-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e2ebf22287fdde5b012e375c7aad2ece3141d58d",
+      "size": 96749
+    },
+    {
+      "path": "Docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "171f5682ff3753bf47866f75b473ae409d88c462"
+    },
+    {
+      "path": "Docs/ADR",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b55f8003773f1dc1071a9586d48011c0a12b3380"
+    },
+    {
+      "path": "Docs/ADR/0001-lean-process.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ce15319389bc1729adac66fe9fa703b6000a151",
+      "size": 1853
+    },
+    {
+      "path": "Docs/ADR/0002-platform-floor.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "496d4f67dd8a897724b7eb88b151f868aad7f6d8",
+      "size": 1683
+    },
+    {
+      "path": "Docs/ADR/0003-tasks-extension.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c77af20010dce59056ade7e55e032c5416a18a0",
+      "size": 5349
+    },
+    {
+      "path": "Docs/ADR/0004-task-store.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3966ca8e74f477c668715ae5c68d413c8f24e932",
+      "size": 4852
+    },
+    {
+      "path": "Docs/ADR/0005-client.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70fcb5a369258a902ad0c87f5e3e55ddfed8df2c",
+      "size": 5735
+    },
+    {
+      "path": "Docs/ADR/0006-client-authorization.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "567ebcdf5a33069ff84bf9729ed3819943c78226",
+      "size": 6348
+    },
+    {
+      "path": "Docs/ADR/0007-client-frozen-wire-cache.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a99f08b11c06f53a09fea446e582ca25acfe8d47",
+      "size": 3220
+    },
+    {
+      "path": "Docs/ADR/0008-client-stdio-child-lifetime.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "98165e2d0850399d6d0efdb984a798ffe8aec9e5",
+      "size": 2991
+    },
+    {
+      "path": "Docs/ADR/0009-core-sqlite-1.2.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d8d1e33f8db5df4ad5d3e7b0fba4a8b964c732d0",
+      "size": 1425
+    },
+    {
+      "path": "Docs/API_DESIGN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f375ac1e76334516ce22c2eaec63f51d7123df1b",
+      "size": 3860
+    },
+    {
+      "path": "Docs/APPS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7bf4292a258321f36ceee743d1a9bbf67cf94a9c",
+      "size": 2645
+    },
+    {
+      "path": "Docs/ARCHITECTURE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "833539b76cc71cb10e351ee04b0a93de1819d453",
+      "size": 2960
+    },
+    {
+      "path": "Docs/CATALOGS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1e269b65fed90acacc88fc01b39d0ef500ddd74",
+      "size": 1879
+    },
+    {
+      "path": "Docs/CLIENT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "876d39d8f036f65767b24fee7a66d3c220a01762",
+      "size": 9392
+    },
+    {
+      "path": "Docs/EVENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ac60dec893aa51a7e9c78b0d89a652d7162644c",
+      "size": 7244
+    },
+    {
+      "path": "Docs/EXTENSIONS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7fab6cab23922c79eb20094c7d210c3ff6c801b9",
+      "size": 3863
+    },
+    {
+      "path": "Docs/JSON_INTEGRATION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e89656b61b3c2ad5665d8dea5c59fb614a761ec4",
+      "size": 4552
+    },
+    {
+      "path": "Docs/LIFECYCLE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17fe6ab5615bcf182b5d3ac39e06575d2be213ea",
+      "size": 3801
+    },
+    {
+      "path": "Docs/LIMITS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f0a39f1bbdfe57d67070039aa9e6148a94e037d",
+      "size": 4245
+    },
+    {
+      "path": "Docs/MRTR_AND_STATE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d24629f4006d21995bf3cb080c33e0c95a19436c",
+      "size": 8048
+    },
+    {
+      "path": "Docs/OBSERVABILITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e943d5a79cb6719d7373d557b5c563c733dfcd9",
+      "size": 3467
+    },
+    {
+      "path": "Docs/PROVENANCE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c95c48828fad84d950d8ae7267abeb91266393d4",
+      "size": 3775
+    },
+    {
+      "path": "Docs/Plans",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "05ed0ac3c14f7de506d6dd2ae2fbda4e33426015"
+    },
+    {
+      "path": "Docs/Plans/CS3-CLIENT-API-REVIEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "057aec8ec16fe811ade8c542aa9a58a84a359764",
+      "size": 5919
+    },
+    {
+      "path": "Docs/Plans/SDK-ROADMAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "630ec5d9a9bf44b3f3b6663b4c9a39e88c90c999",
+      "size": 10199
+    },
+    {
+      "path": "Docs/Plans/TASKS-ROADMAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f640bfc47c88c11a6bd9c51034624e33b1ffc62",
+      "size": 5976
+    },
+    {
+      "path": "Docs/RELEASING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c08450166b659bd94b677580d20d5a3a6de53da",
+      "size": 573
+    },
+    {
+      "path": "Docs/RUNTIME.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8c123bd2718789807bd151d8891ab9fd4dcb693",
+      "size": 2078
+    },
+    {
+      "path": "Docs/RUNTIME_CORE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e997303abef975cf09a5804e2d6a0afea5749d07",
+      "size": 6328
+    },
+    {
+      "path": "Docs/Release",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c6f485f45b5b2539c74a13f45a3287ed00169787"
+    },
+    {
+      "path": "Docs/Release/CORE_29_A22B2_CALLBACK_OWNERSHIP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f815868f05047816112ab2772739026ddfefed56",
+      "size": 15923
+    },
+    {
+      "path": "Docs/Release/CORE_29_A22B_STDIO_CANCELLATION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41fc3ef488b7731771f1ecd7aa434c19fefa4849",
+      "size": 12770
+    },
+    {
+      "path": "Docs/Release/CORE_29_A22_CLIENT_LIFECYCLE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f78d4419d479d144a8b0dca1d06e08bc8eb79e0",
+      "size": 10502
+    },
+    {
+      "path": "Docs/Release/CORE_29_TOOL_CATALOG_INVARIANTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce1c4550d6bc17bffb8f6f0b3dbf11199c83b352",
+      "size": 9464
+    },
+    {
+      "path": "Docs/Release/CORE_53_CHILD_LIFECYCLE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d7f30cefc35576509ce09b7fffc86a1b901f62a5",
+      "size": 6187
+    },
+    {
+      "path": "Docs/Release/CORE_53_INTEGRATED_QUALIFICATION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6d9f96c281a0b03cb7e49b1613da1de5a04e2714",
+      "size": 3535
+    },
+    {
+      "path": "Docs/Release/CORE_53_STDIO_DIAGNOSTIC.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "156c9eead9691f6449a3717fea143d5ec3aac554",
+      "size": 3774
+    },
+    {
+      "path": "Docs/Release/CORE_53_STDIO_DIAGNOSTIC_V2.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "11d7ce6ef32e700ee947d526393e2a4aa6618ddb",
+      "size": 3978
+    },
+    {
+      "path": "Docs/Release/CORE_53_WIRE_CACHE_QUALIFICATION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "310758676be2afc559167c3746b0d617072428be",
+      "size": 2756
+    },
+    {
+      "path": "Docs/Release/CORE_A16N_NOTIFICATION_LATENCY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b93f4574ff98d270e2413069e2e27cac387074ca",
+      "size": 2741
+    },
+    {
+      "path": "Docs/Release/CORE_A16_FINAL_QUALIFICATION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14a9b19b44fa49df0103473053e215f3cac581bd",
+      "size": 9628
+    },
+    {
+      "path": "Docs/Release/SELF_HOSTED_LINUX_CI.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b462b0c6b3c9a8a33f18ef533c41f6d6288325a1",
+      "size": 2395
+    },
+    {
+      "path": "Docs/SKILLS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f36149b3835bc95f50cbd62b865e6e0f5fcb5e0e",
+      "size": 2606
+    },
+    {
+      "path": "Docs/STDIO.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e90e5704c6f0fbf650a8628f57834f8ca314d20",
+      "size": 5321
+    },
+    {
+      "path": "Docs/TASKS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c19ddab2b82f8ee25fc119ddda0fbc579d7cf1be",
+      "size": 5348
+    },
+    {
+      "path": "Docs/WIRE_CONTRACT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "23fedfb500850312b30be223ed34b24773cecc9b",
+      "size": 3142
+    },
+    {
+      "path": "Examples",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "228263a78b76c10ecc8b4aefffd7bbec66d8195a"
+    },
+    {
+      "path": "Examples/ResearchExplorer",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8afa92565b5a9be597c84803b6e6728a2ab4c867"
+    },
+    {
+      "path": "Examples/ResearchExplorer/AppBundle",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "94224ea7709b851d694808b60a9e3b436c4ad450"
+    },
+    {
+      "path": "Examples/ResearchExplorer/AppBundle/Info.plist",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "50d736154a8313938a21ce8ce53a1bcfe5d3efb3",
+      "size": 770
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bf0ffb75c3221b6bcb6d694337b2e82df5feb116"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/ARCHITECTURE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00b2025530a0b75ca7a9786225e9e3a2332bd58d",
+      "size": 3610
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/LIVE_CONTRACT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ad828b14f5f8983dd3ca372ce18ebca344a3ed4",
+      "size": 2575
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/LRUCache-LICENSE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dac8613a76fa72a446a21c1c75cb58b8b649dc14",
+      "size": 1200
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/MCP_WALKTHROUGH.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d136335c010785072e798c00a55d3fbb9c0711c3",
+      "size": 4056
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/OFFLINE_COLLECTION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ce7295200adbfa7d5eaf74b455cb00db2e3495d",
+      "size": 4925
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/PORTFOLIO_INTEGRATION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9e32a206d0b76df299ae36753e4e0136fa23645",
+      "size": 8906
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/RELEASE_1_0_SPEC.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5396487d69a653ff7f4f57f38a50be48a7af2e5f",
+      "size": 15605
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "712a52e7916b43234d7a46663c5ec1dab59f9d01"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots/RE-03",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "84e02fe990b8b7809f85f035e2ad6b56546c90f4"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots/RE-03/01-first-run-light.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5fbf7b9a3f8879c44c758ad3a9424472c0002d87",
+      "size": 54823
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots/RE-03/02-reader-wide-light.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "693be581ad7791f08d3915af438bbaa577bc7f57",
+      "size": 194549
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots/RE-03/03-reader-wide-dark.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8aaf17b7a47f6133384213b3b1cdc4a83ddd1cd8",
+      "size": 203291
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots/RE-03/04-reader-compact-light.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00df1dcf719c04c4c68dbe10476b100f9f6e6622",
+      "size": 108081
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots/RE-03/05-reader-large-article-text-dark.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2be2e06cc62dc21ad25bcb20d66449e5533ee8a7",
+      "size": 236447
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots/RE-03/06-search-results-light.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e67cad7ce758060bcd612aa36b190ec75ad8492",
+      "size": 65472
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots/RE-03/07-evidence-cited-light.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6a24af1c203b0f1ce8f42fa0ed39a94502dec25a",
+      "size": 56050
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots/RE-03/08-evidence-metadata-missing-dark.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e007bdee41431342f5136bc4d86c111c86c02a29",
+      "size": 47316
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/Screenshots/RE-03/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd7cb8c7d7c95b028d4a4c3d2bbb1a42afc5f409",
+      "size": 1754
+    },
+    {
+      "path": "Examples/ResearchExplorer/Docs/SwiftSoup-LICENSE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a338f11e0af08ff51b437f9f2d7d2a9d47d0f4fc",
+      "size": 1152
+    },
+    {
+      "path": "Examples/ResearchExplorer/LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "size": 11357
+    },
+    {
+      "path": "Examples/ResearchExplorer/Package.resolved",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41d9ab318afada1797899e945757b95991700bd6",
+      "size": 8764
+    },
+    {
+      "path": "Examples/ResearchExplorer/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5307c0973763381042b169a8f85b68366b7f410e",
+      "size": 4241
+    },
+    {
+      "path": "Examples/ResearchExplorer/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c2bee6a889c8612b640b4493cd8da8c29ddc175",
+      "size": 3589
+    },
+    {
+      "path": "Examples/ResearchExplorer/Scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a419b21c6457105378de1f2a16306cac4a31e5e7"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Scripts/test.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a852969194182892fd913fecba7dee00fa8bfced",
+      "size": 696
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b8d60aeba950c85e5ab38afdf46baa6baf659c75"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerDomain",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1f1b27796d5ea4853b5d3b8464f2e2e27ffd78b2"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerDomain/LiveSnapshotAdmission.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d347e425dd4ce43aa3ab6e3413249d2b20c9e448",
+      "size": 3348
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerDomain/Models.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7cb8b05e37ec559df157a3b97a62de81ef077438",
+      "size": 12767
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerDomain/Normalizer.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6fa33d56b3373af7456edfe1a6777b69c37416c6",
+      "size": 6450
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerDomain/Projection.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8bcdbb4e23f62e88a0200786739621225ae4f9a9",
+      "size": 4781
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerDomain/PublicProblems.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b516cf6ed65cc4b2f9a091bc99734681ba4f8d25",
+      "size": 2367
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerDomain/ResearchContent.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01f5059d7af5533ac58e9dfc24548072789f70b7",
+      "size": 1547
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerDomain/SourceProfile.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49b27bb05738fe59ec874d4801e492ff3042d190",
+      "size": 1598
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "81a06ab893699128430ea366c9246016161c836d"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/Contracts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "02ff1b731be64d0ab20f1b2860ae6bd1f1df81ce"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/Contracts/Live-v1",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "811a4bf70da490634364cbc67d0c48f039e081dc"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/Contracts/Live-v1/get_article_outline.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "481302635feebb496a4a1f2810dbd603e1ba7b1e",
+      "size": 9650
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/Contracts/Live-v1/get_section_references.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b2d634d5ab9900fc7d627d5c9fa9d464d7616f18",
+      "size": 10164
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/Contracts/Live-v1/read_article_section.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "679187a5031ef26c9000e64825e701802b1df181",
+      "size": 8911
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/Contracts/Live-v1/search_articles.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de27c1b7aa91b06e33b654d77b9b273e36ce59e6",
+      "size": 4187
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/Contracts/get_article_outline.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ae0629e338b062895d71d5dee48c453f24085cd",
+      "size": 9694
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/Contracts/get_section_references.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "81c09222d0d29e60cc2cfcb5e907d565415d8aba",
+      "size": 10207
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/Contracts/read_article_section.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fbbaf9aab03fa6a7bbcdb560c82d05d7bf2c9fb1",
+      "size": 8890
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/Contracts/search_articles.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8df8e96c49012403173132d0e52eb2b5546d0503",
+      "size": 4216
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/ExplorerTools.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5dfa10d03a6f202b9e2b770017bfbeec66d9ecf0",
+      "size": 10507
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/MCPResearchClient.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "44b9a2f6ec9bcc9c9913f11e2e32667e3736b605",
+      "size": 7243
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerMCP/ResponseAdmission.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57ba0bdd413a5db52ee61ba8b5eb1fa46d2d56fd",
+      "size": 8985
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d48a9c0cf1fb766a9b0fd2a9216d0bc48957a6bc"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Activity",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "650c8c738bea4426dc049fa87efba6c1772f806e"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Activity/ActivityExport.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e7af64ae4d7721100fff0c42c107d3947452b11",
+      "size": 4218
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Activity/ActivityModels.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0df24faee6e455dccf3c9826f753d470e363d967",
+      "size": 4313
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Activity/ActivityStore.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f30bd1245e7dbd1d1bd21a97d48b7593e7c90402",
+      "size": 6566
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/AppTerminationController.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a528199cf00bd18dfad8d0752a337473bdbaf05c",
+      "size": 2432
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Research",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2f3ecd5a6d8e3d791da7d15c6feaf72cad6d3c99"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Research/ReaderPresentation.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "68b966ecfdb2fb0274c3db5b10d9282f2abce6a4",
+      "size": 8491
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Research/ResearchClient.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da59c6a49b69bcbe7db1a86b9902fbe070b7db12",
+      "size": 2797
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Research/ResearchController.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1edf880da4fe40045269653b5418c8fbc203ad35",
+      "size": 12453
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Server",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6ef2adfb44c0f8195ac2f351b81d2828f6edd91f"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Server/ConnectionRecipe.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "89b9b8f1ebad3290b3955a27b50fad967ce3ef58",
+      "size": 2991
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Server/ExchangeInspector.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "934bd083cda5a0b387dc5344945d89dd6a281c0e",
+      "size": 3437
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Server/MCPJourneyController.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "614b5378bfbdfcf543400bb0fbf8db4c707b1ad1",
+      "size": 9607
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Server/SDKHTTPHost.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "085e68bdf79cb82dfc7ed325b8d217f4d3d5ed55",
+      "size": 4924
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ExplorerPresentation/Server/ServerController.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "12acf0fbdb5e5f17a5c028ab3999ceccb027aa59",
+      "size": 6123
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorer",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7e8424ed326ffeebcf21da15b6a9264af3185f4d"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorer/ExplorerMain.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f5e5caf5237d69dbdfbe22177d3e795de4b992ec",
+      "size": 8554
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorer/FixtureStdioHost.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80f2b362ce42fa2e7a5e64e0a6821d2127071759",
+      "size": 3171
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "91bb14b8ffe80ea3c0d522e12477e61fcab523bf"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Activity",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6b3f3d1c1541a9fad6d242aaee5abdcb5ecef5e0"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Activity/ActivityView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "377e03dc24e8195a4e9d0391c8a56650eb9b8306",
+      "size": 5626
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/App",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8c29a7ebc4c46d774e4c96ac2fa8e388a6554a59"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/App/AppLifetime.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2bcda68f911daddf12a4458b1ad7aaf3f60a4a4f",
+      "size": 13187
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/App/ExplorerApp.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7ab03c21b9ec34316f71f508577fafce5d2098d",
+      "size": 828
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Research",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "526910d00e2ac367078eb103aa4ad82942538042"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Research/ArticleReaderView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1ba8947e092db1fedc7ad8d51394c345ffc8bf8",
+      "size": 16151
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Research/ResearchView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b54a739f997e23004d49df7ee689dc8e08792e06",
+      "size": 5644
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Server",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9de598b793f191ea9ef9bfb8432f116ba28aa776"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Server/RequestActivityChart.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "588254f26379194508e66e23b697eb8e1dd4ef9c",
+      "size": 1518
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Server/ServerView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b04d294fd834e8800e12bd394653be1b573ad635",
+      "size": 13549
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Settings",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "24fe61b9355ee8cfbc144f9ccff39b637af06db3"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Settings/ExplorerSettings.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e0e6d3b1a8bc751e460a5a43a11f3c63b4f2ac6",
+      "size": 860
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Support",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f738faef898c0c33710eac784ffe675e87defb2b"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Support/ExplorerCommands.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "536fb74a09b8ab70e29666476b336d52b4de15ee",
+      "size": 1114
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Views",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bc0f8d8ee8cf08cb6d3280bb703c93d802ab9c1f"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/ResearchExplorerApp/Views/ExplorerRootView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd5bd5a7fe05d06d0fd25709a9eacc7a387a7cf0",
+      "size": 1926
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6f42ae7ecf355eab39ed11b7a32c5237b2e24789"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/ExplorerProvider.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d505dd2befd3c7f92f5d29efe0b124c3edc1f6d3",
+      "size": 2060
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/ExplorerService.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ddc6c287b3fb003d174f8f895fd0f3e58a4f7c60",
+      "size": 5669
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/FixtureProvider.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21cb872d5cc40b17ba68efe9e329f473a52f60ab",
+      "size": 8696
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/Fixtures",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bd3008cc9bac8366daf518207475a064eb260c86"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/Fixtures/expedition-r1.normalized.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14dd2f49a2941745fe3fe931ad83ec5106fa5113",
+      "size": 5245
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/Fixtures/instrument-r1.normalized.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c20e996913a872241c4be341598c0b7608d8c399",
+      "size": 4137
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/Fixtures/lanterns-r1.normalized.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "98fd6f767548450eb3360be40b796715d03b3445",
+      "size": 1446
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/Fixtures/observations-r1.normalized.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07d8c3000c1aa6f5ad56539ce0a6b9d70e51012d",
+      "size": 5235
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/Fixtures/observatory-r1.normalized.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9574c04ded518144b9416ef71692f7208b75c807",
+      "size": 6423
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/Fixtures/observatory-r2.normalized.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a699436a2afa9d234a4a06a9580d029e9c58ced",
+      "size": 6862
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/Fixtures/search.normalized.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7718774ac12293f44e526464dd536f0fb25564e",
+      "size": 1854
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/LiveBodyAccumulator.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3176934773ceee1e734b92f26b0db0bfa95eb45d",
+      "size": 608
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/LiveDTO.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "136270276c6cbe21ca9162a71bd6639ac34aa613",
+      "size": 1386
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/LiveHTTP.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f485e797984fd032566d53c24ed64b000a4c14da",
+      "size": 11230
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/MediaWikiNormalizer.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a69a902f8ccdebbcffd316625a7feaacf46d4c2",
+      "size": 13038
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/SnapshotCache.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e2a32f6b53e123eb0bec2391d6ff72322c451feb",
+      "size": 3168
+    },
+    {
+      "path": "Examples/ResearchExplorer/Sources/WikimediaAccess/WikipediaProvider.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5726866da6a98e1652da229d280dcd63ca57ec8",
+      "size": 7587
+    },
+    {
+      "path": "Examples/ResearchExplorer/THIRD_PARTY_NOTICES.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "abcbd232a501a5d3a4ec82f3f765ad1b6569fea9",
+      "size": 1927
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0b778f3694706c9c494081d2f506b83068266b46"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerAppTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c93aba294a99c626d3009eef4e653f6c213f3712"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerAppTests/AppLifetimeTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9fbf43ebb8a4ac5f0ad4c9c504f5e67ce8d24d5",
+      "size": 9906
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerAppTests/JourneyLifecycleTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04c3943cca243143e225651dab909525053b80c9",
+      "size": 3664
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerAppTests/LiveStalledShutdownTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a24e320f8e9bcb3dc3073f6f8175419e74aa85df",
+      "size": 4408
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerAppTests/ReaderSnapshotTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7556c591de3f2c6dd7c25776df89d6b9572ad0be",
+      "size": 6098
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerDomainTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a26edbcc2dda767fe7fcebccf02572ee1a85c2e0"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerDomainTests/DomainTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0b0040562c61371f5d226657658fb252692aff7",
+      "size": 8558
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerMCPTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2772f2da223f03459501581228600c1c5bda83c5"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerMCPTests/CLIJourneyTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "59fdabdf4426ff23128a2accf94c5c7886874cd8",
+      "size": 6558
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerMCPTests/CatalogBudgetDiagnosticsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b398d41981234da900debdc536ec24ff3d7022b2",
+      "size": 1433
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerMCPTests/LiveCatalogTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c73ada387d3a45df4b3fd02b7b10784be8f08ea",
+      "size": 1625
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerMCPTests/PublicConsumerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06eb17deece72e87c2382dfae41b408949279a7e",
+      "size": 7817
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerMCPTests/RegressionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b690503c496ed933391df1a188ea6de6da1dca85",
+      "size": 9441
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerMCPTests/ShapeWriterTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f130cc26a3cada83d97071d6b31631bf4a6e9af2",
+      "size": 8372
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerMCPTests/StdioMCPClientTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2d7fb7a0f88d8965c042276cc64b482e9fe8c58",
+      "size": 6299
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "966e751c5566d6b89c74f6381fbc96159d16bc63"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests/ActivityTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9304342dc88aee96aba7b9b88d0ebe320507e8db",
+      "size": 7080
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests/InspectorAndRecipeTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8793f1a58cb24266d8090e41a20304a9ed36ed2b",
+      "size": 10390
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests/MCPHTTPJourneyTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82fb6b3c9ddb86bea45019d06e6006bfc658201b",
+      "size": 13673
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests/OfflineJourneyTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff8567e6a8487c103cc468bde5e4ff779a9f30ce",
+      "size": 9745
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests/ReaderPresentationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "893703e677e824b6983954fb226c64e643a3943e",
+      "size": 8608
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests/ResearchIdentityTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "987728fd976abfef4bd46dd5f89438bae427c000",
+      "size": 3217
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests/ResearchTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b537c2b0a37058ecf1b0bc845e059316ea9e53c5",
+      "size": 4492
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests/ResourceReadinessTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f0f6fa6959208e9d29212cc31ea6879576f2297",
+      "size": 1502
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests/ServerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49b213a7ab28a4e9e5385cf7fb15b1ee2f9cad99",
+      "size": 5303
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/ExplorerPresentationTests/TerminationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35f2a4dc08d7c18e7936b1d314d20fa2e650e5bf",
+      "size": 2647
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6267084537fb9d724867dd813c647622a74f2348"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/CacheContractTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f647f7eb64922a30938e80b9ebf8eab4747d2c16",
+      "size": 7281
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/LiveAccountingTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c3e2ac1e8052f858625603efb2405c768717f84e",
+      "size": 597
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/LiveHTTPRealSocketTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71bd1967140fc10eccc5805941b415dd8ac7455c",
+      "size": 3006
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/LiveHTTPStallTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e637d17ea9529be068b827acfe28deae88da5ac8",
+      "size": 5491
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/LiveHTTPTransportTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "789ec04220cd50b4e3a94d20e46716c125e47e87",
+      "size": 1147
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/LiveOwnershipTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31c8cf1eeeec0a215b61cca51db6b0b5c10fd8b4",
+      "size": 2739
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/LiveProviderTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e3affc6ef8da8188858473475ef3e0a824e6370",
+      "size": 8256
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/NormalizerParityGolden.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26fceca3b1ea86d8c68a95c8aa3ba51acda8d2e0",
+      "size": 12901
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/NormalizerParityTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "380ba6602c38d9cece8b80f9c108e03ef78eff4b",
+      "size": 12249
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/ProviderTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4e2156e7df9c589a1fadbd65ee9f0180df29268",
+      "size": 7870
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tests/WikimediaAccessTests/RiverglassCollectionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b10db857520005ba02611cf4f59ceab8da02031",
+      "size": 11156
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tools",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0066624d448b206f3af9157dc21aa3a3d485c088"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tools/Testing",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8d7a2849f443c7b2b956e2a85a87ad1199e4e4d4"
+    },
+    {
+      "path": "Examples/ResearchExplorer/Tools/Testing/live_stall_peer.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f27d604aa9d6600e2caadaa4c495c881a4352280",
+      "size": 1259
+    },
+    {
+      "path": "Examples/Shared",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1ab6642832085ca723028d05bd1c5e9d1e046663"
+    },
+    {
+      "path": "Examples/Shared/ExampleCatalog.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06e2a7927d2cf52c9ccab9883ff59cd0917e59c2",
+      "size": 4449
+    },
+    {
+      "path": "Examples/StdioServer",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ab8bc7c3164b82f9f8950612b001d76d3b956b85"
+    },
+    {
+      "path": "Examples/StdioServer/Package.resolved",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82de1f545b70c780b4c66aa9ea301d35243f3fdc",
+      "size": 3733
+    },
+    {
+      "path": "Examples/StdioServer/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "853e8dc81d34e49c71c2a10be1743d433fc917e3",
+      "size": 1674
+    },
+    {
+      "path": "Examples/StdioServer/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2aab36bc6b4dce6a14da1286b10dd4996faf44e3",
+      "size": 1033
+    },
+    {
+      "path": "Examples/StdioServer/Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e26aa1934a22783208ea27f09069be06dbd51582"
+    },
+    {
+      "path": "Examples/StdioServer/Sources/ExampleStdioServer",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1e7eefa69fb3cdb1a65ceae7ab57ac3ff0225f9a"
+    },
+    {
+      "path": "Examples/StdioServer/Sources/ExampleStdioServer/main.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4639d9ce7ff9d9d7f5556984fa0e4a2c06fc9127",
+      "size": 3171
+    },
+    {
+      "path": "Examples/StdioServer/Sources/ExampleSupport",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "08864a318f1211b2c9581bafb0c36f0f881096a4"
+    },
+    {
+      "path": "Examples/StdioServer/Sources/ExampleSupport/ExampleCatalog.swift",
+      "mode": "120000",
+      "type": "blob",
+      "sha": "ea227b1e376976dba25063029a19d2669f967cf1",
+      "size": 36
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "size": 11357
+    },
+    {
+      "path": "NOTICE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94371cdca5931b2d7ede99c2f3fb7301b06c9aca",
+      "size": 1452
+    },
+    {
+      "path": "Package.resolved",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfb7b3c9663db897deefdec8164685c32db8c46e",
+      "size": 3733
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "size": 9657
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5276943c029d5c4e7f26ec1f3a34b6b69b1f4bbb",
+      "size": 4954
+    },
+    {
+      "path": "Reference",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "36e775f13056e75796954eb064132c8f0fb33ba4"
+    },
+    {
+      "path": "Reference/Conformance",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9633135376cc10751b393ffcc03c12de989404bb"
+    },
+    {
+      "path": "Reference/Conformance/LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a93985763241755401a10678395303de4e720ba",
+      "size": 12227
+    },
+    {
+      "path": "Reference/Conformance/SDK_INTEGRATION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0921150362622b1562400300397042924df2529",
+      "size": 6782
+    },
+    {
+      "path": "Reference/Conformance/examples",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "16b0b4bf8b822ade021911857ce1eb5ebe61eb0d"
+    },
+    {
+      "path": "Reference/Conformance/examples/servers",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f57520d81ea877078f8d2251c05223fbc643a075"
+    },
+    {
+      "path": "Reference/Conformance/examples/servers/typescript",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "159c326d3f5881405e0d86edb8245ca9e92ed033"
+    },
+    {
+      "path": "Reference/Conformance/examples/servers/typescript/everything-server.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c76c1f565dd5e7be972cd29f4f7a881cbfffa65a",
+      "size": 76501
+    },
+    {
+      "path": "Reference/Conformance/package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5adaf8e05bdde4e3b2e29c730372d32f60552540",
+      "size": 1992
+    },
+    {
+      "path": "Reference/Conformance/requirements",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1419011b9a7e0a14c90d9b8d672751a8d6e10ee1"
+    },
+    {
+      "path": "Reference/Conformance/requirements/2026-07-28.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b0c4f8560429e8f4b6c89833cc0b35405bc004ff",
+      "size": 7408
+    },
+    {
+      "path": "Reference/Conformance/src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "63788ef83641da2c78b63d739ebcef296eb3d163"
+    },
+    {
+      "path": "Reference/Conformance/src/mock-server",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f0a6eda2b8c213d079b8485b7b9b8ac18c20ab43"
+    },
+    {
+      "path": "Reference/Conformance/src/mock-server/stateless.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d06c86a521c570847d7486e5ea6213c40599384",
+      "size": 9899
+    },
+    {
+      "path": "Reference/Conformance/src/runner",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a70062417975b39b399b5d453b2c4aeb949a5386"
+    },
+    {
+      "path": "Reference/Conformance/src/runner/server.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21e80ec408d0514dc96d1f116d42f688d12a048f",
+      "size": 7170
+    },
+    {
+      "path": "Reference/Conformance/src/runner/utils.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14e94328500c51d4eeee9de8d2073a3b221d3bd3",
+      "size": 1775
+    },
+    {
+      "path": "Reference/Conformance/src/scenarios",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8e1492d72d1f81e4192a0d536a401b1fea12f922"
+    },
+    {
+      "path": "Reference/Conformance/src/scenarios/server",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "94f1d1e0c39878cf8d2bfd3868aeac7db25f0db2"
+    },
+    {
+      "path": "Reference/Conformance/src/scenarios/server/caching.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c7f4a5b5b1897cfc7a791e7c7c218e14cac992c4",
+      "size": 9061
+    },
+    {
+      "path": "Reference/Conformance/src/scenarios/server/http-standard-headers.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d5ca03208758b398ffc2ae2426dfa4b25ace4dfd",
+      "size": 36909
+    },
+    {
+      "path": "Reference/Conformance/src/scenarios/server/input-required-result.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64ad4ba9e5f054259095ba38860164926296a930",
+      "size": 62095
+    },
+    {
+      "path": "Reference/Conformance/src/scenarios/server/prompts.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c5a5f3803f0de21059aa09457972f37841e88303",
+      "size": 13917
+    },
+    {
+      "path": "Reference/Conformance/src/scenarios/server/resources.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "382b0db837b3395ce67a0ba07013f7797ce300f9",
+      "size": 21117
+    },
+    {
+      "path": "Reference/Conformance/src/scenarios/server/stateless.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "618dc0c5f2d88e168741468b8c1b5c7fcfd1aba6",
+      "size": 51789
+    },
+    {
+      "path": "Reference/Conformance/src/scenarios/server/tools.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd423f1dd0f97644008484bf25a705b63b6d5f2e",
+      "size": 43109
+    },
+    {
+      "path": "Reference/Conformance/src/spec-types",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "78f3231f782206cea3ffd8ddb8b07436dd4be8d2"
+    },
+    {
+      "path": "Reference/Conformance/src/spec-types/draft.schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc44564e33305dbc07e820cdd0a97648f3852019",
+      "size": 180695
+    },
+    {
+      "path": "Reference/Conformance/src/types.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ebe75a27bd14f94ece390f20b0b1f7b5cb4d94b4",
+      "size": 4896
+    },
+    {
+      "path": "Reference/Conformance/src/validation",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2c2a75e31a19d39e1b4e335772ee89e19717260d"
+    },
+    {
+      "path": "Reference/Conformance/src/validation/wire-schema.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1cdbed0996010d0fcb205a844516546baeab36ec",
+      "size": 16565
+    },
+    {
+      "path": "Reference/Protocol",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f7462774460d2cd69965212c6cb0e5fd2bad8e6f"
+    },
+    {
+      "path": "Reference/Protocol/LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a93985763241755401a10678395303de4e720ba",
+      "size": 12227
+    },
+    {
+      "path": "Reference/Protocol/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01b7f9f2f7ed26065cf8f8ad13d215fe0cbf339f",
+      "size": 876
+    },
+    {
+      "path": "Reference/Protocol/docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "709a9547753d6f221abbd9783d2a0172c413bde7"
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5c186cbe3329cb36de74611d59108a21b1db8cd4"
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/apps",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "47b268fe5938dab5be75d3adc40d434001b54e1f"
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/apps/build.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41110593f138b4eb9f0638ff9b5518a2495e555e",
+      "size": 18819
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/apps/overview.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1698914b1380ddab599683941ef672479832207e",
+      "size": 12630
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/auth",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "764ff061f870e35675977581d2f0d1e1e93d5d2f"
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/auth/enterprise-managed-authorization.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d83ee2377260e73c32d0e0a8d19bfb0e1e3ad7c",
+      "size": 8768
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/auth/oauth-client-credentials.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ab5e61e6a9754eb99783d22b5c883a28b3c5954",
+      "size": 12461
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/auth/overview.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a573c741fa2ac51f05f6c2fea585248a9ead36f6",
+      "size": 4052
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/client-matrix.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c8d0ef5f07282ca45788ec7986324518134139c",
+      "size": 9439
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/overview.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92c2f990b0d9142b1184f799ade93ad27160a374",
+      "size": 9685
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/skills",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "94f0738a52848bb1a8af1802c243d4179ad47704"
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/skills/overview.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "926b4c55719c47624d94eda3df34e2a1dc98e3d0",
+      "size": 15866
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/tasks",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c1aae0c4ae5c2b717b3b49e1ead528b3bacca26d"
+    },
+    {
+      "path": "Reference/Protocol/docs/extensions/tasks/overview.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "323ef4abdb885e6a634ec06721203ea34b684ba8",
+      "size": 9812
+    },
+    {
+      "path": "Reference/Protocol/docs/specification",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bce18e4f2569171de3153aa404a20d07a2ca022f"
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "494ea7d00a6d8aecf659a3bbcea90cb9d4136ada"
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/architecture",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "82e839582960cdb2815e73add217d94686cd282e"
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/architecture/index.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec180b8b443c423fecfe35ad6666d3a4e959cdd6",
+      "size": 6195
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "cb1ae519e93712995bbeff0fbb5b5a4ce4f0f6c7"
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/authorization",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "253a54ff43645dd923f36f3cb1183ab850c8fe67"
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/authorization/authorization-server-discovery.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b50bf19e4ab38950c4dc50b7f18960a6ab809be",
+      "size": 7969
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/authorization/client-registration.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c489145b0a683d592028d8407e5c6461f331b5b0",
+      "size": 10016
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/authorization/index.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10ab7a9b92fb534fae6af4b20a96477ddb250d6e",
+      "size": 25683
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/authorization/security-considerations.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b45830c74d4801c04605943b50a86eb17de52025",
+      "size": 9954
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/index.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca66326493885137571aedb98b29737f7b1708a8",
+      "size": 25149
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/patterns",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "802f080f01248a28b4d6ce286a81ac716e7247c4"
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/patterns/cancellation.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8db4c83d989bfe662eb47d74539c1cc19e4bf97",
+      "size": 4428
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/patterns/index.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b1a7db5e3c2a53e138401ba0d2b2aac71c43bdaa",
+      "size": 2957
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/patterns/mrtr.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a66d667094e73a65a202ed512bd4d398676c9287",
+      "size": 13386
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/patterns/progress.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6dc5c041b0bd9fea07888253fed184e7e9028df",
+      "size": 2495
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/patterns/subscriptions.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0349e28be419632e1498a3924a8ed0ba2b85d363",
+      "size": 6101
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/transports",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "299df6c064e66f25f3f5198eb21c6dbd3d4396d3"
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/transports/index.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "size": 4059
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/transports/stdio.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b03ac10081d7a7a92516b5b074e4c843bc75d473",
+      "size": 7172
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/transports/streamable-http.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b9813d67a9d8b90a496a6c251193a70ce79c657",
+      "size": 31155
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/basic/versioning.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fcfea9f0a150923ffd6637ff53fadc8240eefedf",
+      "size": 11293
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/changelog.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "424b2653ee392eaaede97ec07d35771ad6216c35",
+      "size": 11719
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/client",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3996ab216b8e76edd1edfaeb9ea3d8af17fca05b"
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/client/elicitation.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13dbbb5a050934801563011c0a780fae6e36f55b",
+      "size": 28212
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/client/roots.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f22031afd184da466f468ea859d9ff377952727",
+      "size": 4471
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/client/sampling.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b1ed914ba8f8ccdc0ce093014954bd9e4ff562f",
+      "size": 21815
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/deprecated.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69b77b7af283c76b664c06ca2aba572e963f91b5",
+      "size": 5031
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/index.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "452d78601b135b95bbe45287e756c0579534096b",
+      "size": 5694
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/schema.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "706453adc8a2aba93e2dd6bfc15c7cd3edc65b19",
+      "size": 726080
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5a533306bf324b4b687101e4cc4688bf3d9cb28c"
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/discover.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6fc1acf974819d99338d2be25ad953fcb9e57a6",
+      "size": 3636
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/index.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3768717edae628d47a265df8c27738ee0e652173",
+      "size": 1593
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/prompts.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a6574be3c16715aaafb1c7973025c1bc3669474",
+      "size": 9490
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/resource-picker.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "341174fd31b8d4d00de296e5f0f8b17277425775",
+      "size": 14244
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/resources.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "88a8a7f1fd431b90c26718c37043725202964fb1",
+      "size": 12960
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/slash-command.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5afacf78d4f2993e59fc8e9130db43bd167e3343",
+      "size": 7023
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/tools.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "449020f54a6582122607b4869129bec5f1035f37",
+      "size": 23788
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/utilities",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "439c5dc9580280d74a4e83cc514ec7d83141454c"
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/utilities/caching.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "577c5ff54f46c2fc6bd29c10f6ddd07f81f180f0",
+      "size": 8996
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/utilities/completion.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9be3fd75418bf601956484d55bd4eefc70a7ee5e",
+      "size": 5350
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/utilities/logging.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27fd02ce20e775813d121282baf44238e35f35f4",
+      "size": 4476
+    },
+    {
+      "path": "Reference/Protocol/docs/specification/2026-07-28/server/utilities/pagination.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9a840468fc10a8fb31301df9a510cca9d0d345f",
+      "size": 2994
+    },
+    {
+      "path": "Reference/Protocol/schema",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "aab03d15a5052a51486ba803dff0b5e725a077e5"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8b5e263be073848f9531151cb363ccb764eb2da6"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dcac8e8e4073e2470492767ff1850daf3b673762"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/AudioContent",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f8a3b7eb8d8d49f55c4e6c2f4d43dfdbe4ede07e"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/AudioContent/audio-wav-content.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1816ec441686c5db885dde7e0d4322f49fd90aff",
+      "size": 123
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/BlobResourceContents",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1b0e8e4f330241c7a922f6a35cbba4bbf2cdb589"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/BlobResourceContents/image-file-contents.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b9ef07c9ca73ac19a232c689790ec326d6ba640",
+      "size": 172
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/BooleanSchema",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1091a68f8fd05bb6884343a871a758d8c2a5e0cc"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/BooleanSchema/boolean-input-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48d6d589c1ef1901d650f1c27d380babfa3e11f3",
+      "size": 108
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "adb458b05ce70c54476a540bceeaf899f25fcbe2"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolRequest/call-tool-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2429aeca868c1908189352b9cc5dc1a8625590fd",
+      "size": 433
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolRequestParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "df622d67382cec107fcab47ccecf96488f5d313d"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolRequestParams/get-weather-tool-call-params.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c65f9ceae8a1112bd9c93f67e87885594533ffdb",
+      "size": 316
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolRequestParams/tool-call-params-with-progress-token.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8335d11a4e956db27f279df405ea1b79296dda0c",
+      "size": 353
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "46bf4342fdeb7f6eac36769a33cc42ce25ae2cd1"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolResult/invalid-tool-input-error.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "59648895c2b8352198b7243cba149cf08142502f",
+      "size": 195
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolResult/result-with-array-structured-content.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ccb136143b9747f326056c8e8aabb7937720f667",
+      "size": 326
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolResult/result-with-structured-content.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7a9cdb80f71b7a919f3f1abd797c643931d5e1f",
+      "size": 287
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolResult/result-with-unstructured-text.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f54c48d0acf4f227f9769f89638a4ddcdb8c115",
+      "size": 197
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolResultResponse",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "678b0ba2eff45c5e95b7883c186d6a75d1a9cfaf"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CallToolResultResponse/call-tool-result-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da4c062ca506badbdf7c56ac970ff7f7e3b76e59",
+      "size": 280
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CancelledNotification",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "65473b15c44faf9ffba89276676c57bbf38c93c1"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CancelledNotification/user-requested-cancellation.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aa52f8e4c5d8f9e6f646dc24d0426aa30f2c4d9f",
+      "size": 149
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CancelledNotificationParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "91458a1696fd43c86963ae0495dbd17ccc174177"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CancelledNotificationParams/user-requested-cancellation.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb032ac1b4d31a04399d9d34f2481dd0d347e723",
+      "size": 68
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ClientCapabilities",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8dcb368fa8349b0d62992d63457973618a969962"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ClientCapabilities/elicitation-form-and-url-mode-support.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca75391d3b9455775858ac65f75d33afa5dc770c",
+      "size": 57
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ClientCapabilities/elicitation-form-only-implicit.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29786c4c03aa8847d5589b3777dcc1391eff5f79",
+      "size": 24
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ClientCapabilities/extensions-ui-mime-types.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "449bf29f5b5beb6e7f7a5c2ab9d87765b7eef540",
+      "size": 117
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ClientCapabilities/roots-minimum-baseline-support.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87a706ee4de9ca77b542b751ea1cbcdf82a2fd61",
+      "size": 18
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ClientCapabilities/sampling-context-inclusion-support-deprecated.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6aba71c7b2343d1057ba26a7ee75071cd912599",
+      "size": 41
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ClientCapabilities/sampling-minimum-baseline-support.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5448e67a33b50994efb401c0fb3c0ded5db246c8",
+      "size": 20
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ClientCapabilities/sampling-tool-use-support.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b269d8912c4b792297ce224df3de82e43e9fda23",
+      "size": 39
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CompleteRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8a56db82aa8133bae03559a1a480e08a6d2ee148"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CompleteRequest/completion-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f3c5a0741747db936fa7624d34680ef531570176",
+      "size": 508
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CompleteRequestParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "80536b72bdda2e0299dd4e328d5e96e56de4e247"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CompleteRequestParams/prompt-argument-completion-with-context.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb0f637793d3ebb60182e45bfa8ed61ea8b2bd73",
+      "size": 447
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CompleteRequestParams/prompt-argument-completion.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af2bf84a08cfb5e9beab101f8e998563fd5b4228",
+      "size": 373
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CompleteResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6417c0f36dd97a9d356ae246dcf6f95363c1219c"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CompleteResult/multiple-completion-values-with-more-available.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2f06335625508de9eb30ac0cd52217a0fc56f37",
+      "size": 138
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CompleteResult/single-completion-value.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36ec8985e55f9e3fa7f963645487d8afb8ce4d20",
+      "size": 116
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CompleteResultResponse",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7cc77628ab4b29bf3de50c56567176d974c306ad"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CompleteResultResponse/completion-result-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb7156e5fa6ab08a94971b311003c12b66c8fb1b",
+      "size": 196
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CreateMessageRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "018beb55c6e9cceaa5884a9da821218d05031d2d"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CreateMessageRequest/sampling-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70a17485f81e28c12b2a366706f04fc14f8aa73e",
+      "size": 483
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CreateMessageRequestParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7d7f4387aba05fbca155c1ab5bed2d736970c659"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CreateMessageRequestParams/basic-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c88a3f35f1dc1565f327b811e85ef71dac25d9a",
+      "size": 386
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CreateMessageRequestParams/follow-up-with-tool-results.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdea2d858d79fb0f0d6e4076456e4cd1b90b4e90",
+      "size": 1391
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CreateMessageRequestParams/request-with-tools.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f79fd26ac9f30ece83cab0f01b4b6edb2b540dff",
+      "size": 570
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CreateMessageResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3494af01bc1fc88b2db80a48f596531d2096be2e"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CreateMessageResult/final-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9a457a8a865c12c7b7e4eb23ad2193c374d838d",
+      "size": 353
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CreateMessageResult/text-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b6f18dc7ba0b1fa03d361d810c13f452579b810",
+      "size": 177
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/CreateMessageResult/tool-use-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7599eee1789d5cfbfe560528522abb310f4c27cb",
+      "size": 399
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/DiscoverRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "31b93d659f610102436580c82f15b36d421b38d5"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/DiscoverRequest/server-discover-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85c7fe80f1652e02128c1bf27fb61096f414a080",
+      "size": 349
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/DiscoverResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "98498bcfccf31e5896d106b3eeac892128e6f55a"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/DiscoverResult/server-capabilities-discovery.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c8d400dffbbe4db8425898aea24d3780ec205100",
+      "size": 419
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/DiscoverResultResponse",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1c8eebd6a71c9dad36c6ba5840e6b14ee280ab3a"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/DiscoverResultResponse/discover-result-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a9951930db59782ad0c63d23cb80a000a1988d5",
+      "size": 390
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b36632d3a26d5ca00509c2bbaa03ee72b5756057"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitRequest/elicitation-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c356f3556a930d5a7952ea07cb0c37de1f6b912",
+      "size": 385
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitRequestFormParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b44b30a98e6c82894ed022d8402150ccaca33657"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitRequestFormParams/elicit-multiple-fields.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b8e0557c680f0ec0c761b5f9a7dd2e9c8e1f835",
+      "size": 508
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitRequestFormParams/elicit-single-field.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea8fb43f647197ed52a33fb76b430f461fd099e5",
+      "size": 224
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitRequestURLParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d77adcc094afac71a633352083039bb2dc4ebff0"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitRequestURLParams/elicit-sensitive-data.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0742eb997442416c75f321b2b7f37081fbc943be",
+      "size": 128
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ec92a9ce8db029afffdd1305e9036286dfabd996"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitResult/accept-url-mode-no-content.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab47af78f38be26267cc1e79a46fb2dfbb216393",
+      "size": 25
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitResult/input-multiple-fields.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99b18e1990dde73f0760f29fdb8f459981f0cfe0",
+      "size": 126
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ElicitResult/input-single-field.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4798da663e2b79119e09ccad91ee005a6243c44d",
+      "size": 67
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/EmbeddedResource",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "40c9135fbd0f1e9e528873400fe2f04cc9c159dd"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/EmbeddedResource/embedded-file-resource-with-annotations.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01a8f2eb9fbc18a7370b49f0c9e551be037c54ef",
+      "size": 308
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/GetPromptRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8eed513e5407d145f25b84edfcb2eb576ca517bd"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/GetPromptRequest/get-prompt-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8af17c98de1f635fb4eb93d44968860c4872037",
+      "size": 455
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/GetPromptRequestParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e996f570d636abb96a3cf87f52677bf5ffa255e1"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/GetPromptRequestParams/get-code-review-prompt.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bfdf3b01b6c7aa49553fa15016a9d64722502a3",
+      "size": 336
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/GetPromptResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e68724789467d0b935faafc1ec4bb3b492a94385"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/GetPromptResult/code-review-prompt.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb3518aee4905d6f45b2689f1f41b7c60b67de60",
+      "size": 260
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/GetPromptResultResponse",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "30c439a16aa7e1f3cb959bd680c40c8f7feeb1ab"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/GetPromptResultResponse/get-prompt-result-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a257ccf9edba3a8f6d4ec3aa81a504c388de79df",
+      "size": 350
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/HeaderMismatchError",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "29b7caf367307c062100f16ea26b298531583641"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/HeaderMismatchError/header-mismatch.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "254f7fff468a51c103768c3607cc16eea5c072dd",
+      "size": 166
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ImageContent",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e2469f889e6b10aafe25dde4c0becc466e9289af"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ImageContent/image-png-content-with-annotations.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "32f8ef683e046c43910609e641063d49ddb6be96",
+      "size": 229
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InputRequests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a8b85a381d9ef7b73372b3c202e82b15f83a7988"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InputRequests/elicitation-and-sampling-input-requests.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d1ce974aa03cd89ab924af5711a347496beed9f",
+      "size": 656
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InputRequiredResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bbb65512795354601fc8143f3940b92f987bfc90"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InputRequiredResult/input-required-result-with-elicitation-and-sampling-and-request-state.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ffc95394446982b375e13c4bf6a23eb4e3d7ced",
+      "size": 806
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InputRequiredResult/input-required-result-with-request-state-only.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f1dec1f69d35db2428079a52911ade51f86451f",
+      "size": 111
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InputResponses",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "39d6a3f3dc9a4c19f924b4a3a3f9e50ff45ef519"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InputResponses/elicitation-and-sampling-input-responses.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f5cbcf0d6409d2d1b8c8dee1aca804b170e7fc7",
+      "size": 317
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InternalError",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bd9b88fc1d5fd41259ee9b9814c6f2bb77cd35d2"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InternalError/unexpected-error.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2560c88d32fbcbc330d1909de0bd193fe37279e5",
+      "size": 52
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InvalidParamsError",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f4ae1ea2cff99f653cd5d0d01d1ff7a8fa79825d"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InvalidParamsError/invalid-cursor.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "674bb5422d85195c65e5ed661ab8ca3ebc64ec0c",
+      "size": 52
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InvalidParamsError/invalid-tool-arguments.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "afa93c8b4a3689c2339bf2243cd93d8b2bafafef",
+      "size": 114
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InvalidParamsError/unknown-prompt.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "741e88b0d740f3480640ce1ceabd3f9f2e01fada",
+      "size": 73
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/InvalidParamsError/unknown-tool.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bde98fa520093f7d11c6214c74eb7cb6e0453ddb",
+      "size": 69
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListPromptsRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ba7ead54724e0f37e0360b83c3e7c3c3cf46ec8c"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListPromptsRequest/list-prompts-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9fa881f332eda13c6af3b23278bdb97c7536e0cb",
+      "size": 356
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListPromptsResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "224e1e1ad6687466202e9fad82a8a650ff2cf9b8"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListPromptsResult/prompts-list-with-cursor-and-ttl.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d841baa837888d63d056789371d23dc02af5031",
+      "size": 614
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListPromptsResultResponse",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "be6415e2364815e30256d5414eee787121597815"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListPromptsResultResponse/list-prompts-result-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61118cab645995fd9878754c7bbb9914a09389d9",
+      "size": 734
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourceTemplatesRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fc4432a503c1e3ee29e7fa88958f28fa0906928d"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourceTemplatesRequest/list-resource-templates-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13917c59114dfb34aba0fa5c9e7992ed3a5c61f7",
+      "size": 379
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourceTemplatesResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1b4cefad0edb61ac0a4b71c2cbbab27e984d1594"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourceTemplatesResult/resource-templates-list-with-cursor-and-ttl.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7abd62b150657c643521d840a21b56b9f3718db4",
+      "size": 535
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourceTemplatesResultResponse",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c7ed374a98e960fbc9af33bf3dcb833873ec2f47"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourceTemplatesResultResponse/list-resource-templates-result-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3fda957c359b5de830f2b6181a44cef9027ec64a",
+      "size": 613
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourcesRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6a4d1bb78e5a982c7d504f40da0216363b3d99c5"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourcesRequest/list-resources-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ce2f470257e4be66024af186c70356dcc84d3e3",
+      "size": 360
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourcesResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "cfc0015f883303a3e6c3b7366bbbeb56ba03128e"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourcesResult/resources-list-with-cursor-and-ttl.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e701fc64213c328400aa32a7e68ce14135b73bd6",
+      "size": 527
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourcesResultResponse",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a822391845dad30fe3fb76373b6ea973a1819897"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListResourcesResultResponse/list-resources-result-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e17cc501112a9ab533b3803f814d99dbcf9f6ae3",
+      "size": 639
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListRootsRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6a1c2d98bcc6e1d191541e1022b117b5a94dc068"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListRootsRequest/list-roots-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef0b0c0c6a5b30ab509633199770805a12f7ae8a",
+      "size": 59
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListRootsResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ec42ac430142f2cf1bf06a3054045b2bde4c11f5"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListRootsResult/multiple-root-directories.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0cf0e78c2ddbdf869176fd64fd1c0b9dc5d7b0f5",
+      "size": 214
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListRootsResult/single-root-directory.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ea6963dcd4b0762f98421ae314f64c53cbc871d",
+      "size": 113
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListToolsRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2de62fea950daad0380dc04666e282a0cab01a7f"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListToolsRequest/list-tools-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02e93eb771a9c46cf2c03f7b522d8589871b643a",
+      "size": 352
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListToolsResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "351cec3eea832fe7cb944ece2b8161f46f63c189"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListToolsResult/tools-list-with-cursor-and-ttl.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b81f02d4c92097954c7ccfa312cb7fee9b7ec5e9",
+      "size": 698
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListToolsResultResponse",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c5dfe57e2aacb7fdfb2626a7a372277b9820f244"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ListToolsResultResponse/list-tools-result-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e0c84f9efbc06f9f61180e5454052657724b652",
+      "size": 823
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/LoggingMessageNotification",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "36af9af15ec374073321592706076196713a4527"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/LoggingMessageNotification/log-database-connection-failed.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c131e04bb8cc11807412deb42902b7c68951b88",
+      "size": 260
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/LoggingMessageNotificationParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "477a364114a0f11bdc680e959f4630570dbafed9"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/LoggingMessageNotificationParams/log-database-connection-failed.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dad2430eec85089f59301bff1990cea026747d65",
+      "size": 167
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/MethodNotFoundError",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a4dde31f5e2602f0b07a82986d450b868b4fedad"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/MethodNotFoundError/prompts-not-supported.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a025a1cd1e560d2ecbb419de7ba6ed7cbaae38a",
+      "size": 139
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/MissingRequiredClientCapabilityError",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f936f876b27062a6dceaf7b0db583a3ccfad5211"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/MissingRequiredClientCapabilityError/missing-elicitation-capability.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e1daedc7ce091f0e59d9a4e6dc62ebfb4c7b3d6",
+      "size": 236
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ModelPreferences",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e685a177762087f508f82789d57500449b186f9f"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ModelPreferences/with-hints-and-priorities.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "44786871dbc6b886e0c710acfe81e8afcba62888",
+      "size": 158
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/NumberSchema",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d8f4d39e46dea65533af8c14a488f77ddb0bdfc7"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/NumberSchema/number-input-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6049ed66362b7dbf7b1a862aa80d5329f4944f32",
+      "size": 138
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/PaginatedRequestParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2196970c4ae27c67cd897aea81f9d8a37312c6ee"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/PaginatedRequestParams/list-with-cursor.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "948178be8d9e923c0f9b496315853f5434a03424",
+      "size": 274
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ParseError",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "916aa33e81a166a0409923ca0885c10f8b7ab712"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ParseError/invalid-json.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb4771958091e355e6abbd89504d6680244983c7",
+      "size": 63
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ProgressNotification",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a1189488a109f1a60770ae47d40ad8439d7edf41"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ProgressNotification/progress-message.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e66088b2329d1c51f3f85fad83858a2d5f72d98",
+      "size": 193
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ProgressNotificationParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "90c5d89d9fb61c34ea67bcab959ef9445a1b1031"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ProgressNotificationParams/progress-message.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49549c115f10e98ddc804ea5ed63b3e6e1c5754f",
+      "size": 109
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/PromptListChangedNotification",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "97f327f909bcf65e64c526f9bbb55423ac8800be"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/PromptListChangedNotification/prompts-list-changed.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1fb5771b28b6749b1b322363809939daf2e746c8",
+      "size": 172
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ReadResourceRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4b879ca7dc07083912454d0a6816896b2ea2d14b"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ReadResourceRequest/read-resource-request.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "073a816eb635ddc583bf8f18915ef40a676903dd",
+      "size": 401
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ReadResourceResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6e6d71d5e02cc361225ac9757374e17662c91d98"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ReadResourceResult/file-resource-contents.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "591fd09ce98f3ac20c4e00875c49c40304883f35",
+      "size": 250
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ReadResourceResultResponse",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5bd1cc7e60121fc7630b9df00b80fd3788b97d78"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ReadResourceResultResponse/read-resource-result-response-with-ttl.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b63f398a16f3d4bc3433c45b8fd360110022f834",
+      "size": 350
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ReadResourceResultResponse/read-resource-result-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93bfae6943e3cb6276d161467b36c2e0261d6b87",
+      "size": 292
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Resource",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0d45769c0913ed4379677bebd0ba7bbd1028a5fc"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Resource/file-resource-with-annotations.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e268afb1dbd30d61b912e0fc24cc85d3c6bfe41",
+      "size": 245
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ResourceLink",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7a43bdd6a584bac53b3b3ee132662f3509270a47"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ResourceLink/file-resource-link.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d35682596fb7ce62b7b3fe4fe9b289039a7bab1c",
+      "size": 172
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ResourceListChangedNotification",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2694bc11736669fff8c0b2a2a0e0894889b4d555"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ResourceListChangedNotification/resources-list-changed.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c894de0ed39ca2bce9da5653b3af2cee03d7bb1",
+      "size": 174
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ResourceUpdatedNotification",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2a0186fd4fea84e62ffa3db2c05a5846cae5f6ba"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ResourceUpdatedNotification/file-resource-updated-notification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b85f54ba7032ca15496b3ae1ca68a87c4bfddd5",
+      "size": 211
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ResourceUpdatedNotificationParams",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "78a256e848de5b0c8558492e15633fe2e1555e1e"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ResourceUpdatedNotificationParams/file-resource-updated.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10decf86a2a5360a925481fbd2c218f655bd97d4",
+      "size": 43
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Root",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bbcc424098c4c100259e53264b68ebb636057a00"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Root/project-directory.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3195b3d74e51f7d55e091fd6b3dead0e0e65c49",
+      "size": 76
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SamplingMessage",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0e6866d070b1ee33c91037748e83dc652a22ce91"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SamplingMessage/multiple-content-blocks.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9190b9f16db2f884c740a94f6e7d8602e2fa0d6e",
+      "size": 301
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SamplingMessage/single-content-block.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5aaa0f15c3924aa250df945ec4302e243a1cd526",
+      "size": 105
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "015bd93fd0385aeb024a03460acc5de7f5c5dd40"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/completions-minimum-baseline-support.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b151d2b774ff62615106e7da6884f4cd51bec20e",
+      "size": 24
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/extensions-tasks.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10ed90d38d543dc92fd5ffbef3b594461723cdd2",
+      "size": 66
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/logging-minimum-baseline-support.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6be7397886ae1dd78f229aa91146017a51637bf0",
+      "size": 20
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/prompts-list-changed-notifications.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0fcacf6154c51f44ac521b63afda4aa05431922b",
+      "size": 47
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/prompts-minimum-baseline-support.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03b93661569e2d7a9b3aa79dc9a2e3984044aa61",
+      "size": 20
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/resources-all-notifications.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52bc7897e9ae3324e669872dc25f0cfcaf92495d",
+      "size": 72
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/resources-list-changed-notifications-only.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b144588c12ae04b97cea20231fbab9b1691a13a",
+      "size": 49
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/resources-minimum-baseline-support.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6eebc58e80377638773635374b1ed6c91ca3fb5",
+      "size": 22
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/resources-subscription-to-individual-resource-updates-only.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ec9700ab979896593c148bf2ab7d461cfbb1895",
+      "size": 47
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/tools-list-changed-notifications.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73851b6c5c1018f5f2c468fa336b7daa079d7166",
+      "size": 45
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ServerCapabilities/tools-minimum-baseline-support.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2f8e00f81972494f26a6575bfd2207dd81fbf037",
+      "size": 18
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/StringSchema",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d2e78fc6dd3db94a560526c3b87c7c5c0896b21f"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/StringSchema/email-input-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d85641332a21b0c486ab02d45b8c0774ecbd99b",
+      "size": 178
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SubscriptionsAcknowledgedNotification",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "71f840c2c1e3fe126994b4035f49161bd5260722"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SubscriptionsAcknowledgedNotification/listen-acknowledged.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3e444f9e6734d53cf51c92913649261bfc0aafc",
+      "size": 303
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SubscriptionsListenRequest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8b7e45980398608cdee15b170a854fd3771522cb"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SubscriptionsListenRequest/listen-for-list-changes.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76858b497ed1480feb2159cc492beb6018f71af6",
+      "size": 477
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SubscriptionsListenResult",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dd7820ffa620ccfd21ef8c42f423cbade0f11bfa"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SubscriptionsListenResult/listen-closed.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e7e5072062ffd75ab5ca339844522f4db8a1d74",
+      "size": 106
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SubscriptionsListenResultResponse",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2bbe287204433b5f219d149989bbfca781955781"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/SubscriptionsListenResultResponse/listen-closed-response.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9441979a42c2403e6bc8e8525469ed0cb63384ec",
+      "size": 172
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/TextContent",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "65c66a4a19dbe1a6a55d2365ab2bfbeae422dfea"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/TextContent/text-content.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13df577040ba6f3e3d7c1b512e764a1138c8232d",
+      "size": 51
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/TextResourceContents",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d0ac16e4d0bc234b30d1e6d31a7c6857f4e1b22f"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/TextResourceContents/text-file-contents.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a70f268592d2fec3bae2a16dc0bca6e344517f1d",
+      "size": 93
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/TitledMultiSelectEnumSchema",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "eb8cbacd9e6de7509264fd60846e230095cbeb8c"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/TitledMultiSelectEnumSchema/titled-color-multi-select-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6b9e6f8a09ae5b11ca509a01a79d3e36774b6f6",
+      "size": 350
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/TitledSingleSelectEnumSchema",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "75947e889ca62d0b1a910c575b0ecdee5f8d5b03"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/TitledSingleSelectEnumSchema/titled-color-select-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1a4689195e604dc2a77d827a0d47e7b2f0f5728",
+      "size": 276
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Tool",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "016b4c22f41e1e513f5b238ed8ab60f5ae0f8f36"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Tool/tool-with-array-output-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c7edec6237a12b1c76fb3af13c9430212840306",
+      "size": 609
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Tool/tool-with-composition-input-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c7253af9f356759cff39c8f9746dfa16c212a8b",
+      "size": 542
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Tool/with-default-2020-12-input-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d79a00eeaa7cca70a61a9606148ec5ee433d2512",
+      "size": 231
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Tool/with-explicit-draft-07-input-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "698d95b86549291e0acde11955f64e60b6e7eb71",
+      "size": 289
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Tool/with-no-parameters.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04a3a4e956385db9a7a0533f97351dc1f2a14d20",
+      "size": 165
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/Tool/with-output-schema-for-structured-content.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1469834247527890c22f3e23ec3015ca44910b8",
+      "size": 783
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ToolListChangedNotification",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "97074bed81b999c33162b7c3e9271974e27ae7ab"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ToolListChangedNotification/tools-list-changed.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "89cd4e1a6f376d901fea03b381749e39db66e092",
+      "size": 170
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ToolResultContent",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6086d723c7ae674a24151f8e2d7426fc42a56b76"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ToolResultContent/get-weather-tool-result.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b44156d61be1237f299fd668e738161f8447a8b",
+      "size": 166
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ToolUseContent",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4935a546117d6552f73c9dd8c3f8cd0485b03641"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/ToolUseContent/get-weather-tool-use.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "197560de6747baa3bf7a64578fe700eeb0bdaea5",
+      "size": 110
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/UnsupportedProtocolVersionError",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7bc2ff1d3c184d04ea05bcefbc0379f8654a983b"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/UnsupportedProtocolVersionError/unsupported-version.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e241ba0d67c5da33b9972d4c267b43b26eb10bd6",
+      "size": 244
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/UntitledMultiSelectEnumSchema",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8edfd13f6bfeaef0be9b3ccc6af0eb51471cb824"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/UntitledMultiSelectEnumSchema/color-multi-select-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d63467e7ee209a45a9d9241c8ebcbbc7546c9601",
+      "size": 242
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/UntitledSingleSelectEnumSchema",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4dbdc7d63b2f92007fdc55aeecedec75610834a8"
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/examples/UntitledSingleSelectEnumSchema/color-select-schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13e05d57895229928598c03d32c910f391655ab3",
+      "size": 156
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "213c58f6d9a1c2ce6ad055afe90bbdb095a29ee8",
+      "size": 181474
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/schema.mdx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "023e8b9e758e9db4cd0f876e2ead8540b6652449",
+      "size": 1771
+    },
+    {
+      "path": "Reference/Protocol/schema/2026-07-28/schema.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b55feeb412bc3ae877f2eac10b5c01ba29a2eed",
+      "size": 98426
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb1129e6629f6cdda51fb1ab76156b44910fd26e",
+      "size": 744
+    },
+    {
+      "path": "Scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "daa2e19142353c9df4273fcc9759094779fbedb2"
+    },
+    {
+      "path": "Scripts/audit-docs.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "96054c743a8c85b0d2a9f88a0c78224f5fac1605",
+      "size": 2237
+    },
+    {
+      "path": "Scripts/build-docs.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "c31b63ccf52f54a47d568a814b82f30e92138c32",
+      "size": 2399
+    },
+    {
+      "path": "Scripts/check-core-dependency-pins.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "7cc4008e1e972344eba6a90b7da370449479b015",
+      "size": 1565
+    },
+    {
+      "path": "Scripts/check-core-lockfile-drift.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1ebe90352b176d4a7727a0a35d7bb5d885fa3a98",
+      "size": 1349
+    },
+    {
+      "path": "Scripts/check-core53-wire-cache.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ca6f37bf241f45b798bb504ce0023b5923aa1dce",
+      "size": 3610
+    },
+    {
+      "path": "Scripts/test.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "80fa6d11897fb5af9de99169cdf0535ef41d6bd2",
+      "size": 1415
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ffd91b160e785883572297744ba018ef72ac479c"
+    },
+    {
+      "path": "Sources/MCPApps",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3f8c661c7c5e7c76e1a4319604b1cb42f0e6a297"
+    },
+    {
+      "path": "Sources/MCPApps/MCPApps.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6431dfc9bc3f65cda4314d2138688621e872be06"
+    },
+    {
+      "path": "Sources/MCPApps/MCPApps.docc/MCPApps.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c2b6540cfc8cd7edd0fff2e3fd593ae24c3051c",
+      "size": 729
+    },
+    {
+      "path": "Sources/MCPApps/MCPApps.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2eba81cdd815d8c538e33296f21deae7e51f0e9e",
+      "size": 11203
+    },
+    {
+      "path": "Sources/MCPClient",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1329b7313990bcbed9b2b421f494b027801fe7df"
+    },
+    {
+      "path": "Sources/MCPClient/Client.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7953099ee15fcf9999af33894a1359498fd59e75",
+      "size": 28613
+    },
+    {
+      "path": "Sources/MCPClient/ClientConfiguration.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae4569cfa74bd37feae80c76e1525f1c80521c5c",
+      "size": 4503
+    },
+    {
+      "path": "Sources/MCPClient/ClientError.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85684f3f20bf78220c7b9484f200801deeb5c89d",
+      "size": 2121
+    },
+    {
+      "path": "Sources/MCPClient/ClientFrozenWirePlanCache.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80def1d62768ad174c598f751037b0fba1f68eb6",
+      "size": 4503
+    },
+    {
+      "path": "Sources/MCPClient/ClientTransport.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ca9412836b87eb599c64336da040a5c3bf22345",
+      "size": 2334
+    },
+    {
+      "path": "Sources/MCPClient/ClientTypes.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "690404480bcc187aac32b26b8e3f0975ce382a7f",
+      "size": 16215
+    },
+    {
+      "path": "Sources/MCPClient/ClientViews.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00bfb5927a3853c495f56599b4ae47da139e6894",
+      "size": 5487
+    },
+    {
+      "path": "Sources/MCPClient/MCPClient.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2e2f66d3a54bf6809f7a31a0d1d521ea0e2570de"
+    },
+    {
+      "path": "Sources/MCPClient/MCPClient.docc/FrozenWireValidation.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c7f79f4e52d82233ceeba9c9ad96fe42fa005045",
+      "size": 1681
+    },
+    {
+      "path": "Sources/MCPClient/MCPClient.docc/MCPClient.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e13c439413719852b7d84a2497c79142787940e5",
+      "size": 1722
+    },
+    {
+      "path": "Sources/MCPClient/SubscriptionAdmission.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "030e1f8d53389c253f505ac2b9f9a5ba70cd79e2",
+      "size": 3734
+    },
+    {
+      "path": "Sources/MCPClient/ToolHeaders.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9fafa04f04e383b763e574215e15f5ef619f163f",
+      "size": 5503
+    },
+    {
+      "path": "Sources/MCPClientStdio",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "91ad493bceae0f15eda0261fca07f639ae252ac9"
+    },
+    {
+      "path": "Sources/MCPClientStdio/MCPClientStdio.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "84b16231302636330aadfce2eb7feee6fc57a45f"
+    },
+    {
+      "path": "Sources/MCPClientStdio/MCPClientStdio.docc/ChildProcessOwnership.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "81c8634979afc2f6fbdd27db74c115acfff39d5c",
+      "size": 1654
+    },
+    {
+      "path": "Sources/MCPClientStdio/MCPClientStdio.docc/MCPClientStdio.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b06052be2dfd7f49a9668a7d75d7d2bc606f48bb",
+      "size": 1325
+    },
+    {
+      "path": "Sources/MCPClientStdio/StdioClientTransport.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c3a195dec42ea6eb03bfbb8ead574b2333d16e8",
+      "size": 19078
+    },
+    {
+      "path": "Sources/MCPJSONSchemaAdapter",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0328c821ec0c302f999ca5d6dcd780236aa7c155"
+    },
+    {
+      "path": "Sources/MCPJSONSchemaAdapter/HeaderDeclarations.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5c6bb43fcfa4dcbb847cf92436640750d1d4451",
+      "size": 5878
+    },
+    {
+      "path": "Sources/MCPJSONSchemaAdapter/SchemaBudgetBridge.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "56a6bb6e6b742557507ad3c7c022cbc28f8933bb",
+      "size": 453
+    },
+    {
+      "path": "Sources/MCPJSONSchemaAdapter/SchemaCompilerAdapter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04bbf192bf1727a41d075b81a588331ca5c6ecab",
+      "size": 563
+    },
+    {
+      "path": "Sources/MCPJSONSchemaAdapter/SchemaGeneration.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "78b34efed5f6f76740feb17af218aef3722d2a9a",
+      "size": 628
+    },
+    {
+      "path": "Sources/MCPJSONSchemaAdapter/SchemaValidatorAdapter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bbbe08fd05ada00896e84db0cf8ce0f92c28920b",
+      "size": 504
+    },
+    {
+      "path": "Sources/MCPObservability",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ce562201701f6093f87e9bd8667ac1c0035adf7f"
+    },
+    {
+      "path": "Sources/MCPObservability/MCPObservability.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f9bfc105819674432572ab799b4d73eb3826aec3"
+    },
+    {
+      "path": "Sources/MCPObservability/MCPObservability.docc/MCPObservability.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2da53dd158caa2a9dd1a0911203ac4f3911777d7",
+      "size": 2089
+    },
+    {
+      "path": "Sources/MCPObservability/MetricNames.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2ea900dd8640c37927ed2a13b85648848b04ede",
+      "size": 529
+    },
+    {
+      "path": "Sources/MCPObservability/RedactionPolicy.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "16e8859d2b035ca2d838e23358a4f354ddb456fd",
+      "size": 905
+    },
+    {
+      "path": "Sources/MCPObservability/RequestInstrumentation.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "40b19bc5ffb6096b1e1c976d06401c0a8b776e40",
+      "size": 7717
+    },
+    {
+      "path": "Sources/MCPObservability/ServiceContextKeys.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d6e276d9a6e3912f1629ec9c294e823485572d7",
+      "size": 1948
+    },
+    {
+      "path": "Sources/MCPProtocol",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "867ba9b4efead733605554ea29a70660e61b2985"
+    },
+    {
+      "path": "Sources/MCPProtocol/FrozenWireDefinitions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c113d86cacccf001d51b8074b1844d084796c19f",
+      "size": 37121
+    },
+    {
+      "path": "Sources/MCPProtocol/FrozenWireDependencies.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b226ddd0ebbb349f32d7a715123ae4e9e3563bad",
+      "size": 31440
+    },
+    {
+      "path": "Sources/MCPProtocol/HeaderDeclaration.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2929392f65a8e8c3431f1efe49de4a0cef7bfa17",
+      "size": 492
+    },
+    {
+      "path": "Sources/MCPProtocol/JSONRPCEnvelope.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17a4f2a67647c0de6fbb84a179df2c6f2520bdc6",
+      "size": 4388
+    },
+    {
+      "path": "Sources/MCPProtocol/MCPProtocol.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fdd8a20fe570c39e44e411e5038ac951201d999f"
+    },
+    {
+      "path": "Sources/MCPProtocol/MCPProtocol.docc/MCPProtocol.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c2233a15cd3d72ce6afd8f92b5f7345a289af74",
+      "size": 2592
+    },
+    {
+      "path": "Sources/MCPProtocol/ProtocolError.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41cfc9e6906b27d9521baa75373dde5b01ed2e1c",
+      "size": 3567
+    },
+    {
+      "path": "Sources/MCPProtocol/RequestID.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "599cc404c9d211fc8539c8f3db9cee47fccc4e7b",
+      "size": 852
+    },
+    {
+      "path": "Sources/MCPProtocol/Resources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6a874cdef0fa0e66323b3e28f5e153138bf7e2ef"
+    },
+    {
+      "path": "Sources/MCPProtocol/Resources/LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a93985763241755401a10678395303de4e720ba",
+      "size": 12227
+    },
+    {
+      "path": "Sources/MCPProtocol/Resources/schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "213c58f6d9a1c2ce6ad055afe90bbdb095a29ee8",
+      "size": 181474
+    },
+    {
+      "path": "Sources/MCPProtocol/ScalarText.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffc6d9f7e565de985907efec96b26d818d2fa5d8",
+      "size": 635
+    },
+    {
+      "path": "Sources/MCPProtocol/TraceMetadataRules.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "467f104f153d4f2f9ca3c7c46919cf89f5e3bc21",
+      "size": 3519
+    },
+    {
+      "path": "Sources/MCPProtocol/WireCodec.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca81eb3268f102867eda19e5e2a7d7aec30592d4",
+      "size": 496
+    },
+    {
+      "path": "Sources/MCPProtocol/WireMethod.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e8c6c8fc9fdde8573552b42d790041dffc65b3c5",
+      "size": 2551
+    },
+    {
+      "path": "Sources/MCPProtocol/WireMethodDefinitions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ab3bcb2e0ac43ae076e362b826d2bdb914fa964",
+      "size": 1921
+    },
+    {
+      "path": "Sources/MCPProtocol/WireProjection.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e11d89fe1dddca265be1156f9d0ee259da4bfa5e",
+      "size": 11257
+    },
+    {
+      "path": "Sources/MCPServer",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6e4686c168bb8ae1a21d00cc012384688e26c4eb"
+    },
+    {
+      "path": "Sources/MCPServer/AdmissionController.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc7c1d9364f2f6264424931cfa2f4c889e0e7f76",
+      "size": 2842
+    },
+    {
+      "path": "Sources/MCPServer/AdmittedOperation.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3065ce18a7f26c3617d5ca3ea5f01b87a5d0970e",
+      "size": 2737
+    },
+    {
+      "path": "Sources/MCPServer/BufferedWork.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f56e99376a099848b658ba4a4c7059cb018e2e80",
+      "size": 764
+    },
+    {
+      "path": "Sources/MCPServer/CacheHints.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f33ca65d017f6e3e10e3e7752fee3a73834b700b",
+      "size": 930
+    },
+    {
+      "path": "Sources/MCPServer/CatalogSnapshot.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7422b2164546d11efefbc8a251e2f0ad9f148e3",
+      "size": 11632
+    },
+    {
+      "path": "Sources/MCPServer/CompletionProvider.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7c11e1185672a85703cacc4e8b7129dfaf2fe5e",
+      "size": 1009
+    },
+    {
+      "path": "Sources/MCPServer/ContinuationConsumption.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2baa56560490988eca23deb09ec13bf1f3d56e6e",
+      "size": 3295
+    },
+    {
+      "path": "Sources/MCPServer/Dispatcher.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "589cc827b9e5e3fcad9e19eae80886cad1933a69",
+      "size": 30522
+    },
+    {
+      "path": "Sources/MCPServer/EventChannel.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "320c1be6de2cceddeb4caa0b123f377fee8b496f",
+      "size": 9513
+    },
+    {
+      "path": "Sources/MCPServer/ExtensionRegistry.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00ececd702d8298c7a572907f885bab4ca02b4b9",
+      "size": 20101
+    },
+    {
+      "path": "Sources/MCPServer/InputCoordinator.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "371e7c78b3944ac88a77eacfaef58f62e0953258",
+      "size": 20232
+    },
+    {
+      "path": "Sources/MCPServer/JSONBudgetBridge.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "67095346daf609204e4cc9f531d6b9c4ce85b293",
+      "size": 3523
+    },
+    {
+      "path": "Sources/MCPServer/MCPServer.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "caf3f12c929cc8dd167e5991c5b914253d39436a"
+    },
+    {
+      "path": "Sources/MCPServer/MCPServer.docc/MCPServer.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fe354347a809cfcf8c98107b592f5ec494415da0",
+      "size": 3600
+    },
+    {
+      "path": "Sources/MCPServer/Middleware.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3babfe2ff592f50188894d035eff4c146208f8c4",
+      "size": 5803
+    },
+    {
+      "path": "Sources/MCPServer/MultiRoundProvider.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19e4fbdb73f6446a123c27c5bbdf5a459d4078a1",
+      "size": 2277
+    },
+    {
+      "path": "Sources/MCPServer/Pagination.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39bb0ed7b17313fa11fc31f0bc61c3adedbf3da2",
+      "size": 8262
+    },
+    {
+      "path": "Sources/MCPServer/ParameterBinding.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "778594929d042ec8a4e5fcb2200c707be6003076",
+      "size": 4805
+    },
+    {
+      "path": "Sources/MCPServer/ProgressReporter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d949db65e9174d39f410119ec7c0e385784e2a9",
+      "size": 5448
+    },
+    {
+      "path": "Sources/MCPServer/PromptProvider.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6d3c9ce7036c38b041bf18d075658179cd44584a",
+      "size": 1958
+    },
+    {
+      "path": "Sources/MCPServer/ProtocolLogger.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b4d108eb9a806130afc023d96db54b5c86c1b866",
+      "size": 235
+    },
+    {
+      "path": "Sources/MCPServer/ProviderDispatch.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6281fac3fd7a1c848d7da9daa88804ff88055792",
+      "size": 20799
+    },
+    {
+      "path": "Sources/MCPServer/RequestBudget.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "121511649f4657784138ca57b6507d4e11792a1a",
+      "size": 5446
+    },
+    {
+      "path": "Sources/MCPServer/RequestContext.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e7db24c29cd5b7cb87f45338131da8df606faf0",
+      "size": 3931
+    },
+    {
+      "path": "Sources/MCPServer/RequestDiagnostics.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed818071867c6e082ce257be3f7d67de91856453",
+      "size": 1281
+    },
+    {
+      "path": "Sources/MCPServer/RequestMethod.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd815a110485babc5be90007fda82c3be0cb34a4",
+      "size": 2206
+    },
+    {
+      "path": "Sources/MCPServer/RequestOwnership.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e45132dc420c3f2ef2c7b93bcf5de93509109646",
+      "size": 2312
+    },
+    {
+      "path": "Sources/MCPServer/RequestStateProtector.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ef33b86bbb6852f5f77a78bfb1208ed1d5fda87",
+      "size": 8931
+    },
+    {
+      "path": "Sources/MCPServer/ResourceProfile.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0fda96ef3328c493c5eaa403d52ee3f36c58c43c",
+      "size": 3000
+    },
+    {
+      "path": "Sources/MCPServer/ResourceProvider.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72ea6e33a9b5531f43fedeaaa7205656b4ce8d96",
+      "size": 4044
+    },
+    {
+      "path": "Sources/MCPServer/RuntimeJSON.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e1b86d0956bc82816dba8c25e908481b92a235b",
+      "size": 1478
+    },
+    {
+      "path": "Sources/MCPServer/SamplingValidation.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d89534f5282b91aff53fe921b3f50fac8c49d996",
+      "size": 4370
+    },
+    {
+      "path": "Sources/MCPServer/SchemaPreparation.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9216807a4dec925a7e5cd032ef30e61ed4a5e842",
+      "size": 4617
+    },
+    {
+      "path": "Sources/MCPServer/Server.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6819f80d3d23f4b5808ad806753dd08b6910a1a3",
+      "size": 15970
+    },
+    {
+      "path": "Sources/MCPServer/ServerConfiguration.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "994a9d6d6641545f36f097cae6ffe2157a2cea81",
+      "size": 4151
+    },
+    {
+      "path": "Sources/MCPServer/StateConsumptionStore.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87a4c81ce502ab45b1f67cdf4ceb854b87f91235",
+      "size": 3681
+    },
+    {
+      "path": "Sources/MCPServer/SubscriptionHub.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c68ebf95dbec85e9207888fe71028fa151dcc285",
+      "size": 15413
+    },
+    {
+      "path": "Sources/MCPServer/SupplementalDispatch.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d27d6b1ad85f36254e192635076ee9c997d7bb2",
+      "size": 4927
+    },
+    {
+      "path": "Sources/MCPServer/TerminalCoordinator.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13e34f1c06dcaad9b9952c172a24698a261a820a",
+      "size": 608
+    },
+    {
+      "path": "Sources/MCPServer/TerminalResponse.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c9e05ca51365c9f3ebdd907c4d51b93bc211093",
+      "size": 2893
+    },
+    {
+      "path": "Sources/MCPServer/ToolRegistration.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5a4d0fa73d8b611fed6ea3385eefaa3ea4389b0",
+      "size": 3104
+    },
+    {
+      "path": "Sources/MCPServer/TypedProviderAdapter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "333c6da9749f145c2a4eb2867eec505b018adb44",
+      "size": 1088
+    },
+    {
+      "path": "Sources/MCPServer/URITemplate.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f837f578a73853bb7dafb8c926e569df879dcbc",
+      "size": 13675
+    },
+    {
+      "path": "Sources/MCPServer/VerifiedPrincipal.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3fdfd9a66f451e54d2b4baed06280327e3ea70a2",
+      "size": 580
+    },
+    {
+      "path": "Sources/MCPServer/WirePreparation.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "882338d0eb5d62d41e245c40fd4cb7ac18922672",
+      "size": 6646
+    },
+    {
+      "path": "Sources/MCPServerTesting",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "94312f0f4d70004967e0f18ada33000e0b2c795a"
+    },
+    {
+      "path": "Sources/MCPServerTesting/EventCollector.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e8cda65af7a860e638f0931365cb9b06df7024e",
+      "size": 1156
+    },
+    {
+      "path": "Sources/MCPServerTesting/InProcessHarness.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a906ce824e78d563ab5eaf966979be78ec05692a",
+      "size": 1305
+    },
+    {
+      "path": "Sources/MCPServerTesting/LoopbackTransport.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ee058ccc5ee0a89fafb91f9f18b32b4e7cc74c81",
+      "size": 1001
+    },
+    {
+      "path": "Sources/MCPServerTesting/MCPServerTesting.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d6233e7416f481c9fd1e4a469efe8f9e3f1b2b27"
+    },
+    {
+      "path": "Sources/MCPServerTesting/MCPServerTesting.docc/MCPServerTesting.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d107dc5dc9ddc1db1997a5db30c0822f7c1575f",
+      "size": 968
+    },
+    {
+      "path": "Sources/MCPServerTesting/ManualClock.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "97041c300e5f1f4f2d6c5baf536459dae0752c2c",
+      "size": 789
+    },
+    {
+      "path": "Sources/MCPServerTesting/RecordedExchange.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2115802cbc91ec428e4a5eb06c4f02659281baac",
+      "size": 1910
+    },
+    {
+      "path": "Sources/MCPServiceLifecycle",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2b80870cb33503008f81da327be412eeabdf8b7f"
+    },
+    {
+      "path": "Sources/MCPServiceLifecycle/DrainCoordinator.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "251686879188c020adf310c01649816eea65e747",
+      "size": 4637
+    },
+    {
+      "path": "Sources/MCPServiceLifecycle/MCPServiceLifecycle.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d58138be54f0f8be10d450e0b37e8abfa4ed38d0"
+    },
+    {
+      "path": "Sources/MCPServiceLifecycle/MCPServiceLifecycle.docc/MCPServiceLifecycle.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e028f03f9569a2ec282ce94c3c41a947acb7ac3",
+      "size": 1416
+    },
+    {
+      "path": "Sources/MCPServiceLifecycle/Readiness.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5eecc5ae007050f2fdc79e5f2ab7553211332db",
+      "size": 1135
+    },
+    {
+      "path": "Sources/MCPServiceLifecycle/ServerService.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33adef874a1876f6564eee295fb37554dbf0ccb2",
+      "size": 11163
+    },
+    {
+      "path": "Sources/MCPServiceLifecycle/TransportService.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4c7d730a633c5190cc47d61b533058d19519e87",
+      "size": 1642
+    },
+    {
+      "path": "Sources/MCPSkills",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0644f688c4e29cda09a7ce6aa6bbbd32983295a5"
+    },
+    {
+      "path": "Sources/MCPSkills/MCPSkills.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c683165d0952e684cef5d03c9420dfe7423b5967"
+    },
+    {
+      "path": "Sources/MCPSkills/MCPSkills.docc/MCPSkills.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87fde7385d4f9b908e97e6b6c0e39ff94d976350",
+      "size": 625
+    },
+    {
+      "path": "Sources/MCPSkills/SkillCatalog.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "44edc4a3a837de7c06fdfc5e4341d9ce72e85d2f",
+      "size": 13188
+    },
+    {
+      "path": "Sources/MCPSkills/SkillDefinitionError.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ab9fd27f2c6d831900713e18cdd8ea63ae275e3",
+      "size": 349
+    },
+    {
+      "path": "Sources/MCPSkills/SkillProtocol.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02a78e15a9808001a75fcd39ec5e0d905d55c374",
+      "size": 10401
+    },
+    {
+      "path": "Sources/MCPSkillsClient",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3592e97afdeb348df542df7574be53776319a7cd"
+    },
+    {
+      "path": "Sources/MCPSkillsClient/MCPSkillsClient.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4a4a54f62d828e9a8a339ba1e2165b179c180d7b"
+    },
+    {
+      "path": "Sources/MCPSkillsClient/MCPSkillsClient.docc/MCPSkillsClient.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "484697750fa7946e582e25788174c420481a70ba",
+      "size": 685
+    },
+    {
+      "path": "Sources/MCPSkillsClient/SkillsClient.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fd4cb78d168ccf9bd7070e3370a0c44a42dd82d",
+      "size": 8849
+    },
+    {
+      "path": "Sources/MCPSkillsFormat",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "236ffb7085091fa4771be42bda900f0c6a828626"
+    },
+    {
+      "path": "Sources/MCPSkillsFormat/Frontmatter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70ce32bb4035c9124a0ab700d004009086fd14f6",
+      "size": 18315
+    },
+    {
+      "path": "Sources/MCPStdio",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "24c823b3fb7189638cdb088d89b13bac6f42dbeb"
+    },
+    {
+      "path": "Sources/MCPStdio/BoundedWriter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c2a7c2109f5565aa6f53bb7a8e6d8452ac6c76f",
+      "size": 3364
+    },
+    {
+      "path": "Sources/MCPStdio/DescriptorOwnership.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3da0f8c1965e471abfc6fdd979ff1fca5b0317e1",
+      "size": 2621
+    },
+    {
+      "path": "Sources/MCPStdio/FileDescriptorIO.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c7773147948f1441206d1b402eec44e9db99d834",
+      "size": 18461
+    },
+    {
+      "path": "Sources/MCPStdio/LineFramer.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d8b69092ba30fda29cebb5d83d1213660c566b3f",
+      "size": 2380
+    },
+    {
+      "path": "Sources/MCPStdio/MCPStdio.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e6dedb05062135914c72be2b7958b3d57a443b0a"
+    },
+    {
+      "path": "Sources/MCPStdio/MCPStdio.docc/MCPStdio.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "747838fd9429af3bdf170229991cbcd29b9b915f",
+      "size": 3236
+    },
+    {
+      "path": "Sources/MCPStdio/StdioTransport.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "912ecfad7ab87ccef00847de340b9fe28d15a17c",
+      "size": 21389
+    },
+    {
+      "path": "Sources/MCPTasks",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ee3128efda0a1a0feacbe4e0ed822b08784c018b"
+    },
+    {
+      "path": "Sources/MCPTasks/MCPTasks.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f9409aa3c1821c93883e3730b7723c79fb0873f9"
+    },
+    {
+      "path": "Sources/MCPTasks/MCPTasks.docc/MCPTasks.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e1571cad7b5d6d485c1ce9489ea7170341eaefd",
+      "size": 881
+    },
+    {
+      "path": "Sources/MCPTasks/TaskContext.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0633061f64212f025d8cae7df83d7cda727f6eef",
+      "size": 1712
+    },
+    {
+      "path": "Sources/MCPTasks/TaskRuntime.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "447b883f4b70932e48673122843b61070e153281",
+      "size": 30202
+    },
+    {
+      "path": "Sources/MCPTasks/TaskSchemas.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f54bbc92c95780d67f959466f35558ebcfaf605f",
+      "size": 2710
+    },
+    {
+      "path": "Sources/MCPTasks/TaskStore.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "333c23dbe76474f177c0a077233a35a5b2462b28",
+      "size": 7887
+    },
+    {
+      "path": "Sources/MCPTasksClient",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9888bc899a636509add0f108bc180513474d0d23"
+    },
+    {
+      "path": "Sources/MCPTasksClient/MCPTasksClient.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "202c5b6694f02fc09f0861445e474bb39923201e"
+    },
+    {
+      "path": "Sources/MCPTasksClient/MCPTasksClient.docc/MCPTasksClient.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10cef06b71de319acfdffff6ecba49983ac13f5d",
+      "size": 665
+    },
+    {
+      "path": "Sources/MCPTasksClient/TasksClient.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ffa70440204dfca5b6b205e9e7f15109a4b1169",
+      "size": 10639
+    },
+    {
+      "path": "Sources/MCPTasksSQLite",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "855045e215fa063e414debc0c1e831f5bd010fde"
+    },
+    {
+      "path": "Sources/MCPTasksSQLite/MCPTasksSQLite.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "203ee4b81ed4063aa57381916af23a50e5651afc"
+    },
+    {
+      "path": "Sources/MCPTasksSQLite/MCPTasksSQLite.docc/MCPTasksSQLite.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fe57e674973ae9fc6a67e10fe2d7a2e6d408d1d5",
+      "size": 684
+    },
+    {
+      "path": "Sources/MCPTasksSQLite/SQLiteTaskStore.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3a6079f8c138c5b31ef3f9c3c3ed3918a82068a",
+      "size": 16146
+    },
+    {
+      "path": "Sources/MCPTasksTesting",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7b2fce19e943a508c06f6f7cfe01272cfb5a672b"
+    },
+    {
+      "path": "Sources/MCPTasksTesting/MCPTasksTesting.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a29da7401da1919226800c3d8b73fcb3c388268b"
+    },
+    {
+      "path": "Sources/MCPTasksTesting/MCPTasksTesting.docc/MCPTasksTesting.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1fa8a6a38cd8228585db8b88ac0eea741a58357",
+      "size": 595
+    },
+    {
+      "path": "Sources/MCPTasksTesting/TaskStoreConformanceKit.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "182f2f7a97a392f3e113add479c016dca9900eb8",
+      "size": 15684
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e9cf2bfbb4c89ff21d34130abd5ca067136e02f5"
+    },
+    {
+      "path": "Tests/MCPAppsTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "568d6406ce1529a15acbf96349ca81ee15f0813e"
+    },
+    {
+      "path": "Tests/MCPAppsTests/MCPAppsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "97f332c4b16c3ded9a1bf0a08d5c0d17ce452d8a",
+      "size": 7270
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c3954899ab9b0ccd7f4e7375e8fb5a55aaff3cb4"
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests/StdioCallbackOwnershipTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce802ba4b2eaa1e8a1c8071175a561849b2e4b00",
+      "size": 12688
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests/StdioChildLifecycleTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a36a7858a99249a93f545a127afadc626b531c4d",
+      "size": 7060
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests/StdioExchangeCancellationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d62c3900eb7fce15ff8ec0f2346dd469b825c328",
+      "size": 8878
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests/StdioInboxBoundaryTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f21bc9f8eac0b975471e5be6984ffb988dd23bad",
+      "size": 12950
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests/StdioPrecancelDiagnosticTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f296984a2b1df83cb2a23dea443800e7538bbef9",
+      "size": 7743
+    },
+    {
+      "path": "Tests/MCPClientTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5a893e46ac1da1664706de595a58b0badd5aef43"
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientListenBoundaryTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad51216250d880147202ff1fbb25c281a9384ed4",
+      "size": 9273
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientListenInvariantTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0958149436c367f89acddac099aee221897cb5f0",
+      "size": 7150
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "97b904509bb0977b96e477c5f67a836dac669776",
+      "size": 14576
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientTypesTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a6b927df21286cd9c1414e53f40495b0a9a6028",
+      "size": 7439
+    },
+    {
+      "path": "Tests/MCPClientTests/InvalidServerOutputTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d5c2be950fd82b14c9636ad12bfae300fd618d17",
+      "size": 3671
+    },
+    {
+      "path": "Tests/MCPClientTests/SchemaValidationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "804ad24486ae36ee7eb397b11dd7619b26dce339",
+      "size": 5446
+    },
+    {
+      "path": "Tests/MCPClientTests/StdioClientEdgeTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "095199f994c9acd00133d0fb390698b9441fbdef",
+      "size": 4238
+    },
+    {
+      "path": "Tests/MCPClientTests/StdioClientTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09c389d423bc97217f8d0bb9d28759952ae5fd8b",
+      "size": 3861
+    },
+    {
+      "path": "Tests/MCPClientTests/ToolCatalogInvariantTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "048d664828330b7ecaa67e3cefc9687f05a72ba0",
+      "size": 27670
+    },
+    {
+      "path": "Tests/MCPClientTests/ToolHeadersTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c3918841e10f69436e59dc96f3fc90335c5ae804",
+      "size": 3171
+    },
+    {
+      "path": "Tests/MCPClientWireCacheTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8ef63f0c59f90091ecefe56c445ca6a42dcfd1b9"
+    },
+    {
+      "path": "Tests/MCPClientWireCacheTests/ClientFrozenWirePlanCacheTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aba2339299e2264261d4aca17ab7219883c30d52",
+      "size": 7068
+    },
+    {
+      "path": "Tests/MCPJSONSchemaAdapterTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "93b5b1d98aead92b531ef603ac39fbb1f070b83c"
+    },
+    {
+      "path": "Tests/MCPJSONSchemaAdapterTests/AdapterTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d2bb50e1c464e6658d135389a9748af0fa1f545",
+      "size": 2346
+    },
+    {
+      "path": "Tests/MCPJSONSchemaAdapterTests/S07SchemaBoundaryTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a790e9b7de66df6ac69ad9dcdf080d7ba34b2fe0",
+      "size": 7773
+    },
+    {
+      "path": "Tests/MCPJSONSchemaAdapterTests/TEST_PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4dbbf6086c48b28382fa507c0d8a0b8b12341f9d",
+      "size": 633
+    },
+    {
+      "path": "Tests/MCPObservabilityTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "cce5c04aa77741a37b54d120547d163736be845d"
+    },
+    {
+      "path": "Tests/MCPObservabilityTests/InstrumentationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d54a71c82307765e43eb3f17f483392fad49b6f",
+      "size": 22835
+    },
+    {
+      "path": "Tests/MCPObservabilityTests/S08TraceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77dbf23c9155a22119642c67a12a777b8add4efa",
+      "size": 5314
+    },
+    {
+      "path": "Tests/MCPObservabilityTests/TEST_PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8fb23122dc3493da6a470b3e6d66dd016c277417",
+      "size": 1165
+    },
+    {
+      "path": "Tests/MCPProtocolTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2cd5584e2cf05b8a7b2e17e4df64d914c7a3217a"
+    },
+    {
+      "path": "Tests/MCPProtocolTests/CheckedWitness.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8dc10389169de4546f94a1da595c5c0ca8290517",
+      "size": 20528
+    },
+    {
+      "path": "Tests/MCPProtocolTests/FrozenResourceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6409c7f99780f0f6fe5261519b7fa3c83cf4318d",
+      "size": 5946
+    },
+    {
+      "path": "Tests/MCPProtocolTests/ModernWireRulesTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72eb802231be04401e9b9cd98d7f47de7cc72863",
+      "size": 3253
+    },
+    {
+      "path": "Tests/MCPProtocolTests/PrimitiveTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "875d204a1d69b0142041369b59d9e402a0982b3f",
+      "size": 1249
+    },
+    {
+      "path": "Tests/MCPProtocolTests/ResourceErrorTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "977d27bef91b19b50e648ee13f2ba89f6f79e2e1",
+      "size": 1097
+    },
+    {
+      "path": "Tests/MCPProtocolTests/Resources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ea212df1b18a30a71ea04b5799bad5a8d441a6e7"
+    },
+    {
+      "path": "Tests/MCPProtocolTests/Resources/wire-witnesses.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ab929405c434bc09d1c0193d062ecefab77b072",
+      "size": 44947
+    },
+    {
+      "path": "Tests/MCPProtocolTests/S07DirectionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ab4e0d4a9b592d1e42c96718d4a595a8597c504",
+      "size": 1554
+    },
+    {
+      "path": "Tests/MCPProtocolTests/TEST_PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c349c65d3191e6fb1dfdbe9d0d24c07c8ed92c39",
+      "size": 601
+    },
+    {
+      "path": "Tests/MCPProtocolTests/TraceMetadataTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82dfa9d94079d5576ab4dbe8b388e991b185c465",
+      "size": 5948
+    },
+    {
+      "path": "Tests/MCPProtocolTests/WireProjectionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92e728f6fdeaa42e63d5d9c8dca9631fe6bd183f",
+      "size": 2907
+    },
+    {
+      "path": "Tests/MCPServerTestingTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "829cccb1a425c33340f88730fb2455850c696190"
+    },
+    {
+      "path": "Tests/MCPServerTestingTests/CoreHarnessTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5276aa9eff5d19d86b9a62d2d2b0a0919b0eda69",
+      "size": 2097
+    },
+    {
+      "path": "Tests/MCPServerTestingTests/ExampleExecutionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f38b6190c171822142f09765dd5d95ad1f736329",
+      "size": 7593
+    },
+    {
+      "path": "Tests/MCPServerTestingTests/PlatformTestSupport.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "baa6eb9b7946e92f7325b163116e2816b17f13b2",
+      "size": 2753
+    },
+    {
+      "path": "Tests/MCPServerTestingTests/TEST_PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc98a91d3b7698460962e2e61535d8b6f0fd6b3a",
+      "size": 591
+    },
+    {
+      "path": "Tests/MCPServerTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "675902ccd5b9f6654fdbad8777f7de6780af5d1a"
+    },
+    {
+      "path": "Tests/MCPServerTests/CatalogCapabilitiesTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb895516a75338b62e109a2ef949399438e1ea4c",
+      "size": 2091
+    },
+    {
+      "path": "Tests/MCPServerTests/CatalogReplacementReuseTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab30c465b7d86afe4a3b48a6782979a89145df5d",
+      "size": 5181
+    },
+    {
+      "path": "Tests/MCPServerTests/ColdPreparationBudgetTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6014439ebfc9f0d2aec943766dc5d381f98f93b8",
+      "size": 1959
+    },
+    {
+      "path": "Tests/MCPServerTests/EventWriterPrecedenceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e30c941250c3941f643d549a28be87ad5f1de1e",
+      "size": 6842
+    },
+    {
+      "path": "Tests/MCPServerTests/ExtensionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f22c33c854c7ec986c3f69ea23291bb905577a9",
+      "size": 18643
+    },
+    {
+      "path": "Tests/MCPServerTests/HTTPAccountingTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "912b9217e9abc5b78b6429bc1406911bb0788e4e",
+      "size": 1786
+    },
+    {
+      "path": "Tests/MCPServerTests/IngressConcurrencyTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ed6844dfccb72d85e4efb2175857303f1f98c81",
+      "size": 2310
+    },
+    {
+      "path": "Tests/MCPServerTests/MRTRCapabilityTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d473b63c65b79f89fb88265470bea46c847f08c7",
+      "size": 2287
+    },
+    {
+      "path": "Tests/MCPServerTests/MiddlewareTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b4adb20382afa203a74fe54fc66ee1e639f517e",
+      "size": 9171
+    },
+    {
+      "path": "Tests/MCPServerTests/PreparationPolicyTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "addfa66ef4379e7c9ceb7a0f7b1b1e68383bcc6b",
+      "size": 1149
+    },
+    {
+      "path": "Tests/MCPServerTests/PrimitiveTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd4d25012f05aff4f7b12a3b4b1215ead73a09b3",
+      "size": 7627
+    },
+    {
+      "path": "Tests/MCPServerTests/ProfileTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c0763bec59155d2883fbb4b4d5bafcd8905ad3e1",
+      "size": 8546
+    },
+    {
+      "path": "Tests/MCPServerTests/Resources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "85d00448961cde49ea8b17b9c8e5827ed947c57e"
+    },
+    {
+      "path": "Tests/MCPServerTests/Resources/URITemplates",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1228282bedf54377f58ff522a283be47775c0c10"
+    },
+    {
+      "path": "Tests/MCPServerTests/Resources/URITemplates/LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e79d94e919f6e3073236fe965a4f10f807a1d31",
+      "size": 584
+    },
+    {
+      "path": "Tests/MCPServerTests/Resources/URITemplates/PROVENANCE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1b917b27afdc1517db074a9e2efe54a3d593294",
+      "size": 395
+    },
+    {
+      "path": "Tests/MCPServerTests/Resources/URITemplates/extended-tests.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "344647650940fee168057576e45f8c2d99d71bee",
+      "size": 7426
+    },
+    {
+      "path": "Tests/MCPServerTests/Resources/URITemplates/negative-tests.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2ff7012281debf1a043953bccc7f935c55620f99",
+      "size": 2516
+    },
+    {
+      "path": "Tests/MCPServerTests/Resources/URITemplates/spec-examples-by-section.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01c8ecae78bda8b8b6209ac35a34062f73f73a48",
+      "size": 14594
+    },
+    {
+      "path": "Tests/MCPServerTests/Resources/URITemplates/spec-examples.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "652acfa9606cf7647079d1e3cdbb0a1b3a1198f8",
+      "size": 6650
+    },
+    {
+      "path": "Tests/MCPServerTests/RestorationEventTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9af4040a8e12d6dde8acd2df476188355e54632e",
+      "size": 21639
+    },
+    {
+      "path": "Tests/MCPServerTests/RestorationMRTRTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a603b258d6fd1afc4bdc51f17d7004ea2bcf9cb",
+      "size": 7371
+    },
+    {
+      "path": "Tests/MCPServerTests/RestorationNotificationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38ae6ba276b282de248445c6654b8f75332c2f8f",
+      "size": 4350
+    },
+    {
+      "path": "Tests/MCPServerTests/RuntimeTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1febd43a65969f7af0f625ee53d3b3a5953ba7c5",
+      "size": 30713
+    },
+    {
+      "path": "Tests/MCPServerTests/S07BindingTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a15cb03308f35593802a45bd8681ec4061441b58",
+      "size": 5052
+    },
+    {
+      "path": "Tests/MCPServerTests/S07CatalogAcceptanceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7bb79cf65904ac1050142e1b94c5418d1a668af",
+      "size": 15608
+    },
+    {
+      "path": "Tests/MCPServerTests/S07ContinuationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf7f1f7e273392211de81cfabf437c4a88f1d16f",
+      "size": 14050
+    },
+    {
+      "path": "Tests/MCPServerTests/S07EventAcceptanceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9905e8f28fcfad5e3d4b76b8c454d63d6ef86aa0",
+      "size": 10714
+    },
+    {
+      "path": "Tests/MCPServerTests/S07SchemaAcceptanceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec24eedd336b2f141837da6dcb772d785c3f005f",
+      "size": 4374
+    },
+    {
+      "path": "Tests/MCPServerTests/S07TerminalOwnershipTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8cd73702614a29b9bbb4a1ea35fff6f3b65da217",
+      "size": 2625
+    },
+    {
+      "path": "Tests/MCPServerTests/S08RegistrationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5f5b7fc0d6aa2da35c425f008dbaf6291b588625",
+      "size": 5156
+    },
+    {
+      "path": "Tests/MCPServerTests/StateEventsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "67de598e42ffb16bb2803ccc19fe143ef6b05da8",
+      "size": 59383
+    },
+    {
+      "path": "Tests/MCPServerTests/SubscriptionTeardownTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b1c7a083cc7bba53cc7bb8f1a4688199fac864e",
+      "size": 8962
+    },
+    {
+      "path": "Tests/MCPServerTests/TEST_PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "51b403f9715a0e836f2c85f183e4cbf8c835e95b",
+      "size": 658
+    },
+    {
+      "path": "Tests/MCPServerTests/TraceMetadataAdmissionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7025e6a05b10889787125a4b76c1a7e6e77e00d9",
+      "size": 5394
+    },
+    {
+      "path": "Tests/MCPServerTests/URITemplateTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "88bf32939ae702f1cd21acf67adf0aa943df2f7f",
+      "size": 5153
+    },
+    {
+      "path": "Tests/MCPServerTests/WirePreparationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c75bf6d3a18638fa04dec0c8fa7ac21a6d19b63",
+      "size": 6732
+    },
+    {
+      "path": "Tests/MCPServiceLifecycleTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fafe4a577a6a1b52c5980fff48addac9dd24c39d"
+    },
+    {
+      "path": "Tests/MCPServiceLifecycleTests/OwnershipTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b22e360ef12cebc110856a2a5feb00e3cfcd8365",
+      "size": 21264
+    },
+    {
+      "path": "Tests/MCPServiceLifecycleTests/PlatformTestSupport.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2862a478124cddbbb137a096d8bdbd33bd36875",
+      "size": 2349
+    },
+    {
+      "path": "Tests/MCPServiceLifecycleTests/PrimitiveTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d297963bc647100532a63caa133b3c35fd311122",
+      "size": 957
+    },
+    {
+      "path": "Tests/MCPServiceLifecycleTests/TEST_PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c26bfbc0c7f0df9af68e7a077c1f64d0046ff305",
+      "size": 1489
+    },
+    {
+      "path": "Tests/MCPSkillsClientTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e2d758d91d649b8d424ce564054110356d89689f"
+    },
+    {
+      "path": "Tests/MCPSkillsClientTests/SkillsClientTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9854b7d0b461535354611e919cb1e3cd678d23a",
+      "size": 8430
+    },
+    {
+      "path": "Tests/MCPSkillsTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "521017ab3497faea407e233eb275246b7f82109c"
+    },
+    {
+      "path": "Tests/MCPSkillsTests/SkillCatalogTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "afaac6cc5c77e216a8e8669b4391b6dd1f0ee677",
+      "size": 16363
+    },
+    {
+      "path": "Tests/MCPStdioTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "93a2aa7d6f9cbbc2166c92583ca8bd86f4afa9f8"
+    },
+    {
+      "path": "Tests/MCPStdioTests/ConstructionLifecycleTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "687bf988a7f6bffb192957c44e632aff82ac8a5c",
+      "size": 6139
+    },
+    {
+      "path": "Tests/MCPStdioTests/DeferredActivationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bfbd3a6c603d3c035d23955df24de0202ed499e7",
+      "size": 9282
+    },
+    {
+      "path": "Tests/MCPStdioTests/PlatformTestSupport.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffe0855388700cfd6bcc7333bbc07712d50b5b4c",
+      "size": 4584
+    },
+    {
+      "path": "Tests/MCPStdioTests/PrimitiveTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7dd539dcdb2f3775f8c170fd22a241aa9ae8a5a",
+      "size": 4275
+    },
+    {
+      "path": "Tests/MCPStdioTests/SubprocessTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a86da5fd8240572d6509d4c77609cdf4a8baa0ff",
+      "size": 17258
+    },
+    {
+      "path": "Tests/MCPStdioTests/TEST_PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5717722f44d8b37d93a5013c671e8e2f840c2c67",
+      "size": 1082
+    },
+    {
+      "path": "Tests/MCPStdioTests/TransportOwnershipTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80d7836fdbe9262d2c59546fb09c3212108e1a64",
+      "size": 20948
+    },
+    {
+      "path": "Tests/MCPTasksClientTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f333f4b4dc55f08d416943afa71a3aa5730e6223"
+    },
+    {
+      "path": "Tests/MCPTasksClientTests/TasksClientTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a191ec8ce4355c5c82f60e8791a010068a95e85",
+      "size": 8194
+    },
+    {
+      "path": "Tests/MCPTasksSQLiteTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3442722e63c6dc114f8122f97557f982ca21dc19"
+    },
+    {
+      "path": "Tests/MCPTasksSQLiteTests/SQLiteTaskStoreTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dcd1763025aebd8b2e9d8cd0cbff39f06688bec1",
+      "size": 5081
+    },
+    {
+      "path": "Tests/MCPTasksTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4de727220affb5239b8b38bff6a582bbf1403fa0"
+    },
+    {
+      "path": "Tests/MCPTasksTests/TaskRuntimeTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "184e8b6fc6d1a53b4db56936fc0d6b4857088bb7",
+      "size": 36176
+    },
+    {
+      "path": "Tools",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "cdfb441892cb83f801b107c24cc87cb30becd964"
+    },
+    {
+      "path": "Tools/StdioFixture",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "971e22f50aa971e1d0150086a251b45ae255a95c"
+    },
+    {
+      "path": "Tools/StdioFixture/Package.resolved",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d901cc83927af33ca876e57b791539b2c5dc132b",
+      "size": 3733
+    },
+    {
+      "path": "Tools/StdioFixture/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f2e6cbe7a5dda1aec7084a65c2589e28b92e0b6",
+      "size": 801
+    },
+    {
+      "path": "Tools/StdioFixture/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5154679c42c32fd6cb2f690eb04d8c3ae5194836",
+      "size": 1473
+    },
+    {
+      "path": "Tools/StdioFixture/Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "db4926110a7ecad0559088ffdb92cc75c20738ba"
+    },
+    {
+      "path": "Tools/StdioFixture/Sources/StdioFixture",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ee4d87393a890075918d23ed8a62932a1214f358"
+    },
+    {
+      "path": "Tools/StdioFixture/Sources/StdioFixture/main.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c66349913580ab3506d18782c7e67d3cfe669745",
+      "size": 5250
+    }
+  ]
+}
