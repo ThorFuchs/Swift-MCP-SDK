@@ -24,7 +24,7 @@ private func json(_ text: String) throws -> JSON {
         let client = Client(transport:session)
         do {
             let result = try await client.callTool("hello")
-            guard result.resultType == "complete" else { throw CoreFailure.invalidInput }
+            guard result.resultType == "complete", !result.isError, result.text == "Hello from Core" else { throw CoreFailure.invalidInput }
             try await session.close()
             print("In-process Client and Server exchange succeeded")
         } catch {
