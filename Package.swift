@@ -61,7 +61,7 @@ let package = Package(
         .target(name: "MCPServerTesting", dependencies: ["MCPServer", "MCPProtocol", "MCPClient"]),
         .target(name: "MCPClient", dependencies: ["MCPProtocol", "MCPJSONSchemaAdapter", .product(name: "JSON", package: "swift-json"), .product(name: "JSONSchema", package: "swift-json")]),
         .target(name: "MCPClientStdio", dependencies: ["MCPClient", "MCPProtocol", .product(name: "JSON", package: "swift-json"),
-            .product(name: "Subprocess", package: "swift-subprocess"),
+            .product(name: "Subprocess", package: "swift-subprocess", condition: .when(platforms: [.macOS, .linux])),
             .product(name: "SystemPackage", package: "swift-system", condition: .when(platforms: [.linux]))]),
         .target(name: "MCPTasks", dependencies: ["MCPServer", "MCPProtocol", .product(name: "JSON", package: "swift-json"), .product(name: "JSONSchema", package: "swift-json")]),
         .target(name: "MCPTasksTesting", dependencies: ["MCPTasks", .product(name: "JSON", package: "swift-json")]),
@@ -88,7 +88,7 @@ let package = Package(
         .testTarget(name: "MCPSkillsTests", dependencies: [.product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])), "MCPSkills", "MCPSkillsFormat", "MCPServer", "MCPProtocol", .product(name: "JSON", package: "swift-json")]),
         .testTarget(name: "MCPServerTestingTests", dependencies: ["MCPServerTesting", "MCPServer", "MCPProtocol", .product(name: "JSON", package: "swift-json")], exclude: ["TEST_PLAN.md"]),
         // Keep lifecycle probes independent of the original 26-client-test diagnostic population.
-        .testTarget(name: "MCPClientStdioLifecycleTests", dependencies: ["MCPClientStdio", "MCPClient", "MCPProtocol", .product(name: "JSON", package: "swift-json"), .product(name: "Subprocess", package: "swift-subprocess")]),
+        .testTarget(name: "MCPClientStdioLifecycleTests", dependencies: ["MCPClientStdio", "MCPClient", "MCPProtocol", .product(name: "JSON", package: "swift-json"), .product(name: "Subprocess", package: "swift-subprocess", condition: .when(platforms: [.macOS, .linux]))]),
         .testTarget(name: "MCPJSONSchemaAdapterTests", dependencies: ["MCPJSONSchemaAdapter", .product(name: "JSON", package: "swift-json"), .product(name: "JSONSchema", package: "swift-json")], exclude: ["TEST_PLAN.md"]),
 
         // HTTP donor targets use the in-package Core modules above.
