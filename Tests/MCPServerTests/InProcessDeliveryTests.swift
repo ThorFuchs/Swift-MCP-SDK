@@ -266,4 +266,38 @@ extension InProcessDeliveryTests {
         #expect(cancelled.withLock { $0 } == 1)
         await assertIdle(server)
     }
+    @Test func disabledNotificationAdmissionDoesNotCancelOwnedRequest() async throws {
+        let cancelled = Mutex(false), writes = Mutex(0)
+        let tool = ToolRegistration(definition: try StateFixture.json(#"{"name":"hold","inputSchema":{"type":"object"}}"#)) { _, _ in
+            do { try await Task.sleep(for: .seconds(600)) }
+            catch { cancelled.withLock { $0 = true }; throw error }
+            return try StateFixture.json(#"{"resultType":"complete","content":[]}"#)
+        }
+        let server = try await StateFixture.make(ServerCatalog(tools: [tool]))
+        let request = StateFixture.request("tools/call", fields: #", "name":"hold""#, id: "1")
+        let ticket = try await ingress(server, request, origin: StateFixture.origin)
+        let operation = Task { try await server.dispatchInProcessEvents(ticket) { _ in writes.withLock { $0 += 1 } } }
+        do {
+            try await waitFor { await server.activity.requests == 1 }
+            let notification = Data(#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}"#.utf8)
+            let rejected = try await server.inspectIngress(notification, principal: StateFixture.principal,
+                origin: StateFixture.origin, acceptNotifications: false)
+            guard case .notification(let rejectedCorrelation) = rejected else { throw CoreFailure.invalidOutput }
+            #expect(rejectedCorrelation == nil)
+            #expect(await server.activity.requests == 1)
+            #expect(!cancelled.withLock { $0 })
+            // Positive control proves the same envelope really cancels when the host opts in.
+            let accepted = try await server.inspectIngress(notification, principal: StateFixture.principal,
+                origin: StateFixture.origin, acceptNotifications: true)
+            guard case .notification(let acceptedCorrelation) = accepted else { throw CoreFailure.invalidOutput }
+            #expect(acceptedCorrelation != nil)
+            await #expect(throws: CancellationError.self) { try await operation.value }
+        } catch {
+            operation.cancel(); _ = await operation.result
+            throw error
+        }
+        #expect(cancelled.withLock { $0 })
+        #expect(writes.withLock { $0 } == 0)
+        await assertIdle(server)
+    }
 }
