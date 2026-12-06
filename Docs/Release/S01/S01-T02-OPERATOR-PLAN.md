@@ -1,5 +1,7 @@
 # S01-T02 consolidated operator plan
 
+> Historical preparation snapshot: see [current integration and custody status](../../Migration/FirstIntegration/ASSURANCE-CONSOLIDATION.md) before using its status or sequencing statements.
+
 **Execution class** `OPERATOR_REQUIRED + REVIEW_REQUIRED`. **Disposition** `PREPARED_NOT_RUN`. Applies to the independently reviewed 237-record inventory. The maintainer admitted the T01 metadata in the Codex session, recorded in the [admission note](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12#issuecomment-7440117429). The operator confirmed the preservation root and first-wave mappings in the Codex session. The confirmed root was unavailable on this host during the initial read-only open. The canonical private path remains in the operator session. [T01 independent review](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/11#pullrequestreview-6203632835) · [T02 execution conditions](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/13#pullrequestreview-6203632982)
 
 ## Entry and root confirmation

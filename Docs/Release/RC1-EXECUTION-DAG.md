@@ -1,5 +1,7 @@
 # RC1 task dependencies and milestone admissions
 
+> Historical preparation snapshot: see [current integration and custody status](../Migration/FirstIntegration/ASSURANCE-CONSOLIDATION.md) before using its status or sequencing statements.
+
 **Status** Control Tower accepted the sequencing direction. Native lanes, protected actions and exact milestone admissions remain pending. The [sprint plan](RC1-SPRINT-PLAN.md) holds the prioritized queue and stable task IDs. The backward roadmap and U00–U08 still govern release gates. [Mandate #12](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12)
 
 ## Critical path and current control points

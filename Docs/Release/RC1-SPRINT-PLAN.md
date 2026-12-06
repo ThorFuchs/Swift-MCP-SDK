@@ -1,5 +1,7 @@
 # Swift MCP SDK — RC1 Sprint Plan
 
+> Historical preparation snapshot: see [current integration and custody status](../Migration/FirstIntegration/ASSURANCE-CONSOLIDATION.md) before using its status or sequencing statements.
+
 **Status:** S00 RATIFIED · S01 ACTIVE · gate-specific entry criteria apply
 **Snapshot:** 2026-12-04  
 **Companion:** [RC1 Backward Roadmap](RC1-BACKWARD-ROADMAP.md)

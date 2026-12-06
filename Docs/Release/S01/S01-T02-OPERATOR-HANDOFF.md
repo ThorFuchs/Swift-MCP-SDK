@@ -1,5 +1,7 @@
 # S01-T02 operator handoff
 
+> Historical preparation snapshot: see [current integration and custody status](../../Migration/FirstIntegration/ASSURANCE-CONSOLIDATION.md) before using its status or sequencing statements.
+
 **Execution class** `OPERATOR_REQUIRED + REVIEW_REQUIRED`
 **Entry** S01-T01 independent review and maintainer/operator confirmation of the private roots.
 **Scope** Reopen and independently verify retained evidence under the [U00-B.2 preservation contract](https://github.com/ThorFuchs/Swift-MCP-SDK/blob/820861a38ff506fc4c9d3701477eb799f324b063/Docs/Migration/Preservation/U00-B-VERIFIED-PRESERVATION.md).
