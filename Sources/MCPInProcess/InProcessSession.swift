@@ -35,6 +35,10 @@ public actor InProcessSession: ClientTransport {
         var correlation: RequestCorrelation?
         var inspected: Bool
     }
+    private struct Control: Sendable {
+        let id: UUID
+        let task: Task<Void, Never>
+    }
     struct TestHooks: Sendable {
         var afterInspection: (@Sendable () async -> Void)? = nil
         var beforeFinish: (@Sendable () async -> Void)? = nil
@@ -47,7 +51,7 @@ public actor InProcessSession: ClientTransport {
     private var queue: [UUID] = []
     private var active = 0, retained = 0
     private var correlations: Set<RequestCorrelation> = []
-    private var controls: [UUID:Task<Void, Never>] = [:]
+    private var control: Control?
     private var closing: Task<Void, Never>?
 
     struct Activity: Sendable {
@@ -56,7 +60,7 @@ public actor InProcessSession: ClientTransport {
     }
     var activity: Activity { .init(active:active,queued:queue.count,retainedBytes:retained,
         inspected:operations.values.filter { $0.inspected }.count, outstanding:operations.count,
-        nonActive:operations.count - active, controls:controls.count, isClosing:state == .closing) }
+        nonActive:operations.count - active, controls:control == nil ? 0 : 1, isClosing:state == .closing) }
 
     public init(server: Server, principal: VerifiedPrincipal, limits: Limits? = nil) throws {
         self.server = server; self.principal = principal; self.limits = try limits ?? Limits()
@@ -88,7 +92,10 @@ public actor InProcessSession: ClientTransport {
         guard bytes.count <= server.configuration.messageBytes else { throw CoreFailure.limit }
         guard bytes.count <= limits.maximumRetainedRequestBytes - retained else { throw Failure.saturated }
         let starts = active < limits.maximumActiveExchanges
-        guard starts || queue.count < limits.maximumQueuedExchanges else { throw Failure.saturated }
+        // Canceled waiters removed from the eligible FIFO still own their
+        // inspection and cleanup until finished() releases them.
+        guard operations.count < limits.maximumActiveExchanges + limits.maximumQueuedExchanges,
+              starts || operations.count - active < limits.maximumQueuedExchanges else { throw Failure.saturated }
         let id = UUID(), gate = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1))
         let task = Task { try await self.perform(id,bytes:bytes,receive:receive,gate:gate.stream) }
         operations[id] = .init(task:task,gate:gate.continuation,active:starts,charge:bytes.count,correlation:nil,inspected:false)
@@ -162,17 +169,19 @@ public actor InProcessSession: ClientTransport {
     }
 
     /// Request graceful termination of subscriptions currently registered for this origin.
+    /// A concurrent finish returns `Failure.saturated` until the accepted call completes.
     public func finishSubscriptions() async throws {
         guard state == .open else { throw Failure.closed }
+        guard control == nil else { throw Failure.saturated }
         let id = UUID(), server = self.server, principal = self.principal, origin = self.origin
         let hook = testHooks.beforeFinish
         let task = Task {
             if let hook { await hook() }
             await server.closeSubscriptions(for:principal,origin:origin)
         }
-        controls[id] = task
+        control = .init(id:id,task:task)
         await task.value
-        controls.removeValue(forKey:id)
+        if control?.id == id { control = nil }
     }
 
     /// Cancel and join this session's work without stopping the shared server.
@@ -181,18 +190,21 @@ public actor InProcessSession: ClientTransport {
         if let closing { await closing.value; return }
         guard state == .open else { return }
         state = .closing
-        let owned = operations.values.map(\.task), acceptedControls = Array(controls.values)
+        let owned = operations.values.map(\.task), acceptedControl = control
         for operation in operations.values { operation.task.cancel(); operation.gate.finish() }
         let server = self.server, principal = self.principal, origin = self.origin
         let task = Task {
             for operation in owned { _ = await operation.result }
-            for control in acceptedControls { await control.value }
+            if let acceptedControl { await acceptedControl.task.value }
             await server.closeSubscriptions(for:principal,origin:origin)
-            self.markClosed()
+            self.markClosed(controlID:acceptedControl?.id)
         }
         closing = task
         await task.value
     }
 
-    private func markClosed() { state = .closed }
+    private func markClosed(controlID: UUID?) {
+        if let controlID, control?.id == controlID { control = nil }
+        state = .closed
+    }
 }
