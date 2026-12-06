@@ -1,8 +1,8 @@
 # S07 proposal: production in-process session contract
 
-**Status: PROPOSED — independent review and maintainer approval required.** This is a concrete public API candidate, not an implemented product or an admission of the package-scoped seam. It targets the SDK integration source at `0aabf660515024959b22e03dcf5ee49b3451d8e1`, tree `f473903b62cd89c88ac1ea3344e692a7ce4b166d`, with direct-delivery code at `ce6cec086c87b368ca533b1d926f5bf101d6b03f`. Reassess against any reviewed successor. The [Core seam evidence](DIRECT-EVENT-RESULTS.md) does not test the session contract below.
+**Status: ACCEPTED DIRECTION FOR TEST-FIRST IMPLEMENTATION; public product and release admission remain pending.** The [independent review](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/20#pullrequestreview-6213073114) assessed the contract at `eaf5540ef8ec7c4a83678d7b522acd7adf9d76a5` and requires a narrow final source review before a public product is added. An internal target now implements the candidate below; its tests and remaining gaps are recorded with the implementation receipt. The earlier [Core seam evidence](DIRECT-EVENT-RESULTS.md) does not by itself qualify the session.
 
-## Proposed public surface
+## Candidate public surface
 
 A new `MCPInProcess` product depends on the existing `MCPClient`, `MCPServer` and `MCPProtocol` modules, never `MCPServerTesting`, HTTP or STDIO. Proposed spelling and defaults for review:
 
@@ -14,19 +14,19 @@ public actor InProcessSession: ClientTransport {
                     maximumRetainedRequestBytes: Int = 16_777_216) throws
     }
     public enum Failure: Error, Sendable, Equatable {
-        case invalidLimits, closed, saturated, nonRequest, reentrantClose, reentrantExchange, originExhausted
+        case invalidLimits, closed, saturated, nonRequest, reentrantClose, reentrantExchange
     }
     public init(server: Server, principal: VerifiedPrincipal, limits: Limits? = nil) throws
-    public func exchange(_ request: OutgoingRequest,
+    public nonisolated func exchange(_ request: OutgoingRequest,
                          receive: @escaping @Sendable (Data) async throws -> Void) async throws
     public func finishSubscriptions() async throws
     public func close() async throws
 }
 ```
 
-This is a proposal, not source to copy as an implementation. The limits initializer validates active `1...1024`, queued `1...4096`, and retained bytes `1...268_435_456`, using checked arithmetic. `nil` means the shown defaults. These ceilings are proposed session limits, not new Core defaults; reviewers may choose smaller limits before API admission. The host supplies the already verified `VerifiedPrincipal`; the session does not authenticate caller metadata or infer identity from the request.
+The internal candidate implements this surface but is not yet a public SwiftPM product. The limits initializer validates active `1...1024`, queued `1...4096`, and retained bytes `1...268_435_456`, using checked arithmetic. `nil` means the shown defaults. These ceilings are proposed session limits, not new Core defaults; reviewers may choose smaller limits before API admission. The host supplies the already verified `VerifiedPrincipal`; the session does not authenticate caller metadata or infer identity from the request.
 
-Each session generates one stable origin, with a process-unique namespace and non-repeating, overflow-checked counter, and never accepts a caller-controlled origin. Counter exhaustion fails construction rather than reusing an origin. This is isolation within a trusted process, not a secret or an authorization credential: a host with direct `Server` access must not deliberately reuse the reserved origin namespace. Two clients should use distinct sessions. In the current `Client`, each instance starts request IDs at 1; simultaneous reuse of the same ID in one session follows existing Core duplicate handling, not ID rewriting or cross-delivery.
+Each session generates a stable origin from a fresh UUID and never accepts a caller-controlled origin. The UUID provides a sufficiently collision-resistant ownership namespace without a process-wide counter or exhaustion state. This is isolation within a trusted process, not a secret or an authorization credential: a host with direct `Server` access must not deliberately reuse the reserved origin namespace. **Use one `Client` per `InProcessSession`.** Each `Client` starts request IDs at 1; overlapping duplicate IDs on a shared session are rejected using Core's inspected correlation, without ID rewriting or cross-delivery.
 
 ## Ownership, admission and cancellation
 
@@ -48,4 +48,4 @@ A `close()` called from the session's own active receive callback, including a t
 
 ## Required RED/GREEN and review
 
-Before implementation, independently review the public names, numeric limits, exact errors, process-wide origin allocation and graceful-close semantics. The implementation then needs real `Client` plus `Server` witnesses: two sessions sharing principal and IDs; two clients accidentally sharing a session; concurrent requests and duplicate IDs; close versus admission/inspection/queue/dispatch; repeated and concurrent close including cancelled waiters; callback-reentrant close and exchange, plus calls to a different session; graceful and cancelled subscription termination; notification non-admission; byte/count saturation and ticket discard; exact scalar IDs; slow/throwing sinks; cancellation and joins with all applicable counters back at baseline. Include explicit uncooperative-callback behavior without claiming forced cancellation. Preserve test-first RED, use the canonical engines, and rerun legacy STDIO/HTTP semantics. Root builds, external consumers, minimum-runtime and RC1 qualification remain separate gates.
+Before adding the public product, independently review the exact candidate API, UUID origin choice, implementation and test results. The implementation needs real `Client` plus `Server` witnesses: two sessions sharing principal and IDs; two clients accidentally sharing a session; concurrent requests and duplicate IDs; close versus admission/inspection/queue/dispatch; repeated and concurrent close including cancelled waiters; callback-reentrant close and exchange, plus calls to a different session; graceful and cancelled subscription termination; notification non-admission; byte/count saturation and ticket discard; exact scalar IDs; slow/throwing sinks; cancellation and joins with all applicable counters back at baseline. Include explicit uncooperative-callback behavior without claiming forced cancellation. Preserve test-first RED, use the canonical engines, and rerun legacy STDIO/HTTP semantics. Root builds, external consumers, minimum-runtime and RC1 qualification remain separate gates.

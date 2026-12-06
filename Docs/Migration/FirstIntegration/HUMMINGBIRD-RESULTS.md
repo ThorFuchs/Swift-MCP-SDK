@@ -1,5 +1,7 @@
 # Hummingbird HTTP migration: development receipt
 
+Later NIOTS, optimized build, and consumer results are recorded in [the successor checkpoint](NIOTS-INPROCESS-RESULTS.md).
+
 **Status: PASS_SCOPED / REVIEW_REQUIRED / HOLD for optimized and platform qualification.** The maintainer ratified the 2.29.0 candidate and approved the SDK-owned PEM TLS contract and source break in the Codex chat on 2026-12-06. SDK base `ac75e70f0e844b69f86a8591103d31605faaa29f`; tested source commit `2a66e4a37a3b6807b47dcf5979c7278b00f8d67c`, tree `743d8585cb6cd30465059abe27363164dd3ef365`. Official Hummingbird tag commit `aa61ccf3fe6e6c012823a0c08a45d79855a26ee0`, tree `241a52e016e41695ca8b6452dfc66363d44d36a9`.
 
 ## Implementation and graph

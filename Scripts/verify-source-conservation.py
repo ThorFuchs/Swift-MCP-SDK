@@ -91,8 +91,15 @@ def check(commit, manifest_dump, current_commit):
         sources = {x['name'] for x in actual['targets'] if x['type'] == 'regular'}
         tests = {x['name'] for x in actual['targets'] if x['type'] == 'test'}
         products = {x['name'] for x in actual['products']}
-        if (sources, tests, products) != (expected_sources, expected_tests, expected_products):
-            raise ValueError('evaluated product or target inventory differs from the donor map')
+        # A reviewed development session target may exist without an admitted
+        # public product. The inherited donor inventory remains exact.
+        dev_sources = sources - expected_sources
+        dev_tests = tests - expected_tests
+        allowed_development = (dev_sources, dev_tests) in ((set(), set()), ({'MCPInProcess'}, {'MCPInProcessTests'}))
+        if (not expected_sources.issubset(sources) or not expected_tests.issubset(tests)
+                or products != expected_products or not allowed_development):
+            raise ValueError('evaluated product or target inventory differs from the donor map and allowed internal development target')
+        result['internal_inprocess_candidate'] = bool(dev_sources)
         if any('Swift-MCP-Server.git' in json.dumps(x) for x in actual['dependencies']):
             raise ValueError('root graph still depends on the Core donor package')
         result.update(products=len(products), source_targets=len(sources), test_targets=len(tests))

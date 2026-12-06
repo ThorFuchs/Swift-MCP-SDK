@@ -1,6 +1,6 @@
 # Swift-MCP-SDK
 
-Private unified Swift Model Context Protocol SDK program. This branch is an integrated development candidate containing the 19 inherited Core and HTTP library products. **No SDK release is shipped and RC1 remains HOLD.** The planned production `MCPInProcess` product is not yet implemented.
+Private unified Swift Model Context Protocol SDK program. This branch is an integrated development candidate containing the 19 inherited Core and HTTP library products. **No SDK release is shipped and RC1 remains HOLD.** An internal `MCPInProcess` session candidate exists; its public product awaits the required source review.
 
 See the [development graph](Docs/Migration/FirstIntegration/DEVELOPMENT-GRAPH.md) and [source-conservation record](Docs/Migration/FirstIntegration/source-conservation.json) for exact donor identities and open qualification gates.
 
@@ -26,4 +26,4 @@ Codex and other agents must follow [Agents-App.md](Agents-App.md). No merge, tag
 
 The original U00–U02 scaffold and diagnostic stack is conserved in Git history and in the reviewed [architecture ADRs](Docs/Architecture/ADR-0001-unified-sdk.md), [target inventory](Docs/Architecture/products.json), [donor disposition maps](Docs/Migration/Audit/U00-A-REVERSE-ARCHITECTURE-AUDIT.md), [preservation contract](Docs/Migration/Preservation/U00-B-VERIFIED-PRESERVATION.md), and [platform probe tools](Tools/PlatformFeasibility/README.md).
 
-The [historical U01 scaffold contract](Docs/Release/U01-SCAFFOLD.md), [original roadmap](Docs/Release/ROADMAP.md) and [CI plan](Docs/Release/CI-PLAN.md) describe their pinned historical subjects; they do not replace the current integrated manifest or grant runtime/CI admission. See [integration branch reconciliation](Docs/Migration/FirstIntegration/BRANCH-CONSOLIDATION.md). Current root builds remain blocked by the HTTP backend floor conflict; see [development checks](Docs/Migration/FirstIntegration/BUILD-STATUS.md).
+The [historical U01 scaffold contract](Docs/Release/U01-SCAFFOLD.md), [original roadmap](Docs/Release/ROADMAP.md) and [CI plan](Docs/Release/CI-PLAN.md) describe their pinned historical subjects; they do not replace the current integrated manifest or grant runtime/CI admission. See [integration branch reconciliation](Docs/Migration/FirstIntegration/BRANCH-CONSOLIDATION.md). The Hummingbird-based integration passed a scoped root Debug build and HTTP checks on the recorded source candidate; see the [development receipt](Docs/Migration/FirstIntegration/HUMMINGBIRD-RESULTS.md). The [product readiness matrix](Docs/Release/PRODUCT-READINESS.md) distinguishes imported development code from release admission.

@@ -137,7 +137,7 @@ private func check(root: URL) throws {
         let imported = registry.products.filter { $0.owner == donor.role }
         try require(imported.count == donor.products.count, "donor registry count")
         for library in donor.products {
-            try require(imported.contains { $0.name == library.name && $0.targets == library.targets && $0.status == "NOT_IMPORTED" }, "missing donor library \(library.name)")
+            try require(imported.contains { $0.name == library.name && $0.targets == library.targets && ["NOT_IMPORTED", "IMPORTED_DEVELOPMENT"].contains($0.status) }, "missing donor library \(library.name)")
         }
     }
     let planned = registry.products.filter { $0.owner == "unified" }
