@@ -929,7 +929,12 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
             transport = try HTTPTransport(server:core,configuration:configuration,makeEventLoops:{ owner },observeBoundChannel:{ channel in bound.withLock { $0 = channel } },makeChannelTracker:{ limit in
                 let tracker = HTTPChannelTracker(limit:limit); slot.withLock { $0 = tracker }; return tracker
             })
-        } catch { try? await owner.shutdown(); throw error }
+        } catch {
+            let original = error
+            do { try await owner.shutdown() }
+            catch { Issue.record("Owned event-loop cleanup also failed: \(error)") }
+            throw original
+        }
         do {
             try await transport.run { _ in throw ReadinessFailure.sentinel }
             Issue.record("Expected distinct readiness and cleanup errors")
@@ -1119,7 +1124,12 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
             #expect(joined.inserted == 2 && joined.removed == 2 && joined.rejectedAfterStop == 1)
             #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
             print("REGISTRY_JOIN tls=\(tls) inserted=\(joined.inserted) removed=\(joined.removed) stoppedRejects=\(joined.rejectedAfterStop) reservations=\(joined.reservations.count) watchers=\(joined.watchers) logical=\(io.connections)")
-        } catch { releaseStop.signal(); await transport.shutdown(); _ = await running.result; throw error }
+        } catch {
+            let original = error
+            releaseStop.signal(); await transport.shutdown()
+            if case .failure(let cleanup) = await running.result { Issue.record("Listener cleanup also failed: \(cleanup)") }
+            throw original
+        }
     }
 
     @Test(arguments:[false,true]) func registryFailedChildSetupReleasesReservation(tls:Bool) async throws {
@@ -1146,7 +1156,12 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
             #expect(joined.stopping && joined.reservations.isEmpty && joined.watchers == 0)
             #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
             print("REGISTRY_SETUP_FAILURE tls=\(tls) inserted=\(joined.inserted) removed=\(joined.removed) failures=\(joined.failedSetups) reservations=\(joined.reservations.count) watchers=\(joined.watchers) logical=\(io.connections)")
-        } catch { await transport.shutdown(); _ = await running.result; throw error }
+        } catch {
+            let original = error
+            await transport.shutdown()
+            if case .failure(let cleanup) = await running.result { Issue.record("Listener cleanup also failed: \(cleanup)") }
+            throw original
+        }
     }
 
     @Test func registryInsertCloseInterleavingRemovesAlreadyClosedChannel() async throws {
@@ -1175,8 +1190,12 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
                 #expect(final.inserted == 1 && final.removed == 1 && final.watchers == 0)
                 print("REGISTRY_INSERT_CLOSE inserted=\(final.inserted) removed=\(final.removed) stoppedRejects=\(final.rejectedAfterStop) reservations=\(final.reservations.count)")
             } catch {
-                releaseInsert.signal(); channel.close(promise:nil); _ = await insertion.value
-                throw error
+                let original = error
+                releaseInsert.signal(); channel.close(promise:nil)
+                do { try await channel.closeFuture.get() }
+                catch { Issue.record("Channel cleanup also failed: \(error)") }
+                _ = await insertion.value
+                throw original
             }
         }
     }

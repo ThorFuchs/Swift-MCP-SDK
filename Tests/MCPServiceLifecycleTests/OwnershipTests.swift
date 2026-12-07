@@ -225,9 +225,12 @@ private func component(_ name: String, dependencies: [String] = [], log: LifeLog
             #expect(completion.finished && clock.waiting == 0)
             print("DEADLINE_CONCURRENT completion_result=\(result) clock_ms=\(clock.nowMilliseconds()) timer_waiters=\(clock.waiting)")
         } catch {
+            let original = error
             go.withLock { $0 = true }; completion.finish(); waiting.cancel(); timer.cancel(); finish.cancel()
-            _ = try? await timer.value; _ = try? await finish.value; _ = await waiting.value
-            throw error
+            do { try await timer.value } catch is CancellationError {} catch { Issue.record("Timer cleanup also failed: \(error)") }
+            do { try await finish.value } catch is CancellationError {} catch { Issue.record("Completion cleanup also failed: \(error)") }
+            _ = await waiting.value
+            throw original
         }
     }
 
