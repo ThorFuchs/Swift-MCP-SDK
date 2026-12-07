@@ -1,0 +1,92 @@
+{
+  "status": "PROPOSED_REVIEW_REQUIRED",
+  "baseline_commit": "bc6c466071b39dcaac882942649c2581d29aacba",
+  "prior_overlay_sha256": "f51bae00298cb061e95ba1379f0842fb5b03edd432b3cc0375cea0dbbb4f7b5a",
+  "pilot_symbol_graph_sha256": "64bc5fd6e52cf59cea8376afc5f1d65b8b9ae786cd0ab5d95f3c3e33b2ccc270",
+  "combined_proposed_counts": {
+    "partial": 774,
+    "missing": 1766,
+    "contradictory": 9,
+    "documented": 10
+  },
+  "changed_count": 7,
+  "pilot_entries": [
+    {
+      "precise_identifier": "s:11MCPProtocol10ScalarTextV",
+      "historical_classification": "documented",
+      "pre_pilot_proposed": "documented",
+      "pilot_proposed": "documented",
+      "review_status": "unchanged; no new exception"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol10ScalarTextV11descriptionSSvp",
+      "historical_classification": "partial",
+      "pre_pilot_proposed": "partial",
+      "pilot_proposed": "documented",
+      "review_status": "pilot proposed; independent agent review performed, owner acceptance pending"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol10ScalarTextV2eeoiySbAC_ACtFZ",
+      "historical_classification": "partial",
+      "pre_pilot_proposed": "partial",
+      "pilot_proposed": "documented",
+      "review_status": "pilot proposed; independent agent review performed, owner acceptance pending"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol10ScalarTextV4hash4intoys6HasherVz_tF",
+      "historical_classification": "partial",
+      "pre_pilot_proposed": "partial",
+      "pilot_proposed": "documented",
+      "review_status": "pilot proposed; independent agent review performed, owner acceptance pending"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol10ScalarTextVyACSScfc",
+      "historical_classification": "missing",
+      "pre_pilot_proposed": "missing",
+      "pilot_proposed": "documented",
+      "review_status": "pilot proposed; independent agent review performed, owner acceptance pending"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol9RequestIDO",
+      "historical_classification": "contradictory",
+      "pre_pilot_proposed": "contradictory",
+      "pilot_proposed": "documented",
+      "review_status": "pilot proposed; independent agent review performed, owner acceptance pending"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol9RequestIDO5value4JSONAEOvp",
+      "historical_classification": "missing",
+      "pre_pilot_proposed": "missing",
+      "pilot_proposed": "documented",
+      "review_status": "pilot proposed; independent agent review performed, owner acceptance pending"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol9RequestIDO6stringyAcA10ScalarTextVcACmF",
+      "historical_classification": "missing",
+      "pre_pilot_proposed": "missing",
+      "pilot_proposed": "missing",
+      "review_status": "unchanged; no new exception"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol9RequestIDO7integeryAC4JSON10JSONNumberVcACmF",
+      "historical_classification": "missing",
+      "pre_pilot_proposed": "missing",
+      "pilot_proposed": "missing",
+      "review_status": "unchanged; no new exception"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol9RequestIDO_16maximumUTF8BytesAC4JSONAEO_SitKcfc",
+      "historical_classification": "missing",
+      "pre_pilot_proposed": "missing",
+      "pilot_proposed": "documented",
+      "review_status": "pilot proposed; independent agent review performed, owner acceptance pending"
+    },
+    {
+      "precise_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:11MCPProtocol10ScalarTextV",
+      "historical_classification": "partial",
+      "pre_pilot_proposed": "partial",
+      "pilot_proposed": "partial",
+      "review_status": "unchanged; no new exception"
+    }
+  ]
+}

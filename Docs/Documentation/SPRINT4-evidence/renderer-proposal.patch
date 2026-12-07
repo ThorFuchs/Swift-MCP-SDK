@@ -1,0 +1,64 @@
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -17 +17 @@
+-    <a :href="`${$route.path}#app-main`" id="skip-nav" v-if="!isTargetIDE">
++    <a :href="skipNavigationHref" id="skip-nav" v-if="!isTargetIDE">
+@@ -79,0 +80,7 @@
++    skipNavigationHref() {
++      return this.$router.resolve({
++        path: this.$route.path,
++        query: this.$route.query,
++        hash: '#app-main',
++      }).href;
++    },
+--- a/src/components/DocumentationLayout.vue
++++ b/src/components/DocumentationLayout.vue
+@@ -38 +38 @@
+-            :technology="technology ? technology.title : ''"
++            :technology="quickNavNodes ? '' : (technologyProps && technologyProps.technology)"
+--- a/tests/unit/App.spec.js
++++ b/tests/unit/App.spec.js
+@@ -15,0 +16 @@
++import VueRouter from 'vue-router';
+@@ -40,0 +42 @@
++const rootRouter = new VueRouter({ mode: 'history', base: '/' });
+@@ -78,0 +81 @@
++      resolve: rootRouter.resolve.bind(rootRouter),
+@@ -121,0 +125,23 @@
++
++  it.each(['/', '/Swift-MCP-SDK/'])(
++    'preserves hosting base, route, and query in Skip Navigation for base %s',
++    (base) => {
++      const router = new VueRouter({ mode: 'history', base });
++      const route = {
++        path: '/documentation/mcpprotocol/wirecodec/',
++        query: { language: 'swift', example: 'a b' },
++        hash: '#old-fragment',
++      };
++      const wrapper = createWrapper({
++        mocks: {
++          $bridge: { on: () => {}, off: () => {} },
++          $route: route,
++          $router: { push: pushMock, resolve: router.resolve.bind(router) },
++        },
++      });
++      const expected = router.resolve({
++        path: route.path, query: route.query, hash: '#app-main',
++      }).href;
++      expect(wrapper.findComponent('#skip-nav').attributes('href')).toBe(expected);
++    },
++  );
+--- a/tests/unit/components/DocumentationLayout.spec.js
++++ b/tests/unit/components/DocumentationLayout.spec.js
+@@ -266,0 +267,11 @@
++  it('labels default quick navigation with the root whose index is searched', async () => {
++    getSetting.mockReturnValueOnce(true);
++    wrapper = createWrapper({
++      stubs: { ...stubs, Nav: DocumentationNav, NavBase },
++    });
++    await wrapper.setProps({ enableNavigator: true });
++    await wrapper.vm.$nextTick();
++    expect(wrapper.findComponent(QuickNavigationModal).props('technology'))
++      .toBe(swiftProps.technology);
++  });
++

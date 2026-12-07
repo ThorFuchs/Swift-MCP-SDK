@@ -1,0 +1,9 @@
+# D02-A0 independent semantic review
+
+Status: `REVIEW_REQUIRED` for maintainer acceptance. A separate read-only reviewer agent with shared conversation context inspected the two pilot files, their baseline implementations and `Tests/MCPProtocolTests/PrimitiveTests.swift`; this was not blind review or human sign-off.
+
+Review snapshot: parent commit `d402749c38c93a4c5582fb3fa7dcbabaa8a6e3af`; modified Git blobs `9490f77ea66629d4cea9555747a74e9393947443` (RequestID) and `dd295a029313a88887f5d3c7b4c22e9cb8423eca` (ScalarText). Corresponding SHA-256 values are `85e0133743d58bfbaf1bf234ed4d5100f15edb067ae07734f8141a0851b670ff` and `3bd67af17966c49bc20d78beb5cdd30a80d00c2af05eb3a836d41f298c0a0a7d`.
+
+The reviewer found no source-semantic contradiction under the user's ratified RequestID contract. ScalarText's equality and hash use the exact UTF-8 bytes and do not normalize; the existing primitive tests cover the composed/decomposed distinction. RequestID checks the positive limit first, checks string length and numerical integrality in the validating initializer, returns the documented errors and projects the stored value without revalidation. Both public cases bypass that initializer. Because they share a single Swift declaration, individual case graph records remain missing until an accepted documentation strategy covers them without changing the declaration. No synthesized-member exception is claimed.
+
+The reviewer requested a real warnings-as-errors DocC check of the symbol links and an example compile check. The subsequent Studio DocC conversion and Swift typecheck both returned zero; the rendered type and initializer pages were then inspected. Those later checks are execution evidence, not a second independent review. Full commands, graph identities and limitations are in `SPRINT4-CHECKPOINT.md`.
