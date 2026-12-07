@@ -1,0 +1,213 @@
+{
+  "archive_sha256": {
+    "debug": "0baf2af42ca240fcd5cb2feeb3d7a10f074c3d84aa3f9a5e4a05fd12ac503899",
+    "release": "a4465ba081b91f83e729b97430aeb40773b76cfd0f3dd0fe44e8060794ab2888"
+  },
+  "cases": [
+    {
+      "context_field_names": [
+        "client_id",
+        "private_key_pem",
+        "signing_algorithm"
+      ],
+      "current_disposition": "OPTIONAL_EXTENSION_NOT_ADMITTED",
+      "debug": {
+        "checks_sha256": "1e62212c172cd27d64a3d27e573dbe9a2165ce5935a9fdc827884c421a8d6a12",
+        "client_stderr_sha256": "df9c8140e2fd6a0c93e40cffb91c51fc67e04a3b1e8ce6404891a7e15e7a4876",
+        "context_keyset_present": true,
+        "failure_ids": [
+          "client-credentials-grant-type",
+          "client-credentials-jwt-verified"
+        ]
+      },
+      "rc1_scope_decision": "UNRESOLVED",
+      "release": {
+        "checks_sha256": "8e799379f76fe0b2ff9879576cf01b788e54588dfc8db94d3461ae901dcc803c",
+        "client_stderr_sha256": "df9c8140e2fd6a0c93e40cffb91c51fc67e04a3b1e8ce6404891a7e15e7a4876",
+        "context_keyset_present": true,
+        "failure_ids": [
+          "client-credentials-grant-type",
+          "client-credentials-jwt-verified"
+        ]
+      },
+      "sanitized_failures": {
+        "client-credentials-grant-type": "Expected client_credentials; authorization_code was observed.",
+        "client-credentials-jwt-verified": "No client-credentials JWT-authenticated token request was observed."
+      },
+      "scenario": "auth/client-credentials-jwt",
+      "upstream_source_blob": "d633f7a57fe3da3a3e9eaff28af213c3669beac9"
+    },
+    {
+      "context_field_names": [
+        "client_id",
+        "client_secret"
+      ],
+      "current_disposition": "OPTIONAL_EXTENSION_NOT_ADMITTED",
+      "debug": {
+        "checks_sha256": "171791b184450fe69102d8ab9e7ad5a7ae244d60e2d25105b92f8d309dcec89d",
+        "client_stderr_sha256": "5f4fcaa55f786400fa1abbeaf34b3d92d0cb019eeea77976ee2b9b5b7671a1ea",
+        "context_keyset_present": true,
+        "failure_ids": [
+          "client-credentials-basic-auth",
+          "client-credentials-grant-type"
+        ]
+      },
+      "rc1_scope_decision": "UNRESOLVED",
+      "release": {
+        "checks_sha256": "fb899d9fd7b223f54fadaa036461f30810f41a8b4b345e463c1ef2da53e946a6",
+        "client_stderr_sha256": "5f4fcaa55f786400fa1abbeaf34b3d92d0cb019eeea77976ee2b9b5b7671a1ea",
+        "context_keyset_present": true,
+        "failure_ids": [
+          "client-credentials-basic-auth",
+          "client-credentials-grant-type"
+        ]
+      },
+      "sanitized_failures": {
+        "client-credentials-basic-auth": "No client-credentials request with Basic authentication was observed.",
+        "client-credentials-grant-type": "Expected client_credentials; authorization_code was observed."
+      },
+      "scenario": "auth/client-credentials-basic",
+      "upstream_source_blob": "d633f7a57fe3da3a3e9eaff28af213c3669beac9"
+    },
+    {
+      "context_field_names": [
+        "client_id",
+        "client_secret",
+        "idp_client_id",
+        "idp_id_token",
+        "idp_issuer",
+        "idp_token_endpoint"
+      ],
+      "current_disposition": "OPTIONAL_EXTENSION_NOT_ADMITTED",
+      "debug": {
+        "checks_sha256": "65d6644bb76cc458758a40095545554398b288b44cccd6f67173008ea76c4773",
+        "client_stderr_sha256": "b8561e759d520a30757f6719b3fd814cf778904c6d3b54c914a62bcb137089b6",
+        "context_keyset_present": true,
+        "failure_ids": [
+          "complete-flow-jwt-bearer",
+          "complete-flow-token-exchange"
+        ]
+      },
+      "rc1_scope_decision": "UNRESOLVED",
+      "release": {
+        "checks_sha256": "9f0d55a48a6e0e8082f413fe9ee4acb5b622b79d0986081effff6421a5cd73c5",
+        "client_stderr_sha256": "b8561e759d520a30757f6719b3fd814cf778904c6d3b54c914a62bcb137089b6",
+        "context_keyset_present": true,
+        "failure_ids": [
+          "complete-flow-jwt-bearer",
+          "complete-flow-token-exchange"
+        ]
+      },
+      "sanitized_failures": {
+        "complete-flow-jwt-bearer": "The expected JWT-bearer grant exchange was not performed.",
+        "complete-flow-token-exchange": "The expected identity-provider token exchange was not performed."
+      },
+      "scenario": "auth/enterprise-managed-authorization",
+      "upstream_source_blob": "eff5e255fac86344d2d212c5942454fa4664c731"
+    },
+    {
+      "context_field_names": null,
+      "current_disposition": "OPTIONAL_EXTENSION_NOT_ADMITTED",
+      "debug": {
+        "checks_sha256": "fe5a70ef3788afdef2dbf71b34ce99655a1fe940f942cd194ab667e98c67d69a",
+        "client_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "context_keyset_present": null,
+        "failure_ids": [
+          "sep-1932-client-dpop-auth-scheme",
+          "sep-1932-client-fresh-proof",
+          "sep-1932-client-token-request-proof"
+        ]
+      },
+      "rc1_scope_decision": "UNRESOLVED",
+      "release": {
+        "checks_sha256": "103ef34562b596b89cc8f15105adf0063a18c92c83e6596df8ba0dd7d4cee3a2",
+        "client_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "context_keyset_present": null,
+        "failure_ids": [
+          "sep-1932-client-dpop-auth-scheme",
+          "sep-1932-client-fresh-proof",
+          "sep-1932-client-token-request-proof"
+        ]
+      },
+      "sanitized_failures": {
+        "sep-1932-client-dpop-auth-scheme": "The token was presented with Bearer rather than the DPoP scheme.",
+        "sep-1932-client-fresh-proof": "The resource request proof was missing or malformed.",
+        "sep-1932-client-token-request-proof": "No DPoP proof was observed at the token endpoint."
+      },
+      "scenario": "auth/dpop",
+      "upstream_source_blob": "8b16ba5aae8bbec07123b69697e09750e9ff5876"
+    },
+    {
+      "context_field_names": null,
+      "current_disposition": "OPTIONAL_EXTENSION_NOT_ADMITTED",
+      "debug": {
+        "checks_sha256": "3fcc42cd78f4d24feec25bdec40fc8d413861db725c345361b6712e7b02dff99",
+        "client_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "context_keyset_present": null,
+        "failure_ids": [
+          "sep-1932-client-as-nonce",
+          "sep-1932-client-dpop-auth-scheme",
+          "sep-1932-client-fresh-proof",
+          "sep-1932-client-rs-nonce",
+          "sep-1932-client-token-request-proof"
+        ]
+      },
+      "rc1_scope_decision": "UNRESOLVED",
+      "release": {
+        "checks_sha256": "a67671d2f7a4ab3f5fe2e5a850f10dd93a780dd7bb39dca975d7e424511f6cbe",
+        "client_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "context_keyset_present": null,
+        "failure_ids": [
+          "sep-1932-client-as-nonce",
+          "sep-1932-client-dpop-auth-scheme",
+          "sep-1932-client-fresh-proof",
+          "sep-1932-client-rs-nonce",
+          "sep-1932-client-token-request-proof"
+        ]
+      },
+      "sanitized_failures": {
+        "sep-1932-client-as-nonce": "No valid proof reached the authorization-server nonce challenge.",
+        "sep-1932-client-dpop-auth-scheme": "The token was presented with Bearer rather than the DPoP scheme.",
+        "sep-1932-client-fresh-proof": "The resource request proof was missing or malformed.",
+        "sep-1932-client-rs-nonce": "No valid proof reached the resource-server nonce challenge.",
+        "sep-1932-client-token-request-proof": "No DPoP proof was observed at the token endpoint."
+      },
+      "scenario": "auth/dpop-nonce",
+      "upstream_source_blob": "8b16ba5aae8bbec07123b69697e09750e9ff5876"
+    },
+    {
+      "context_field_names": [
+        "client_id",
+        "expired_jwt",
+        "valid_jwt",
+        "wrong_audience_jwt"
+      ],
+      "current_disposition": "OPTIONAL_EXTENSION_NOT_ADMITTED",
+      "debug": {
+        "checks_sha256": "bf9f6ef23f3ba2f76a2065c6684b907b3b1823c7fa31e452f7d9a825e8ff3940",
+        "client_stderr_sha256": "5f7992f17b71aa8bcc5738a304c270be8aa2c2d170a36b19ed9248b18769e30b",
+        "context_keyset_present": true,
+        "failure_ids": [
+          "wif-assertion-verified"
+        ]
+      },
+      "rc1_scope_decision": "UNRESOLVED",
+      "release": {
+        "checks_sha256": "d56f5614cfa2f7bd2a759bee16ac21f1a80714d19573019b1928db031625a372",
+        "client_stderr_sha256": "b25c891c78f810d2d4b956b641a2389441461bb9bedc05b1f9b3d454021135a7",
+        "context_keyset_present": true,
+        "failure_ids": [
+          "wif-assertion-verified"
+        ]
+      },
+      "sanitized_failures": {
+        "wif-assertion-verified": "No JWT-bearer token request was observed."
+      },
+      "scenario": "auth/wif-jwt-bearer",
+      "upstream_source_blob": "4db0bd9c07612de7fc53f0d55af609962373d036"
+    }
+  ],
+  "schema": "optional-oauth-triage-v1",
+  "tested_commit": "c942c5cf61b39637dde8f78947ef2756ec15190a",
+  "upstream_commit": "f44482ba17df816d3176962a11cdf36aec9bda00"
+}
