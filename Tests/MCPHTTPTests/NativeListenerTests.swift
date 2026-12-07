@@ -137,6 +137,7 @@ private final class HTTPStreamingCurl: @unchecked Sendable {
         }
     }
     var ended:Bool { output.withLock { $0.ended } }
+    var processRunning:Bool { process.isRunning }
     var finished:Bool { ended && !process.isRunning }
     func stop() { if process.isRunning { process.terminate() } }
     var exit:Int32 { process.terminationStatus }
@@ -787,8 +788,17 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
                     let completeTask = try #require(try a.frames().last { $0["method"]?.stringValue == "notifications/tasks" }?["params"]?.objectValue)
                     #expect(completeTask["taskId"]?.stringValue == aID && completeTask["status"]?.stringValue == "completed")
                     #expect(completeTask["result"]?.objectValue?["content"]?.arrayValue?.first?.objectValue?["text"]?.stringValue == "first complete")
+                    let stopStarted = ContinuousClock.now
                     a.stop()
-                    try await waitHTTP({ if !a.finished { return false }; return await core.activity.subscriptions == 1 },milliseconds:15000)
+                    do {
+                        try await waitHTTP({ if !a.finished { return false }; return await core.activity.subscriptions == 1 },milliseconds:15000)
+                        let state = await transport.activity
+                        print("HTTPS_STREAM_STOP joined elapsed=\(stopStarted.duration(to:.now)) childRunning=\(a.processRunning) stdoutEOF=\(a.ended) subscriptions=\(await core.activity.subscriptions) requests=\(state.requests) connections=\(state.connections)")
+                    } catch {
+                        let state = await transport.activity
+                        print("HTTPS_STREAM_STOP waitFailed elapsed=\(stopStarted.duration(to:.now)) childRunning=\(a.processRunning) stdoutEOF=\(a.ended) subscriptions=\(await core.activity.subscriptions) requests=\(state.requests) connections=\(state.connections) error=\(error)")
+                        throw error
+                    }
                     allowSecond.withLock { $0 = true }
                     try await waitHTTP({ b.text.contains("\"status\":\"failed\"") && b.text.hasSuffix("\n\n") },milliseconds:15000)
                     #expect(b.text.contains(bID) && b.text.contains("second failed") && b.text.contains("-32603") && !b.text.contains(aID))
