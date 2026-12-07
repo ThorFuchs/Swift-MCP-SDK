@@ -1,0 +1,186 @@
+{
+  "candidate": {
+    "branch": "work/rc1-first-integrated-sdk",
+    "commit": "07317eece78f15de8556014744905e3261329338",
+    "root_lock_sha256": "2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16",
+    "root_pins": 27,
+    "tree": "6abe99e6241cba8b55b7adb9b46e36e4e85fc022"
+  },
+  "findings": {
+    "SD-F01": {
+      "status": "CLOSED_DOCUMENTED",
+      "test": "shutdownBeforeRunIsAnObservedNoOp"
+    },
+    "SD-F02": {
+      "http_https": {
+        "inserted": 2,
+        "logical_connections_after_join": 0,
+        "post_stop_rejections": 1,
+        "removed": 2,
+        "reservations_after_join": 0,
+        "watchers_after_join": 0
+      },
+      "injected_failed_setup": {
+        "failed_setups": 1,
+        "inserted": 1,
+        "removed": 1,
+        "reservations_after_join": 0
+      },
+      "status": "CLOSED_TEST_EVIDENCE_REVIEW_REQUIRED",
+      "tests": [
+        "registryAccountsNormalStopAdmissionAndFinalJoin",
+        "registryInsertCloseInterleavingRemovesAlreadyClosedChannel",
+        "registryFailedChildSetupReleasesReservation"
+      ]
+    },
+    "SD-F03": {
+      "http_drain_ms": 100,
+      "isolated": "PASS",
+      "original": "first 28-test matrix exited 1 with TLS drainDeadline; preserved",
+      "original_selection": "PASS 28 tests",
+      "service_drain_ms": 2000,
+      "status": "HOLD_ORIGINAL_FAILURE_CAUSE_UNKNOWN",
+      "two_worker_original_selection": "PASS 28 tests"
+    },
+    "SD-F04": {
+      "cleanup_error": "CleanupFailure.sentinel",
+      "cleanup_injection": "after actual owned NIOTS shutdown",
+      "event_loop": "closed",
+      "listener": "closed",
+      "logical_connections": 0,
+      "operation_error": "ReadinessFailure.sentinel",
+      "requests": 0,
+      "reservations": 0,
+      "status": "CLOSED_FAULT_INJECTION_EVIDENCE_REVIEW_REQUIRED",
+      "test": "readinessAndPostShutdownSentinelsRemainDistinct",
+      "watchers": 0
+    }
+  },
+  "historical_accepted_conformance": {
+    "commit": "4ad459193a23c49481c3b59f0f734ea915041191",
+    "decision": "ACCEPT_REQUIRED_PROTOCOL_CONFORMANCE_2026_07_28_SCOPED",
+    "tree": "580a0fedbd6eff92363a5ee6ccf98fd5e9e3b737",
+    "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/23#issuecomment-7477333064"
+  },
+  "new_conformance": {
+    "admission": "NOT_ASSESSED",
+    "independent_negative_controls": [
+      "missing arguments rejected",
+      "synthetic wrong source rejected without stdout"
+    ],
+    "independent_receipt_sha256": "c5a95ad6f1e5c248138ddc63b3af7bfc2bbce2a829688d3dfcebedd9f53ed298",
+    "outer_exit_codes": {
+      "debug": 1,
+      "release": 1
+    },
+    "profiles": {
+      "debug": {
+        "additional_skills": 7,
+        "candidate": "07317eece78f15de8556014744905e3261329338",
+        "counts": {
+          "client": {
+            "NOT_SCORED:FAILURE": 6,
+            "NOT_SCORED:SUCCESS": 1,
+            "REQUIRED:SUCCESS": 31,
+            "REQUIRED:WARNING": 1
+          },
+          "server": {
+            "NOT_SCORED:SKIPPED": 1,
+            "NOT_SCORED:SUCCESS": 12,
+            "REQUIRED:SUCCESS": 36,
+            "REQUIRED:WARNING": 1
+          }
+        },
+        "fixture_shutdowns": 2,
+        "official_scenarios": 89,
+        "required": 69,
+        "run_directory": "2026-12-07T10-06-48-665Z-all-debug",
+        "runner_disposition": "HOLD",
+        "subprocess_exits": 11
+      },
+      "release": {
+        "additional_skills": 7,
+        "candidate": "07317eece78f15de8556014744905e3261329338",
+        "counts": {
+          "client": {
+            "NOT_SCORED:FAILURE": 6,
+            "NOT_SCORED:SUCCESS": 1,
+            "REQUIRED:SUCCESS": 31,
+            "REQUIRED:WARNING": 1
+          },
+          "server": {
+            "NOT_SCORED:SKIPPED": 1,
+            "NOT_SCORED:SUCCESS": 12,
+            "REQUIRED:SUCCESS": 37
+          }
+        },
+        "fixture_shutdowns": 2,
+        "official_scenarios": 89,
+        "required": 69,
+        "run_directory": "2026-12-07T10-12-57-040Z-all-release",
+        "runner_disposition": "HOLD",
+        "subprocess_exits": 11
+      }
+    },
+    "referee": "@modelcontextprotocol/conformance@0.2.0-alpha.12",
+    "requirements_sha256": "ae2f4f6210fd729e2e318edd5bbfa31a43cee0bc608e48052fa26dbf1d939b57"
+  },
+  "overall_http_shutdown_admission": "HOLD",
+  "private_archives": {
+    "debug": {
+      "name": "wave1-closure2-conformance-debug-07317ee.tar.gz",
+      "sha256": "a4bb512914e4cc1e1c2fda9e993755e4a0d33022ab06bf5a31f29ec9b906dc3d"
+    },
+    "historical_24a": {
+      "name": "wave1-sd03-sd04-20261207-24a7061.tar.gz",
+      "sha256": "c59f8cae69c25d22783e4a0131d9389d00e4b51a5dc32fbe2226005f348dffa3"
+    },
+    "independent_verifier": {
+      "name": "wave1-closure2-independent-verifier-07317ee.tar.gz",
+      "sha256": "d56a2fbedb7e0240144b2542a717c2296f9b6f316c71b51dc547cc6ecd55a749"
+    },
+    "native": {
+      "name": "wave1-closure2-native-07317ee.tar.gz",
+      "sha256": "441bb5d9c65619c6fb062a666a0bd493434340d857140f85070e92ca224b145d"
+    },
+    "release": {
+      "name": "wave1-closure2-conformance-release-07317ee.tar.gz",
+      "sha256": "2907bed92471c94f8f93d50c37a91f367ef4e538472ccf2671f4c1506c5f190d"
+    },
+    "release_interrupted": {
+      "name": "wave1-closure2-conformance-release-infrastructure-hold-07317ee.tar.gz",
+      "sha256": "3aa99530ebb1445e1b1f05ddc03fe32e72c754e0686e17a2a919211615cd8161"
+    },
+    "verifier_negative_controls": {
+      "name": "wave1-closure2-verifier-negative-controls-07317ee.tar.gz",
+      "sha256": "6e3d850a845901205ac4bc9a8bb76128a9aceded1284ae27ac9b2eb95bbdf04f"
+    }
+  },
+  "qualification": {
+    "commands": {
+      "conformance_debug": "Scripts/conformance.sh all debug",
+      "conformance_release_interrupted": "Scripts/conformance.sh all release",
+      "conformance_release_retry": "Scripts/conformance.sh all release",
+      "f02_first_compile_failure": "swift test --disable-automatic-resolution --jobs 2 --no-parallel --filter registryAccountsNormalStopAdmissionAndFinalJoin|registryInsertCloseInterleavingRemovesAlreadyClosedChannel",
+      "f02_setup_failure": "swift test --disable-automatic-resolution --jobs 2 --no-parallel --filter registryFailedChildSetupReleasesReservation",
+      "f02_targeted": "swift test --disable-automatic-resolution --jobs 2 --no-parallel --filter registryAccountsNormalStopAdmissionAndFinalJoin|registryInsertCloseInterleavingRemovesAlreadyClosedChannel",
+      "f03_isolated": "swift test --disable-automatic-resolution --jobs 2 --no-parallel --filter boundReadinessClosesAcceptedSubscriptionChannelsAndListener",
+      "f03_original_selection": "swift test --disable-automatic-resolution --jobs 2 --no-parallel --filter shutdownBeforeRunIsAnObservedNoOp|shutdownDuringReadinessCancelsCallbackAndJoinsListener|shutdownRequestedDuringListenerStartupJoinsOwnedResources|parentCancellationDuringReadinessJoinsOwnedResources|readinessFailurePropagatesAndShutsOwnedEventLoop|cooperativeRequestFinishesDuringDrainBeforeRunJoins|drainDeadlineClosesPeerCancelsProviderAndJoinsRun|connectionsRacingWithShutdownReleaseOwners|saturatedChannelsRecoverAndCloseOnJoinedShutdown|bindFailurePreservesOtherListenerAndShutsOwnedEventLoop|nativeHTTPRegularShutdownDoesNotLogAcceptCancellation|nativeHTTPShutdownWithPartialInputIsBounded|nativeHTTPRepeatedShutdownClosesIdleKeepAliveConnections|nativeHTTPShutdownCancelsProviderAndClosesAcceptedSocket|nativeHTTPSubscriptionShutdownUsesD02CompleteThenClose|nativeTLSShutdownCancelsPendingVerifierAndJoinsConnection|nativeHTTPSTaskNotificationsIsolateAuthenticatedPrincipals|nativeHTTPConnectionCeilingRejectsOvershootAndRecovers|nativeHTTPPeerDisconnectCancelsWithoutProviderCompletion|nativeHTTPParentTaskCancellationJoinsProviderAndSocket|nativeHTTPBindFailurePreservesExistingListener|nativeHTTPShutdownClosesOnlyOwnedSubscriptionsOnSharedCore|nativeHTTPBufferedPipelineDoesNotSignalPeerClosure|nativeHTTPRepeatedFINReleasesOwnersAndRecovers|boundReadinessClosesAcceptedSubscriptionChannelsAndListener|embeddedCancellationJoinsListenerAndCooperativeActiveProvider|ownedNIOTSListenerServesHTTPAndTLSAndJoins|nativeHTTPSSEQuietStreamDisconnectCancelsSubscription",
+      "f03_two_worker": "swift test --disable-automatic-resolution --jobs 2 --parallel --num-workers 2 --filter shutdownBeforeRunIsAnObservedNoOp|shutdownDuringReadinessCancelsCallbackAndJoinsListener|shutdownRequestedDuringListenerStartupJoinsOwnedResources|parentCancellationDuringReadinessJoinsOwnedResources|readinessFailurePropagatesAndShutsOwnedEventLoop|cooperativeRequestFinishesDuringDrainBeforeRunJoins|drainDeadlineClosesPeerCancelsProviderAndJoinsRun|connectionsRacingWithShutdownReleaseOwners|saturatedChannelsRecoverAndCloseOnJoinedShutdown|bindFailurePreservesOtherListenerAndShutsOwnedEventLoop|nativeHTTPRegularShutdownDoesNotLogAcceptCancellation|nativeHTTPShutdownWithPartialInputIsBounded|nativeHTTPRepeatedShutdownClosesIdleKeepAliveConnections|nativeHTTPShutdownCancelsProviderAndClosesAcceptedSocket|nativeHTTPSubscriptionShutdownUsesD02CompleteThenClose|nativeTLSShutdownCancelsPendingVerifierAndJoinsConnection|nativeHTTPSTaskNotificationsIsolateAuthenticatedPrincipals|nativeHTTPConnectionCeilingRejectsOvershootAndRecovers|nativeHTTPPeerDisconnectCancelsWithoutProviderCompletion|nativeHTTPParentTaskCancellationJoinsProviderAndSocket|nativeHTTPBindFailurePreservesExistingListener|nativeHTTPShutdownClosesOnlyOwnedSubscriptionsOnSharedCore|nativeHTTPBufferedPipelineDoesNotSignalPeerClosure|nativeHTTPRepeatedFINReleasesOwnersAndRecovers|boundReadinessClosesAcceptedSubscriptionChannelsAndListener|embeddedCancellationJoinsListenerAndCooperativeActiveProvider|ownedNIOTSListenerServesHTTPAndTLSAndJoins|nativeHTTPSSEQuietStreamDisconnectCancelsSubscription",
+      "f04_targeted": "swift test --disable-automatic-resolution --jobs 2 --no-parallel --filter readinessAndPostShutdownSentinelsRemainDistinct|readinessFailurePropagatesAndShutsOwnedEventLoop|preclosedOwnedLoopPreservesOperationAndCleanupErrors",
+      "final_lifecycle_matrix": "swift test --disable-automatic-resolution --jobs 2 --parallel --num-workers 2 --filter shutdownBeforeRunIsAnObservedNoOp|shutdownDuringReadinessCancelsCallbackAndJoinsListener|shutdownRequestedDuringListenerStartupJoinsOwnedResources|parentCancellationDuringReadinessJoinsOwnedResources|readinessFailurePropagatesAndShutsOwnedEventLoop|cooperativeRequestFinishesDuringDrainBeforeRunJoins|drainDeadlineClosesPeerCancelsProviderAndJoinsRun|connectionsRacingWithShutdownReleaseOwners|saturatedChannelsRecoverAndCloseOnJoinedShutdown|bindFailurePreservesOtherListenerAndShutsOwnedEventLoop|nativeHTTPRegularShutdownDoesNotLogAcceptCancellation|nativeHTTPShutdownWithPartialInputIsBounded|nativeHTTPRepeatedShutdownClosesIdleKeepAliveConnections|nativeHTTPShutdownCancelsProviderAndClosesAcceptedSocket|nativeHTTPSubscriptionShutdownUsesD02CompleteThenClose|nativeTLSShutdownCancelsPendingVerifierAndJoinsConnection|nativeHTTPSTaskNotificationsIsolateAuthenticatedPrincipals|nativeHTTPConnectionCeilingRejectsOvershootAndRecovers|nativeHTTPPeerDisconnectCancelsWithoutProviderCompletion|nativeHTTPParentTaskCancellationJoinsProviderAndSocket|nativeHTTPBindFailurePreservesExistingListener|nativeHTTPShutdownClosesOnlyOwnedSubscriptionsOnSharedCore|nativeHTTPBufferedPipelineDoesNotSignalPeerClosure|nativeHTTPRepeatedFINReleasesOwnersAndRecovers|boundReadinessClosesAcceptedSubscriptionChannelsAndListener|embeddedCancellationJoinsListenerAndCooperativeActiveProvider|ownedNIOTSListenerServesHTTPAndTLSAndJoins|nativeHTTPSSEQuietStreamDisconnectCancelsSubscription|physicalAcceptedChannelsCloseAfterSaturationAndShutdown|tlsLifecycleWhileAnotherHTTPSSubscriptionIsOpen|preclosedOwnedLoopPreservesOperationAndCleanupErrors|registryAccountsNormalStopAdmissionAndFinalJoin|registryFailedChildSetupReleasesReservation|registryInsertCloseInterleavingRemovesAlreadyClosedChannel|readinessAndPostShutdownSentinelsRemainDistinct",
+      "root_debug": "swift build --disable-automatic-resolution --jobs 2 -c debug",
+      "root_release": "swift build --disable-automatic-resolution --jobs 2 -c release"
+    },
+    "environment": "arm64 macOS 27.3 / Apple Swift 6.4.2 / Node 26.14.0",
+    "initial_test_compilation": "FAIL: async property inside boolean autoclosure; corrected and retained",
+    "lifecycle_matrix": "PASS 35 tests in 2 suites",
+    "release_conformance_first_attempt": "INFRASTRUCTURE_HOLD: outer disk guard interrupted; runner FAILURE recorded",
+    "root_debug": "PASS",
+    "root_release": "PASS"
+  },
+  "schema": "swift-mcp-shutdown-closure-ii-v1",
+  "wave_1": "ACTIVE",
+  "wave_2": "QUEUED",
+  "wave_3": "QUEUED"
+}

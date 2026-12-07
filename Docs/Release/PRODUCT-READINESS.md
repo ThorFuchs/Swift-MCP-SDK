@@ -37,6 +37,8 @@ The [HTTP shutdown candidate](../Migration/FirstIntegration/HTTP-SHUTDOWN-CANDID
 
 The [shutdown closure review](../Migration/FirstIntegration/SHUTDOWN-CLOSURE-REVIEW.md) independently rechecks original conformance archives and records root builds and additional witnesses. HTTP shutdown admission is on HOLD after one retained TLS lifecycle drain-deadline failure; scoped required-conformance evidence has been independently accepted for its exact execution source and host.
 
+The [Closure II successor](../Migration/FirstIntegration/SHUTDOWN-CLOSURE-REVIEW.md#shutdown-evidence-closure-ii--instrumented-candidate) adds direct physical reservation and distinct dual-error evidence, plus new complete Debug/Release conformance on exact commit `07317eece78f15de8556014744905e3261329338`. That new evidence awaits Control Tower review; HTTP shutdown remains on HOLD for the unreproduced historical deadline failure. The original accepted conformance remains scoped to its exact historical source.
+
 ## Deployment-profile gate ledger
 
 | Contracted profile | Current development evidence | Admission still required |
