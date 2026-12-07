@@ -7,6 +7,7 @@ import JSON
 import NIOCore
 import MCPProtocol
 import MCPServer
+import MCPTasks
 @testable import MCPHTTP
 import MCPHTTPAuthorization
 #if os(macOS) || os(iOS)
@@ -539,6 +540,77 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
             catch { await transport.shutdown(); throw error }
             #expect(cancelled.count == 1)
         }
+        }
+    }
+
+    @Test func nativeHTTPTaskStatusNotificationsUseOwnedListenStreams() async throws {
+        let runtime = TaskRuntime(), allowSuccess = Mutex(false), allowFailure = Mutex(false)
+        let success = runtime.tool(definition:try parseHTTP(#"{"name":"slow_success","inputSchema":{"type":"object"}}"#)) { _,_ in
+            while !allowSuccess.withLock({ $0 }) { try await Task.sleep(for:.milliseconds(5)) }
+            return try parseHTTP(#"{"resultType":"complete","content":[{"type":"text","text":"done"}]}"#)
+        }
+        let failure = runtime.tool(definition:try parseHTTP(#"{"name":"slow_failure","inputSchema":{"type":"object"}}"#)) { _,_ in
+            while !allowFailure.withLock({ $0 }) { try await Task.sleep(for:.milliseconds(5)) }
+            throw TaskFailure(code:-32603,message:"expected task failure")
+        }
+        let core = try await Server.make(info:parseHTTP(#"{"name":"http-task-test","version":"1"}"#),
+            catalog:ServerCatalog(tools:[success,failure],extensions:[runtime.registration()]),
+            cursors:CursorProtector(keys:[.init(identifier:ScalarText("http-task"),material:Data(repeating:5,count:32))],active:ScalarText("http-task"),clock:{1000}))
+        let running = Task { try await runtime.run() }
+        defer { allowSuccess.withLock { $0 = true }; allowFailure.withLock { $0 = true } }
+        do {
+            try await waitHTTP({ await runtime.isRunning },milliseconds:15000)
+            try await withHTTP(core,io:15000) { address,transport in
+                do {
+                    func request(_ method:String,id:Int,fields:String) -> Data {
+                        Data("{\"jsonrpc\":\"2.0\",\"id\":\(id),\"method\":\"\(method)\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{\"extensions\":{\"io.modelcontextprotocol/tasks\":{}}}}\(fields)}}".utf8)
+                    }
+                    func create(_ name:String,id:Int) async throws -> String {
+                        let result = try await curlHTTP(address,data:request("tools/call",id:id,fields:",\"name\":\"\(name)\",\"arguments\":{}"),headers:["Mcp-Method: tools/call","Mcp-Name: \(name)"])
+                        #expect(result.exit == 0 && result.status == 200)
+                        let text = String(decoding:result.body,as:UTF8.self)
+                        #expect(!text.contains("notifications/tasks"))
+                        let json = try JSONParser().parseWithReport(Array(result.body)).result
+                        return try #require(json.objectValue?["result"]?.objectValue?["taskId"]?.stringValue)
+                    }
+                    let good = try await create("slow_success",id:1), bad = try await create("slow_failure",id:2)
+                    let a = try HTTPTestSocket(address), b = try HTTPTestSocket(address)
+                    defer { a.closeSocket(); b.closeSocket() }
+                    try a.request(request("subscriptions/listen",id:10,fields:",\"notifications\":{\"taskIds\":[\"\(good)\"]}"),method:"subscriptions/listen")
+                    try b.request(request("subscriptions/listen",id:11,fields:",\"notifications\":{\"taskIds\":[\"\(bad)\"]}"),method:"subscriptions/listen")
+                    let firstA = String(decoding:try await a.receive(until:"\"status\":\"working\""),as:UTF8.self)
+                    let firstB = String(decoding:try await b.receive(until:"\"status\":\"working\""),as:UTF8.self)
+                    for (text,selected,excluded) in [(firstA,good,bad),(firstB,bad,good)] {
+                        #expect(text.contains("200 OK") && text.lowercased().contains("text/event-stream"))
+                        let acknowledgement = try #require(text.range(of:"notifications/subscriptions/acknowledged"))
+                        let event = try #require(text.range(of:"notifications/tasks"))
+                        #expect(acknowledgement.lowerBound < event.lowerBound)
+                        #expect(text.contains(selected) && !text.contains(excluded))
+                    }
+                    #expect(await core.activity.subscriptions == 2)
+                    allowSuccess.withLock { $0 = true }
+                    let completed = String(decoding:try await a.receive(until:"\"status\":\"completed\""),as:UTF8.self)
+                    #expect(completed.contains("notifications/tasks") && completed.contains(good) && completed.contains("done") && !completed.contains(bad))
+                    a.closeSocket()
+                    try await waitHTTP({ await core.activity.subscriptions == 1 },milliseconds:5000)
+                    allowFailure.withLock { $0 = true }
+                    let failed = String(decoding:try await b.receive(until:"\"status\":\"failed\""),as:UTF8.self)
+                    #expect(failed.contains("notifications/tasks") && failed.contains(bad) && failed.contains("expected task failure") && failed.contains("-32603") && !failed.contains(good))
+                    await transport.shutdown()
+                    let tail = String(decoding:try await b.receive(),as:UTF8.self)
+                    let cancelled = try #require(tail.range(of:"notifications/cancelled"))
+                    let complete = try #require(tail.range(of:"\"resultType\":\"complete\""))
+                    #expect(cancelled.lowerBound < complete.lowerBound)
+                } catch { await transport.shutdown(); throw error }
+            }
+            await runtime.shutdown(); try await running.value
+            let activity = await core.activity
+            #expect(activity.active == 0 && activity.queued == 0 && activity.requests == 0 && activity.inspections == 0 && activity.subscriptions == 0 && activity.bufferedBytes == 0 && activity.eventBytes == 0)
+            #expect(!(await runtime.isRunning))
+        } catch {
+            allowSuccess.withLock { $0 = true }; allowFailure.withLock { $0 = true }
+            await runtime.shutdown(); _ = await running.result
+            throw error
         }
     }
 
