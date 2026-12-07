@@ -2,19 +2,22 @@
 
 **Disposition: HOLD.** The official referee reported all 69 required scenarios passing in both Debug and Release. A non-scored Tasks status-notification scenario is skipped by the upstream referee, and optional client authorization diagnostics have separately reported failures. These are not added to or hidden inside the required pass rate. Full conformance admission remains on HOLD pending independent review and a decision on the upstream skipped diagnostic. Product, platform, dependency and RC1 release admission remain independent.
 
-The two complete runs use the same clean source commit `33235d4ba592cc72c7de13f7ce3a661fe68eab85`, tree `3b59b98d3f78e471ac26c8957414250e0aceabc3`. The SDK was built on arm64 macOS 27.3 (26C5035r), Apple Swift 6.4.2 and Node 26.14.0. The Debug and Release runs are separate; an executable declaring macOS 15 does not prove execution on macOS 15.
+The two complete runs use the same clean source commit `c942c5cf61b39637dde8f78947ef2756ec15190a`, tree `50162cf41614feca89e081135c7bdf97d26e5a9e`. The SDK was built on arm64 macOS 27.3 (26C5035r), Xcode 27.2 (27B48), Apple Swift 6.4.2 and Node 26.14.0. The host had 32 GiB RAM and 10 CPUs; the Debug run started with approximately 13.4 GiB free. The Debug and Release runs are separate; an executable declaring macOS 15 does not prove execution on macOS 15.
 
 | Identity | Value |
 |---|---|
 | Official upstream | `f44482ba17df816d3176962a11cdf36aec9bda00`, tree `b889cc09cd0eb93197e27eef49a28c5a73507d9d` |
 | npm referee | `@modelcontextprotocol/conformance@0.2.0-alpha.12`; installed CLI SHA-256 `b56fb575e61edaac83c2008af40a6a78b47815c4038a02a9b04cd336d38832a0` |
 | npm lock | SHA-256 `a0ad16502c391fcb156a844311a0c67d5ad13ecf86f637eaba172c6a0e99eb19` |
+| Installed referee package manifest | SHA-256 `4ae4ff57332d4cc1ed631b70e57d549b8c529dbf22f75b234e446bc6a2811bde` |
+| Debug fixture binaries (server / client) | SHA-256 `8cb3b857d43bbef29fb6a4fad9cd0e94c28465db0585103a15f850faaa2b5a91` / `be1715864589e93a7f58957b462c280f4176c8827a68770652842052607c4b96` |
+| Release fixture binaries (server / client) | SHA-256 `bc0b1c167b0a5cfbe8f128dd58d8b5543107c494cf53680b61f23af385c93d57` / `885fcfb2c8536ea67e72e63a224ddcbb1852395f68d4386a9beba63d2e57aa64` |
 | Frozen requirements | Git blob `b0c4f8560429e8f4b6c89833cc0b35405bc004ff`; SHA-256 `ae2f4f6210fd729e2e318edd5bbfa31a43cee0bc608e48052fa26dbf1d939b57`; byte-identical to installed referee and pinned upstream |
 | Root / fixture lock | SHA-256 `2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16` / `d6e147e44e768e23e2e233ee1dcd3516007b2404b3c6b7d229c29d2f03b773ad`; 27 shared states identical, both checkout sets verified |
-| Debug graphs | Root `573b6bb58d1e87eef505fb7dac476764c4d755687666d3a87e1d91c6664afda5`; fixture `ebd437cd2cb6b2bdbdcf27d2dec7e0df8cfbbee88a42b11d03b2224cd5fe0df1` (SHA-256) |
-| Release graphs | Root `ceedc0436e1a763fbc8f147ec176d535c6f112f95c492dd89557d6b10711aac8`; fixture `ebd437cd2cb6b2bdbdcf27d2dec7e0df8cfbbee88a42b11d03b2224cd5fe0df1` (SHA-256) |
-| Debug raw evidence | Private archive SHA-256 `ec655747e23079a39cbd7bcc39e85b996c09b7e6004c0c4f473780c9ca6dc96b` |
-| Release raw evidence | Private archive SHA-256 `db178113828a6c1e46adf29c0514b8e452a8285c02841334af123060f9834b20` |
+| Debug graphs | Root `573b6bb58d1e87eef505fb7dac476764c4d755687666d3a87e1d91c6664afda5`; fixture `2be5f26a7c40fed1799287ef7ee1b0d72e5c1dc9bc9a1f4e07f2c19ef95f4b4e` (SHA-256) |
+| Release graphs | Root `573b6bb58d1e87eef505fb7dac476764c4d755687666d3a87e1d91c6664afda5`; fixture `2be5f26a7c40fed1799287ef7ee1b0d72e5c1dc9bc9a1f4e07f2c19ef95f4b4e` (SHA-256) |
+| Debug raw evidence | Private archive SHA-256 `0baf2af42ca240fcd5cb2feeb3d7a10f074c3d84aa3f9a5e4a05fd12ac503899` |
+| Release raw evidence | Private archive SHA-256 `a4465ba081b91f83e729b97430aeb40773b76cfd0f3dd0fe44e8060794ab2888` |
 
 The canonical invocation was `Scripts/conformance.sh all debug` and separately `Scripts/conformance.sh all release`. The official `--requirements 2026-07-28` selector and scoring were used for each role; seven Skills diagnostics were invoked separately. No expected-failures baseline was used. Full exact command arrays, timestamps, exit codes, dependency graph JSON, per-scenario checks and private fixture/client logs are in each archive. The first debug attempt, including the original reporting defect and its own raw data, remains separately archived with SHA-256 `90b71709913946e12710a5022f1495a379ef3d3106215c8319578bac3ebe4056`.
 
@@ -135,10 +138,12 @@ The `extension`, `pending`, and `added-after-release` classifications come direc
 
 ## Wire validation and ownership
 
-Debug wire-schema check outcomes: `{('server', 'wire-schema-valid', 'SUCCESS'): 46, ('client', 'wire-schema-valid', 'SUCCESS'): 2}`. Release wire-schema check outcomes: `{('server', 'wire-schema-valid', 'SUCCESS'): 46, ('client', 'wire-schema-valid', 'SUCCESS'): 2}`. A `wire-schema-harness-error` is reported as a harness issue, not an SDK defect.
+Each run reported 46 successful server and two successful client `wire-schema-valid` checks, with no `wire-schema-harness-error`. Such an error is a harness issue, not automatically an SDK defect.
 
-Debug fixture shutdowns: `[{'fixture': 'server', 'code': 0, 'signal': None, 'joined_and_zero': True}, {'fixture': 'extensions/server-fixture', 'code': 0, 'signal': None, 'joined_and_zero': True}]`. Release fixture shutdowns: `[{'fixture': 'server', 'code': 0, 'signal': None, 'joined_and_zero': True}, {'fixture': 'extensions/server-fixture', 'code': 0, 'signal': None, 'joined_and_zero': True}]`. Each successful `joined_and_zero` result comes from the fixture's lifecycle and activity guards.
+In each configuration, both server fixture instances exited successfully after joining both owned services and satisfying their zero-activity guards.
 
-The Tasks notification case is explicitly skipped by the pinned upstream referee pending its subscriptions/listen rewrite. Six non-scored client authorization extension scenarios report failures. The current fixture uses its standard authorization-code handler for these optional grant/proof scenarios; their failures are not attributed to an SDK defect without a separate investigation. No frozen requirement or referee implementation was modified. Exact-tree independent Control Tower review, a decision on the upstream skip, minimum macOS and iOS device runtime, Linux, physical writer suspension, product-specific extension qualification, official dependency/security admission and RC1 release remain open.
+The Tasks notification case is explicitly skipped by the pinned upstream referee pending its subscriptions/listen rewrite. Six non-scored client authorization extension scenarios report failures. The fixture uses its standard authorization-code handler for these optional grant/proof scenarios; their failures are not attributed to an SDK defect without a separate investigation. No frozen requirement or referee implementation was modified. Exact-tree independent Control Tower review, a decision on the upstream skip, minimum macOS and iOS device runtime, Linux, physical writer suspension, product-specific extension qualification, official dependency/security admission and RC1 release remain open.
 
-The setup evidence, including the initial client fixture compilation failure, the corrected build, the version-mismatch negative control and both smokes, is retained separately with SHA-256 `866664c43c5af35428ba23662678cb9c63585e646b698cf599b83567c036e4e0`. The checkout audit of all 27 root and fixture revisions has SHA-256 `40f5fc0ba781d17392f2e68cb1fe0885afa6e1d5f04312b23fd45d7a19834283`.
+The setup evidence, including the initial client fixture compilation failure, corrected build, version-mismatch negative control and both smokes, is retained separately with SHA-256 `866664c43c5af35428ba23662678cb9c63585e646b698cf599b83567c036e4e0`. The checkout audit of all 27 root and fixture revisions has SHA-256 `40f5fc0ba781d17392f2e68cb1fe0885afa6e1d5f04312b23fd45d7a19834283`. Earlier corrected Debug and Release runs at `33235d4ba592cc72c7de13f7ce3a661fe68eab85` remain separately archived with SHA-256 `ec655747e23079a39cbd7bcc39e85b996c09b7e6004c0c4f473780c9ca6dc96b` and `db178113828a6c1e46adf29c0514b8e452a8285c02841334af123060f9834b20`, respectively.
+
+Final Debug run: `2026-12-07T00:03:55.150Z`–`2026-12-07T00:06:39.136Z`; final Release run: `2026-12-07T00:06:59.169Z`–`2026-12-07T00:09:19.082Z`. Times are UTC.
