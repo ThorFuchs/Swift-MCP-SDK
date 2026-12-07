@@ -1,0 +1,899 @@
+{
+  "repository_count": 27,
+  "results": [
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [
+          {
+            "ghsa_id": "GHSA-v3r5-pjpm-mwgq",
+            "match_method": "repository_scoped_package_name",
+            "package": "async-http-client",
+            "patched_version": "1.13.2, 1.12.1, 1.9.1, 1.4.1",
+            "range": "< 1.13.2",
+            "revision": "4603a8036d921ea999fadb742931546c341f4bd7",
+            "source": "repository",
+            "url": "https://github.com/swift-server/async-http-client/security/advisories/GHSA-v3r5-pjpm-mwgq",
+            "version": "1.35.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          }
+        ],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/swift-server/async-http-client/security-advisories?per_page=100",
+        "identity": "async-http-client",
+        "repository": "github.com/swift-server/async-http-client",
+        "sha256": "5b68dd0e46819cc3cd5d1ac188502e9c044b84e1727ee8a3b5f27bd6f8dce512",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [
+          {
+            "ghsa_id": "GHSA-rgp4-jj2h-f9h9",
+            "match_method": "repository_scoped_package_name",
+            "package": "hummingbird",
+            "patched_version": "2.29.0",
+            "range": ">= 2.6.0, <= 2.28.1",
+            "revision": "aa61ccf3fe6e6c012823a0c08a45d79855a26ee0",
+            "source": "repository",
+            "url": "https://github.com/hummingbird-project/hummingbird/security/advisories/GHSA-rgp4-jj2h-f9h9",
+            "version": "2.29.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-wqpw-qq6j-p4x2",
+            "match_method": "repository_scoped_package_name",
+            "package": "hummingbird",
+            "patched_version": "2.26.0",
+            "range": "<= 2.25.1",
+            "revision": "aa61ccf3fe6e6c012823a0c08a45d79855a26ee0",
+            "source": "repository",
+            "url": "https://github.com/hummingbird-project/hummingbird/security/advisories/GHSA-wqpw-qq6j-p4x2",
+            "version": "2.29.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-62cf-93wq-244m",
+            "match_method": "repository_scoped_package_name",
+            "package": "hummingbird",
+            "patched_version": "2.26.0",
+            "range": "<= 2.25.1",
+            "revision": "aa61ccf3fe6e6c012823a0c08a45d79855a26ee0",
+            "source": "repository",
+            "url": "https://github.com/hummingbird-project/hummingbird/security/advisories/GHSA-62cf-93wq-244m",
+            "version": "2.29.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-97r6-mq85-c3rv",
+            "match_method": "repository_scoped_package_name",
+            "package": "hummingbird",
+            "patched_version": "2.26.0",
+            "range": "<= 2.25.1",
+            "revision": "aa61ccf3fe6e6c012823a0c08a45d79855a26ee0",
+            "source": "repository",
+            "url": "https://github.com/hummingbird-project/hummingbird/security/advisories/GHSA-97r6-mq85-c3rv",
+            "version": "2.29.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          }
+        ],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/hummingbird-project/hummingbird/security-advisories?per_page=100",
+        "identity": "hummingbird",
+        "repository": "github.com/hummingbird-project/hummingbird",
+        "sha256": "6f49b2131ec4c60009db10924c0088d34371e40bad02a2d1e3663451ab696e84",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-algorithms/security-advisories?per_page=100",
+        "identity": "swift-algorithms",
+        "repository": "github.com/apple/swift-algorithms",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [
+          {
+            "ghsa_id": "GHSA-w8xv-rwgf-4fwh",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-asn1",
+            "patched_version": "1.3.1",
+            "range": "< 1.3.0",
+            "revision": "917b472dbe53ba699cbb0495f9a95a084bc6364d",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-asn1/security/advisories/GHSA-w8xv-rwgf-4fwh",
+            "version": "1.7.4",
+            "version_in_range": false,
+            "withdrawn_at": null
+          }
+        ],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-asn1/security-advisories?per_page=100",
+        "identity": "swift-asn1",
+        "repository": "github.com/apple/swift-asn1",
+        "sha256": "a30a7e1e460b53e3e726688d5100e3eb9be81ec9966330047c71daf0977eff2a",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-async-algorithms/security-advisories?per_page=100",
+        "identity": "swift-async-algorithms",
+        "repository": "github.com/apple/swift-async-algorithms",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-atomics/security-advisories?per_page=100",
+        "identity": "swift-atomics",
+        "repository": "github.com/apple/swift-atomics",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-certificates/security-advisories?per_page=100",
+        "identity": "swift-certificates",
+        "repository": "github.com/apple/swift-certificates",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-collections/security-advisories?per_page=100",
+        "identity": "swift-collections",
+        "repository": "github.com/apple/swift-collections",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-configuration/security-advisories?per_page=100",
+        "identity": "swift-configuration",
+        "repository": "github.com/apple/swift-configuration",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [
+          {
+            "ghsa_id": "GHSA-c24m-vphm-p22w",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-crypto",
+            "patched_version": "5.1.2",
+            "range": ">= 4.0.0, <= 5.1.1",
+            "revision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-crypto/security/advisories/GHSA-c24m-vphm-p22w",
+            "version": "4.5.2",
+            "version_in_range": true,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-jwv7-rv4f-rff2",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-crypto",
+            "patched_version": "5.0.3",
+            "range": ">= 3.10.0, <= 5.0.2",
+            "revision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-crypto/security/advisories/GHSA-jwv7-rv4f-rff2",
+            "version": "4.5.2",
+            "version_in_range": true,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-rch3-xxjq-365j",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-crypto",
+            "patched_version": "5.1.2",
+            "range": "<=5.1.1",
+            "revision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-crypto/security/advisories/GHSA-rch3-xxjq-365j",
+            "version": "4.5.2",
+            "version_in_range": true,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-8q93-f6xh-4f6f",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-crypto",
+            "patched_version": "4.5.1",
+            "range": ">= 3.2.0, <= 4.5.0",
+            "revision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-crypto/security/advisories/GHSA-8q93-f6xh-4f6f",
+            "version": "4.5.2",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-9m44-rr2w-ppp7",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-crypto",
+            "patched_version": "4.3.1",
+            "range": "4.0.0 - 4.3.0",
+            "revision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-crypto/security/advisories/GHSA-9m44-rr2w-ppp7",
+            "version": "4.5.2",
+            "version_in_range": false,
+            "withdrawn_at": null
+          }
+        ],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-crypto/security-advisories?per_page=100",
+        "identity": "swift-crypto",
+        "repository": "github.com/apple/swift-crypto",
+        "sha256": "01e3f5b67af0425313e91f8abdd5ca9683678223fe773a7a80725b10c6668d07",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-distributed-tracing/security-advisories?per_page=100",
+        "identity": "swift-distributed-tracing",
+        "repository": "github.com/apple/swift-distributed-tracing",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-http-structured-headers/security-advisories?per_page=100",
+        "identity": "swift-http-structured-headers",
+        "repository": "github.com/apple/swift-http-structured-headers",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-http-types/security-advisories?per_page=100",
+        "identity": "swift-http-types",
+        "repository": "github.com/apple/swift-http-types",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/ThorFuchs/Swift-JSON/security-advisories?per_page=100",
+        "identity": "swift-json",
+        "repository": "github.com/thorfuchs/swift-json",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-log/security-advisories?per_page=100",
+        "identity": "swift-log",
+        "repository": "github.com/apple/swift-log",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-metrics/security-advisories?per_page=100",
+        "identity": "swift-metrics",
+        "repository": "github.com/apple/swift-metrics",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [
+          {
+            "ghsa_id": "GHSA-qcc5-f287-vgmq",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio",
+            "patched_version": "2.101.0",
+            "range": "<= 2.100.0",
+            "revision": "b003027fc38b649a43e9aad77c3d4e4a2c5b6997",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio/security/advisories/GHSA-qcc5-f287-vgmq",
+            "version": "2.105.2",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-r3rc-9hpw-54v9",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio",
+            "patched_version": "2.100.0",
+            "range": "<2.100.0",
+            "revision": "b003027fc38b649a43e9aad77c3d4e4a2c5b6997",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio/security/advisories/GHSA-r3rc-9hpw-54v9",
+            "version": "2.105.2",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-rj37-6j9x-74q6",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio",
+            "patched_version": "2.100.0",
+            "range": "<2.100.0",
+            "revision": "b003027fc38b649a43e9aad77c3d4e4a2c5b6997",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio/security/advisories/GHSA-rj37-6j9x-74q6",
+            "version": "2.105.2",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-cq87-8r7h-962v",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio",
+            "patched_version": "2.100.0",
+            "range": "<2.100.0",
+            "revision": "b003027fc38b649a43e9aad77c3d4e4a2c5b6997",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio/security/advisories/GHSA-cq87-8r7h-962v",
+            "version": "2.105.2",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-7fj7-39wj-c64f",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio",
+            "patched_version": "2.42.0, 2.39.1, 2.29.1",
+            "range": "<2.41.2",
+            "revision": "b003027fc38b649a43e9aad77c3d4e4a2c5b6997",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio/security/advisories/GHSA-7fj7-39wj-c64f",
+            "version": "2.105.2",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-mgc4-wqv7-4pxm",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio",
+            "patched_version": "1.14.2, 2.13.1, 2.14.0",
+            "range": "1.0.0-1.14.1, 2.0.0-2.13.0",
+            "revision": "b003027fc38b649a43e9aad77c3d4e4a2c5b6997",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio/security/advisories/GHSA-mgc4-wqv7-4pxm",
+            "version": "2.105.2",
+            "version_in_range": null,
+            "withdrawn_at": null
+          }
+        ],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-nio/security-advisories?per_page=100",
+        "identity": "swift-nio",
+        "repository": "github.com/apple/swift-nio",
+        "sha256": "07ebe00d43c98f483d89c373a0317bb852358a2f290ab9b28fa23ed7d26ad0f7",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [
+          {
+            "ghsa_id": "GHSA-mq2p-gh4h-r8p6",
+            "match_method": "exact_repository_url",
+            "package": "swift-nio-extras",
+            "patched_version": "1.35.4",
+            "range": ">= 1.25.0, <= 1.35.3",
+            "revision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-extras/security/advisories/GHSA-mq2p-gh4h-r8p6",
+            "version": "1.35.2",
+            "version_in_range": true,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-6ph5-fww6-vfwv",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-extras",
+            "patched_version": "1.34.1",
+            "range": "<1.34.1",
+            "revision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-extras/security/advisories/GHSA-6ph5-fww6-vfwv",
+            "version": "1.35.2",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-773g-x274-8qmf",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-extras",
+            "patched_version": "1.14.0, 1.10.3, 1.9.2",
+            "range": "<1.14.0",
+            "revision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-extras/security/advisories/GHSA-773g-x274-8qmf",
+            "version": "1.35.2",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-xhhr-p2r9-jmm7",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-extras",
+            "patched_version": "1.4.1",
+            "range": "1.3.0 ... 1.4.0",
+            "revision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-extras/security/advisories/GHSA-xhhr-p2r9-jmm7",
+            "version": "1.35.2",
+            "version_in_range": null,
+            "withdrawn_at": null
+          }
+        ],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-nio-extras/security-advisories?per_page=100",
+        "identity": "swift-nio-extras",
+        "repository": "github.com/apple/swift-nio-extras",
+        "sha256": "08f11a56a0007241ad0d6d9a928821a6d5538c94be1494bda3b239378d6f0455",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [
+          {
+            "ghsa_id": "GHSA-4px2-pw77-vc85",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.44.0",
+            "range": "<1.44.0",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-4px2-pw77-vc85",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-xvr7-p2c6-j83w",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.38.0",
+            "range": "<1.38.0",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-xvr7-p2c6-j83w",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-qppj-fm5r-hxr3",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.28.0",
+            "range": "<1.27.0",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-qppj-fm5r-hxr3",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-q36x-r5x4-h4q6",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.20",
+            "range": "1.0.0..<1.20",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-q36x-r5x4-h4q6",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-pgfx-g6rc-8cjv",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.19.2",
+            "range": "1.0.0..<1.19.2",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-pgfx-g6rc-8cjv",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-w3f6-pc54-gfw7",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.19.2",
+            "range": "1.0.0..<1.19.2",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-w3f6-pc54-gfw7",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-ccw9-q5h2-8c2w",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.19.2",
+            "range": "1.0.0..<1.19.2",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-ccw9-q5h2-8c2w",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-crcg-r874-885f",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.5.0",
+            "range": ">=1.0.0,<1.5.0",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-crcg-r874-885f",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-9cqv-v2w2-7j52",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.5.0",
+            "range": ">=1.0.0,<1.5.0",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-9cqv-v2w2-7j52",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-hv27-vjg3-m59x",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.5.0",
+            "range": ">=1.0.0,<1.5.0",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-hv27-vjg3-m59x",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-qhcv-7x49-53pq",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.5.0",
+            "range": ">=1.0.0,<1.5.0",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-qhcv-7x49-53pq",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-h4xr-xx3r-77hx",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.5.0",
+            "range": ">=1.0.0,<1.5.0",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-h4xr-xx3r-77hx",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-jchv-x857-q8fq",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-http2",
+            "patched_version": "1.5.0",
+            "range": ">=1.0.0,<1.5.0",
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-http2/security/advisories/GHSA-jchv-x857-q8fq",
+            "version": "1.46.0",
+            "version_in_range": false,
+            "withdrawn_at": null
+          }
+        ],
+        "unresolved_identities": [
+          {
+            "candidate_identities": [],
+            "ghsa_id": "GHSA-q3g2-m552-3r9c",
+            "package_name": "",
+            "reason": "not_mapped_to_locked_repository",
+            "source": "repository"
+          }
+        ]
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-nio-http2/security-advisories?per_page=100",
+        "identity": "swift-nio-http2",
+        "repository": "github.com/apple/swift-nio-http2",
+        "sha256": "e0429728da90d506b3e5b3051fed16e32c9818dba726eac2e1a7d12d3d895e33",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [
+          {
+            "ghsa_id": "GHSA-xfxg-9975-pc2j",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-ssl",
+            "patched_version": "2.37.2",
+            "range": ">= 2.18.0, <= 2.37.1",
+            "revision": "15e0b9e495786807272dd4891fa4bac76aa43034",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-ssl/security/advisories/GHSA-xfxg-9975-pc2j",
+            "version": "2.37.6",
+            "version_in_range": false,
+            "withdrawn_at": null
+          },
+          {
+            "ghsa_id": "GHSA-9556-94c5-c3j8",
+            "match_method": "repository_scoped_package_name",
+            "package": "swift-nio-ssl",
+            "patched_version": "2.4.1",
+            "range": "2.0.0<=2.4.0",
+            "revision": "15e0b9e495786807272dd4891fa4bac76aa43034",
+            "source": "repository",
+            "url": "https://github.com/apple/swift-nio-ssl/security/advisories/GHSA-9556-94c5-c3j8",
+            "version": "2.37.6",
+            "version_in_range": null,
+            "withdrawn_at": null
+          }
+        ],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-nio-ssl/security-advisories?per_page=100",
+        "identity": "swift-nio-ssl",
+        "repository": "github.com/apple/swift-nio-ssl",
+        "sha256": "425ada6f9e835ac19a7cc010a62808680fe82742fa187514a5d56db0c7ffc7fd",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-nio-transport-services/security-advisories?per_page=100",
+        "identity": "swift-nio-transport-services",
+        "repository": "github.com/apple/swift-nio-transport-services",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-numerics/security-advisories?per_page=100",
+        "identity": "swift-numerics",
+        "repository": "github.com/apple/swift-numerics",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-service-context/security-advisories?per_page=100",
+        "identity": "swift-service-context",
+        "repository": "github.com/apple/swift-service-context",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/swift-server/swift-service-lifecycle/security-advisories?per_page=100",
+        "identity": "swift-service-lifecycle",
+        "repository": "github.com/swift-server/swift-service-lifecycle",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/ThorFuchs/Swift-SQLite/security-advisories?per_page=100",
+        "identity": "swift-sqlite",
+        "repository": "github.com/thorfuchs/swift-sqlite",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/swiftlang/swift-subprocess/security-advisories?per_page=100",
+        "identity": "swift-subprocess",
+        "repository": "github.com/swiftlang/swift-subprocess",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "advisories": {
+        "ignored_ecosystems": {},
+        "matches": [],
+        "unresolved_identities": []
+      },
+      "finding": "RETRIEVED_NOT_SECURITY_CLEARANCE",
+      "source": {
+        "endpoint": "repos/apple/swift-system/security-advisories?per_page=100",
+        "identity": "swift-system",
+        "repository": "github.com/apple/swift-system",
+        "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "status": "COMPLETE"
+      }
+    }
+  ],
+  "retrieved_utc": "2026-12-07T14:30:10.831231+00:00",
+  "root_lock_sha256": "2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16",
+  "schema": "swift-mcp-rc1-repository-advisory-review-v1",
+  "scope": "Only recorded repository-owned published advisory feeds and Swift ecosystem identifiers; native components, global feeds, missing identities, unsupported ranges and reachability require separate review.",
+  "sdk_commit": "07317eece78f15de8556014744905e3261329338"
+}
