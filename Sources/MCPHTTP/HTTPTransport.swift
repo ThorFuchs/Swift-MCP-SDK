@@ -64,12 +64,14 @@ public actor HTTPTransport {
     private let stop: AsyncStream<Void>, signal: AsyncStream<Void>.Continuation
     private let requests = HTTPRequestOwners()
     private let makeEventLoops: @Sendable () -> HTTPEventLoopOwner
+    private let makeChannelTracker: @Sendable (Int) -> HTTPChannelTracker
     private let observeBoundChannel: @Sendable (any Channel) -> Void
     private let listenerLogger: Logger
     public init(server: MCPServer.Server, configuration: Configuration) throws {
         guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
         self.server = server; self.configuration = configuration
-        self.makeEventLoops = { HTTPEventLoopOwner() }; self.observeBoundChannel = { _ in }; self.listenerLogger = Logger(label:"MCPHTTP")
+        self.makeEventLoops = { HTTPEventLoopOwner() }; self.makeChannelTracker = { HTTPChannelTracker(limit:$0) }
+        self.observeBoundChannel = { _ in }; self.listenerLogger = Logger(label:"MCPHTTP")
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
     }
     // Internal injection lets the same listener/TLS implementation be exercised
@@ -77,10 +79,12 @@ public actor HTTPTransport {
     init(server: MCPServer.Server, configuration: Configuration,
          makeEventLoops: @escaping @Sendable () -> HTTPEventLoopOwner,
          observeBoundChannel: @escaping @Sendable (any Channel) -> Void,
-         listenerLogger: Logger = Logger(label:"MCPHTTP")) throws {
+         listenerLogger: Logger = Logger(label:"MCPHTTP"),
+         makeChannelTracker: @escaping @Sendable (Int) -> HTTPChannelTracker = { HTTPChannelTracker(limit:$0) }) throws {
         guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
         self.server = server; self.configuration = configuration
-        self.makeEventLoops = makeEventLoops; self.observeBoundChannel = observeBoundChannel; self.listenerLogger = listenerLogger
+        self.makeEventLoops = makeEventLoops; self.makeChannelTracker = makeChannelTracker
+        self.observeBoundChannel = observeBoundChannel; self.listenerLogger = listenerLogger
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
     }
     public struct Activity:Sendable { public let connections:Int, requests:Int; public let writeTimeouts:UInt64 }
@@ -98,7 +102,7 @@ public actor HTTPTransport {
             idleTimeout:.milliseconds(configuration.ioMilliseconds),
             httpDecoderConfiguration:.init(maxHeaderFieldSize:configuration.headerBytes,
                 maxHeaderListSize:configuration.headerBytes,maxHeaderFieldCount:configuration.headerCount)))
-        let channels = HTTPChannelTracker(limit:configuration.connections)
+        let channels = makeChannelTracker(configuration.connections)
         let limited = LimitedHTTPChannel(base:http,owners:requests,channels:channels,limit:configuration.connections)
         let child: any ServerChildChannel
         switch configuration.security {
@@ -185,15 +189,38 @@ private actor HTTPRequestOwners {
 
 // Tracks accepted channels before async handlers start, including incomplete TLS
 // handshakes. The stop gate closes races with accepts while shutdown begins.
-private final class HTTPChannelTracker: Sendable {
+final class HTTPChannelTracker: Sendable {
     private struct State {
         var stopping = false
         var channels:[UUID:any Channel] = [:]
         var watchers:[UUID:AsyncStream<Void>.Continuation] = [:]
+        #if DEBUG
+        var inserted = 0, removed = 0, rejectedAfterStop = 0, failedSetups = 0
+        #endif
     }
     private let state = Mutex(State())
     private let limit:Int
+    #if DEBUG
+    struct TestSnapshot: Sendable {
+        let stopping:Bool, reservations:Set<UUID>, watchers:Int
+        let inserted:Int, removed:Int, rejectedAfterStop:Int, failedSetups:Int
+    }
+    private let afterInsert: (@Sendable (any Channel) -> Void)?
+    private let afterStop: (@Sendable () -> Void)?
+    let failSetupForTest:Bool
+    init(limit:Int, afterInsert:(@Sendable (any Channel) -> Void)? = nil,
+         afterStop:(@Sendable () -> Void)? = nil, failSetupForTest:Bool = false) {
+        self.limit = limit; self.afterInsert = afterInsert; self.afterStop = afterStop
+        self.failSetupForTest = failSetupForTest
+    }
+    func recordSetupFailureForTest() { state.withLock { $0.failedSetups += 1 } }
+    var testSnapshot:TestSnapshot { state.withLock { state in
+        .init(stopping:state.stopping,reservations:Set(state.channels.keys),watchers:state.watchers.count,
+              inserted:state.inserted,removed:state.removed,rejectedAfterStop:state.rejectedAfterStop,failedSetups:state.failedSetups)
+    } }
+    #else
     init(limit:Int) { self.limit = limit }
+    #endif
     func subscribeStop() -> (UUID,AsyncStream<Void>) {
         let id = UUID(), pair = AsyncStream<Void>.makeStream()
         let subscribed = state.withLock { state in
@@ -210,11 +237,31 @@ private final class HTTPChannelTracker: Sendable {
     func insert(_ channel:any Channel) -> Bool {
         let id = UUID()
         let accepted = state.withLock { state in
-            guard !state.stopping, state.channels.count < limit else { return false }
-            state.channels[id] = channel; return true
+            guard !state.stopping else {
+                #if DEBUG
+                state.rejectedAfterStop += 1
+                #endif
+                return false
+            }
+            guard state.channels.count < limit else { return false }
+            state.channels[id] = channel
+            #if DEBUG
+            state.inserted += 1
+            #endif
+            return true
         }
         if accepted {
-            channel.closeFuture.whenComplete { [self] _ in _ = state.withLock { $0.channels.removeValue(forKey:id) } }
+            #if DEBUG
+            afterInsert?(channel) // Deliberately outside the registry mutex.
+            #endif
+            channel.closeFuture.whenComplete { [self] _ in
+                state.withLock { state in
+                    let removed = state.channels.removeValue(forKey:id)
+                    #if DEBUG
+                    if removed != nil { state.removed += 1 }
+                    #endif
+                }
+            }
         }
         return accepted
     }
@@ -224,6 +271,9 @@ private final class HTTPChannelTracker: Sendable {
             let signals = Array(state.watchers.values); state.watchers.removeAll()
             return (Array(state.channels.values),signals)
         }
+        #if DEBUG
+        afterStop?() // Deliberately outside the registry mutex.
+        #endif
         for signal in signals { signal.finish() }
         for channel in channels { channel.close(promise:nil) }
     }
@@ -236,6 +286,13 @@ private struct LimitedHTTPChannel: ServerChildChannel {
             channel.close(promise:nil)
             return channel.eventLoop.makeFailedFuture(CoreFailure.disconnected)
         }
+        #if DEBUG
+        if channels.failSetupForTest {
+            channels.recordSetupFailureForTest()
+            channel.close(promise:nil)
+            return channel.eventLoop.makeFailedFuture(CoreFailure.disconnected)
+        }
+        #endif
         return base.setup(channel:channel,logger:logger)
     }
     func handle(value:HTTP1Channel.Value,logger:Logger) async {
