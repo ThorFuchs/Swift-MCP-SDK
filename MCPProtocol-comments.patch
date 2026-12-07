@@ -1,0 +1,405 @@
+diff --git a/Sources/MCPProtocol/HeaderDeclaration.swift b/Sources/MCPProtocol/HeaderDeclaration.swift
+index 2929392..22ba64b 100644
+--- a/Sources/MCPProtocol/HeaderDeclaration.swift
++++ b/Sources/MCPProtocol/HeaderDeclaration.swift
+@@ -2 +2,5 @@
+-/// Validated declaration paths use exact scalar keys. HTTP owns value mapping.
++/// A declaration containing an exact scalar-key path, header name and primitive kind.
++///
++/// Construction does not validate these values. Callers constructing declarations
++/// directly must ensure the relevant constraints are met; schema preparation
++/// and integrations can apply their own checks. HTTP owns value mapping.
+@@ -3,0 +8 @@ public struct HeaderDeclaration: Sendable {
++    /// The JSON primitive kind used when a host maps a declared parameter to a header.
+@@ -4,0 +10 @@ public struct HeaderDeclaration: Sendable {
++    /// The exact scalar-key path identifying the declared value.
+@@ -5,0 +12 @@ public struct HeaderDeclaration: Sendable {
++    /// The declared header name; this value is stored without validation here.
+@@ -6,0 +14 @@ public struct HeaderDeclaration: Sendable {
++    /// The primitive kind expected for the declared value.
+@@ -7,0 +16,9 @@ public struct HeaderDeclaration: Sendable {
++    /// Stores a path, header name and primitive kind.
++    ///
++    /// This initializer does not validate the supplied declaration. Callers must
++    /// ensure relevant constraints are met; other SDK components may also check it.
++    ///
++    /// - Parameters:
++    ///   - path: The exact scalar-key path to the declared value.
++    ///   - name: The declared header name.
++    ///   - primitive: The expected primitive kind.
+diff --git a/Sources/MCPProtocol/JSONRPCEnvelope.swift b/Sources/MCPProtocol/JSONRPCEnvelope.swift
+index 17a4f2a..561ca54 100644
+--- a/Sources/MCPProtocol/JSONRPCEnvelope.swift
++++ b/Sources/MCPProtocol/JSONRPCEnvelope.swift
+@@ -3,0 +4 @@ import JSON
++/// The server-side envelope projection for a recognized request or cancellation notification.
+@@ -5,0 +7 @@ public enum IncomingEnvelope: Sendable {
++    /// The request fields retained by envelope projection, before method-specific schema validation.
+@@ -6,0 +9 @@ public enum IncomingEnvelope: Sendable {
++        /// The original JSON envelope retained for subsequent processing.
+@@ -7,0 +11 @@ public enum IncomingEnvelope: Sendable {
++        /// The request ID validated by the RequestID JSON initializer.
+@@ -8,0 +13 @@ public enum IncomingEnvelope: Sendable {
++        /// The method name retained with scalar-exact identity.
+@@ -9,0 +15 @@ public enum IncomingEnvelope: Sendable {
++        /// The request parameters object.
+@@ -10,0 +17 @@ public enum IncomingEnvelope: Sendable {
++        /// The client-supplied protocol version accepted by envelope projection.
+@@ -11,0 +19 @@ public enum IncomingEnvelope: Sendable {
++        /// The client-capabilities object supplied in the request metadata.
+@@ -14,0 +23 @@ public enum IncomingEnvelope: Sendable {
++/// A wire-model or validation failure reported by MCPProtocol operations.
+@@ -22,3 +31,8 @@ public enum EnvelopeProjection {
+-    /// Envelope recognition only: invalid notification payloads still receive
+-    /// no reply. Present-null IDs and invalid/non-message objects remain errors.
+-    /// The caller charges the bounded parsed message's lookup work.
++    /// Tests whether a JSON value has the fields of a JSON-RPC notification.
++    ///
++    /// This recognition predicate returns false for a present ID, including null,
++    /// or for other nonmatching values. It does not validate notification payloads
++    /// or throw; the caller owns subsequent handling and lookup-work accounting.
++    ///
++    /// - Parameter raw: The already parsed JSON value to inspect.
++    /// - Returns: Whether its envelope fields match the notification predicate.
+@@ -30,0 +45 @@ public enum EnvelopeProjection {
++    /// An envelope projection together with the lookup work it consumed.
+@@ -31,0 +47 @@ public enum EnvelopeProjection {
++        /// The projected request or cancellation notification.
+@@ -32,0 +49 @@ public enum EnvelopeProjection {
++        /// The lookup work charged while projecting the envelope.
+@@ -34,0 +52,14 @@ public enum EnvelopeProjection {
++    /// Projects a request or cancellation envelope using a bounded lookup account.
++    ///
++    /// Requests require an ID and protocol-version and capability metadata.
++    /// Cancellation notifications instead require a valid `params.requestId` and
++    /// accept an optional string reason. Known non-client-request methods are
++    /// rejected, while unknown names may pass for later dispatch; method names
++    /// are limited to 1,024 UTF-8 bytes. This operation does not validate a
++    /// method-specific schema. Task cancellation is checked during member lookup.
++    ///
++    /// - Parameters:
++    ///   - raw: The already parsed JSON value.
++    ///   - workUnits: Positive lookup-work allowance for this operation.
++    /// - Returns: The projected envelope and the work consumed.
++    /// - Throws: A `WireFailure` for an invalid limit, exhausted work, unsupported direction, version or envelope; cancellation may also propagate.
+diff --git a/Sources/MCPProtocol/ProtocolError.swift b/Sources/MCPProtocol/ProtocolError.swift
+index 41cfc9e..7c064d3 100644
+--- a/Sources/MCPProtocol/ProtocolError.swift
++++ b/Sources/MCPProtocol/ProtocolError.swift
+@@ -3,0 +4 @@ import JSON
++/// The integer codes supported by the SDK's standard and modern protocol-error helpers.
+@@ -8,0 +10 @@ public enum ProtocolErrorCode: Int64, Sendable {
++/// Builds bounded JSON-RPC error envelopes and reports encoder work.
+@@ -10,2 +12,14 @@ public enum ErrorEnvelope {
+-    /// D01: Unidentifiable requests use null, never a fabricated ID.
+-    /// Bounded generic construction is upstream-owned, outside wire parsing.
++    /// Encodes a standard error and reports the JSON encoder's work.
++    ///
++    /// An absent request ID is encoded as null rather than a fabricated ID.
++    ///
++    /// The capability and version-specific codes require their associated data
++    /// and are rejected by this overload.
++    ///
++    /// - Parameters:
++    ///   - code: A supported standard error code.
++    ///   - id: The request ID, or nil to encode JSON null.
++    ///   - limits: Limits passed to the JSON encoder.
++    /// - Returns: The JSON envelope and encoder statistics.
++    /// - Throws: `WireFailure.invalidParams` for the data-bearing capability or
++    ///   version codes, or an error propagated by the encoder.
+@@ -33,0 +48 @@ public enum ErrorEnvelope {
++/// A standard error or a modern error carrying the data needed by its envelope.
+@@ -40,0 +56,12 @@ extension ErrorEnvelope {
++    /// Encodes a modern error envelope, using JSON null when the ID is absent.
++    ///
++    /// The resource URI is limited to 4,096 UTF-8 bytes and the requested
++    /// version to 256 bytes. Encoder limits also apply. A standard wrapper around
++    /// a capability or version-specific code is rejected by the generic overload.
++    ///
++    /// - Parameters:
++    ///   - error: The error and associated data to encode.
++    ///   - id: The request ID, or nil when the request cannot be identified.
++    ///   - limits: Limits passed to the JSON encoder.
++    /// - Returns: The encoded JSON envelope and encoder statistics.
++    /// - Throws: `WireFailure.limit` for an oversized URI or version, or an error from standard-error construction or JSON encoding.
+diff --git a/Sources/MCPProtocol/RequestID.swift b/Sources/MCPProtocol/RequestID.swift
+index 599cc40..9490f77 100644
+--- a/Sources/MCPProtocol/RequestID.swift
++++ b/Sources/MCPProtocol/RequestID.swift
+@@ -4 +4,8 @@ import JSON
+-/// Exact mathematical integer or scalar string. No machine integer/Double bridge.
++/// An MCP request identifier stored as scalar-exact text or a JSON number.
++///
++/// ``init(_:maximumUTF8Bytes:)`` accepts a bounded JSON string or a
++/// mathematically integral JSON number, without converting the number through a
++/// machine integer or `Double`. Direct construction with ``string(_:)`` or
++/// ``integer(_:)`` bypasses that initializer's checks. Callers constructing a
++/// case directly must enforce the relevant string limit or integer invariant
++/// before using the value where a valid request identifier is required.
+@@ -6,0 +14,12 @@ public enum RequestID: Sendable {
++    /// Validates and stores a JSON string or mathematically integral number.
++    ///
++    /// The byte limit applies to a string's UTF-8 representation. Numeric values
++    /// retain their `JSONNumber` value and are not subject to that string
++    /// limit, although the limit must still be positive.
++    ///
++    /// - Parameters:
++    ///   - value: A JSON string or mathematically integral JSON number.
++    ///   - maximumUTF8Bytes: The positive maximum UTF-8 byte count for a string.
++    /// - Throws: `WireFailure.invalidLimit` if the limit is not positive;
++    ///   `WireFailure.limit` if a string exceeds it; or
++    ///   `WireFailure.invalidRequest` for any other value or a fractional number.
+@@ -16,0 +36 @@ public enum RequestID: Sendable {
++    /// The stored string or number projected as JSON without revalidation.
+diff --git a/Sources/MCPProtocol/ScalarText.swift b/Sources/MCPProtocol/ScalarText.swift
+index ffc6d9f..dd295a0 100644
+--- a/Sources/MCPProtocol/ScalarText.swift
++++ b/Sources/MCPProtocol/ScalarText.swift
+@@ -2,2 +2,14 @@
+-/// Protocol text compared by Unicode scalar identity, without normalization.
+-/// This is a name/identity key, never a JSON value model.
++/// Text whose identity is the exact sequence of its UTF-8 bytes.
++///
++/// Equality and hashing do not apply Unicode normalization. For example, a
++/// precomposed character and its decomposed spelling remain distinct keys even
++/// when Swift's ordinary `String` comparison considers them equivalent:
++///
++/// ```swift
++/// let composed = ScalarText("\u{e9}")
++/// let decomposed = ScalarText("e\u{301}")
++/// precondition(composed != decomposed)
++/// ```
++///
++/// This type stores text as a protocol identity value; it does not represent a
++/// JSON value or impose a length limit.
+@@ -4,0 +17 @@ public struct ScalarText: Sendable, Hashable, CustomStringConvertible {
++    /// The stored text, without normalization or validation by this type.
+@@ -5,0 +19,3 @@ public struct ScalarText: Sendable, Hashable, CustomStringConvertible {
++    /// Stores the supplied text without normalizing it or imposing a byte limit.
++    ///
++    /// - Parameter text: The text whose exact UTF-8 bytes define its identity.
+@@ -6,0 +23,6 @@ public struct ScalarText: Sendable, Hashable, CustomStringConvertible {
++    /// Compares the exact UTF-8 bytes of two identity values.
++    ///
++    /// - Parameters:
++    ///   - lhs: The first identity value.
++    ///   - rhs: The second identity value.
++    /// - Returns: Whether their UTF-8 byte sequences are equal.
+@@ -9,0 +32,3 @@ public struct ScalarText: Sendable, Hashable, CustomStringConvertible {
++    /// Feeds the UTF-8 byte count and bytes into a hasher, consistent with equality.
++    ///
++    /// - Parameter hasher: The hasher that receives this value's components.
+diff --git a/Sources/MCPProtocol/WireCodec.swift b/Sources/MCPProtocol/WireCodec.swift
+index ca81eb3..4af92af 100644
+--- a/Sources/MCPProtocol/WireCodec.swift
++++ b/Sources/MCPProtocol/WireCodec.swift
+@@ -4,0 +5 @@ import JSON
++/// Parses and writes JSON wire values using the caller-supplied finite limits.
+@@ -5,0 +7,7 @@ public enum WireCodec {
++    /// Parses UTF-8 JSON bytes and returns the value with the parser work report.
++    ///
++    /// - Parameters:
++    ///   - bytes: The JSON bytes to parse.
++    ///   - limits: The limits passed to the JSON parser.
++    /// - Returns: The parsed JSON value and reported statistics.
++    /// - Throws: An error propagated by the JSON parser, including invalid input or exceeded limits.
+@@ -8,0 +17,7 @@ public enum WireCodec {
++    /// Writes a JSON value using the preserved number style.
++    ///
++    /// - Parameters:
++    ///   - value: The JSON value to encode.
++    ///   - limits: The limits passed to the JSON writer.
++    /// - Returns: Encoded bytes and the writer work report.
++    /// - Throws: An error propagated by the JSON writer, including exceeded limits.
+diff --git a/Sources/MCPProtocol/WireMethod.swift b/Sources/MCPProtocol/WireMethod.swift
+index e8c6c8f..f38f7c4 100644
+--- a/Sources/MCPProtocol/WireMethod.swift
++++ b/Sources/MCPProtocol/WireMethod.swift
+@@ -3,0 +4 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Discovers server capabilities.
+@@ -4,0 +6 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Lists available tools.
+@@ -5,0 +8 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Invokes a tool.
+@@ -6,0 +10 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Lists available resources.
+@@ -7,0 +12 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Lists resource templates.
+@@ -8,0 +14 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Reads a resource.
+@@ -9,0 +16 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Lists available prompts.
+@@ -10,0 +18 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Retrieves a prompt.
+@@ -11,0 +20 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Requests completion values.
+@@ -12,0 +22 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Starts the subscriptions/listen operation.
+@@ -13,0 +24 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies the elicitation input-request entry.
+@@ -14,0 +26,4 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies the sampling input-request entry.
++    ///
++    /// The frozen protocol reference marks this feature deprecated as of
++    /// 2026-07-28; this is not a Swift availability or SDK release decision.
+@@ -15,0 +31,4 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies the roots input-request entry.
++    ///
++    /// The frozen protocol reference marks this feature deprecated as of
++    /// 2026-07-28; this is not a Swift availability or SDK release decision.
+@@ -16,0 +36 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies a cancellation notification.
+@@ -17,0 +38,4 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies a logging-message notification.
++    ///
++    /// The frozen protocol reference marks this feature deprecated as of
++    /// 2026-07-28; this is not a Swift availability or SDK release decision.
+@@ -18,0 +43 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies a progress notification.
+@@ -19,0 +45 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies a prompt-list change notification.
+@@ -20,0 +47 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies a resource-list change notification.
+@@ -21,0 +49 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies a resource-updated notification.
+@@ -22,0 +51 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies a subscription-acknowledgement notification.
+@@ -23,0 +53 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Identifies a tool-list change notification.
+@@ -25,0 +56 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// The SDK inventory's classification of a method's message leg.
+@@ -26,0 +58 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// The SDK inventory label for this method; it is not a general transport-direction guarantee.
+@@ -34,0 +67 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Whether this method is one of the inventory entries permitting an input-required result.
+@@ -37,0 +71 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// Whether the SDK applies cache hints to this method's complete results.
+@@ -43,0 +78 @@ public enum WireMethod: String, Sendable, CaseIterable {
++    /// The parameter name selected for host mirroring, or nil when this method has none.
+@@ -51,0 +87 @@ public enum WireMethod: String, Sendable, CaseIterable {
++/// Frozen protocol-version and metadata-key constants used by the wire model.
+@@ -52,0 +89 @@ public enum ProtocolMetadata {
++    /// The frozen protocol-version string.
+@@ -53,0 +91 @@ public enum ProtocolMetadata {
++    /// The metadata key for the protocol version.
+@@ -54,0 +93 @@ public enum ProtocolMetadata {
++    /// The metadata key for client capabilities.
+@@ -55,0 +95 @@ public enum ProtocolMetadata {
++    /// The metadata key for client implementation information.
+@@ -56,0 +97 @@ public enum ProtocolMetadata {
++    /// The metadata key for server implementation information.
+@@ -57,0 +99 @@ public enum ProtocolMetadata {
++    /// The metadata key for a subscription identifier.
+diff --git a/Sources/MCPProtocol/WireMethodDefinitions.swift b/Sources/MCPProtocol/WireMethodDefinitions.swift
+index 9ab3bcb..019a507 100644
+--- a/Sources/MCPProtocol/WireMethodDefinitions.swift
++++ b/Sources/MCPProtocol/WireMethodDefinitions.swift
+@@ -2,0 +3 @@ extension WireMethod {
++    /// The frozen request or notification definition associated with this method.
+@@ -27,0 +29,3 @@ extension WireMethod {
++    /// The primary frozen result definition for this method, or nil when the inventory has none.
++    ///
++    /// Methods with ``permitsInputRequired`` can also produce an input-required result.
+diff --git a/Sources/MCPProtocol/WireProjection.swift b/Sources/MCPProtocol/WireProjection.swift
+index e11d89f..595f1ff 100644
+--- a/Sources/MCPProtocol/WireProjection.swift
++++ b/Sources/MCPProtocol/WireProjection.swift
+@@ -14,0 +15 @@ public struct WireProjection<Shape: WireShape>: Sendable {
++    /// The schema-checked JSON value, including any permitted unknown members.
+@@ -16,0 +18,12 @@ public struct WireProjection<Shape: WireShape>: Sendable {
++    /// Reports whether an object member is absent, null, or holds a value.
++    ///
++    /// Keys are matched by exact scalar identity. A projected value that is not
++    /// an object causes the underlying JSON access operation to throw. The lookup
++    /// uses a fresh internal work meter and does not return a statistics report;
++    /// callers owning a cumulative account must manage it separately.
++    ///
++    /// - Parameters:
++    ///   - key: The member name to inspect.
++    ///   - limits: Limits passed to the JSON presence lookup.
++    /// - Returns: The member's presence state.
++    /// - Throws: An error propagated by the JSON presence lookup.
+@@ -19,0 +33,5 @@ public struct WireProjection<Shape: WireShape>: Sendable {
++    /// Writes the retained JSON using the supplied limits.
++    ///
++    /// - Parameter limits: Limits passed to the JSON writer.
++    /// - Returns: Encoded bytes and writer statistics.
++    /// - Throws: An error propagated by the JSON writer.
+@@ -23,0 +42 @@ public struct WireProjection<Shape: WireShape>: Sendable {
++/// A sendable type tag selecting one frozen definition for a wire projection.
+@@ -24,0 +44 @@ public protocol WireShape: Sendable {
++    /// The frozen definition selected by this shape.
+@@ -30,0 +51 @@ public struct WireDefinitionPlan: Sendable {
++    /// The frozen definition whose prepared schema this plan validates.
+@@ -32,0 +54,7 @@ public struct WireDefinitionPlan: Sendable {
++    /// Compiles a prepared frozen root into an offline validation plan.
++    ///
++    /// - Parameters:
++    ///   - schema: A root prepared from the frozen schema document.
++    ///   - limits: Limits passed to the schema compiler.
++    /// - Returns: The plan and compiler statistics.
++    /// - Throws: An error propagated by the schema compiler.
+@@ -37,0 +66,7 @@ public struct WireDefinitionPlan: Sendable {
++    /// Validates a JSON value against this prepared schema.
++    ///
++    /// - Parameters:
++    ///   - value: The JSON value to validate.
++    ///   - limits: Limits passed to the schema validator.
++    /// - Returns: Whether the value is valid, with validator statistics.
++    /// - Throws: An operational error propagated by the schema validator.
+@@ -42,2 +77,8 @@ public struct WireDefinitionPlan: Sendable {
+-    /// Ordinary invalidity produces nil, preserving its reported work. Operational
+-    /// errors throw and are terminal at the request account boundary.
++    /// Checks the shape tag and validates a JSON value before creating a typed projection.
++    ///
++    /// - Parameters:
++    ///   - value: The JSON value to validate.
++    ///   - as: The desired projection type; its shape must select this plan's definition.
++    ///   - limits: Limits passed to validation.
++    /// - Returns: A projection for a valid value, or nil for ordinary invalidity, with validation statistics.
++    /// - Throws: `WireFailure.invalidParams` for a mismatched definition or an operational validation error.
+@@ -51,0 +93 @@ public struct WireDefinitionPlan: Sendable {
++/// The parsed, identity-checked frozen schema document used to prepare definition roots.
+@@ -53,0 +96,9 @@ public struct FrozenWireDocument: Sendable {
++    /// Prepares an offline root for a definition and its reachable dependencies.
++    ///
++    /// The root includes applicable SDK normative overlays; it does not fetch schemas from the network.
++    ///
++    /// - Parameters:
++    ///   - definition: The frozen definition to select.
++    ///   - limits: Limits passed to encoding the prepared root.
++    /// - Returns: The prepared root and encoder statistics.
++    /// - Throws: An error propagated by root encoding.
+@@ -67,0 +119 @@ public struct FrozenWireDocument: Sendable {
++/// A prepared schema root selecting one frozen definition and its reachable dependencies.
+@@ -68,0 +121 @@ public struct FrozenWireRoot: Sendable {
++    /// The selected frozen definition.
+@@ -72,0 +126 @@ public struct FrozenWireRoot: Sendable {
++/// Loads and parses the SDK's pinned, bundled frozen schema.
+@@ -73,0 +128 @@ public enum FrozenWireSchema {
++    /// The expected SHA-256 digest of the frozen schema bytes.
+@@ -74,0 +130 @@ public enum FrozenWireSchema {
++    /// The exact expected byte count of the frozen schema.
+@@ -76,2 +132,10 @@ public enum FrozenWireSchema {
+-    /// Registration I/O, bounded before reading. The owner accounts these bytes
+-    /// separately from parsing/compilation. There is no network schema resolver.
++    /// Reads the selected module-bundle resource and verifies its size and digest.
++    ///
++    /// The owner accounts the bytes separately from parsing and compilation.
++    /// There is no network schema resolver. `maximumBytes` is an admission
++    /// threshold: after admission, the read may
++    /// examine one byte beyond the expected size to detect an oversized file.
++    ///
++    /// - Parameter maximumBytes: The threshold; it must cover the exact schema size.
++    /// - Returns: The verified schema bytes.
++    /// - Throws: `WireFailure.limit` for an insufficient allowance, `WireFailure.invalidRequest` for a rejected layout or size/digest mismatch, or an I/O or cancellation error.
+@@ -120,0 +185,2 @@ public enum FrozenWireSchema {
++    /// Checks the frozen bytes and parses their JSON document.
++    ///
+@@ -121,0 +188,6 @@ public enum FrozenWireSchema {
++    ///
++    /// - Parameters:
++    ///   - data: Bytes whose size and digest must match the bundled schema identity.
++    ///   - limits: Limits passed to the JSON parser.
++    /// - Returns: The parsed document and parser statistics.
++    /// - Throws: `WireFailure.invalidRequest` for a size, digest or definition-count mismatch, or an error from parsing.
