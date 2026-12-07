@@ -90,9 +90,11 @@ private func exercise(_ client: Client, _ observation: Observation, label: Strin
     observation.setTamper(false)
     guard case .task(let created) = try await tasks.callTool("ask") else { throw WitnessFailure.unexpected("missing task") }
     if let foreign {
-        do { _ = try await foreign.get(created.taskId); throw WitnessFailure.unexpected("foreign task visible") }
-        catch let failure as WitnessFailure { throw failure }
-        catch { }
+        try require(TasksClient.isSupported(by: try await foreign.client.discover()), "foreign discovery")
+        for id in [created.taskId, "not-a-real-task"] {
+            do { _ = try await foreign.get(id); throw WitnessFailure.unexpected("foreign or unknown task visible") }
+            catch ClientError.server(let code, _, _) { try require(code == ClientError.Code.invalidParams, "foreign/unknown error code") }
+        }
     }
     let terminal = try await tasks.wait(for: created)
     try require(terminal.status == .completed && terminal.result?.text == "accept" && observation.elicitations == 1, label+" task result/MRTR")
