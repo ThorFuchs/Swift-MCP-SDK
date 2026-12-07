@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import AsyncHTTPClient
 import Synchronization
 #if canImport(Darwin)
 import Darwin
@@ -30,12 +31,15 @@ private struct SyntheticVerifier: TokenVerifier {
         guard requested.description == resource else { throw WitnessFailure.unexpected("wrong resource") }
         let prefix = issuer == ProcessInfo.processInfo.environment["RC1_ISSUER_ONE"] ? "one" : "two"
         let scopes:Set<ScalarText>
+        var tokenIssuer=issuer,tokenResource=resource
         switch bearerToken {
-        case "synthetic-\(prefix)-read": scopes=["read"]
-        case "synthetic-\(prefix)-write", "synthetic-\(prefix)-refresh": scopes=["read","write"]
+        case "synthetic-\(prefix)-read": scopes=[ScalarText("read")]
+        case "synthetic-\(prefix)-write", "synthetic-\(prefix)-refresh": scopes=[ScalarText("read"),ScalarText("write")]
+        case "synthetic-foreign-issuer": scopes=[ScalarText("read")];tokenIssuer="https://wrong-issuer.invalid"
+        case "synthetic-foreign-resource": scopes=[ScalarText("read")];tokenResource="https://wrong-resource.invalid"
         default: throw WitnessFailure.unexpected("invalid synthetic credential")
         }
-        let principal=VerifiedPrincipal(subject:ScalarText("synthetic-principal"),issuer:ScalarText(issuer),resource:ScalarText(resource),scopes:scopes)
+        let principal=VerifiedPrincipal(subject:ScalarText("synthetic-principal"),issuer:ScalarText(tokenIssuer),resource:ScalarText(tokenResource),scopes:scopes)
         return VerifiedAccessToken(principal:principal,expiresAtUnixSeconds:4_000_000_000)
     }
 }
@@ -73,7 +77,7 @@ private func makeServer() async throws -> Server {
 private func withServer(core:Server,port:Int,issuer:String,resource:String,cert:Data,key:Data,
                         operation:@escaping @Sendable () async throws -> Void) async throws {
     let verifier=SyntheticVerifier(issuer:issuer,resource:resource)
-    let scopes=ScopePolicy(baseline:["read"],targets:[.init(method:.callTool,name:"write"): ["write"],.init(method:.callTool,name:"admin"): ["admin"]])
+    let scopes=ScopePolicy(baseline:[ScalarText("read")],targets:[.init(method:.callTool,name:ScalarText("write")): [ScalarText("write")],.init(method:.callTool,name:ScalarText("admin")): [ScalarText("admin")]])
     let middleware=try AuthorizationMiddleware(verifier:verifier,resource:ScalarText(resource),issuers:[ScalarText(issuer)],policy:scopes,now:{1000})
     let metadata=try await ProtectedResourceMetadata(resource:ScalarText(resource),authorizationServers:[issuer],scopes:["read"])
     let policy=try HTTPAuthorizationPolicy(middleware:middleware,metadata:metadata)
@@ -106,10 +110,9 @@ private func runWitness() async throws {
     let core=try await makeServer(),store=InMemoryTokenStore(),agent=Agent(issuers:[first,second],resource:resource)
     let config=OAuthClientConfiguration(identity:ClientIdentity(preRegistered:[.init(issuer:first,clientID:"synthetic-one",authentication:TokenEndpointAuthentication.none),.init(issuer:second,clientID:"synthetic-two",authentication:TokenEndpointAuthentication.none)]),
         redirectURI:URL(string:"http://127.0.0.1:49152/callback")!,allowsInsecureLoopback:true,requestsOfflineAccess:false,maximumStepUps:1)
-    // The inferred AsyncHTTPClient and NIOSSL types are public initializer types;
-    // no direct dependency or local SDK import is added to this fixture.
-    let trusted=HTTPClientTransport(endpoint:endpoint,client:.init(configuration:.init(tlsConfiguration:.forClient(trustRoots:.file(certPath))))).client
-    let untrusted=HTTPClientTransport(endpoint:endpoint,client:.init()).client
+    // A host explicitly owns both public AsyncHTTPClient instances and their lifetimes.
+    let trusted=HTTPClient(configuration:.init(tlsConfiguration:.forClient(trustRoots:.file(certPath))))
+    let untrusted=HTTPClient()
     do {
         try await withServer(core:core,port:port,issuer:first,resource:resource,cert:cert,key:key) {
             do {

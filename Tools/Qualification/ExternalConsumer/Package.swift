@@ -10,6 +10,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/ThorFuchs/Swift-MCP-SDK.git", revision: "07317eece78f15de8556014744905e3261329338"),
         .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", exact: "1.9.0"),
+        // Host-owned HTTPClient uses the already locked SDK dependency; no root pin changes.
+        .package(url: "https://github.com/swift-server/async-http-client.git", exact: "1.35.0"),
     ],
     targets: [.executableTarget(name: "RC1ExternalConsumer", dependencies: [
         .product(name: "JSON", package: "swift-json"),
@@ -27,6 +29,7 @@ let package = Package(
         .product(name: "MCPStdio", package: "swift-mcp-sdk"),
         .product(name: "MCPClientStdio", package: "swift-mcp-sdk"),
     ]), .executableTarget(name: "RC1HTTPSConsumer", dependencies: [
+        .product(name: "AsyncHTTPClient", package: "async-http-client"),
         .product(name: "JSON", package: "swift-json"),
         .product(name: "MCPProtocol", package: "swift-mcp-sdk"),
         .product(name: "MCPServer", package: "swift-mcp-sdk"),
