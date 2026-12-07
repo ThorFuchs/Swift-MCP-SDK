@@ -129,7 +129,9 @@ private final class HTTPStreamingCurl: @unchecked Sendable {
     }
     var text:String { output.withLock { String(decoding:$0.bytes,as:UTF8.self) } }
     func frames() throws -> [JSONObject] {
-        try text.components(separatedBy:"\n").filter { $0.hasPrefix("data: ") }.map { line in
+        let normalized = text.replacingOccurrences(of:"\r\n",with:"\n")
+        let dataLines = normalized.components(separatedBy:"\n").filter { $0.hasPrefix("data: ") }
+        return try dataLines.map { line in
             let json = try JSONParser().parseWithReport(Array(line.dropFirst(6).utf8)).result
             return try #require(json.objectValue)
         }
