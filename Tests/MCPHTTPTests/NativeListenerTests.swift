@@ -894,6 +894,28 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
         #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
     }
 
+    // Inject two real errors without changing the owner or transport: a group
+    // already shut down cannot bind, and its second owned shutdown also fails.
+    @Test func preclosedOwnedLoopPreservesOperationAndCleanupErrors() async throws {
+        let owner = HTTPEventLoopOwner(testingTransportServices:())
+        try await owner.shutdown()
+        let core = try await httpCore()
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP)),makeEventLoops:{ owner },observeBoundChannel:{ _ in })
+        do {
+            try await transport.run { _ in Issue.record("A preclosed loop unexpectedly became ready") }
+            Issue.record("Expected both listener operation and owned-loop cleanup to fail")
+        } catch let failure as HTTPEventLoopCleanupFailure {
+            print("DUAL_FAILURE operation=\(failure.operationError) cleanup=\(failure.shutdownError)")
+            #expect(failure.operationError is EventLoopError)
+            if case EventLoopError.shutdown = failure.shutdownError {} else { Issue.record("Unexpected cleanup failure: \(failure.shutdownError)") }
+        } catch { Issue.record("Combined errors were not preserved: \(error)") }
+        let io = await transport.activity, activity = await core.activity
+        #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+        let afterShutdown = owner.group.next().scheduleTask(in:.milliseconds(1)) { 42 }
+        do { _ = try await afterShutdown.futureResult.get(); Issue.record("Preclosed event loop accepted work") }
+        catch { if case EventLoopError.shutdown = error {} else { Issue.record("Unexpected closed loop result: \(error)") } }
+    }
+
     @Test func readinessFailurePropagatesAndShutsOwnedEventLoop() async throws {
         enum ReadinessFailure:Error { case sentinel }
         let core = try await httpCore(), bound = Mutex<(any NIOCore.Channel)?>(nil)
