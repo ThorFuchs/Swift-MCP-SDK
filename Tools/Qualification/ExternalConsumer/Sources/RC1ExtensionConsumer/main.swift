@@ -134,15 +134,24 @@ private func sqliteWitness() async throws {
                 await listener.shutdown(); try await listenerRun.value
                 let state = await listener.activity
                 try require(state.connections == 0 && state.requests == 0, "HTTP joined ownership")
-            } catch { await listener.shutdown(); listenerRun.cancel(); _ = await listenerRun.result; throw error }
+            } catch {
+                let original = error
+                await listener.shutdown(); listenerRun.cancel()
+                if case .failure(let cleanup) = await listenerRun.result { FileHandle.standardError.write(Data("EXTENSION_LISTENER_CLEANUP_FAILURE \(cleanup)\n".utf8)) }
+                throw original
+            }
             await runtime.shutdown(); try await run.value
             let state = await server.activity
             let running = await runtime.isRunning
             try require(state.active == 0 && state.requests == 0 && state.bufferedBytes == 0 && state.eventBytes == 0 && !running, "joined runtime")
             print("EXTENSION_CONSUMER shutdown=joined owners=zero")
         } catch {
-            try? await first.close(); try? await second.close(); await runtime.shutdown(); run.cancel(); _ = await run.result
-            throw error
+            let original = error
+            do { try await first.close() } catch { FileHandle.standardError.write(Data("EXTENSION_FIRST_CLEANUP_FAILURE \(error)\n".utf8)) }
+            do { try await second.close() } catch { FileHandle.standardError.write(Data("EXTENSION_SECOND_CLEANUP_FAILURE \(error)\n".utf8)) }
+            await runtime.shutdown(); run.cancel()
+            if case .failure(let cleanup) = await run.result { FileHandle.standardError.write(Data("EXTENSION_RUNTIME_CLEANUP_FAILURE \(cleanup)\n".utf8)) }
+            throw original
         }
     }
 }
