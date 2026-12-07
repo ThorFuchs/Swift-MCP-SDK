@@ -56,7 +56,7 @@ Dependency-ready order: review the two-profile conformance and deterministic tes
 
 The [scoped admission ledger](../Migration/FirstIntegration/RC1-SCOPED-ADMISSION.md) requests a decision and does not self-admit shutdown or the newer conformance candidate. The [STDIO consumer receipt](../Migration/FirstIntegration/RC1-CONSUMER-EXPANSION.md) adds real separate-process Debug/Release evidence on the recorded macOS 27.3 host only. macOS 15, Linux, iOS device and release-version consumer gates remain open.
 
-A separate [HTTPS/OAuth consumer witness](../Migration/FirstIntegration/RC1-CONSUMER-EXPANSION.md#https-and-oauth-a1a5--isolated-loopback-development-witness) passed Debug and Release with local synthetic issuers and explicit test trust on macOS 27.3. This is development-host evidence only, not A1–A5, platform or security admission.
+A separate [HTTPS/OAuth consumer witness](../Migration/FirstIntegration/RC1-CONSUMER-EXPANSION.md) passed Debug and Release with local synthetic issuers and explicit test trust on macOS 27.3. This is development-host evidence only, not A1–A5, platform or security admission.
 
 #### Dependency-ready native execution lanes (SEC02 / CON04–05)
 
@@ -73,3 +73,5 @@ These are operator-ready commands, not results. Use an isolated, identified chec
 Before using a Linux host, explicitly check actual architecture, Swift toolchain and reservation; do not dispatch or register a runner. The affected TLS path must receive only controlled local test inputs until security remediation and review. For final version-based consumers, use an explicitly approved release identity and fresh resolution rather than creating a tag to satisfy the gate.
 
 OAuth A1–A5 real-provider preparation requires an operator-approved controlled provider, test-only host-owned client identity, redirect and trust configuration, a private evidence destination, and explicit rules preventing credentials, authorization codes and raw contexts from entering logs. A separate public-API host-store witness must commit synthetic tokens, end the first process, reopen in a second process, verify refresh and migration, delete only its own test records, and retain redacted identity/exit receipts. The existing synthetic in-memory store does not establish this. A6 remains deferred.
+
+On the recorded macOS 27.3 development host, the public [Tasks/Skills extension consumer](../Migration/FirstIntegration/RC1-CONSUMER-EXPANSION.md) passed representative Debug/Release InProcess and HTTP loopback checks, with separately scoped SQLite committed reopen. This does not admit the full extensions or other platforms. A separate cooperative HTTPS request-cancellation witness passed Debug and Release; actual physical writer suspension remains open.
