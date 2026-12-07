@@ -22,6 +22,16 @@ class SiteTests(unittest.TestCase):
    self.assertIn(path,text)
   self.assertIn(build_site.DOC_SOURCE,text)
   self.assertNotIn('/Swift-MCP-SDK/MCPProtocol/documentation/',text)
+ def test_guides_are_escaped_and_linked(self):
+  text=build_site.landing('a'*40,set())
+  for slug in build_site.GUIDES:self.assertIn('/Swift-MCP-SDK/guides/'+slug+'/',text)
+  self.assertEqual(build_site.inline_markdown('<script>'), '&lt;script&gt;')
+  self.assertIn('<code>Client</code>',build_site.inline_markdown('`Client`'))
+  for filename in build_site.GUIDES.values():
+   page=build_site.render_guide(Path(__file__).parent/'guides'/filename)
+   self.assertIn('Development preview',page)
+   self.assertIn('Skip to content',page)
+   self.assertNotIn('<script',page)
  def test_rejects_sensitive_marker(self):
   with tempfile.TemporaryDirectory() as d:
    root=Path(d);(root/'index.html').write_text('<p>/Users/example/private</p>')

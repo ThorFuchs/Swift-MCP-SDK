@@ -61,14 +61,48 @@ def landing(commit,modules):
   groups.append(f'<h3 class="section-head">{heading}</h3><div class="products">'+''.join(cards)+'</div>')
  guide=(f'<a href="{BASE}/MCPProtocol/documentation/mcpprotocol/understandingwiremodel/">Understand the wire model →</a>' if 'MCPProtocol' in modules else f'<a href="{DOC_BLOB}/UnderstandingWireModel.md">Read the source guide on GitHub →</a>')
  return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Development preview of the Swift MCP SDK documentation."><link rel="icon" href="{ICON}"><link rel="canonical" href="{URL}"><title>Swift MCP SDK — Developer Documentation</title><style>{STYLE}</style></head>
-<body><a class="skip" href="#main">Skip to content</a><header><div class="wrap top"><a class="brand" href="{BASE}/"><span class="mark">◆</span> Swift MCP SDK</a><nav aria-label="Primary"><a href="#start">Get started</a><a href="#architecture">Architecture</a><a href="#source-docs">Source docs</a><a href="#products">Products</a><a href="{REPOSITORY}">GitHub ↗</a></nav></div></header>
+<body><a class="skip" href="#main">Skip to content</a><header><div class="wrap top"><a class="brand" href="{BASE}/"><span class="mark">◆</span> Swift MCP SDK</a><nav aria-label="Primary"><a href="#start">Get started</a><a href="#architecture">Architecture</a><a href="#guides">Guides</a><a href="#source-docs">Source docs</a><a href="#products">Products</a><a href="{REPOSITORY}">GitHub ↗</a></nav></div></header>
 <main id="main" class="wrap"><div class="hero"><span class="badge">Development preview</span><h1>Build with the<br>Model Context Protocol.</h1><p class="lead">A modular Swift SDK for connecting applications, servers and tools through MCP. Explore the architecture, package products and emerging developer documentation.</p><div class="actions"><a class="button" href="#start">Get started</a><a href="{REPOSITORY}">View on GitHub ↗</a></div></div>
 <section id="start"><h2>Get started</h2><p class="muted intro">The SDK is an integrated development candidate. Its APIs, dependency graph and distribution have not been released or frozen.</p><div class="columns"><article class="card"><h3>1. Choose your role</h3><p>Use the server products to expose capabilities, the client products to connect to servers, or both for in-process integration.</p></article><article class="card"><h3>2. Explore an example</h3><p>The in-process consumer demonstrates a client and server using a host-supplied principal.</p><a href="{REPOSITORY}/tree/{SDK_SOURCE}/Examples/InProcessClient">View example source →</a></article><article class="card"><h3>3. Inspect the wire model</h3><p>Understand exact JSON, request identities and schema-based projections in the protocol module.</p>{guide}</article></div></section>
 <section id="architecture"><h2>Architecture</h2><p class="muted intro">The SDK keeps protocol values separate from the client and server. Transports connect those roles; optional products add authorization, tasks, skills, apps and diagnostics.</p><div class="columns"><article class="card"><h3>Protocol</h3><p>Shared wire values and the frozen protocol schema.</p></article><article class="card"><h3>Client &amp; server</h3><p>Request handling and capability integration, with explicit ownership.</p></article><article class="card"><h3>Transport &amp; extensions</h3><p>Choose in-process, stdio or HTTP integration and add only the products you need.</p></article></div></section>
+<section id="guides"><h2>Developer guides</h2><p class="muted intro">Practical introductions for the development preview, based on public SDK consumers.</p><div class="columns"><article class="card"><h3>Build a server</h3><p>Prepare providers, a bounded catalog and host-owned transport.</p><a href="{BASE}/guides/building-your-first-server/">Read the server guide →</a></article><article class="card"><h3>Connect a client</h3><p>Discover capabilities, call tools and own each exchange.</p><a href="{BASE}/guides/connecting-native-client/">Read the client guide →</a></article><article class="card"><h3>Choose a transport</h3><p>Compare in-process, STDIO and HTTP integration boundaries.</p><a href="{BASE}/guides/choosing-a-transport/">Read the transport guide →</a></article></div></section>
 <section id="source-docs"><h2>Explore the documentation source</h2><p class="muted intro">These commit-pinned Markdown files are source documentation on GitHub. They are not a compiled DocC API reference; native references are still in preparation.</p><div class="columns"><article class="card"><h3>Protocol overview</h3><p>Explore the exact JSON model, frozen schema and module topics.</p><a href="{DOC_BLOB}/MCPProtocol.md">Read the MCPProtocol overview →</a></article><article class="card"><h3>Understanding the wire model</h3><p>Learn how values, envelopes and schema projections fit together.</p><a href="{DOC_BLOB}/UnderstandingWireModel.md">Read the guide source →</a></article><article class="card"><h3>Generated wire reference</h3><p>Browse source pages for the generated wire definitions and aliases.</p><a href="{DOC_TREE}/GeneratedWireReference">Browse the reference source →</a></article></div><p>Examples at the SDK source baseline: <a href="{REPOSITORY}/tree/{SDK_SOURCE}/Examples/InProcessClient">in-process client</a>, <a href="{REPOSITORY}/tree/{SDK_SOURCE}/Examples/StdioServer">stdio server</a>, and <a href="{REPOSITORY}/tree/{SDK_SOURCE}/Examples/HTTPServer">HTTP server</a>.</p></section>
 <section id="products"><h2>Explore the products</h2><p class="muted intro">Twenty library products are present in this development source. API references will appear here as they are ready for publication.</p>{''.join(groups)}</section>
 <section id="platforms"><h2>Platforms</h2><p class="muted intro">The package declares macOS 15 and iOS 18 minimums. Linux on ARM64 and x86_64 is a qualification target. Actual platform and dependency admission remain in progress.</p><div class="notice"><strong>Transport scope:</strong> stdio products target macOS and Linux. Mobile HTTP server integration is intended for a foreground session; continuous background service is not promised.</div></section>
 </main><footer><div class="wrap"><p>Development preview · No SDK release or API freeze is implied.</p><p>SDK source <a href="{REPOSITORY}/tree/{SDK_SOURCE}"><code>{SDK_SOURCE[:12]}</code></a> · Documentation build <code>{html.escape(commit[:12])}</code> · <a href="{BASE}/build-info.json">Build information</a></p></div></footer></body></html>'''
+
+GUIDES={
+ 'building-your-first-server': 'BuildingYourFirstServer.md',
+ 'connecting-native-client': 'ConnectingNativeClient.md',
+ 'choosing-a-transport': 'ChoosingATransport.md',
+}
+
+def inline_markdown(value):
+ pattern=re.compile(r'(`[^`]+`|\[[^\]]+\]\(https://[^\s)]+\))')
+ parts=[]; start=0
+ for match in pattern.finditer(value):
+  parts.append(html.escape(value[start:match.start()])); token=match.group()
+  if token.startswith('`'): parts.append('<code>'+html.escape(token[1:-1])+'</code>')
+  else:
+   label,url=token[1:].split('](',1);parts.append('<a href="'+html.escape(url[:-1],quote=True)+'">'+html.escape(label)+'</a>')
+  start=match.end()
+ parts.append(html.escape(value[start:]));return ''.join(parts)
+
+def render_guide(path):
+ lines=path.read_text(encoding='utf-8').splitlines()
+ if not lines or not lines[0].startswith('# '):raise ValueError('guide needs a title')
+ title=lines[0][2:]; blocks=[]; paragraph=[]; items=[]
+ def flush_paragraph():
+  if paragraph: blocks.append('<p>'+inline_markdown(' '.join(paragraph))+'</p>');paragraph.clear()
+ def flush_items():
+  if items: blocks.append('<ol>'+''.join('<li>'+inline_markdown(v)+'</li>' for v in items)+'</ol>');items.clear()
+ for line in lines[1:]+['']:
+  if not line.strip(): flush_paragraph();flush_items();continue
+  if line.startswith('## '): flush_paragraph();flush_items();blocks.append('<h2>'+inline_markdown(line[3:])+'</h2>')
+  elif re.match(r'^\d+\. ',line): flush_paragraph();items.append(re.sub(r'^\d+\. ','',line))
+  elif line.startswith('> '): flush_paragraph();flush_items();blocks.append('<div class="notice">'+inline_markdown(line[2:])+'</div>')
+  else: flush_items();paragraph.append(line)
+ return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="{ICON}"><title>{html.escape(title)} — Swift MCP SDK</title><style>{STYLE}</style></head><body><a class="skip" href="#main">Skip to content</a><header><div class="wrap top"><a class="brand" href="{BASE}/"><span class="mark">◆</span> Swift MCP SDK</a><nav aria-label="Primary"><a href="{BASE}/#guides">All guides</a><a href="{REPOSITORY}">GitHub ↗</a></nav></div></header><main id="main" class="wrap"><div class="hero"><span class="badge">Development preview · Guide</span><h1>{html.escape(title)}</h1></div><article class="intro">{''.join(blocks)}</article></main><footer><div class="wrap">Development preview · No SDK release or API freeze is implied.</div></footer></body></html>'''
 
 def validate(site):
  forbidden=(b'file:///',b'/Users/',b'/private/tmp/',b'-----BEGIN PRIVATE KEY-----',b'-----BEGIN OPENSSH PRIVATE KEY-----')
@@ -118,11 +152,14 @@ def main():
   if alias.exists() and alias.read_bytes()!=index.read_bytes():raise ValueError('conflicting navigation index: '+name)
   alias.write_bytes(index.read_bytes())
   (out/'index.html').write_text(f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={BASE}/{name}/documentation/{name.lower()}/"><title>{name} reference</title><a href="{BASE}/{name}/documentation/{name.lower()}/">Open {name} reference</a>\n')
+ for slug,filename in GUIDES.items():
+  destination=site/'guides'/slug;destination.mkdir(parents=True)
+  (destination/'index.html').write_text(render_guide(Path(__file__).resolve().parent/'guides'/filename),encoding='utf-8')
  (site/'index.html').write_text(landing(source,set(references)),encoding='utf-8')
  (site/'404.html').write_text(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="{ICON}"><title>Page not found — Swift MCP SDK</title><h1>Page not found</h1><p><a href="{BASE}/">Return to the developer portal</a></p></html>\n')
  (site/'.nojekyll').write_text('')
  (site/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+URL+'sitemap.xml\n')
- urls=[URL]+[URL+n+'/documentation/'+n.lower()+'/' for n in sorted(references)]
+ urls=[URL]+[URL+'guides/'+slug+'/' for slug in sorted(GUIDES)]+[URL+n+'/documentation/'+n.lower()+'/' for n in sorted(references)]
  (site/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+html.escape(u)+'</loc></url>' for u in urls)+'</urlset>\n')
  info={'status':'development-preview','sdk_source_commit':SDK_SOURCE,'documentation_source_commit':source,'site_base_path':BASE,'published_references':sorted(references),'renderer':'native Swift-DocC' if references else 'not included'}
  (site/'build-info.json').write_text(json.dumps(info,indent=2)+'\n')
