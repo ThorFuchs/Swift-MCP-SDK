@@ -2,6 +2,7 @@
 """Assemble a DocC static archive with a small project-site entry page."""
 import argparse
 import pathlib
+import re
 import shutil
 
 ENTRY = '''<!doctype html>
@@ -23,6 +24,28 @@ ENTRY = '''<!doctype html>
 '''
 
 
+def validate_archive(archive):
+    """Reject unsafe inputs; this is a preliminary screen, not publication approval."""
+    blocked_names = {'.git', '.env', '.netrc', 'credentials.json', 'Package.resolved',
+                     'SPRINT4-evidence', 'SPRINT5-evidence'}
+    blocked_suffixes = {'.swift', '.log', '.pem', '.key', '.p12', '.pfx', '.sqlite', '.db'}
+    literal_markers = (b'file:///', b'/Users/', b'/private/tmp/',
+                       b'-----BEGIN PRIVATE KEY-----', b'-----BEGIN OPENSSH PRIVATE KEY-----')
+    credential_markers = (re.compile(rb'ghp_[A-Za-z0-9]{36,}'),
+                          re.compile(rb'github_pat_[A-Za-z0-9_]{40,}'),
+                          re.compile(rb'AKIA[0-9A-Z]{16}'))
+    for path in archive.rglob('*'):
+        if path.is_symlink():
+            raise ValueError(f'archive contains a symbolic link: {path.relative_to(archive)}')
+        if (path.name in blocked_names or any(part in ('Sources', 'Tests') for part in path.relative_to(archive).parts)
+                or (path.is_file() and path.suffix.lower() in blocked_suffixes)):
+            raise ValueError(f'archive contains a private-source or evidence candidate: {path.relative_to(archive)}')
+        if path.is_file():
+            data = path.read_bytes()
+            if any(marker in data for marker in literal_markers) or any(r.search(data) for r in credential_markers):
+                raise ValueError(f'archive contains a local-path or credential marker: {path.relative_to(archive)}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive', type=pathlib.Path, required=True)
@@ -36,7 +59,8 @@ def main():
         parser.error('archive does not contain the canonical documentation entry')
     if output.exists() or output == archive or archive in output.parents:
         parser.error('output must be a new path outside the source archive')
-    shutil.copytree(archive, output, symlinks=True)
+    validate_archive(archive)
+    shutil.copytree(archive, output, symlinks=False)
     # Preserve the source archive's root shell alongside the publication entry.
     (output / 'docc-original-root.html').write_bytes((archive / 'index.html').read_bytes())
     (output / 'index.html').write_text(ENTRY, encoding='utf-8')

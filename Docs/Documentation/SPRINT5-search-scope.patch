@@ -1,0 +1,19 @@
+--- a/src/components/DocumentationLayout.vue
++++ b/src/components/DocumentationLayout.vue
+@@ -38 +38 @@
+-            :technology="technology ? technology.title : ''"
++            :technology="quickNavNodes ? '' : (technologyProps && technologyProps.technology)"
+--- a/tests/unit/components/DocumentationLayout.spec.js
++++ b/tests/unit/components/DocumentationLayout.spec.js
+@@ -266,0 +267,11 @@
++  it('labels default quick navigation with the root whose index is searched', async () => {
++    getSetting.mockReturnValueOnce(true);
++    wrapper = createWrapper({
++      stubs: { ...stubs, Nav: DocumentationNav, NavBase },
++    });
++    await wrapper.setProps({ enableNavigator: true });
++    await wrapper.vm.$nextTick();
++    expect(wrapper.findComponent(QuickNavigationModal).props('technology'))
++      .toBe(swiftProps.technology);
++  });
++

@@ -20,16 +20,35 @@ and RequestID while checking exact IDs through real transports.
 
 ## Topics
 
+### Understand the wire model
+- <doc:UnderstandingWireModel>
+
 ### Exact wire values
 - ``WireCodec``
 - ``RequestID``
 - ``ScalarText``
 - ``WireMethod``
 
+### Envelopes and errors
+- ``EnvelopeProjection``
+- ``IncomingEnvelope``
+- ``WireFailure``
+- ``ErrorEnvelope``
+- ``ProtocolErrorCode``
+- ``ModernProtocolError``
+
 ### Frozen validation
 - ``FrozenWireSchema``
 - ``WireDefinitionPlan``
 - ``WireProjection``
+- ``WireShape``
+- ``WireShapes``
+- ``MCPWire``
+- ``FrozenWireDefinition``
+- ``FrozenWireDocument``
+- ``FrozenWireRoot``
+- ``HeaderDeclaration``
+- ``ProtocolMetadata``
 
 ## Bundled schema ownership
 

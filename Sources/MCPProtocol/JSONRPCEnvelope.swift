@@ -1,17 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 import JSON
 
+/// The server-side envelope projection for a recognized request or cancellation notification.
 public enum IncomingEnvelope: Sendable {
     case request(Request), cancellation(JSONObject)
+    /// The request fields retained by envelope projection, before method-specific schema validation.
     public struct Request: Sendable {
+        /// The original JSON envelope retained for subsequent processing.
         public let raw: JSON
+        /// The request ID validated by the RequestID JSON initializer.
         public let id: RequestID
+        /// The method name retained with scalar-exact identity.
         public let method: ScalarText
+        /// The request parameters object.
         public let params: JSONObject
+        /// The client-supplied protocol version accepted by envelope projection.
         public let version: ScalarText
+        /// The client-capabilities object supplied in the request metadata.
         public let capabilities: JSONObject
     }
 }
+/// A wire-model or validation failure reported by MCPProtocol operations.
 public enum WireFailure: Error, Sendable, Equatable {
     case invalidLimit, limit, invalidRequest, invalidParams, unsupportedVersion, forbiddenDirection
 }
@@ -19,19 +28,41 @@ public enum WireFailure: Error, Sendable, Equatable {
 /// Bounded projection of the envelope only. Method-specific schemas are selected
 /// by dispatch from the same frozen generation; this is not all-definition validation.
 public enum EnvelopeProjection {
-    /// Envelope recognition only: invalid notification payloads still receive
-    /// no reply. Present-null IDs and invalid/non-message objects remain errors.
-    /// The caller charges the bounded parsed message's lookup work.
+    /// Tests whether a JSON value has the fields of a JSON-RPC notification.
+    ///
+    /// This recognition predicate returns false for a present ID, including null,
+    /// or for other nonmatching values. It does not validate notification payloads
+    /// or throw; the caller owns subsequent handling and lookup-work accounting.
+    ///
+    /// - Parameter raw: The already parsed JSON value to inspect.
+    /// - Returns: Whether its envelope fields match the notification predicate.
     public static func isNotification(_ raw: JSON) -> Bool {
         guard let object = raw.objectValue else { return false }
         return object["jsonrpc"]?.stringValue?.utf8.elementsEqual("2.0".utf8) == true
             && object["method"]?.stringValue != nil && object["id"] == nil
             && object["result"] == nil && object["error"] == nil
     }
+    /// An envelope projection together with the lookup work it consumed.
     public struct Report: Sendable {
+        /// The projected request or cancellation notification.
         public let result: IncomingEnvelope
+        /// The lookup work charged while projecting the envelope.
         public let workUnits: UInt64
     }
+    /// Projects a request or cancellation envelope using a bounded lookup account.
+    ///
+    /// Requests require an ID and protocol-version and capability metadata.
+    /// Cancellation notifications instead require a valid `params.requestId` and
+    /// accept an optional string reason. Known non-client-request methods are
+    /// rejected, while unknown names may pass for later dispatch; method names
+    /// are limited to 1,024 UTF-8 bytes. This operation does not validate a
+    /// method-specific schema. Task cancellation is checked during member lookup.
+    ///
+    /// - Parameters:
+    ///   - raw: The already parsed JSON value.
+    ///   - workUnits: Positive lookup-work allowance for this operation.
+    /// - Returns: The projected envelope and the work consumed.
+    /// - Throws: A `WireFailure` for an invalid limit, exhausted work, unsupported direction, version or envelope; cancellation may also propagate.
     public static func decode(_ raw: JSON, workUnits: UInt64 = 65_536) throws -> Report {
         var account = try ProjectionWork(workUnits)
         guard let object = raw.objectValue,

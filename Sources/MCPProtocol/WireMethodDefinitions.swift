@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 extension WireMethod {
+    /// The frozen request or notification definition associated with this method.
     public var definition: FrozenWireDefinition {
         switch self {
         case .callTool: .CallToolRequest
@@ -25,6 +26,9 @@ extension WireMethod {
         case .toolsChanged: .ToolListChangedNotification
         }
     }
+    /// The primary frozen result definition for this method, or nil when the inventory has none.
+    ///
+    /// Methods with ``permitsInputRequired`` can also produce an input-required result.
     public var resultDefinition: FrozenWireDefinition? {
         switch self {
         case .callTool: .CallToolResult

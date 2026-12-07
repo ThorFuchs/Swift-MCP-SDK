@@ -1,0 +1,4349 @@
+{
+  "status": "PASS",
+  "definitions": 155,
+  "entries": 620,
+  "canonical_crosslinks": 465,
+  "draft_notice_count": 139,
+  "rows": [
+    {
+      "definition": "CallToolRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/calltoolrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolRequest",
+      "role": "marker",
+      "path": "wireshapes/calltoolrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolRequest",
+      "role": "property",
+      "path": "wireshapes/calltoolrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolRequest",
+      "role": "alias",
+      "path": "mcpwire/calltoolrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/calltoolresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolResultResponse",
+      "role": "marker",
+      "path": "wireshapes/calltoolresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolResultResponse",
+      "role": "property",
+      "path": "wireshapes/calltoolresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolResultResponse",
+      "role": "alias",
+      "path": "mcpwire/calltoolresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCErrorResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/jsonrpcerrorresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCErrorResponse",
+      "role": "marker",
+      "path": "wireshapes/jsonrpcerrorresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCErrorResponse",
+      "role": "property",
+      "path": "wireshapes/jsonrpcerrorresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCErrorResponse",
+      "role": "alias",
+      "path": "mcpwire/jsonrpcerrorresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CancelledNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/cancellednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CancelledNotification",
+      "role": "marker",
+      "path": "wireshapes/cancellednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CancelledNotification",
+      "role": "property",
+      "path": "wireshapes/cancellednotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CancelledNotification",
+      "role": "alias",
+      "path": "mcpwire/cancellednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientCapabilities",
+      "role": "definition",
+      "path": "frozenwiredefinition/clientcapabilities.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientCapabilities",
+      "role": "marker",
+      "path": "wireshapes/clientcapabilities.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientCapabilities",
+      "role": "property",
+      "path": "wireshapes/clientcapabilities/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientCapabilities",
+      "role": "alias",
+      "path": "mcpwire/clientcapabilities.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerCapabilities",
+      "role": "definition",
+      "path": "frozenwiredefinition/servercapabilities.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerCapabilities",
+      "role": "marker",
+      "path": "wireshapes/servercapabilities.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerCapabilities",
+      "role": "property",
+      "path": "wireshapes/servercapabilities/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerCapabilities",
+      "role": "alias",
+      "path": "mcpwire/servercapabilities.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TextContent",
+      "role": "definition",
+      "path": "frozenwiredefinition/textcontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TextContent",
+      "role": "marker",
+      "path": "wireshapes/textcontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TextContent",
+      "role": "property",
+      "path": "wireshapes/textcontent/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TextContent",
+      "role": "alias",
+      "path": "mcpwire/textcontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "AudioContent",
+      "role": "definition",
+      "path": "frozenwiredefinition/audiocontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "AudioContent",
+      "role": "marker",
+      "path": "wireshapes/audiocontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "AudioContent",
+      "role": "property",
+      "path": "wireshapes/audiocontent/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "AudioContent",
+      "role": "alias",
+      "path": "mcpwire/audiocontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BaseMetadata",
+      "role": "definition",
+      "path": "frozenwiredefinition/basemetadata.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BaseMetadata",
+      "role": "marker",
+      "path": "wireshapes/basemetadata.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BaseMetadata",
+      "role": "property",
+      "path": "wireshapes/basemetadata/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BaseMetadata",
+      "role": "alias",
+      "path": "mcpwire/basemetadata.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ContentBlock",
+      "role": "definition",
+      "path": "frozenwiredefinition/contentblock.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ContentBlock",
+      "role": "marker",
+      "path": "wireshapes/contentblock.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ContentBlock",
+      "role": "property",
+      "path": "wireshapes/contentblock/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ContentBlock",
+      "role": "alias",
+      "path": "mcpwire/contentblock.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/clientrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientRequest",
+      "role": "marker",
+      "path": "wireshapes/clientrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientRequest",
+      "role": "property",
+      "path": "wireshapes/clientrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientRequest",
+      "role": "alias",
+      "path": "mcpwire/clientrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestId",
+      "role": "definition",
+      "path": "frozenwiredefinition/requestid.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestId",
+      "role": "marker",
+      "path": "wireshapes/requestid.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestId",
+      "role": "property",
+      "path": "wireshapes/requestid/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestId",
+      "role": "alias",
+      "path": "mcpwire/requestid.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Tool",
+      "role": "definition",
+      "path": "frozenwiredefinition/tool.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Tool",
+      "role": "marker",
+      "path": "wireshapes/tool.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Tool",
+      "role": "property",
+      "path": "wireshapes/tool/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Tool",
+      "role": "alias",
+      "path": "mcpwire/tool.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Resource",
+      "role": "definition",
+      "path": "frozenwiredefinition/resource.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Resource",
+      "role": "marker",
+      "path": "wireshapes/resource.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Resource",
+      "role": "property",
+      "path": "wireshapes/resource/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Resource",
+      "role": "alias",
+      "path": "mcpwire/resource.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/elicitrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequest",
+      "role": "marker",
+      "path": "wireshapes/elicitrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequest",
+      "role": "property",
+      "path": "wireshapes/elicitrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequest",
+      "role": "alias",
+      "path": "mcpwire/elicitrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/createmessageresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageResult",
+      "role": "marker",
+      "path": "wireshapes/createmessageresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageResult",
+      "role": "property",
+      "path": "wireshapes/createmessageresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageResult",
+      "role": "alias",
+      "path": "mcpwire/createmessageresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Annotations",
+      "role": "definition",
+      "path": "frozenwiredefinition/annotations.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Annotations",
+      "role": "marker",
+      "path": "wireshapes/annotations.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Annotations",
+      "role": "property",
+      "path": "wireshapes/annotations/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Annotations",
+      "role": "alias",
+      "path": "mcpwire/annotations.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BlobResourceContents",
+      "role": "definition",
+      "path": "frozenwiredefinition/blobresourcecontents.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BlobResourceContents",
+      "role": "marker",
+      "path": "wireshapes/blobresourcecontents.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BlobResourceContents",
+      "role": "property",
+      "path": "wireshapes/blobresourcecontents/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BlobResourceContents",
+      "role": "alias",
+      "path": "mcpwire/blobresourcecontents.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BooleanSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/booleanschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BooleanSchema",
+      "role": "marker",
+      "path": "wireshapes/booleanschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BooleanSchema",
+      "role": "property",
+      "path": "wireshapes/booleanschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "BooleanSchema",
+      "role": "alias",
+      "path": "mcpwire/booleanschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CacheableResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/cacheableresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CacheableResult",
+      "role": "marker",
+      "path": "wireshapes/cacheableresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CacheableResult",
+      "role": "property",
+      "path": "wireshapes/cacheableresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CacheableResult",
+      "role": "alias",
+      "path": "mcpwire/cacheableresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolRequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/calltoolrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolRequestParams",
+      "role": "marker",
+      "path": "wireshapes/calltoolrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolRequestParams",
+      "role": "property",
+      "path": "wireshapes/calltoolrequestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolRequestParams",
+      "role": "alias",
+      "path": "mcpwire/calltoolrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/calltoolresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolResult",
+      "role": "marker",
+      "path": "wireshapes/calltoolresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolResult",
+      "role": "property",
+      "path": "wireshapes/calltoolresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CallToolResult",
+      "role": "alias",
+      "path": "mcpwire/calltoolresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CancelledNotificationParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/cancellednotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CancelledNotificationParams",
+      "role": "marker",
+      "path": "wireshapes/cancellednotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CancelledNotificationParams",
+      "role": "property",
+      "path": "wireshapes/cancellednotificationparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CancelledNotificationParams",
+      "role": "alias",
+      "path": "mcpwire/cancellednotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/clientnotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientNotification",
+      "role": "marker",
+      "path": "wireshapes/clientnotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientNotification",
+      "role": "property",
+      "path": "wireshapes/clientnotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientNotification",
+      "role": "alias",
+      "path": "mcpwire/clientnotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/clientresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientResult",
+      "role": "marker",
+      "path": "wireshapes/clientresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientResult",
+      "role": "property",
+      "path": "wireshapes/clientresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ClientResult",
+      "role": "alias",
+      "path": "mcpwire/clientresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/completerequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteRequest",
+      "role": "marker",
+      "path": "wireshapes/completerequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteRequest",
+      "role": "property",
+      "path": "wireshapes/completerequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteRequest",
+      "role": "alias",
+      "path": "mcpwire/completerequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteRequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/completerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteRequestParams",
+      "role": "marker",
+      "path": "wireshapes/completerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteRequestParams",
+      "role": "property",
+      "path": "wireshapes/completerequestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteRequestParams",
+      "role": "alias",
+      "path": "mcpwire/completerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/completeresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteResult",
+      "role": "marker",
+      "path": "wireshapes/completeresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteResult",
+      "role": "property",
+      "path": "wireshapes/completeresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteResult",
+      "role": "alias",
+      "path": "mcpwire/completeresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/completeresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteResultResponse",
+      "role": "marker",
+      "path": "wireshapes/completeresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteResultResponse",
+      "role": "property",
+      "path": "wireshapes/completeresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CompleteResultResponse",
+      "role": "alias",
+      "path": "mcpwire/completeresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/createmessagerequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageRequest",
+      "role": "marker",
+      "path": "wireshapes/createmessagerequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageRequest",
+      "role": "property",
+      "path": "wireshapes/createmessagerequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageRequest",
+      "role": "alias",
+      "path": "mcpwire/createmessagerequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageRequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/createmessagerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageRequestParams",
+      "role": "marker",
+      "path": "wireshapes/createmessagerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageRequestParams",
+      "role": "property",
+      "path": "wireshapes/createmessagerequestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "CreateMessageRequestParams",
+      "role": "alias",
+      "path": "mcpwire/createmessagerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Cursor",
+      "role": "definition",
+      "path": "frozenwiredefinition/cursor.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Cursor",
+      "role": "marker",
+      "path": "wireshapes/cursor.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Cursor",
+      "role": "property",
+      "path": "wireshapes/cursor/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Cursor",
+      "role": "alias",
+      "path": "mcpwire/cursor.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/discoverrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverRequest",
+      "role": "marker",
+      "path": "wireshapes/discoverrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverRequest",
+      "role": "property",
+      "path": "wireshapes/discoverrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverRequest",
+      "role": "alias",
+      "path": "mcpwire/discoverrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/discoverresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverResult",
+      "role": "marker",
+      "path": "wireshapes/discoverresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverResult",
+      "role": "property",
+      "path": "wireshapes/discoverresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverResult",
+      "role": "alias",
+      "path": "mcpwire/discoverresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/discoverresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverResultResponse",
+      "role": "marker",
+      "path": "wireshapes/discoverresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverResultResponse",
+      "role": "property",
+      "path": "wireshapes/discoverresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "DiscoverResultResponse",
+      "role": "alias",
+      "path": "mcpwire/discoverresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestFormParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/elicitrequestformparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestFormParams",
+      "role": "marker",
+      "path": "wireshapes/elicitrequestformparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestFormParams",
+      "role": "property",
+      "path": "wireshapes/elicitrequestformparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestFormParams",
+      "role": "alias",
+      "path": "mcpwire/elicitrequestformparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/elicitrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestParams",
+      "role": "marker",
+      "path": "wireshapes/elicitrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestParams",
+      "role": "property",
+      "path": "wireshapes/elicitrequestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestParams",
+      "role": "alias",
+      "path": "mcpwire/elicitrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestURLParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/elicitrequesturlparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestURLParams",
+      "role": "marker",
+      "path": "wireshapes/elicitrequesturlparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestURLParams",
+      "role": "property",
+      "path": "wireshapes/elicitrequesturlparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitRequestURLParams",
+      "role": "alias",
+      "path": "mcpwire/elicitrequesturlparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/elicitresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitResult",
+      "role": "marker",
+      "path": "wireshapes/elicitresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitResult",
+      "role": "property",
+      "path": "wireshapes/elicitresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ElicitResult",
+      "role": "alias",
+      "path": "mcpwire/elicitresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EmbeddedResource",
+      "role": "definition",
+      "path": "frozenwiredefinition/embeddedresource.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EmbeddedResource",
+      "role": "marker",
+      "path": "wireshapes/embeddedresource.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EmbeddedResource",
+      "role": "property",
+      "path": "wireshapes/embeddedresource/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EmbeddedResource",
+      "role": "alias",
+      "path": "mcpwire/embeddedresource.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EmptyResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/emptyresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EmptyResult",
+      "role": "marker",
+      "path": "wireshapes/emptyresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EmptyResult",
+      "role": "property",
+      "path": "wireshapes/emptyresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EmptyResult",
+      "role": "alias",
+      "path": "mcpwire/emptyresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EnumSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/enumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EnumSchema",
+      "role": "marker",
+      "path": "wireshapes/enumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EnumSchema",
+      "role": "property",
+      "path": "wireshapes/enumschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "EnumSchema",
+      "role": "alias",
+      "path": "mcpwire/enumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Error",
+      "role": "definition",
+      "path": "frozenwiredefinition/error.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Error",
+      "role": "marker",
+      "path": "wireshapes/error.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Error",
+      "role": "property",
+      "path": "wireshapes/error/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Error",
+      "role": "alias",
+      "path": "mcpwire/error.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/getpromptrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptRequest",
+      "role": "marker",
+      "path": "wireshapes/getpromptrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptRequest",
+      "role": "property",
+      "path": "wireshapes/getpromptrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptRequest",
+      "role": "alias",
+      "path": "mcpwire/getpromptrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptRequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/getpromptrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptRequestParams",
+      "role": "marker",
+      "path": "wireshapes/getpromptrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptRequestParams",
+      "role": "property",
+      "path": "wireshapes/getpromptrequestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptRequestParams",
+      "role": "alias",
+      "path": "mcpwire/getpromptrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/getpromptresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptResult",
+      "role": "marker",
+      "path": "wireshapes/getpromptresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptResult",
+      "role": "property",
+      "path": "wireshapes/getpromptresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptResult",
+      "role": "alias",
+      "path": "mcpwire/getpromptresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/getpromptresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptResultResponse",
+      "role": "marker",
+      "path": "wireshapes/getpromptresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptResultResponse",
+      "role": "property",
+      "path": "wireshapes/getpromptresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "GetPromptResultResponse",
+      "role": "alias",
+      "path": "mcpwire/getpromptresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "HeaderMismatchError",
+      "role": "definition",
+      "path": "frozenwiredefinition/headermismatcherror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "HeaderMismatchError",
+      "role": "marker",
+      "path": "wireshapes/headermismatcherror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "HeaderMismatchError",
+      "role": "property",
+      "path": "wireshapes/headermismatcherror/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "HeaderMismatchError",
+      "role": "alias",
+      "path": "mcpwire/headermismatcherror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Icon",
+      "role": "definition",
+      "path": "frozenwiredefinition/icon.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Icon",
+      "role": "marker",
+      "path": "wireshapes/icon.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Icon",
+      "role": "property",
+      "path": "wireshapes/icon/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Icon",
+      "role": "alias",
+      "path": "mcpwire/icon.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Icons",
+      "role": "definition",
+      "path": "frozenwiredefinition/icons.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Icons",
+      "role": "marker",
+      "path": "wireshapes/icons.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Icons",
+      "role": "property",
+      "path": "wireshapes/icons/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Icons",
+      "role": "alias",
+      "path": "mcpwire/icons.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ImageContent",
+      "role": "definition",
+      "path": "frozenwiredefinition/imagecontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ImageContent",
+      "role": "marker",
+      "path": "wireshapes/imagecontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ImageContent",
+      "role": "property",
+      "path": "wireshapes/imagecontent/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ImageContent",
+      "role": "alias",
+      "path": "mcpwire/imagecontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Implementation",
+      "role": "definition",
+      "path": "frozenwiredefinition/implementation.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Implementation",
+      "role": "marker",
+      "path": "wireshapes/implementation.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Implementation",
+      "role": "property",
+      "path": "wireshapes/implementation/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Implementation",
+      "role": "alias",
+      "path": "mcpwire/implementation.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/inputrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequest",
+      "role": "marker",
+      "path": "wireshapes/inputrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequest",
+      "role": "property",
+      "path": "wireshapes/inputrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequest",
+      "role": "alias",
+      "path": "mcpwire/inputrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequests",
+      "role": "definition",
+      "path": "frozenwiredefinition/inputrequests.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequests",
+      "role": "marker",
+      "path": "wireshapes/inputrequests.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequests",
+      "role": "property",
+      "path": "wireshapes/inputrequests/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequests",
+      "role": "alias",
+      "path": "mcpwire/inputrequests.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequiredResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/inputrequiredresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequiredResult",
+      "role": "marker",
+      "path": "wireshapes/inputrequiredresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequiredResult",
+      "role": "property",
+      "path": "wireshapes/inputrequiredresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputRequiredResult",
+      "role": "alias",
+      "path": "mcpwire/inputrequiredresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/inputresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponse",
+      "role": "marker",
+      "path": "wireshapes/inputresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponse",
+      "role": "property",
+      "path": "wireshapes/inputresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponse",
+      "role": "alias",
+      "path": "mcpwire/inputresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponseRequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/inputresponserequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponseRequestParams",
+      "role": "marker",
+      "path": "wireshapes/inputresponserequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponseRequestParams",
+      "role": "property",
+      "path": "wireshapes/inputresponserequestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponseRequestParams",
+      "role": "alias",
+      "path": "mcpwire/inputresponserequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponses",
+      "role": "definition",
+      "path": "frozenwiredefinition/inputresponses.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponses",
+      "role": "marker",
+      "path": "wireshapes/inputresponses.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponses",
+      "role": "property",
+      "path": "wireshapes/inputresponses/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InputResponses",
+      "role": "alias",
+      "path": "mcpwire/inputresponses.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InternalError",
+      "role": "definition",
+      "path": "frozenwiredefinition/internalerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InternalError",
+      "role": "marker",
+      "path": "wireshapes/internalerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InternalError",
+      "role": "property",
+      "path": "wireshapes/internalerror/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InternalError",
+      "role": "alias",
+      "path": "mcpwire/internalerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InvalidParamsError",
+      "role": "definition",
+      "path": "frozenwiredefinition/invalidparamserror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InvalidParamsError",
+      "role": "marker",
+      "path": "wireshapes/invalidparamserror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InvalidParamsError",
+      "role": "property",
+      "path": "wireshapes/invalidparamserror/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InvalidParamsError",
+      "role": "alias",
+      "path": "mcpwire/invalidparamserror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InvalidRequestError",
+      "role": "definition",
+      "path": "frozenwiredefinition/invalidrequesterror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InvalidRequestError",
+      "role": "marker",
+      "path": "wireshapes/invalidrequesterror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InvalidRequestError",
+      "role": "property",
+      "path": "wireshapes/invalidrequesterror/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "InvalidRequestError",
+      "role": "alias",
+      "path": "mcpwire/invalidrequesterror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONArray",
+      "role": "definition",
+      "path": "frozenwiredefinition/jsonarray.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONArray",
+      "role": "marker",
+      "path": "wireshapes/jsonarray.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONArray",
+      "role": "property",
+      "path": "wireshapes/jsonarray/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONArray",
+      "role": "alias",
+      "path": "mcpwire/jsonarray.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONObject",
+      "role": "definition",
+      "path": "frozenwiredefinition/jsonobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONObject",
+      "role": "marker",
+      "path": "wireshapes/jsonobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONObject",
+      "role": "property",
+      "path": "wireshapes/jsonobject/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONObject",
+      "role": "alias",
+      "path": "mcpwire/jsonobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCMessage",
+      "role": "definition",
+      "path": "frozenwiredefinition/jsonrpcmessage.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCMessage",
+      "role": "marker",
+      "path": "wireshapes/jsonrpcmessage.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCMessage",
+      "role": "property",
+      "path": "wireshapes/jsonrpcmessage/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCMessage",
+      "role": "alias",
+      "path": "mcpwire/jsonrpcmessage.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/jsonrpcnotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCNotification",
+      "role": "marker",
+      "path": "wireshapes/jsonrpcnotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCNotification",
+      "role": "property",
+      "path": "wireshapes/jsonrpcnotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCNotification",
+      "role": "alias",
+      "path": "mcpwire/jsonrpcnotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/jsonrpcrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCRequest",
+      "role": "marker",
+      "path": "wireshapes/jsonrpcrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCRequest",
+      "role": "property",
+      "path": "wireshapes/jsonrpcrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCRequest",
+      "role": "alias",
+      "path": "mcpwire/jsonrpcrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/jsonrpcresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCResponse",
+      "role": "marker",
+      "path": "wireshapes/jsonrpcresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCResponse",
+      "role": "property",
+      "path": "wireshapes/jsonrpcresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCResponse",
+      "role": "alias",
+      "path": "mcpwire/jsonrpcresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/jsonrpcresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCResultResponse",
+      "role": "marker",
+      "path": "wireshapes/jsonrpcresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCResultResponse",
+      "role": "property",
+      "path": "wireshapes/jsonrpcresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONRPCResultResponse",
+      "role": "alias",
+      "path": "mcpwire/jsonrpcresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONValue",
+      "role": "definition",
+      "path": "frozenwiredefinition/jsonvalue.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONValue",
+      "role": "marker",
+      "path": "wireshapes/jsonvalue.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONValue",
+      "role": "property",
+      "path": "wireshapes/jsonvalue/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "JSONValue",
+      "role": "alias",
+      "path": "mcpwire/jsonvalue.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LegacyTitledEnumSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/legacytitledenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LegacyTitledEnumSchema",
+      "role": "marker",
+      "path": "wireshapes/legacytitledenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LegacyTitledEnumSchema",
+      "role": "property",
+      "path": "wireshapes/legacytitledenumschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LegacyTitledEnumSchema",
+      "role": "alias",
+      "path": "mcpwire/legacytitledenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/listpromptsrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsRequest",
+      "role": "marker",
+      "path": "wireshapes/listpromptsrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsRequest",
+      "role": "property",
+      "path": "wireshapes/listpromptsrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsRequest",
+      "role": "alias",
+      "path": "mcpwire/listpromptsrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/listpromptsresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsResult",
+      "role": "marker",
+      "path": "wireshapes/listpromptsresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsResult",
+      "role": "property",
+      "path": "wireshapes/listpromptsresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsResult",
+      "role": "alias",
+      "path": "mcpwire/listpromptsresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/listpromptsresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsResultResponse",
+      "role": "marker",
+      "path": "wireshapes/listpromptsresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsResultResponse",
+      "role": "property",
+      "path": "wireshapes/listpromptsresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListPromptsResultResponse",
+      "role": "alias",
+      "path": "mcpwire/listpromptsresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/listresourcetemplatesrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesRequest",
+      "role": "marker",
+      "path": "wireshapes/listresourcetemplatesrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesRequest",
+      "role": "property",
+      "path": "wireshapes/listresourcetemplatesrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesRequest",
+      "role": "alias",
+      "path": "mcpwire/listresourcetemplatesrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/listresourcetemplatesresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesResult",
+      "role": "marker",
+      "path": "wireshapes/listresourcetemplatesresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesResult",
+      "role": "property",
+      "path": "wireshapes/listresourcetemplatesresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesResult",
+      "role": "alias",
+      "path": "mcpwire/listresourcetemplatesresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/listresourcetemplatesresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesResultResponse",
+      "role": "marker",
+      "path": "wireshapes/listresourcetemplatesresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesResultResponse",
+      "role": "property",
+      "path": "wireshapes/listresourcetemplatesresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourceTemplatesResultResponse",
+      "role": "alias",
+      "path": "mcpwire/listresourcetemplatesresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/listresourcesrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesRequest",
+      "role": "marker",
+      "path": "wireshapes/listresourcesrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesRequest",
+      "role": "property",
+      "path": "wireshapes/listresourcesrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesRequest",
+      "role": "alias",
+      "path": "mcpwire/listresourcesrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/listresourcesresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesResult",
+      "role": "marker",
+      "path": "wireshapes/listresourcesresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesResult",
+      "role": "property",
+      "path": "wireshapes/listresourcesresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesResult",
+      "role": "alias",
+      "path": "mcpwire/listresourcesresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/listresourcesresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesResultResponse",
+      "role": "marker",
+      "path": "wireshapes/listresourcesresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesResultResponse",
+      "role": "property",
+      "path": "wireshapes/listresourcesresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListResourcesResultResponse",
+      "role": "alias",
+      "path": "mcpwire/listresourcesresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListRootsRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/listrootsrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListRootsRequest",
+      "role": "marker",
+      "path": "wireshapes/listrootsrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListRootsRequest",
+      "role": "property",
+      "path": "wireshapes/listrootsrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListRootsRequest",
+      "role": "alias",
+      "path": "mcpwire/listrootsrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListRootsResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/listrootsresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListRootsResult",
+      "role": "marker",
+      "path": "wireshapes/listrootsresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListRootsResult",
+      "role": "property",
+      "path": "wireshapes/listrootsresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListRootsResult",
+      "role": "alias",
+      "path": "mcpwire/listrootsresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/listtoolsrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsRequest",
+      "role": "marker",
+      "path": "wireshapes/listtoolsrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsRequest",
+      "role": "property",
+      "path": "wireshapes/listtoolsrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsRequest",
+      "role": "alias",
+      "path": "mcpwire/listtoolsrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/listtoolsresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsResult",
+      "role": "marker",
+      "path": "wireshapes/listtoolsresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsResult",
+      "role": "property",
+      "path": "wireshapes/listtoolsresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsResult",
+      "role": "alias",
+      "path": "mcpwire/listtoolsresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/listtoolsresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsResultResponse",
+      "role": "marker",
+      "path": "wireshapes/listtoolsresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsResultResponse",
+      "role": "property",
+      "path": "wireshapes/listtoolsresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ListToolsResultResponse",
+      "role": "alias",
+      "path": "mcpwire/listtoolsresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingLevel",
+      "role": "definition",
+      "path": "frozenwiredefinition/logginglevel.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingLevel",
+      "role": "marker",
+      "path": "wireshapes/logginglevel.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingLevel",
+      "role": "property",
+      "path": "wireshapes/logginglevel/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingLevel",
+      "role": "alias",
+      "path": "mcpwire/logginglevel.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingMessageNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/loggingmessagenotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingMessageNotification",
+      "role": "marker",
+      "path": "wireshapes/loggingmessagenotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingMessageNotification",
+      "role": "property",
+      "path": "wireshapes/loggingmessagenotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingMessageNotification",
+      "role": "alias",
+      "path": "mcpwire/loggingmessagenotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingMessageNotificationParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/loggingmessagenotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingMessageNotificationParams",
+      "role": "marker",
+      "path": "wireshapes/loggingmessagenotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingMessageNotificationParams",
+      "role": "property",
+      "path": "wireshapes/loggingmessagenotificationparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "LoggingMessageNotificationParams",
+      "role": "alias",
+      "path": "mcpwire/loggingmessagenotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MetaObject",
+      "role": "definition",
+      "path": "frozenwiredefinition/metaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MetaObject",
+      "role": "marker",
+      "path": "wireshapes/metaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MetaObject",
+      "role": "property",
+      "path": "wireshapes/metaobject/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MetaObject",
+      "role": "alias",
+      "path": "mcpwire/metaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MethodNotFoundError",
+      "role": "definition",
+      "path": "frozenwiredefinition/methodnotfounderror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MethodNotFoundError",
+      "role": "marker",
+      "path": "wireshapes/methodnotfounderror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MethodNotFoundError",
+      "role": "property",
+      "path": "wireshapes/methodnotfounderror/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MethodNotFoundError",
+      "role": "alias",
+      "path": "mcpwire/methodnotfounderror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MissingRequiredClientCapabilityError",
+      "role": "definition",
+      "path": "frozenwiredefinition/missingrequiredclientcapabilityerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MissingRequiredClientCapabilityError",
+      "role": "marker",
+      "path": "wireshapes/missingrequiredclientcapabilityerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MissingRequiredClientCapabilityError",
+      "role": "property",
+      "path": "wireshapes/missingrequiredclientcapabilityerror/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MissingRequiredClientCapabilityError",
+      "role": "alias",
+      "path": "mcpwire/missingrequiredclientcapabilityerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ModelHint",
+      "role": "definition",
+      "path": "frozenwiredefinition/modelhint.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ModelHint",
+      "role": "marker",
+      "path": "wireshapes/modelhint.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ModelHint",
+      "role": "property",
+      "path": "wireshapes/modelhint/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ModelHint",
+      "role": "alias",
+      "path": "mcpwire/modelhint.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ModelPreferences",
+      "role": "definition",
+      "path": "frozenwiredefinition/modelpreferences.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ModelPreferences",
+      "role": "marker",
+      "path": "wireshapes/modelpreferences.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ModelPreferences",
+      "role": "property",
+      "path": "wireshapes/modelpreferences/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ModelPreferences",
+      "role": "alias",
+      "path": "mcpwire/modelpreferences.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MultiSelectEnumSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/multiselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MultiSelectEnumSchema",
+      "role": "marker",
+      "path": "wireshapes/multiselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MultiSelectEnumSchema",
+      "role": "property",
+      "path": "wireshapes/multiselectenumschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "MultiSelectEnumSchema",
+      "role": "alias",
+      "path": "mcpwire/multiselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Notification",
+      "role": "definition",
+      "path": "frozenwiredefinition/notification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Notification",
+      "role": "marker",
+      "path": "wireshapes/notification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Notification",
+      "role": "property",
+      "path": "wireshapes/notification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Notification",
+      "role": "alias",
+      "path": "mcpwire/notification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NotificationMetaObject",
+      "role": "definition",
+      "path": "frozenwiredefinition/notificationmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NotificationMetaObject",
+      "role": "marker",
+      "path": "wireshapes/notificationmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NotificationMetaObject",
+      "role": "property",
+      "path": "wireshapes/notificationmetaobject/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NotificationMetaObject",
+      "role": "alias",
+      "path": "mcpwire/notificationmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NotificationParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/notificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NotificationParams",
+      "role": "marker",
+      "path": "wireshapes/notificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NotificationParams",
+      "role": "property",
+      "path": "wireshapes/notificationparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NotificationParams",
+      "role": "alias",
+      "path": "mcpwire/notificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NumberSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/numberschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NumberSchema",
+      "role": "marker",
+      "path": "wireshapes/numberschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NumberSchema",
+      "role": "property",
+      "path": "wireshapes/numberschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "NumberSchema",
+      "role": "alias",
+      "path": "mcpwire/numberschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/paginatedrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedRequest",
+      "role": "marker",
+      "path": "wireshapes/paginatedrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedRequest",
+      "role": "property",
+      "path": "wireshapes/paginatedrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedRequest",
+      "role": "alias",
+      "path": "mcpwire/paginatedrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedRequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/paginatedrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedRequestParams",
+      "role": "marker",
+      "path": "wireshapes/paginatedrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedRequestParams",
+      "role": "property",
+      "path": "wireshapes/paginatedrequestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedRequestParams",
+      "role": "alias",
+      "path": "mcpwire/paginatedrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/paginatedresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedResult",
+      "role": "marker",
+      "path": "wireshapes/paginatedresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedResult",
+      "role": "property",
+      "path": "wireshapes/paginatedresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PaginatedResult",
+      "role": "alias",
+      "path": "mcpwire/paginatedresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ParseError",
+      "role": "definition",
+      "path": "frozenwiredefinition/parseerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ParseError",
+      "role": "marker",
+      "path": "wireshapes/parseerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ParseError",
+      "role": "property",
+      "path": "wireshapes/parseerror/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ParseError",
+      "role": "alias",
+      "path": "mcpwire/parseerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PrimitiveSchemaDefinition",
+      "role": "definition",
+      "path": "frozenwiredefinition/primitiveschemadefinition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PrimitiveSchemaDefinition",
+      "role": "marker",
+      "path": "wireshapes/primitiveschemadefinition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PrimitiveSchemaDefinition",
+      "role": "property",
+      "path": "wireshapes/primitiveschemadefinition/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PrimitiveSchemaDefinition",
+      "role": "alias",
+      "path": "mcpwire/primitiveschemadefinition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/progressnotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressNotification",
+      "role": "marker",
+      "path": "wireshapes/progressnotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressNotification",
+      "role": "property",
+      "path": "wireshapes/progressnotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressNotification",
+      "role": "alias",
+      "path": "mcpwire/progressnotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressNotificationParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/progressnotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressNotificationParams",
+      "role": "marker",
+      "path": "wireshapes/progressnotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressNotificationParams",
+      "role": "property",
+      "path": "wireshapes/progressnotificationparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressNotificationParams",
+      "role": "alias",
+      "path": "mcpwire/progressnotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressToken",
+      "role": "definition",
+      "path": "frozenwiredefinition/progresstoken.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressToken",
+      "role": "marker",
+      "path": "wireshapes/progresstoken.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressToken",
+      "role": "property",
+      "path": "wireshapes/progresstoken/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ProgressToken",
+      "role": "alias",
+      "path": "mcpwire/progresstoken.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Prompt",
+      "role": "definition",
+      "path": "frozenwiredefinition/prompt.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Prompt",
+      "role": "marker",
+      "path": "wireshapes/prompt.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Prompt",
+      "role": "property",
+      "path": "wireshapes/prompt/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Prompt",
+      "role": "alias",
+      "path": "mcpwire/prompt.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptArgument",
+      "role": "definition",
+      "path": "frozenwiredefinition/promptargument.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptArgument",
+      "role": "marker",
+      "path": "wireshapes/promptargument.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptArgument",
+      "role": "property",
+      "path": "wireshapes/promptargument/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptArgument",
+      "role": "alias",
+      "path": "mcpwire/promptargument.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptListChangedNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/promptlistchangednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptListChangedNotification",
+      "role": "marker",
+      "path": "wireshapes/promptlistchangednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptListChangedNotification",
+      "role": "property",
+      "path": "wireshapes/promptlistchangednotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptListChangedNotification",
+      "role": "alias",
+      "path": "mcpwire/promptlistchangednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptMessage",
+      "role": "definition",
+      "path": "frozenwiredefinition/promptmessage.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptMessage",
+      "role": "marker",
+      "path": "wireshapes/promptmessage.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptMessage",
+      "role": "property",
+      "path": "wireshapes/promptmessage/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptMessage",
+      "role": "alias",
+      "path": "mcpwire/promptmessage.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptReference",
+      "role": "definition",
+      "path": "frozenwiredefinition/promptreference.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptReference",
+      "role": "marker",
+      "path": "wireshapes/promptreference.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptReference",
+      "role": "property",
+      "path": "wireshapes/promptreference/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "PromptReference",
+      "role": "alias",
+      "path": "mcpwire/promptreference.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/readresourcerequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceRequest",
+      "role": "marker",
+      "path": "wireshapes/readresourcerequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceRequest",
+      "role": "property",
+      "path": "wireshapes/readresourcerequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceRequest",
+      "role": "alias",
+      "path": "mcpwire/readresourcerequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceRequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/readresourcerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceRequestParams",
+      "role": "marker",
+      "path": "wireshapes/readresourcerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceRequestParams",
+      "role": "property",
+      "path": "wireshapes/readresourcerequestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceRequestParams",
+      "role": "alias",
+      "path": "mcpwire/readresourcerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/readresourceresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceResult",
+      "role": "marker",
+      "path": "wireshapes/readresourceresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceResult",
+      "role": "property",
+      "path": "wireshapes/readresourceresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceResult",
+      "role": "alias",
+      "path": "mcpwire/readresourceresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/readresourceresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceResultResponse",
+      "role": "marker",
+      "path": "wireshapes/readresourceresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceResultResponse",
+      "role": "property",
+      "path": "wireshapes/readresourceresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ReadResourceResultResponse",
+      "role": "alias",
+      "path": "mcpwire/readresourceresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Request",
+      "role": "definition",
+      "path": "frozenwiredefinition/request.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Request",
+      "role": "marker",
+      "path": "wireshapes/request.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Request",
+      "role": "property",
+      "path": "wireshapes/request/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Request",
+      "role": "alias",
+      "path": "mcpwire/request.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestMetaObject",
+      "role": "definition",
+      "path": "frozenwiredefinition/requestmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestMetaObject",
+      "role": "marker",
+      "path": "wireshapes/requestmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestMetaObject",
+      "role": "property",
+      "path": "wireshapes/requestmetaobject/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestMetaObject",
+      "role": "alias",
+      "path": "mcpwire/requestmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/requestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestParams",
+      "role": "marker",
+      "path": "wireshapes/requestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestParams",
+      "role": "property",
+      "path": "wireshapes/requestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "RequestParams",
+      "role": "alias",
+      "path": "mcpwire/requestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceContents",
+      "role": "definition",
+      "path": "frozenwiredefinition/resourcecontents.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceContents",
+      "role": "marker",
+      "path": "wireshapes/resourcecontents.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceContents",
+      "role": "property",
+      "path": "wireshapes/resourcecontents/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceContents",
+      "role": "alias",
+      "path": "mcpwire/resourcecontents.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceLink",
+      "role": "definition",
+      "path": "frozenwiredefinition/resourcelink.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceLink",
+      "role": "marker",
+      "path": "wireshapes/resourcelink.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceLink",
+      "role": "property",
+      "path": "wireshapes/resourcelink/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceLink",
+      "role": "alias",
+      "path": "mcpwire/resourcelink.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceListChangedNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/resourcelistchangednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceListChangedNotification",
+      "role": "marker",
+      "path": "wireshapes/resourcelistchangednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceListChangedNotification",
+      "role": "property",
+      "path": "wireshapes/resourcelistchangednotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceListChangedNotification",
+      "role": "alias",
+      "path": "mcpwire/resourcelistchangednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceRequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/resourcerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceRequestParams",
+      "role": "marker",
+      "path": "wireshapes/resourcerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceRequestParams",
+      "role": "property",
+      "path": "wireshapes/resourcerequestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceRequestParams",
+      "role": "alias",
+      "path": "mcpwire/resourcerequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceTemplate",
+      "role": "definition",
+      "path": "frozenwiredefinition/resourcetemplate.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceTemplate",
+      "role": "marker",
+      "path": "wireshapes/resourcetemplate.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceTemplate",
+      "role": "property",
+      "path": "wireshapes/resourcetemplate/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceTemplate",
+      "role": "alias",
+      "path": "mcpwire/resourcetemplate.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceTemplateReference",
+      "role": "definition",
+      "path": "frozenwiredefinition/resourcetemplatereference.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceTemplateReference",
+      "role": "marker",
+      "path": "wireshapes/resourcetemplatereference.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceTemplateReference",
+      "role": "property",
+      "path": "wireshapes/resourcetemplatereference/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceTemplateReference",
+      "role": "alias",
+      "path": "mcpwire/resourcetemplatereference.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceUpdatedNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/resourceupdatednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceUpdatedNotification",
+      "role": "marker",
+      "path": "wireshapes/resourceupdatednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceUpdatedNotification",
+      "role": "property",
+      "path": "wireshapes/resourceupdatednotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceUpdatedNotification",
+      "role": "alias",
+      "path": "mcpwire/resourceupdatednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceUpdatedNotificationParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/resourceupdatednotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceUpdatedNotificationParams",
+      "role": "marker",
+      "path": "wireshapes/resourceupdatednotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceUpdatedNotificationParams",
+      "role": "property",
+      "path": "wireshapes/resourceupdatednotificationparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResourceUpdatedNotificationParams",
+      "role": "alias",
+      "path": "mcpwire/resourceupdatednotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Result",
+      "role": "definition",
+      "path": "frozenwiredefinition/result.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Result",
+      "role": "marker",
+      "path": "wireshapes/result.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Result",
+      "role": "property",
+      "path": "wireshapes/result/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Result",
+      "role": "alias",
+      "path": "mcpwire/result.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResultMetaObject",
+      "role": "definition",
+      "path": "frozenwiredefinition/resultmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResultMetaObject",
+      "role": "marker",
+      "path": "wireshapes/resultmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResultMetaObject",
+      "role": "property",
+      "path": "wireshapes/resultmetaobject/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResultMetaObject",
+      "role": "alias",
+      "path": "mcpwire/resultmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResultType",
+      "role": "definition",
+      "path": "frozenwiredefinition/resulttype.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResultType",
+      "role": "marker",
+      "path": "wireshapes/resulttype.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResultType",
+      "role": "property",
+      "path": "wireshapes/resulttype/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ResultType",
+      "role": "alias",
+      "path": "mcpwire/resulttype.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Role",
+      "role": "definition",
+      "path": "frozenwiredefinition/role.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Role",
+      "role": "marker",
+      "path": "wireshapes/role.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Role",
+      "role": "property",
+      "path": "wireshapes/role/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Role",
+      "role": "alias",
+      "path": "mcpwire/role.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Root",
+      "role": "definition",
+      "path": "frozenwiredefinition/root.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Root",
+      "role": "marker",
+      "path": "wireshapes/root.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Root",
+      "role": "property",
+      "path": "wireshapes/root/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "Root",
+      "role": "alias",
+      "path": "mcpwire/root.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SamplingMessage",
+      "role": "definition",
+      "path": "frozenwiredefinition/samplingmessage.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SamplingMessage",
+      "role": "marker",
+      "path": "wireshapes/samplingmessage.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SamplingMessage",
+      "role": "property",
+      "path": "wireshapes/samplingmessage/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SamplingMessage",
+      "role": "alias",
+      "path": "mcpwire/samplingmessage.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SamplingMessageContentBlock",
+      "role": "definition",
+      "path": "frozenwiredefinition/samplingmessagecontentblock.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SamplingMessageContentBlock",
+      "role": "marker",
+      "path": "wireshapes/samplingmessagecontentblock.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SamplingMessageContentBlock",
+      "role": "property",
+      "path": "wireshapes/samplingmessagecontentblock/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SamplingMessageContentBlock",
+      "role": "alias",
+      "path": "mcpwire/samplingmessagecontentblock.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/servernotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerNotification",
+      "role": "marker",
+      "path": "wireshapes/servernotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerNotification",
+      "role": "property",
+      "path": "wireshapes/servernotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerNotification",
+      "role": "alias",
+      "path": "mcpwire/servernotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/serverresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerResult",
+      "role": "marker",
+      "path": "wireshapes/serverresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerResult",
+      "role": "property",
+      "path": "wireshapes/serverresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ServerResult",
+      "role": "alias",
+      "path": "mcpwire/serverresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SingleSelectEnumSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/singleselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SingleSelectEnumSchema",
+      "role": "marker",
+      "path": "wireshapes/singleselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SingleSelectEnumSchema",
+      "role": "property",
+      "path": "wireshapes/singleselectenumschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SingleSelectEnumSchema",
+      "role": "alias",
+      "path": "mcpwire/singleselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "StringSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/stringschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "StringSchema",
+      "role": "marker",
+      "path": "wireshapes/stringschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "StringSchema",
+      "role": "property",
+      "path": "wireshapes/stringschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "StringSchema",
+      "role": "alias",
+      "path": "mcpwire/stringschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionFilter",
+      "role": "definition",
+      "path": "frozenwiredefinition/subscriptionfilter.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionFilter",
+      "role": "marker",
+      "path": "wireshapes/subscriptionfilter.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionFilter",
+      "role": "property",
+      "path": "wireshapes/subscriptionfilter/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionFilter",
+      "role": "alias",
+      "path": "mcpwire/subscriptionfilter.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsAcknowledgedNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/subscriptionsacknowledgednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsAcknowledgedNotification",
+      "role": "marker",
+      "path": "wireshapes/subscriptionsacknowledgednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsAcknowledgedNotification",
+      "role": "property",
+      "path": "wireshapes/subscriptionsacknowledgednotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsAcknowledgedNotification",
+      "role": "alias",
+      "path": "mcpwire/subscriptionsacknowledgednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsAcknowledgedNotificationParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/subscriptionsacknowledgednotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsAcknowledgedNotificationParams",
+      "role": "marker",
+      "path": "wireshapes/subscriptionsacknowledgednotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsAcknowledgedNotificationParams",
+      "role": "property",
+      "path": "wireshapes/subscriptionsacknowledgednotificationparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsAcknowledgedNotificationParams",
+      "role": "alias",
+      "path": "mcpwire/subscriptionsacknowledgednotificationparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenRequest",
+      "role": "definition",
+      "path": "frozenwiredefinition/subscriptionslistenrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenRequest",
+      "role": "marker",
+      "path": "wireshapes/subscriptionslistenrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenRequest",
+      "role": "property",
+      "path": "wireshapes/subscriptionslistenrequest/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenRequest",
+      "role": "alias",
+      "path": "mcpwire/subscriptionslistenrequest.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenRequestParams",
+      "role": "definition",
+      "path": "frozenwiredefinition/subscriptionslistenrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenRequestParams",
+      "role": "marker",
+      "path": "wireshapes/subscriptionslistenrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenRequestParams",
+      "role": "property",
+      "path": "wireshapes/subscriptionslistenrequestparams/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenRequestParams",
+      "role": "alias",
+      "path": "mcpwire/subscriptionslistenrequestparams.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResult",
+      "role": "definition",
+      "path": "frozenwiredefinition/subscriptionslistenresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResult",
+      "role": "marker",
+      "path": "wireshapes/subscriptionslistenresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResult",
+      "role": "property",
+      "path": "wireshapes/subscriptionslistenresult/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResult",
+      "role": "alias",
+      "path": "mcpwire/subscriptionslistenresult.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResultMetaObject",
+      "role": "definition",
+      "path": "frozenwiredefinition/subscriptionslistenresultmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResultMetaObject",
+      "role": "marker",
+      "path": "wireshapes/subscriptionslistenresultmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResultMetaObject",
+      "role": "property",
+      "path": "wireshapes/subscriptionslistenresultmetaobject/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResultMetaObject",
+      "role": "alias",
+      "path": "mcpwire/subscriptionslistenresultmetaobject.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResultResponse",
+      "role": "definition",
+      "path": "frozenwiredefinition/subscriptionslistenresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResultResponse",
+      "role": "marker",
+      "path": "wireshapes/subscriptionslistenresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResultResponse",
+      "role": "property",
+      "path": "wireshapes/subscriptionslistenresultresponse/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "SubscriptionsListenResultResponse",
+      "role": "alias",
+      "path": "mcpwire/subscriptionslistenresultresponse.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TextResourceContents",
+      "role": "definition",
+      "path": "frozenwiredefinition/textresourcecontents.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TextResourceContents",
+      "role": "marker",
+      "path": "wireshapes/textresourcecontents.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TextResourceContents",
+      "role": "property",
+      "path": "wireshapes/textresourcecontents/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TextResourceContents",
+      "role": "alias",
+      "path": "mcpwire/textresourcecontents.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TitledMultiSelectEnumSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/titledmultiselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TitledMultiSelectEnumSchema",
+      "role": "marker",
+      "path": "wireshapes/titledmultiselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TitledMultiSelectEnumSchema",
+      "role": "property",
+      "path": "wireshapes/titledmultiselectenumschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TitledMultiSelectEnumSchema",
+      "role": "alias",
+      "path": "mcpwire/titledmultiselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TitledSingleSelectEnumSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/titledsingleselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TitledSingleSelectEnumSchema",
+      "role": "marker",
+      "path": "wireshapes/titledsingleselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TitledSingleSelectEnumSchema",
+      "role": "property",
+      "path": "wireshapes/titledsingleselectenumschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "TitledSingleSelectEnumSchema",
+      "role": "alias",
+      "path": "mcpwire/titledsingleselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolAnnotations",
+      "role": "definition",
+      "path": "frozenwiredefinition/toolannotations.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolAnnotations",
+      "role": "marker",
+      "path": "wireshapes/toolannotations.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolAnnotations",
+      "role": "property",
+      "path": "wireshapes/toolannotations/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolAnnotations",
+      "role": "alias",
+      "path": "mcpwire/toolannotations.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolChoice",
+      "role": "definition",
+      "path": "frozenwiredefinition/toolchoice.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolChoice",
+      "role": "marker",
+      "path": "wireshapes/toolchoice.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolChoice",
+      "role": "property",
+      "path": "wireshapes/toolchoice/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolChoice",
+      "role": "alias",
+      "path": "mcpwire/toolchoice.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolListChangedNotification",
+      "role": "definition",
+      "path": "frozenwiredefinition/toollistchangednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolListChangedNotification",
+      "role": "marker",
+      "path": "wireshapes/toollistchangednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolListChangedNotification",
+      "role": "property",
+      "path": "wireshapes/toollistchangednotification/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolListChangedNotification",
+      "role": "alias",
+      "path": "mcpwire/toollistchangednotification.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolResultContent",
+      "role": "definition",
+      "path": "frozenwiredefinition/toolresultcontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolResultContent",
+      "role": "marker",
+      "path": "wireshapes/toolresultcontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolResultContent",
+      "role": "property",
+      "path": "wireshapes/toolresultcontent/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolResultContent",
+      "role": "alias",
+      "path": "mcpwire/toolresultcontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolUseContent",
+      "role": "definition",
+      "path": "frozenwiredefinition/toolusecontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolUseContent",
+      "role": "marker",
+      "path": "wireshapes/toolusecontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolUseContent",
+      "role": "property",
+      "path": "wireshapes/toolusecontent/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "ToolUseContent",
+      "role": "alias",
+      "path": "mcpwire/toolusecontent.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UnsupportedProtocolVersionError",
+      "role": "definition",
+      "path": "frozenwiredefinition/unsupportedprotocolversionerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UnsupportedProtocolVersionError",
+      "role": "marker",
+      "path": "wireshapes/unsupportedprotocolversionerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UnsupportedProtocolVersionError",
+      "role": "property",
+      "path": "wireshapes/unsupportedprotocolversionerror/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UnsupportedProtocolVersionError",
+      "role": "alias",
+      "path": "mcpwire/unsupportedprotocolversionerror.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UntitledMultiSelectEnumSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/untitledmultiselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UntitledMultiSelectEnumSchema",
+      "role": "marker",
+      "path": "wireshapes/untitledmultiselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UntitledMultiSelectEnumSchema",
+      "role": "property",
+      "path": "wireshapes/untitledmultiselectenumschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UntitledMultiSelectEnumSchema",
+      "role": "alias",
+      "path": "mcpwire/untitledmultiselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UntitledSingleSelectEnumSchema",
+      "role": "definition",
+      "path": "frozenwiredefinition/untitledsingleselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UntitledSingleSelectEnumSchema",
+      "role": "marker",
+      "path": "wireshapes/untitledsingleselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UntitledSingleSelectEnumSchema",
+      "role": "property",
+      "path": "wireshapes/untitledsingleselectenumschema/definition.json",
+      "abstract_present": true,
+      "canonical_link": true
+    },
+    {
+      "definition": "UntitledSingleSelectEnumSchema",
+      "role": "alias",
+      "path": "mcpwire/untitledsingleselectenumschema.json",
+      "abstract_present": true,
+      "canonical_link": true
+    }
+  ]
+}

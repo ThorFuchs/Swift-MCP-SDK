@@ -1,0 +1,351 @@
+{
+  "status": "REVIEW_REQUIRED_NO_AUTOMATIC_EXCEPTIONS",
+  "module": "MCPProtocol",
+  "entries": [
+    {
+      "precise_identifier": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp::SYNTHESIZED::s:11MCPProtocol20FrozenWireDefinitionO",
+      "path": [
+        "FrozenWireDefinition",
+        "hashValue"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp",
+        "displayName": "RawRepresentable.hashValue"
+      },
+      "member_of": "s:11MCPProtocol20FrozenWireDefinitionO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The member reports a RawRepresentable origin. The SDK-specific enum raw values remain in the case documentation; no stable hash value is promised. Confirm the standard-library presentation and behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "missing"
+    },
+    {
+      "precise_identifier": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF::SYNTHESIZED::s:11MCPProtocol20FrozenWireDefinitionO",
+      "path": [
+        "FrozenWireDefinition",
+        "hash(into:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF",
+        "displayName": "RawRepresentable.hash(into:)"
+      },
+      "member_of": "s:11MCPProtocol20FrozenWireDefinitionO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The member reports a RawRepresentable origin. The SDK-specific enum raw values remain in the case documentation; no stable hash value is promised. Confirm the standard-library presentation and behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "missing"
+    },
+    {
+      "precise_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:11MCPProtocol20FrozenWireDefinitionO",
+      "path": [
+        "FrozenWireDefinition",
+        "!=(_:_:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ",
+        "displayName": "Equatable.!=(_:_:)"
+      },
+      "member_of": "s:11MCPProtocol20FrozenWireDefinitionO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "Swift inherited inequality is expected to invert the conforming equality. SDK-specific equality semantics, including ScalarText exact UTF-8 identity where applicable, must remain documented on the owning type and equality operation.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol20FrozenWireDefinitionO8rawValueACSgSS_tcfc",
+      "path": [
+        "FrozenWireDefinition",
+        "init(rawValue:)"
+      ],
+      "historical_origin_class": "location_absent_compiler_synthesis_candidate",
+      "source_origin": {
+        "identifier": "s:SY8rawValuexSg03RawB0Qz_tcfc",
+        "displayName": "RawRepresentable.init(rawValue:)"
+      },
+      "member_of": "s:11MCPProtocol20FrozenWireDefinitionO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The source enum declares its SDK-specific raw values; the emitted member has no source location and reports a RawRepresentable origin. Preserve the enum mapping documentation and verify the inherited behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp::SYNTHESIZED::s:11MCPProtocol17HeaderDeclarationV9PrimitiveO",
+      "path": [
+        "HeaderDeclaration",
+        "Primitive",
+        "hashValue"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp",
+        "displayName": "RawRepresentable.hashValue"
+      },
+      "member_of": "s:11MCPProtocol17HeaderDeclarationV9PrimitiveO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The member reports a RawRepresentable origin. The SDK-specific enum raw values remain in the case documentation; no stable hash value is promised. Confirm the standard-library presentation and behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "missing"
+    },
+    {
+      "precise_identifier": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF::SYNTHESIZED::s:11MCPProtocol17HeaderDeclarationV9PrimitiveO",
+      "path": [
+        "HeaderDeclaration",
+        "Primitive",
+        "hash(into:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF",
+        "displayName": "RawRepresentable.hash(into:)"
+      },
+      "member_of": "s:11MCPProtocol17HeaderDeclarationV9PrimitiveO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The member reports a RawRepresentable origin. The SDK-specific enum raw values remain in the case documentation; no stable hash value is promised. Confirm the standard-library presentation and behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "missing"
+    },
+    {
+      "precise_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:11MCPProtocol17HeaderDeclarationV9PrimitiveO",
+      "path": [
+        "HeaderDeclaration",
+        "Primitive",
+        "!=(_:_:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ",
+        "displayName": "Equatable.!=(_:_:)"
+      },
+      "member_of": "s:11MCPProtocol17HeaderDeclarationV9PrimitiveO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "Swift inherited inequality is expected to invert the conforming equality. SDK-specific equality semantics, including ScalarText exact UTF-8 identity where applicable, must remain documented on the owning type and equality operation.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol17HeaderDeclarationV9PrimitiveO8rawValueAESgSS_tcfc",
+      "path": [
+        "HeaderDeclaration",
+        "Primitive",
+        "init(rawValue:)"
+      ],
+      "historical_origin_class": "location_absent_compiler_synthesis_candidate",
+      "source_origin": {
+        "identifier": "s:SY8rawValuexSg03RawB0Qz_tcfc",
+        "displayName": "RawRepresentable.init(rawValue:)"
+      },
+      "member_of": "s:11MCPProtocol17HeaderDeclarationV9PrimitiveO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The source enum declares its SDK-specific raw values; the emitted member has no source location and reports a RawRepresentable origin. Preserve the enum mapping documentation and verify the inherited behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:11MCPProtocol11WireFailureO",
+      "path": [
+        "WireFailure",
+        "localizedDescription"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp",
+        "displayName": "Error.localizedDescription"
+      },
+      "member_of": "s:11MCPProtocol11WireFailureO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The member reports an Error.localizedDescription origin. No SDK override was identified in the declaration; bridging and effective documentation need separate review before any exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:11MCPProtocol11WireFailureO",
+      "path": [
+        "WireFailure",
+        "!=(_:_:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ",
+        "displayName": "Equatable.!=(_:_:)"
+      },
+      "member_of": "s:11MCPProtocol11WireFailureO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "Swift inherited inequality is expected to invert the conforming equality. SDK-specific equality semantics, including ScalarText exact UTF-8 identity where applicable, must remain documented on the owning type and equality operation.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp::SYNTHESIZED::s:11MCPProtocol17ProtocolErrorCodeO",
+      "path": [
+        "ProtocolErrorCode",
+        "hashValue"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp",
+        "displayName": "RawRepresentable.hashValue"
+      },
+      "member_of": "s:11MCPProtocol17ProtocolErrorCodeO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The member reports a RawRepresentable origin. The SDK-specific enum raw values remain in the case documentation; no stable hash value is promised. Confirm the standard-library presentation and behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "missing"
+    },
+    {
+      "precise_identifier": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF::SYNTHESIZED::s:11MCPProtocol17ProtocolErrorCodeO",
+      "path": [
+        "ProtocolErrorCode",
+        "hash(into:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF",
+        "displayName": "RawRepresentable.hash(into:)"
+      },
+      "member_of": "s:11MCPProtocol17ProtocolErrorCodeO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The member reports a RawRepresentable origin. The SDK-specific enum raw values remain in the case documentation; no stable hash value is promised. Confirm the standard-library presentation and behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "missing"
+    },
+    {
+      "precise_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:11MCPProtocol17ProtocolErrorCodeO",
+      "path": [
+        "ProtocolErrorCode",
+        "!=(_:_:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ",
+        "displayName": "Equatable.!=(_:_:)"
+      },
+      "member_of": "s:11MCPProtocol17ProtocolErrorCodeO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "Swift inherited inequality is expected to invert the conforming equality. SDK-specific equality semantics, including ScalarText exact UTF-8 identity where applicable, must remain documented on the owning type and equality operation.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol17ProtocolErrorCodeO8rawValueACSgs5Int64V_tcfc",
+      "path": [
+        "ProtocolErrorCode",
+        "init(rawValue:)"
+      ],
+      "historical_origin_class": "location_absent_compiler_synthesis_candidate",
+      "source_origin": {
+        "identifier": "s:SY8rawValuexSg03RawB0Qz_tcfc",
+        "displayName": "RawRepresentable.init(rawValue:)"
+      },
+      "member_of": "s:11MCPProtocol17ProtocolErrorCodeO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The source enum declares its SDK-specific raw values; the emitted member has no source location and reports a RawRepresentable origin. Preserve the enum mapping documentation and verify the inherited behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:11MCPProtocol10ScalarTextV",
+      "path": [
+        "ScalarText",
+        "!=(_:_:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ",
+        "displayName": "Equatable.!=(_:_:)"
+      },
+      "member_of": "s:11MCPProtocol10ScalarTextV",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "Swift inherited inequality is expected to invert the conforming equality. SDK-specific equality semantics, including ScalarText exact UTF-8 identity where applicable, must remain documented on the owning type and equality operation.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp::SYNTHESIZED::s:11MCPProtocol10WireMethodO",
+      "path": [
+        "WireMethod",
+        "hashValue"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp",
+        "displayName": "RawRepresentable.hashValue"
+      },
+      "member_of": "s:11MCPProtocol10WireMethodO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The member reports a RawRepresentable origin. The SDK-specific enum raw values remain in the case documentation; no stable hash value is promised. Confirm the standard-library presentation and behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "missing"
+    },
+    {
+      "precise_identifier": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF::SYNTHESIZED::s:11MCPProtocol10WireMethodO",
+      "path": [
+        "WireMethod",
+        "hash(into:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF",
+        "displayName": "RawRepresentable.hash(into:)"
+      },
+      "member_of": "s:11MCPProtocol10WireMethodO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The member reports a RawRepresentable origin. The SDK-specific enum raw values remain in the case documentation; no stable hash value is promised. Confirm the standard-library presentation and behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "missing"
+    },
+    {
+      "precise_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:11MCPProtocol10WireMethodO",
+      "path": [
+        "WireMethod",
+        "!=(_:_:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ",
+        "displayName": "Equatable.!=(_:_:)"
+      },
+      "member_of": "s:11MCPProtocol10WireMethodO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "Swift inherited inequality is expected to invert the conforming equality. SDK-specific equality semantics, including ScalarText exact UTF-8 identity where applicable, must remain documented on the owning type and equality operation.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:11MCPProtocol10WireMethodO3LegO",
+      "path": [
+        "WireMethod",
+        "Leg",
+        "!=(_:_:)"
+      ],
+      "historical_origin_class": "framework_synthesized_graph_origin",
+      "source_origin": {
+        "identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ",
+        "displayName": "Equatable.!=(_:_:)"
+      },
+      "member_of": "s:11MCPProtocol10WireMethodO3LegO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "Swift inherited inequality is expected to invert the conforming equality. SDK-specific equality semantics, including ScalarText exact UTF-8 identity where applicable, must remain documented on the owning type and equality operation.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    },
+    {
+      "precise_identifier": "s:11MCPProtocol10WireMethodO8rawValueACSgSS_tcfc",
+      "path": [
+        "WireMethod",
+        "init(rawValue:)"
+      ],
+      "historical_origin_class": "location_absent_compiler_synthesis_candidate",
+      "source_origin": {
+        "identifier": "s:SY8rawValuexSg03RawB0Qz_tcfc",
+        "displayName": "RawRepresentable.init(rawValue:)"
+      },
+      "member_of": "s:11MCPProtocol10WireMethodO",
+      "presentation": "inherited_placeholder",
+      "sdk_specific_semantics": "The source enum declares its SDK-specific raw values; the emitted member has no source location and reports a RawRepresentable origin. Preserve the enum mapping documentation and verify the inherited behavior before approving an exception.",
+      "exception_status": "PROPOSED_NOT_APPROVED",
+      "classification": "partial"
+    }
+  ]
+}
