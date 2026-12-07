@@ -157,6 +157,24 @@ private struct HTTPLogHandler: LogHandler {
     func log(event:LogEvent) { capture.entries.withLock { $0.append(.init(level:event.level,message:event.message.description)) } }
 }
 
+// Observes actual child channels without changing the production transport.
+private final class HTTPAcceptedChannelProbe: ChannelInboundHandler, Sendable {
+    typealias InboundIn = any NIOCore.Channel
+    struct State { var channels:[any NIOCore.Channel] = []; var completed = 0; var failures = 0 }
+    let state = Mutex(State())
+    func channelRead(context:ChannelHandlerContext,data:NIOAny) {
+        let channel = unwrapInboundIn(data)
+        state.withLock { $0.channels.append(channel) }
+        channel.closeFuture.whenComplete { [self] result in
+            state.withLock { state in
+                state.completed += 1
+                if case .failure = result { state.failures += 1 }
+            }
+        }
+        context.fireChannelRead(data)
+    }
+}
+
 private final class HTTPCallCounter:Sendable {
     private let value = Mutex(0)
     func increment() { value.withLock { $0 += 1 } }
@@ -1001,6 +1019,41 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
         print("SHUTDOWN_ACCEPT_RACE tls=\(tls) reserved=6 eof=\(completed.withLock { $0 }) closed=\(closed.withLock { $0 })")
         let io = await transport.activity, activity = await core.activity
         #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+    }
+
+    @Test(arguments:[false,true]) func physicalAcceptedChannelsCloseAfterSaturationAndShutdown(tls:Bool) async throws {
+        let security:HTTPTransport.Security = tls ? try await httpSecurity() : .loopbackDevelopment(anonymousHTTP)
+        let core = try await httpCore(), probe = HTTPAcceptedChannelProbe(), installed = Mutex<Int>(0)
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:security,connections:2,ioMilliseconds:120000,drainMilliseconds:100),makeEventLoops:{ HTTPEventLoopOwner() },observeBoundChannel:{ channel in
+            channel.pipeline.addHandler(probe,position:.first).whenComplete { result in
+                installed.withLock { value in if case .success = result { value = 1 } else { value = -1 } }
+            }
+        })
+        let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let running = Task { try await transport.run { ready.continuation.yield($0) } }
+        do {
+            var iterator = ready.stream.makeAsyncIterator(); let address = try #require(await iterator.next())
+            try await waitHTTP { installed.withLock { $0 != 0 } }; #expect(installed.withLock { $0 } == 1)
+            let first = try HTTPTestSocket(address), second = try HTTPTestSocket(address)
+            defer { first.closeSocket(); second.closeSocket() }
+            try await waitHTTP { await transport.activity.connections == 2 }
+            let rejected = try HTTPTestSocket(address); defer { rejected.closeSocket() }
+            do { #expect(try await rejected.receive().isEmpty) }
+            catch let error as POSIXError { #expect(error.code == .ECONNRESET) }
+            first.closeSocket(); try await waitHTTP { await transport.activity.connections == 1 }
+            let replacement = try HTTPTestSocket(address); defer { replacement.closeSocket() }
+            try await waitHTTP { await transport.activity.connections == 2 }
+            await transport.shutdown(); try await running.value
+            let observed = probe.state.withLock { $0.channels }
+            #expect(observed.count >= 3)
+            for channel in observed { try await channel.closeFuture.get(); #expect(!channel.isActive) }
+            try await waitHTTP { probe.state.withLock { $0.completed == observed.count } }
+            let counts = probe.state.withLock { ($0.channels.count,$0.completed,$0.failures) }
+            #expect(counts.0 == counts.1 && counts.2 == 0)
+            let io = await transport.activity, activity = await core.activity
+            #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+            print("PHYSICAL_CHANNEL_RECEIPT tls=\(tls) accepted=\(counts.0) closed=\(counts.1) closeErrors=\(counts.2) logical=\(io.connections)")
+        } catch { await transport.shutdown(); _ = await running.result; throw error }
     }
 
     @Test(arguments:[false,true]) func saturatedChannelsRecoverAndCloseOnJoinedShutdown(tls:Bool) async throws {
