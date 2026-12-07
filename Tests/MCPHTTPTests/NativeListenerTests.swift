@@ -94,6 +94,46 @@ private struct CurlResult:Sendable { let exit:Int32,status:Int,headers:String,bo
     return .init(exit:process.terminationStatus,status:status,headers:(try? String(contentsOf:head,encoding:.utf8)) ?? "",
         body:(try? Data(contentsOf:out)) ?? Data(),stderr:diagnostics)
 }
+private final class HTTPStreamingCurl: @unchecked Sendable {
+    private struct Output { var bytes = Data(); var ended = false }
+    private let output = Mutex(Output())
+    private let process = Process()
+    private let stderr = Pipe()
+    init(_ address:HTTPTransport.Address, body:Data, token:String) throws {
+        precondition(address.tls)
+        let stdout = Pipe()
+        process.executableURL = URL(fileURLWithPath:"/usr/bin/curl")
+        process.arguments = ["-sS","--http1.1","--no-buffer","--include","--max-time","30","--noproxy","*",
+            "--cacert",try httpResource("test-cert").path,"-X","POST",
+            "-H","Host: localhost","-H","Accept: application/json, text/event-stream","-H","Content-Type: application/json",
+            "-H","MCP-Protocol-Version: 2026-07-28","-H","Mcp-Method: subscriptions/listen",
+            "-H","Authorization: Bearer \(token)","--data-binary",String(decoding:body,as:UTF8.self),
+            "https://127.0.0.1:\(address.port)/mcp"]
+        process.standardOutput = stdout; process.standardError = stderr
+        try process.run()
+        let reader = stdout.fileHandleForReading
+        let thread = Thread { [self] in
+            while true {
+                let bytes = reader.availableData
+                if bytes.isEmpty { output.withLock { $0.ended = true }; return }
+                output.withLock { $0.bytes.append(bytes) }
+            }
+        }
+        thread.name = "MCP HTTPS streaming test reader"; thread.start()
+    }
+    var text:String { output.withLock { String(decoding:$0.bytes,as:UTF8.self) } }
+    func frames() throws -> [JSONObject] {
+        try text.components(separatedBy:"\n").filter { $0.hasPrefix("data: ") }.map { line in
+            let json = try JSONParser().parseWithReport(Array(line.dropFirst(6).utf8)).result
+            return try #require(json.objectValue)
+        }
+    }
+    var ended:Bool { output.withLock { $0.ended } }
+    var finished:Bool { ended && !process.isRunning }
+    func stop() { if process.isRunning { process.terminate() } }
+    var exit:Int32 { process.terminationStatus }
+}
+
 private func codeHTTP(_ result:CurlResult) throws -> Int? {
     try JSONParser().parseWithReport(Array(result.body)).result.objectValue?["error"]?.objectValue?["code"]?.numberValue?.integer(as:Int.self,limits:.balanced)
 }
@@ -612,6 +652,102 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
             await runtime.shutdown(); _ = await running.result
             throw error
         }
+    }
+
+    @Test func nativeHTTPSTaskNotificationsIsolateAuthenticatedPrincipals() async throws {
+        let runtime = TaskRuntime(), allowFirst = Mutex(false), allowSecond = Mutex(false), verifierCalls = HTTPCallCounter()
+        let first = runtime.tool(definition:try parseHTTP(#"{"name":"first_task","inputSchema":{"type":"object"}}"#)) { _,_ in
+            while !allowFirst.withLock({ $0 }) { try await Task.sleep(for:.milliseconds(5)) }
+            return try parseHTTP(#"{"resultType":"complete","content":[{"type":"text","text":"first complete"}]}"#)
+        }
+        let second = runtime.tool(definition:try parseHTTP(#"{"name":"second_task","inputSchema":{"type":"object"}}"#)) { _,_ in
+            while !allowSecond.withLock({ $0 }) { try await Task.sleep(for:.milliseconds(5)) }
+            throw TaskFailure(code:-32603,message:"second failed")
+        }
+        let core = try await Server.make(info:parseHTTP(#"{"name":"https-task-test","version":"1"}"#),
+            catalog:ServerCatalog(tools:[first,second],extensions:[runtime.registration()]),
+            cursors:CursorProtector(keys:[.init(identifier:ScalarText("https-task"),material:Data(repeating:5,count:32))],active:ScalarText("https-task"),clock:{1000}))
+        let running = Task { try await runtime.run() }
+        defer { allowFirst.withLock { $0 = true }; allowSecond.withLock { $0 = true } }
+        do {
+            try await waitHTTP({ await runtime.isRunning },milliseconds:15000)
+            try await withHTTP(core,security:httpSecurity(verifierCalls),io:15000) { address,transport in
+                do {
+                    #expect(address.tls)
+                    func request(_ method:String,id:Int,fields:String) -> Data {
+                        Data("{\"jsonrpc\":\"2.0\",\"id\":\(id),\"method\":\"\(method)\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{\"extensions\":{\"io.modelcontextprotocol/tasks\":{}}}}\(fields)}}".utf8)
+                    }
+                    func create(_ name:String,token:String,id:Int) async throws -> String {
+                        let result = try await curlHTTP(address,data:request("tools/call",id:id,fields:",\"name\":\"\(name)\",\"arguments\":{}"),headers:["Mcp-Method: tools/call","Mcp-Name: \(name)","Authorization: Bearer \(token)"])
+                        #expect(result.exit == 0 && result.status == 200)
+                        #expect(!String(decoding:result.body,as:UTF8.self).contains("notifications/tasks"))
+                        let json = try JSONParser().parseWithReport(Array(result.body)).result
+                        return try #require(json.objectValue?["result"]?.objectValue?["taskId"]?.stringValue)
+                    }
+                    let denied = try await curlHTTP(address,data:rpcHTTP())
+                    #expect(denied.exit == 0 && denied.status == 401)
+                    let aID = try await create("first_task",token:"good",id:1)
+                    let bID = try await create("second_task",token:"second",id:2)
+                    let fields = ",\"notifications\":{\"taskIds\":[\"\(aID)\",\"\(bID)\"]}"
+                    let a = try HTTPStreamingCurl(address,body:request("subscriptions/listen",id:10,fields:fields),token:"good")
+                    defer { a.stop() }
+                    let b = try HTTPStreamingCurl(address,body:request("subscriptions/listen",id:11,fields:fields),token:"second")
+                    defer { b.stop() }
+                    try await waitHTTP({ a.text.contains("\"status\":\"working\"") && a.text.hasSuffix("\n\n") && b.text.contains("\"status\":\"working\"") && b.text.hasSuffix("\n\n") },milliseconds:15000)
+                    for (stream,own,other) in [(a,aID,bID),(b,bID,aID)] {
+                        let text = stream.text
+                        #expect(text.contains("200 OK") && text.lowercased().contains("text/event-stream"))
+                        let acknowledgement = try #require(text.range(of:"notifications/subscriptions/acknowledged"))
+                        let event = try #require(text.range(of:"notifications/tasks"))
+                        #expect(acknowledgement.lowerBound < event.lowerBound)
+                        #expect(text.contains(own) && !text.contains(other))
+                        let frames = try stream.frames()
+                        let ack = try #require(frames.first)
+                        #expect(ack["method"]?.stringValue == "notifications/subscriptions/acknowledged")
+                        let accepted = ack["params"]?.objectValue?["notifications"]?.objectValue?["taskIds"]?.arrayValue?.compactMap(\.stringValue) ?? []
+                        #expect(accepted == [own])
+                        let events = frames.filter { $0["method"]?.stringValue == "notifications/tasks" }
+                        let working = try #require(events.first?["params"]?.objectValue)
+                        #expect(working["taskId"]?.stringValue == own && working["status"]?.stringValue == "working")
+                    }
+                    #expect(verifierCalls.count >= 4)
+                    #expect(await core.activity.subscriptions == 2)
+                    allowFirst.withLock { $0 = true }
+                    try await waitHTTP({ a.text.contains("\"status\":\"completed\"") && a.text.hasSuffix("\n\n") },milliseconds:15000)
+                    #expect(a.text.contains(aID) && a.text.contains("first complete") && !a.text.contains(bID))
+                    let completeTask = try #require(try a.frames().last { $0["method"]?.stringValue == "notifications/tasks" }?["params"]?.objectValue)
+                    #expect(completeTask["taskId"]?.stringValue == aID && completeTask["status"]?.stringValue == "completed")
+                    #expect(completeTask["result"]?.objectValue?["content"]?.arrayValue?.first?.objectValue?["text"]?.stringValue == "first complete")
+                    a.stop()
+                    try await waitHTTP({ if !a.finished { return false }; return await core.activity.subscriptions == 1 },milliseconds:15000)
+                    allowSecond.withLock { $0 = true }
+                    try await waitHTTP({ b.text.contains("\"status\":\"failed\"") && b.text.hasSuffix("\n\n") },milliseconds:15000)
+                    #expect(b.text.contains(bID) && b.text.contains("second failed") && b.text.contains("-32603") && !b.text.contains(aID))
+                    let failedTask = try #require(try b.frames().last { $0["method"]?.stringValue == "notifications/tasks" }?["params"]?.objectValue)
+                    #expect(failedTask["taskId"]?.stringValue == bID && failedTask["status"]?.stringValue == "failed")
+                    #expect(failedTask["error"]?.objectValue?["message"]?.stringValue == "second failed")
+                    #expect(try failedTask["error"]?.objectValue?["code"]?.numberValue?.integer(as:Int.self,limits:.balanced) == -32603)
+                    await transport.shutdown()
+                    try await waitHTTP({ b.finished },milliseconds:15000)
+                    let tail = b.text
+                    let cancelled = try #require(tail.range(of:"notifications/cancelled"))
+                    let complete = try #require(tail.range(of:"\"resultType\":\"complete\""))
+                    #expect(cancelled.lowerBound < complete.lowerBound && b.exit == 0)
+                } catch { await transport.shutdown(); throw error }
+            }
+            await runtime.shutdown(); try await running.value
+            let activity = await core.activity
+            #expect(activity.active == 0 && activity.queued == 0 && activity.requests == 0 && activity.inspections == 0 && activity.subscriptions == 0 && activity.bufferedBytes == 0 && activity.eventBytes == 0)
+            #expect(!(await runtime.isRunning))
+        } catch {
+            allowFirst.withLock { $0 = true }; allowSecond.withLock { $0 = true }
+            await runtime.shutdown(); _ = await running.result
+            throw error
+        }
+    }
+
+    @Test func nativeHTTPShutdownWithNoConnections() async throws {
+        try await withHTTP(httpCore()) { _,_ in }
     }
 
     @Test func nativeHTTPSubscriptionShutdownUsesD02CompleteThenClose() async throws {
