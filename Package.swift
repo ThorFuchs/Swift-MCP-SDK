@@ -72,7 +72,7 @@ let package = Package(
         .target(name: "MCPTasksClient", dependencies: ["MCPClient", .product(name: "JSON", package: "swift-json")]),
         .target(name: "MCPSkillsClient", dependencies: [.product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])), "MCPClient", "MCPSkillsFormat", .product(name: "JSON", package: "swift-json")]),
         .target(name: "MCPApps", dependencies: ["MCPServer", "MCPProtocol", .product(name: "JSON", package: "swift-json")]),
-        .testTarget(name: "MCPInProcessTests", dependencies: ["MCPInProcess", "MCPClient", "MCPServer", "MCPProtocol", .product(name: "JSON", package: "swift-json")]),
+        .testTarget(name: "MCPInProcessTests", dependencies: ["MCPInProcess", "MCPClient", "MCPServer", "MCPProtocol", "MCPTasks", .product(name: "JSON", package: "swift-json")]),
         .testTarget(name: "MCPAppsTests", dependencies: ["MCPApps", "MCPServer", "MCPProtocol", .product(name: "JSON", package: "swift-json")]),
         .testTarget(name: "MCPProtocolTests", dependencies: [.product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])), "MCPProtocol"], exclude: ["TEST_PLAN.md"], resources: [.copy("Resources")]),
         .testTarget(name: "MCPServerTests", dependencies: [.product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])), "MCPServer", "MCPProtocol", "MCPServerTesting", .product(name: "JSON", package: "swift-json")], exclude: ["TEST_PLAN.md"], resources: [.copy("Resources")]),
