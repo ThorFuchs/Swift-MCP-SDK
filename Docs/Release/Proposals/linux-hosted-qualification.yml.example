@@ -23,34 +23,20 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Check out approved workflow source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: workflow-src
+          persist-credentials: false
+      - name: Check out exact SDK diagnostic source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: b4c8c29dcc6e45a0c5964a1a95205f65a7f0aa1e
+          path: sdk
           persist-credentials: false
-      - name: Preflight exact source and runner
+      - name: Run guarded diagnostic
         env:
-          EXPECTED_ARCH: ${{ matrix.arch }}
+          RC1_EXPECTED_ARCH: ${{ matrix.arch }}
         shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = b4c8c29dcc6e45a0c5964a1a95205f65a7f0aa1e
-          test "$(git rev-parse HEAD^{tree})" = e0ec1ceaaa35c5d5c51924c62be00524aa19844e
-          test "$(uname -m)" = "$EXPECTED_ARCH"
-          test "$(sha256sum Package.resolved | cut -d' ' -f1)" = 2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16
-          test -z "$(git status --porcelain)"
-          cat /etc/os-release
-          uname -a
-          docker version
-          df -Pk /
-          # Fail before image download when the documented free-space floor is absent.
-          test "$(df -Pk / | awk 'NR==2 {print $4}')" -ge 10485760
-      - name: Proposed guarded run
-        env:
-          RC1_CONFIGURATION: ${{ matrix.configuration }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          # The reviewed guard and checkout-audit script must be installed before approval.
-          # This fail-closed placeholder ensures the example cannot silently qualify a run.
-          echo 'NOT RUN: guard, container provenance and public-log review remain required.' >&2
-          exit 1
+        run: bash workflow-src/Docs/Release/Proposals/linux-hosted-run.sh
