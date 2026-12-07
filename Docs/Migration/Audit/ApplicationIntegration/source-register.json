@@ -1,0 +1,339 @@
+{
+  "schema": 1,
+  "status": "REVIEWED_SOURCE_INDEX_HISTORICAL_COPIES_ONLY",
+  "sources": [
+    {
+      "id": "roadmap",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "9c87f45f0122f9112e862dc8b300e4c15b0b790b",
+      "path": "Docs/Release/APPLICATION_INTEGRATION_ROADMAP.md",
+      "blob": "f0e901a439a85450ce6fc2c934eccabf5f675af7",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/9c87f45f0122f9112e862dc8b300e4c15b0b790b/Docs/Release/APPLICATION_INTEGRATION_ROADMAP.md",
+      "historical_copy": "Docs/Migration/Audit/ApplicationIntegration/Historical/ApplicationIntegrationRoadmap.md"
+    },
+    {
+      "id": "client_api",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Docs/Plans/CS3-CLIENT-API-REVIEW.md",
+      "blob": "057aec8ec16fe811ade8c542aa9a58a84a359764",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Docs/Plans/CS3-CLIENT-API-REVIEW.md",
+      "historical_copy": "Docs/Migration/Audit/ApplicationIntegration/Historical/CS3-ClientAPIReview.md"
+    },
+    {
+      "id": "server_api",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Docs/API_DESIGN.md",
+      "blob": "f375ac1e76334516ce22c2eaec63f51d7123df1b",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Docs/API_DESIGN.md",
+      "historical_copy": "Docs/Migration/Audit/ApplicationIntegration/Historical/ServerAPIDesign.md"
+    },
+    {
+      "id": "jf_apple",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "3f6baad59c1d244e4e9a86a459807d3cafedded2",
+      "path": "Documentation/Architecture/FoundationModels/JF1-JF2-NativeReview.md",
+      "blob": "7b93304eeef3421ffd323bb40f3da55f90bb548f",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/3f6baad59c1d244e4e9a86a459807d3cafedded2/Documentation/Architecture/FoundationModels/JF1-JF2-NativeReview.md",
+      "scope": "Scoped Apple packaging/value observations; not product admission"
+    },
+    {
+      "id": "jf_schema",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "3f6baad59c1d244e4e9a86a459807d3cafedded2",
+      "path": "Documentation/Architecture/FoundationModels/JF3.3a-NativeReview.md",
+      "blob": "eb6202e7c7e65687afee945ebcf30d1067448fd9",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/3f6baad59c1d244e4e9a86a459807d3cafedded2/Documentation/Architecture/FoundationModels/JF3.3a-NativeReview.md",
+      "scope": "Scoped native structural/schema qualification"
+    },
+    {
+      "id": "jf_typed",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "3f6baad59c1d244e4e9a86a459807d3cafedded2",
+      "path": "Documentation/Architecture/FoundationModels/JF4.1a-NativeReview.md",
+      "blob": "c38e889c867428d72720a67e82ee4474c653715d",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/3f6baad59c1d244e4e9a86a459807d3cafedded2/Documentation/Architecture/FoundationModels/JF4.1a-NativeReview.md",
+      "scope": "102 native executions, 582 independent schema verdicts; candidate only"
+    },
+    {
+      "id": "jf_nested",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "3f6baad59c1d244e4e9a86a459807d3cafedded2",
+      "path": "Documentation/Architecture/FoundationModels/JF4.2.md",
+      "blob": "6eae5680fc308a19aaec5559c11d6c78472b391c",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/3f6baad59c1d244e4e9a86a459807d3cafedded2/Documentation/Architecture/FoundationModels/JF4.2.md",
+      "scope": "Prepared nested typed consumer; native pending"
+    },
+    {
+      "id": "dk_main",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "614cf2dc3c07ada749004a09ce883ca3c45faa65",
+      "path": "Documentation/AgentDeveloperKit.md",
+      "blob": "400efae173702c5c4ddd87c4ddcf9c9fadf6b347",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/614cf2dc3c07ada749004a09ce883ca3c45faa65/Documentation/AgentDeveloperKit.md",
+      "scope": "0.2.0 source candidate, library 1.9.0; historical 0.1.0 preview"
+    },
+    {
+      "id": "dk_candidate",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "aeb019c603d45e67206ac7182bfbf05dea05a535",
+      "path": "Documentation/AgentDeveloperKit.md",
+      "blob": "004cd48a3d6c27fb39c1ce3acbe558e69911eaf8",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/aeb019c603d45e67206ac7182bfbf05dea05a535/Documentation/AgentDeveloperKit.md",
+      "scope": "DK03 draft, library 1.10.0"
+    },
+    {
+      "id": "dk_skill",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "aeb019c603d45e67206ac7182bfbf05dea05a535",
+      "path": "plugins/swift-json/skills/swift-json/SKILL.md",
+      "blob": "a7998152629d84979bb8d287b5e1d777568fee55",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/aeb019c603d45e67206ac7182bfbf05dea05a535/plugins/swift-json/skills/swift-json/SKILL.md",
+      "scope": "Single skill and progressive references"
+    },
+    {
+      "id": "dk_compat",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "aeb019c603d45e67206ac7182bfbf05dea05a535",
+      "path": "plugins/swift-json/skills/swift-json/references/compatibility.json",
+      "blob": "67d18bddccba77b99a3faffb38819b31bce11ea4",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/aeb019c603d45e67206ac7182bfbf05dea05a535/plugins/swift-json/skills/swift-json/references/compatibility.json",
+      "scope": "19 recipes / 63 source bindings as documented; candidate"
+    },
+    {
+      "id": "dk_version",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "aeb019c603d45e67206ac7182bfbf05dea05a535",
+      "path": "plugins/swift-json/skills/swift-json/references/versions.md",
+      "blob": "e11c363cf0e7b0c889ec12dac5a4adc8a3d7fe99",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/aeb019c603d45e67206ac7182bfbf05dea05a535/plugins/swift-json/skills/swift-json/references/versions.md",
+      "scope": "Version-matched API and platform claims"
+    },
+    {
+      "id": "dk_acceptance",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "aeb019c603d45e67206ac7182bfbf05dea05a535",
+      "path": "Tools/DeveloperKitAcceptance/README.md",
+      "blob": "24a68fe5b89fbe877b9bfd09f732b5970ac2e3b7",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/aeb019c603d45e67206ac7182bfbf05dea05a535/Tools/DeveloperKitAcceptance/README.md",
+      "scope": "Separate static, recipe and agent evaluations"
+    },
+    {
+      "id": "dk_eval",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "aeb019c603d45e67206ac7182bfbf05dea05a535",
+      "path": "Tools/DeveloperKitAcceptance/evaluation_cases.json",
+      "blob": "04579d773843f19c3f4759de8012916789263c37",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/aeb019c603d45e67206ac7182bfbf05dea05a535/Tools/DeveloperKitAcceptance/evaluation_cases.json",
+      "scope": "Evaluator-only, never distribute"
+    },
+    {
+      "id": "dk_package",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "aeb019c603d45e67206ac7182bfbf05dea05a535",
+      "path": "Scripts/package_developer_kit.py",
+      "blob": "2215188048f0c34c65a16985dc9d4bc930e20238",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/aeb019c603d45e67206ac7182bfbf05dea05a535/Scripts/package_developer_kit.py",
+      "scope": "Deterministic archive implementation reference"
+    },
+    {
+      "id": "dk_portable",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "aeb019c603d45e67206ac7182bfbf05dea05a535",
+      "path": "plugins/swift-json/plugin.json",
+      "blob": "f5e68a130f66c3f6d64a82cecd65015d18c7467d",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/aeb019c603d45e67206ac7182bfbf05dea05a535/plugins/swift-json/plugin.json",
+      "scope": "Portable plugin candidate manifest"
+    },
+    {
+      "id": "dk_claude",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "aeb019c603d45e67206ac7182bfbf05dea05a535",
+      "path": "plugins/swift-json/.claude-plugin/plugin.json",
+      "blob": "4504fa632916d0460ad26c2a3916bc5b8d43eee4",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/aeb019c603d45e67206ac7182bfbf05dea05a535/plugins/swift-json/.claude-plugin/plugin.json",
+      "scope": "Claude Code plugin candidate manifest"
+    },
+    {
+      "id": "client",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPClient/Client.swift",
+      "blob": "7953099ee15fcf9999af33894a1359498fd59e75",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPClient/Client.swift",
+      "scope": "Public discover/list/call/read/prompt/listen/answerInputRequests"
+    },
+    {
+      "id": "client_config",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPClient/ClientConfiguration.swift",
+      "blob": "ae4569cfa74bd37feae80c76e1525f1c80521c5c",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPClient/ClientConfiguration.swift",
+      "scope": "Typed host callbacks, limits, round count"
+    },
+    {
+      "id": "client_types",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPClient/ClientTypes.swift",
+      "blob": "690404480bcc187aac32b26b8e3f0975ce382a7f",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPClient/ClientTypes.swift",
+      "scope": "Content, typed input/output, roots; MRTR audit open"
+    },
+    {
+      "id": "client_views",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPClient/ClientViews.swift",
+      "blob": "00bfb5927a3853c495f56599b4ae47da139e6894",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPClient/ClientViews.swift",
+      "scope": "Tool, Page, ToolResult and raw"
+    },
+    {
+      "id": "client_transport",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPClient/ClientTransport.swift",
+      "blob": "9ca9412836b87eb599c64336da040a5c3bf22345",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPClient/ClientTransport.swift",
+      "scope": "Transport abstraction and caller ownership"
+    },
+    {
+      "id": "tool_registration",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/ToolRegistration.swift",
+      "blob": "b5a4d0fa73d8b611fed6ea3385eefaa3ea4389b0",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/ToolRegistration.swift",
+      "scope": "Explicit registration, raw JSONPresence and typed Codable"
+    },
+    {
+      "id": "typed_provider",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/TypedProviderAdapter.swift",
+      "blob": "333c6da9749f145c2a4eb2867eec505b018adb44",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/TypedProviderAdapter.swift",
+      "scope": "Internal bounded coder; not consumer API"
+    },
+    {
+      "id": "request_context",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/RequestContext.swift",
+      "blob": "5e7db24c29cd5b7cb87f45338131da8df606faf0",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/RequestContext.swift",
+      "scope": "Principal, origin, context, deadline, budget"
+    },
+    {
+      "id": "request_budget",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/RequestBudget.swift",
+      "blob": "121511649f4657784138ca57b6507d4e11792a1a",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/RequestBudget.swift",
+      "scope": "Public reservation/settle boundary; actual bridge accounting unproven"
+    },
+    {
+      "id": "loopback",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServerTesting/LoopbackTransport.swift",
+      "blob": "ee058ccc5ee0a89fafb91f9f18b32b4e7cc74c81",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServerTesting/LoopbackTransport.swift",
+      "scope": "Test-only direct transport seed"
+    },
+    {
+      "id": "user_agent",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPClientAuthorization/Configuration.swift",
+      "blob": "c57f9b7e12b74a5c04788b635041de7d48598246",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/2cbedd510b15f510c24373ea45ca4fc9cf754cbe/Sources/MCPClientAuthorization/Configuration.swift",
+      "scope": "AuthorizationUserAgent.authorize"
+    },
+    {
+      "id": "token_store",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPClientAuthorization/TokenStore.swift",
+      "blob": "bf4adafae6f0e682a379312f86a569900925ac9a",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/2cbedd510b15f510c24373ea45ca4fc9cf754cbe/Sources/MCPClientAuthorization/TokenStore.swift",
+      "scope": "Async load/save/delete, StoredAuthorization"
+    },
+    {
+      "id": "oauth",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPClientAuthorization/OAuthClient.swift",
+      "blob": "9d985769861872653463d7cf9b98557299540948",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/2cbedd510b15f510c24373ea45ca4fc9cf754cbe/Sources/MCPClientAuthorization/OAuthClient.swift",
+      "scope": "OAuth actor, isAuthorized, signOut and challenges"
+    },
+    {
+      "id": "http_auth_seam",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift",
+      "blob": "7d7b6f54851e720677c469115a1ed9d17359182d",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/2cbedd510b15f510c24373ea45ca4fc9cf754cbe/Sources/MCPHTTPClient/HTTPClientAuthorizing.swift",
+      "scope": "Credential/challenge interface"
+    },
+    {
+      "id": "verifier",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPHTTPAuthorization/TokenVerifier.swift",
+      "blob": "43935348d75f6422a6688a4724a425d3d1d8ee2e",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/2cbedd510b15f510c24373ea45ca4fc9cf754cbe/Sources/MCPHTTPAuthorization/TokenVerifier.swift",
+      "scope": "Resource-bound verified access token"
+    },
+    {
+      "id": "server_service",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServiceLifecycle/ServerService.swift",
+      "blob": "33adef874a1876f6564eee295fb37554dbf0ccb2",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServiceLifecycle/ServerService.swift",
+      "scope": "One-shot service lifecycle; prior U00-A source read"
+    },
+    {
+      "id": "http_transport",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPHTTP/HTTPTransport.swift",
+      "blob": "1561da03862e2ccf19264ecba2acd101e70d3eac",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/2cbedd510b15f510c24373ea45ca4fc9cf754cbe/Sources/MCPHTTP/HTTPTransport.swift",
+      "scope": "Caller-owned listener; prior U00-A source read"
+    },
+    {
+      "id": "http_client",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPHTTPClient/HTTPClientTransport.swift",
+      "blob": "e227f81d89c4a640e45e8ff0eb062d17af8dede5",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/2cbedd510b15f510c24373ea45ca4fc9cf754cbe/Sources/MCPHTTPClient/HTTPClientTransport.swift",
+      "scope": "HTTP client exchange; prior U00-A source read"
+    }
+  ],
+  "related_decisions": [
+    {
+      "url": "https://github.com/ThorFuchs/Swift-JSON/pull/104",
+      "status": "DK03 draft"
+    },
+    {
+      "url": "https://github.com/ThorFuchs/Swift-JSON/issues/105",
+      "status": "Publication pending"
+    },
+    {
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/29",
+      "status": "Core audits remain open"
+    }
+  ],
+  "limitations": [
+    "Source blobs read from exact GitHub revisions in this and preceding U00-A source review. No full native validation or independent rehash of external artifacts.",
+    "Historical copies retain original wording, old pins and relative references; they are not active instructions or superseding contracts."
+  ]
+}

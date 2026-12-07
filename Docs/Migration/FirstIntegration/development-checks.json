@@ -1,0 +1,961 @@
+{
+  "checks": [
+    {
+      "command": [
+        "swift",
+        "package",
+        "--disable-prefetching",
+        "--skip-update",
+        "--jobs",
+        "2",
+        "resolve"
+      ],
+      "exit": 0,
+      "name": "resolve",
+      "seconds": 32.39,
+      "time_utc": "2026-12-06T12:50:48.330602+00:00",
+      "timed_out": false
+    },
+    {
+      "command": [
+        "swift",
+        "package",
+        "--disable-prefetching",
+        "--skip-update",
+        "--jobs",
+        "2",
+        "resolve",
+        "swift-sqlite",
+        "--version",
+        "1.2.0"
+      ],
+      "exit": 0,
+      "name": "resolve-sqlite-1.2",
+      "seconds": 18.76
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPProtocol"
+      ],
+      "exit": 0,
+      "free_after_bytes": 19571531776,
+      "free_before_bytes": 19712368640,
+      "name": "build-protocol",
+      "seconds": 42.06,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T12:52:50.688667+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTP"
+      ],
+      "exit": 1,
+      "free_after_bytes": 18863063040,
+      "free_before_bytes": 19564101632,
+      "name": "build-http",
+      "seconds": 159.2,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T12:56:20.053397+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "test",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--filter",
+        "MCPProtocolTests"
+      ],
+      "exit": 1,
+      "free_after_bytes": 18805534720,
+      "free_before_bytes": 18863120384,
+      "name": "test-protocol",
+      "seconds": 15.05,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T12:57:20.535130+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTPClient"
+      ],
+      "exit": 0,
+      "free_after_bytes": 18628562944,
+      "free_before_bytes": 18808025088,
+      "name": "build-http-client",
+      "seconds": 30.07,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T12:58:39.943360+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "test",
+        "--disable-prefetching",
+        "--skip-update",
+        "--jobs",
+        "2"
+      ],
+      "exit": 0,
+      "free_after_bytes": 18298826752,
+      "free_before_bytes": 18622939136,
+      "name": "isolated-inherited-protocol-tests",
+      "scope": "isolated package; unchanged imported MCPProtocolTests and schema; depends on integrated SDK local package",
+      "seconds": 195.29,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:03:52.682840+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPServer"
+      ],
+      "exit": 0,
+      "free_after_bytes": 18303213568,
+      "free_before_bytes": 18298368000,
+      "name": "build-MCPServer",
+      "seconds": 9.01,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:04:37.288984+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPClientAuthorization"
+      ],
+      "exit": 0,
+      "free_after_bytes": 18303152128,
+      "free_before_bytes": 18303201280,
+      "name": "build-MCPClientAuthorization",
+      "seconds": 9.02,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:04:46.310118+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2"
+      ],
+      "exit": 1,
+      "free_after_bytes": 18304462848,
+      "free_before_bytes": 18305986560,
+      "name": "build-root",
+      "seconds": 15.02,
+      "source_head": "14859c2f41ea019d244c5c8be6adeee6a8285fe1",
+      "source_tree": "7daedec1dd86a2da0785ef05ca8e3f1d2ec06f4a",
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:08:38.968139+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTP"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13950607360,
+      "free_before_bytes": 18030292992,
+      "name": "diagnostic-http27",
+      "scope": "separate diagnostic checkout with macOS floor set to 27; not the integrated SDK manifest or a platform admission",
+      "seconds": 237.35,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:17:19.139613+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTPTests"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13821005824,
+      "free_before_bytes": 13949853696,
+      "name": "diagnostic-http27-tests",
+      "scope": "separate diagnostic checkout with macOS floor set to 27; compile only, no test execution or platform admission",
+      "seconds": 18.03,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:18:27.837736+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTPClientTests"
+      ],
+      "exit": 1,
+      "free_after_bytes": 13632032768,
+      "free_before_bytes": 13820973056,
+      "name": "diagnostic-http27-MCPHTTPClientTests",
+      "scope": "separate macOS 27 diagnostic checkout; compile only, no test execution or platform admission",
+      "seconds": 30.04,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:19:13.049977+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPClientAuthorizationTests"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13510213632,
+      "free_before_bytes": 13632012288,
+      "name": "diagnostic-http27-MCPClientAuthorizationTests",
+      "scope": "separate macOS 27 diagnostic checkout; compile only, no test execution or platform admission",
+      "seconds": 12.02,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:19:25.073608+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPHTTPClientTests"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13439483904,
+      "free_before_bytes": 13510291456,
+      "name": "diagnostic-http27-clienttests-b3",
+      "scope": "macOS 27 diagnostic only; B3 typed test adaptation, compile only",
+      "seconds": 12.03,
+      "stop_reason": null,
+      "time_utc": "2026-12-06T13:20:35.887312+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPClient"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13465088000,
+      "free_before_bytes": 13448499200,
+      "name": "build-wave-MCPClient",
+      "seconds": 8.02,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPClient",
+      "time_utc": "2026-12-06T13:26:07.097362+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPStdio"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13462437888,
+      "free_before_bytes": 13465071616,
+      "name": "build-wave-MCPStdio",
+      "seconds": 6.02,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPStdio",
+      "time_utc": "2026-12-06T13:26:13.120150+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPServiceLifecycle"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13469835264,
+      "free_before_bytes": 13462437888,
+      "name": "build-wave-MCPServiceLifecycle",
+      "seconds": 6.02,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPServiceLifecycle",
+      "time_utc": "2026-12-06T13:26:19.137082+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPObservability"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13495341056,
+      "free_before_bytes": 13469831168,
+      "name": "build-wave-MCPObservability",
+      "seconds": 6.02,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPObservability",
+      "time_utc": "2026-12-06T13:26:25.157708+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPServerTesting"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13488955392,
+      "free_before_bytes": 13495336960,
+      "name": "build-wave-MCPServerTesting",
+      "seconds": 6.01,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPServerTesting",
+      "time_utc": "2026-12-06T13:26:31.172200+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPClientStdio"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13469941760,
+      "free_before_bytes": 13488951296,
+      "name": "build-wave-MCPClientStdio",
+      "seconds": 8.02,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPClientStdio",
+      "time_utc": "2026-12-06T13:26:39.195666+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPTasks"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13467332608,
+      "free_before_bytes": 13469937664,
+      "name": "build-wave-MCPTasks",
+      "seconds": 6.01,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPTasks",
+      "time_utc": "2026-12-06T13:26:45.205188+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPTasksTesting"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13461729280,
+      "free_before_bytes": 13467328512,
+      "name": "build-wave-MCPTasksTesting",
+      "seconds": 6.01,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPTasksTesting",
+      "time_utc": "2026-12-06T13:26:51.215578+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPTasksSQLite"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13449068544,
+      "free_before_bytes": 13461729280,
+      "name": "build-wave-MCPTasksSQLite",
+      "seconds": 6.01,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPTasksSQLite",
+      "time_utc": "2026-12-06T13:26:57.230551+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPSkills"
+      ],
+      "exit": 0,
+      "free_after_bytes": 13434032128,
+      "free_before_bytes": 13449064448,
+      "name": "build-wave-MCPSkills",
+      "seconds": 6.01,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPSkills",
+      "time_utc": "2026-12-06T13:27:03.245419+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPSkillsClient"
+      ],
+      "exit": 0,
+      "free_after_bytes": 14508613632,
+      "free_before_bytes": 13434028032,
+      "name": "build-wave-MCPSkillsClient",
+      "seconds": 6.02,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPSkillsClient",
+      "time_utc": "2026-12-06T13:27:09.264859+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPTasksClient"
+      ],
+      "exit": 0,
+      "free_after_bytes": 14502543360,
+      "free_before_bytes": 14508609536,
+      "name": "build-wave-MCPTasksClient",
+      "seconds": 4.01,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPTasksClient",
+      "time_utc": "2026-12-06T13:27:13.276182+00:00"
+    },
+    {
+      "command": [
+        "swift",
+        "build",
+        "--disable-automatic-resolution",
+        "--jobs",
+        "2",
+        "--target",
+        "MCPApps"
+      ],
+      "exit": 0,
+      "free_after_bytes": 14497611776,
+      "free_before_bytes": 14502535168,
+      "name": "build-wave-MCPApps",
+      "seconds": 4.01,
+      "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+      "stop_reason": null,
+      "target": "MCPApps",
+      "time_utc": "2026-12-06T13:27:17.287004+00:00"
+    }
+  ],
+  "conservation_diff_check": {
+    "all_flagged_files_in_conservation_ledger": true,
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "d426c140d10a8c5997bd0893f94bf44a25a46afc",
+      "75772b8a344be8eef045fa9b15948d2629b18654"
+    ],
+    "exit": 2,
+    "flagged_conserved_files": 12,
+    "interpretation": "Inherited whitespace preserved in exact source-conservation commit; adaptations after that commit pass git diff --check.",
+    "reported_lines": 44,
+    "stdout_bytes": 2790,
+    "stdout_sha256": "fffca9ee057b80af793aa1402401a95bb12741dde5b2ca6b00f2a57ea39fdf06"
+  },
+  "development_target_wave": {
+    "http_authorization_status": "BLOCKED_BY_HTTP_SERVER_DEPENDENCY",
+    "http_server_status": "FAIL_PLATFORM_AVAILABILITY",
+    "post_wave_checkout_commits_matching": 28,
+    "post_wave_checkouts_without_tracked_changes": 28,
+    "post_wave_pin_count": 28,
+    "source_commit": "4506691ea4ef24a3c434d2d4488d4ed79e671d84",
+    "targets_passed": 13,
+    "total_inherited_public_products_built": 17
+  },
+  "diagnostic_http27": {
+    "candidate_after_b3_commit": "5901e4332c7903130020238d492bbc6f33f8529d",
+    "candidate_after_b3_tree": "e1fd6a4be64a244ac53520ab52bc52e82707f289",
+    "dependency_lock_byte_identical": true,
+    "manifest_sha256": "a77630e2721c117c0f90c838efd27b0abda2a9b62a1fb51944169a68bbdb39cd",
+    "sole_manifest_change": "macOS floor set to 27 in a separate diagnostic checkout only",
+    "source_and_test_directories_byte_identical_after_b3": true,
+    "source_base_commit": "6a65faccceda0bd88abc990b74f280f78d03ffd9",
+    "source_base_tree": "13b3e88e36a30eab959a1802cb3ca21372b694ba",
+    "status": "COMPILE_ONLY_DIAGNOSTIC_NOT_ADMITTED",
+    "test_execution": "NOT_RUN"
+  },
+  "environment": {
+    "platform": "arm64 macOS 27.3",
+    "swift": "Apple Swift 6.4.2",
+    "xcode": "27.2"
+  },
+  "fixture_manifest_dumps": [
+    {
+      "command": [
+        "swift",
+        "package",
+        "--package-path",
+        "Examples/StdioServer",
+        "dump-package"
+      ],
+      "exit": 0,
+      "path": "Examples/StdioServer",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "swift",
+        "package",
+        "--package-path",
+        "Examples/HTTPServer",
+        "dump-package"
+      ],
+      "exit": 0,
+      "path": "Examples/HTTPServer",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "swift",
+        "package",
+        "--package-path",
+        "Tools/StdioFixture",
+        "dump-package"
+      ],
+      "exit": 0,
+      "path": "Tools/StdioFixture",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "swift",
+        "package",
+        "--package-path",
+        "Tools/Conformance/SwiftFixture",
+        "dump-package"
+      ],
+      "exit": 0,
+      "path": "Tools/Conformance/SwiftFixture",
+      "stderr": ""
+    }
+  ],
+  "graph_source_commit": "8d8f6354d3997ec55c4246f70e8c6457d2464de9",
+  "graph_source_tree": "5f16446b7a8d966f1ecbe1426cabee5db42f6b76",
+  "isolated_protocol_tests": {
+    "copied_inherited_files_verified": 11,
+    "pin_states_match_root": true,
+    "reported_suites": 1,
+    "reported_tests": 24,
+    "result": "PASS",
+    "scope": "standalone temporary package consuming the local integrated SDK; not the integrated root test suite"
+  },
+  "limitations": [
+    "HTTP server Debug build and root protocol test command fail before tests because NIOHTTPServer requires macOS 27 while the approved SDK floor remains macOS 15.",
+    "The isolated protocol test package is a scoped development witness, not full SDK qualification.",
+    "No optimized build, official H3 backend link, minimum-runtime device, Linux lane or release admission."
+  ],
+  "local_log_digests": [
+    {
+      "bytes": 47605,
+      "name": "manifest-dump.json",
+      "sha256": "959314524f445c6bc8c7deb75d406e45a1cba9b2c59ab640b7eec66ee2ea0ee7"
+    },
+    {
+      "bytes": 0,
+      "name": "resolve.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 12355,
+      "name": "resolve.stderr",
+      "sha256": "ca3473bfb36a2deb7273dd40d934f9f8f4d9d0ddc86eb422d225f950b6c43329"
+    },
+    {
+      "bytes": 0,
+      "name": "resolve-sqlite-1.2.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4041,
+      "name": "resolve-sqlite-1.2.stderr",
+      "sha256": "c804da7a5b72d8ccf8098fbee39f83be48bfc5b6099cd2c2d96ceee17925f22b"
+    },
+    {
+      "bytes": 1353,
+      "name": "build-protocol.stdout",
+      "sha256": "2996ced9d6c8486754e6fbc7070f38f884732ddf1cb2be333402eb66137056f5"
+    },
+    {
+      "bytes": 0,
+      "name": "build-protocol.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 19320,
+      "name": "build-http.stdout",
+      "sha256": "499a6eda6138b9a9a09baeb39da08b19b727ab05bcf6777c7a2c656e11f0e060"
+    },
+    {
+      "bytes": 26499,
+      "name": "build-http.stderr",
+      "sha256": "5c00bb6b5cf720be41c0e7c9b8ddd33b1224131fb5f15c4d2300c6ce5d89e502"
+    },
+    {
+      "bytes": 0,
+      "name": "test-protocol.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27068,
+      "name": "test-protocol.stderr",
+      "sha256": "d5ddb37b89021b0276dfbecc7cf33df88b65cafb6a08adb456776bdc605ddf00"
+    },
+    {
+      "bytes": 2968,
+      "name": "build-http-client.stdout",
+      "sha256": "98b60fc8e62374b0adcaac9246ab1f7b2f9f7a996b07288ef925d46149834646"
+    },
+    {
+      "bytes": 0,
+      "name": "build-http-client.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6945,
+      "name": "isolated-inherited-protocol-tests.stdout",
+      "sha256": "b0adfa557c861e34ee2337a19b5ac0c7b6d1c8008c79ae1a34fc92f8a5aa4ee6"
+    },
+    {
+      "bytes": 14152,
+      "name": "isolated-inherited-protocol-tests.stderr",
+      "sha256": "d87bb1bb0acd888664bbbbdf79a0c532c52243d13db0fadffae5fbab53f9b334"
+    },
+    {
+      "bytes": 167,
+      "name": "build-MCPServer.stdout",
+      "sha256": "ed122b76f03b75ee87665aa17db4b0a77be995fa734906cbccf08b14ec1c3817"
+    },
+    {
+      "bytes": 0,
+      "name": "build-MCPServer.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 497,
+      "name": "build-MCPClientAuthorization.stdout",
+      "sha256": "e323cb146c243de2c0b058266ac853e45f6267e2e963e5e406ceace70eba4ba4"
+    },
+    {
+      "bytes": 0,
+      "name": "build-MCPClientAuthorization.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 862,
+      "name": "protocol-probe-Package.swift",
+      "sha256": "101c8fbb2fe12db13db20a998ded771ef23f6dc3a30c26e8b9e6896f7e6c225e"
+    },
+    {
+      "bytes": 7927,
+      "name": "protocol-probe-Package.resolved",
+      "sha256": "dd4110a2cd306a2d34fe69d9597e07988251bfdecde6876c9b304a3e2866ed1f"
+    },
+    {
+      "bytes": 426,
+      "name": "build-root.stdout",
+      "sha256": "9ef3130b000a2b9a4eeb20738e9f3d1d5d09576a5f589523e6d1076ea26888f8"
+    },
+    {
+      "bytes": 26499,
+      "name": "build-root.stderr",
+      "sha256": "5c00bb6b5cf720be41c0e7c9b8ddd33b1224131fb5f15c4d2300c6ce5d89e502"
+    },
+    {
+      "bytes": 22740,
+      "name": "diagnostic-http27.stdout",
+      "sha256": "c071e0a8ca249b3839fdb3cebb03c4953d993e98874d0a27571e2ab7f388dbae"
+    },
+    {
+      "bytes": 8394,
+      "name": "diagnostic-http27.stderr",
+      "sha256": "2854184cbdc2b8045ef1a26c8b1c8464532e5d0e803cd18ade7313227a2437f2"
+    },
+    {
+      "bytes": 1180,
+      "name": "diagnostic-http27-tests.stdout",
+      "sha256": "85c45841515feb94b3cd817ba8f3689df9748e67fc092f2440bb8dde1fbfd62b"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-http27-tests.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2837,
+      "name": "diagnostic-http27-MCPHTTPClientTests.stdout",
+      "sha256": "62d8ce6ad37dfe05f53a4fcdc651811753f06f477acd0b53d3f6dc4137cf8a1d"
+    },
+    {
+      "bytes": 13689,
+      "name": "diagnostic-http27-MCPHTTPClientTests.stderr",
+      "sha256": "c4bca7269c9acfff2e4d03f2cccae7b52418b5c32b9ce83651794688034be23c"
+    },
+    {
+      "bytes": 862,
+      "name": "diagnostic-http27-MCPClientAuthorizationTests.stdout",
+      "sha256": "d7c62f452b36175b83873d88296a95ba7dd4148394d8d9a699a755bda8d7cc42"
+    },
+    {
+      "bytes": 2517,
+      "name": "diagnostic-http27-MCPClientAuthorizationTests.stderr",
+      "sha256": "f86343c5225161de510351541211d9fe6ae6ae6b20636d63b40945a4d12e7977"
+    },
+    {
+      "bytes": 448,
+      "name": "diagnostic-http27-clienttests-b3.stdout",
+      "sha256": "be1649dd0194c1c4855f72af28ba883e4ba31dba1679e0b0e6ccc715ade1b5d0"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-http27-clienttests-b3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 141,
+      "name": "build-wave-MCPClient.stdout",
+      "sha256": "00d027e49f612d1d385ac92216c02958f290bce378342d2dc313aaf4c3bb5572"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPClient.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 343,
+      "name": "build-wave-MCPStdio.stdout",
+      "sha256": "af333470a70ad5155ca872a2274e6d83187775aaf606622ffb82d7ddd578e37c"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPStdio.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 258,
+      "name": "build-wave-MCPServiceLifecycle.stdout",
+      "sha256": "335220b0b5eb66e6b72c266a29b31b6155065d2f3db6db1c44ecf18ada86c14e"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPServiceLifecycle.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 471,
+      "name": "build-wave-MCPObservability.stdout",
+      "sha256": "83f5c0ffd54e18669c48b21da0274cde1b0affe7a23659330a579bd1552721f2"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPObservability.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 279,
+      "name": "build-wave-MCPServerTesting.stdout",
+      "sha256": "eb9c0d8a0a54b416badb227935f7afc9dde2419ecc51ac763064944e9a20be2b"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPServerTesting.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 523,
+      "name": "build-wave-MCPClientStdio.stdout",
+      "sha256": "35cdb937d62d625ab827c80285225edbfa38c6268180d168c78cdd5ba3b65a53"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPClientStdio.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 221,
+      "name": "build-wave-MCPTasks.stdout",
+      "sha256": "532cc3fdfb752a31df3cab9b999d8685525563bd8923ee7677096339da86e645"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPTasks.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 219,
+      "name": "build-wave-MCPTasksTesting.stdout",
+      "sha256": "ee442feeb64e55bc4cae01807e2747db1c2cae5204cb45cdf33ddc433fd7d235"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPTasksTesting.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 418,
+      "name": "build-wave-MCPTasksSQLite.stdout",
+      "sha256": "7d5a0d3feff021c47e178d633d9634cecf9353b1b36e8cbcbe1ec4d57265f697"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPTasksSQLite.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 264,
+      "name": "build-wave-MCPSkills.stdout",
+      "sha256": "b4c2f39cde25e62f008e13184323a607604b4d2e56b55e9041537147eda51f33"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPSkills.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 194,
+      "name": "build-wave-MCPSkillsClient.stdout",
+      "sha256": "041057a0b3e7ada856f0dec3d0afe7d9c3c02e23980039c1e85b8d12895ed005"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPSkillsClient.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 204,
+      "name": "build-wave-MCPTasksClient.stdout",
+      "sha256": "1d5ad55d05545feeeee0ee9ccc4ba675ad673d0259951b6b3bacdc9b74e2ca62"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPTasksClient.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 195,
+      "name": "build-wave-MCPApps.stdout",
+      "sha256": "581b8b688b581093ace03fdc66c7c7b97ca3b01ce96e0ded9ccdbc683c7cde46"
+    },
+    {
+      "bytes": 0,
+      "name": "build-wave-MCPApps.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "manifest_dump": {
+    "exit": 0,
+    "products": 19,
+    "source_targets": 21,
+    "test_targets": 20
+  },
+  "note": "The first two target builds began at the earlier graph commit with fixture adaptations and lock not yet committed; Sources, Tests, Reference, Contracts and root manifest match graph_source_commit. Later documentation changes do not affect compiled sources.",
+  "recorded_at_utc": "2026-12-06T13:29:28.938635+00:00",
+  "resolution": {
+    "checkout_commits_matching": 28,
+    "checkouts_without_tracked_changes": 28,
+    "lock_sha256": "dd4110a2cd306a2d34fe69d9597e07988251bfdecde6876c9b304a3e2866ed1f",
+    "pin_count": 28,
+    "post_build_checkout_commits_matching": 28,
+    "post_build_checkouts_without_tracked_changes": 28,
+    "post_build_pin_count": 28,
+    "status": "RESOLUTION_ONLY_NOT_ADMITTED"
+  },
+  "schema": "rc1-development-checks-v1",
+  "source_conservation_commit": "75772b8a344be8eef045fa9b15948d2629b18654"
+}

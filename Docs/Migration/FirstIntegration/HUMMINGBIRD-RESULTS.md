@@ -1,0 +1,32 @@
+# Hummingbird HTTP migration: development receipt
+
+Later NIOTS, optimized build, and consumer results are recorded in [the successor checkpoint](NIOTS-INPROCESS-RESULTS.md).
+
+**Status: PASS_SCOPED / REVIEW_REQUIRED / HOLD for optimized and platform qualification.** The maintainer ratified the 2.29.0 candidate and approved the SDK-owned PEM TLS contract and source break in the Codex chat on 2026-12-06. SDK base `ac75e70f0e844b69f86a8591103d31605faaa29f`; tested source commit `2a66e4a37a3b6807b47dcf5979c7278b00f8d67c`, tree `743d8585cb6cd30465059abe27363164dd3ef365`. Official Hummingbird tag commit `aa61ccf3fe6e6c012823a0c08a45d79855a26ee0`, tree `241a52e016e41695ca8b6452dfc66363d44d36a9`.
+
+## Implementation and graph
+
+The existing HTTP domain and admission code runs over Hummingbird Core and TLS; no Hummingbird web-framework product or second production server was added. The adapter reserves and joins connection owners, reads the actual socket address, rejects request trailers before Core admission, detects inbound closure, and retains the bounded response mailbox and single writer. The approved identity validates PEM sizes, chain count, parsing and certificate/key match before binding. Existing callers now construct the SDK-owned identity. Exact donor adaptations and their blob/SHA-256 identities are recorded in `compatibility-adaptations.json`; the five new donor-file adaptations are separate from the conserved original commit.
+
+`swift package resolve` exited 0 on the rerun. The resulting `Package.resolved` has 27 versioned pins, SHA-256 `2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16`: Hummingbird 2.29.0 was added, `swift-http-server` and `swift-http-api-proposal` removed, and all 26 common pin states are unchanged. All 27 actual checkouts matched their locked revisions and had no tracked changes. The lock itself is the exact full graph, not an official dependency admission. Root and HTTP example manifests evaluate; the conservation/inventory checker passed 579 historical records, 446 current source/test/reference records, nine documented adaptations, 19 products, 21 source targets and 20 test targets.
+
+## Executed checks
+
+Host arm64 macOS 27.3, Xcode 27.2 (27B48), Apple Swift 6.4.2; local SwiftPM, two build jobs, no CI dispatch. Another independent Swift test process was active during parts of the development checks. These are not minimum-OS or isolated qualification results.
+
+- `swift build --disable-automatic-resolution --jobs 2`: exit 0, root Debug build.
+- `swift test --disable-automatic-resolution --jobs 2 --filter 'NativeHTTPListenerTests|NativeLifecycleHTTP|TLSIdentityTests'`: exit 0, 38 tests in three suites. Real loopback HTTP and TLS include trusted and untrusted certificates, authorization, authority/origin, request trailers, body limits, connection ceiling, cancellation, ownership, shutdown, buffered pipelining, TLS peer exit and stalled-writer scenarios. The new identity test covers invalid sizes, malformed PEM, excess chain length and a mismatched private key.
+- `swift test --disable-automatic-resolution --jobs 2 --filter 'CompletedProviderDrainTests|S07HeaderAcceptance|S07HostAuthorization|boundListenerAuthority|boundOriginPort|authorityOriginAndForwardedSpoofing|modernHTTPAdmission|mirrorBoundsBeforeDecoding|headersAreCaseInsensitive|missingAndMismatchedStandardHeaders|sseFramingHasNoReplay|runtimeValidatesNestedSchema|tasksMethodsMirror'`: exit 0, 16 HTTP tests and five HTTP authorization tests.
+- `swift package dump-package`, the example's `dump-package`, and `python3 -B Scripts/verify-source-conservation.py --manifest-dump <root-dump>` exited 0. No external consumer runtime was inferred from manifest evaluation.
+
+Earlier diagnostics remain RED evidence: the first source compile failed on ambiguous `Server` names; the first ownership selection failed to cancel a disconnected provider and then trapped while rejecting an excess connection; the first 35-test listener suite failed its chunk-overflow close case. The fixes were rerun: the six-case ownership selection passed, and the same overflow test passed before the final 38-test selection. The first resolver wrapper itself exited nonzero because it assigned zsh's readonly `status`; the subsequent resolver command exited zero. No failing result was relabeled as a pass.
+
+Raw development logs and manifest/conservation receipts remain in private local custody as `hummingbird-20261206-receipt.tar.gz`, 18,818 bytes, SHA-256 `d6bb605b65a7dde11ab7c102009c83249099465c5a2d2b1a913b62ba9e3dcc7b`. Final combined-test stdout/stderr SHA-256: `cc85159b991b7f1ecca354b0805b578e27b6508c70be373f6bb0d5abae075d4d` / `e91a84bcf8115ce891589ab039490a9e6234d9f78bd05c9c64592e40606c543e`. Domain-test stdout/stderr: `5cac96b7825e5f49efe3d3651a5ced6ee366758fb9ef9ef262cdb19f7ec378e8` / `cf809558f1051e0a772068e4ee4a678399c5fb2b815695868012a2475160e0c3`.
+
+## Integrated Core regression follow-up
+
+On the same host and resolved graph, source-identical documentation commit `6c768d885960cbd8f2531ef5fff008ec132e633f`, tree `387bdb7430df9bb5aa32857bea31d6ea069522ea`, ran `swift test --disable-automatic-resolution --jobs 2 --filter 'InProcessDeliveryTests|RestorationEvent'`: exit 0, 18 tests in three suites. This executes the in-process seam and inherited event tests in the root integrated package; it does not implement or qualify the separately gated production session. The private raw-log archive `hummingbird-core-tests-20261206.tar.gz` is 1,326 bytes, SHA-256 `9536ebcf3caf6d1b3b361786dffba2490f96c512e1255b8bd27f0bb0934a2ae7`. Its stdout/stderr SHA-256 values are `cd3532a16b027c778625502378c4147e97cd02ffa09734ce438f4133de3bb1d4` and `4047764f7860c4f4a7dffe6e8bb8972cbeaca07f99b71f9e7044dbd5fecf8500`.
+
+## Remaining gates
+
+Optimized full-graph build and executable link were not run: free space was approximately 6–9 GiB at 99–100% capacity and an independent Swift test process was active. The inherited stalled-writer scenarios passed, but they do not prove a physical NIO head/static-write suspension; H4 remains open. Actual macOS 15/iOS 18 runtime, iOS cross-link, Linux, complete conformance/referee and external versioned consumer, dependency security/license review, exact-tree independent review and release admission remain open. The production `MCPInProcess` session contract and product remain separately gated. No merge, release, donor mutation, platform-floor increase or CI dispatch occurred.

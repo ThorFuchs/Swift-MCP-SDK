@@ -1,0 +1,886 @@
+{
+  "schema": 1,
+  "status": "PROPOSED_DISPOSITION_NOT_IMPORT_AUTHORIZATION",
+  "baseline": "f662faf1123825da700bd872239db6b8e072747a",
+  "global_total": 687,
+  "counts": {
+    "DEDUP_POLICY": 6,
+    "ROOT_POLICY": 8,
+    "QUALIFICATION": 18,
+    "REFERENCE": 195,
+    "DOCS": 50,
+    "EXTERNAL_APP": 116,
+    "SHARED_EXAMPLE": 2,
+    "NESTED_GRAPH": 7,
+    "CONSUMER": 26,
+    "LICENSE": 2,
+    "NOTICE": 2,
+    "ROOT_GRAPH": 4,
+    "SOURCE": 145,
+    "TEST": 106
+  },
+  "proposed_destination_count": 472,
+  "policies": {
+    "SOURCE": {
+      "wave": "U03/U04",
+      "reason": "Exact source/resource/DocC import; qualified deltas separately."
+    },
+    "TEST": {
+      "wave": "U03/U04",
+      "reason": "Preserve tests/resources/modes; adapt lanes after import."
+    },
+    "REFERENCE": {
+      "wave": "U03",
+      "reason": "Exact frozen authority and provenance; no reference change."
+    },
+    "EXTERNAL_APP": {
+      "wave": "U00/U07",
+      "reason": "Preserve ResearchExplorer in donor/backup; Core #50 extraction gate open, no SDK-root import or removal."
+    },
+    "SHARED_EXAMPLE": {
+      "wave": "U03/U04",
+      "reason": "Different shared catalog blobs; preserve both, reconcile canonical file and symlink target."
+    },
+    "NESTED_GRAPH": {
+      "wave": "U02/U03/U04",
+      "reason": "Preserve original manifest/lock; adapt package identity/path and resolve actual lock."
+    },
+    "CONSUMER": {
+      "wave": "U03/U04",
+      "reason": "Preserve fixture/example files and mode, then adapt consumer wiring; verify symlinks."
+    },
+    "LICENSE": {
+      "wave": "U00",
+      "reason": "Existing SDK LICENSE exact same blob."
+    },
+    "DEDUP_POLICY": {
+      "wave": "U01/U07",
+      "reason": "Both donor blobs identical; review SDK-specific links before activation."
+    },
+    "NOTICE": {
+      "wave": "U00/U08",
+      "reason": "Existing historical SDK notice copy; final combined notice and attribution open."
+    },
+    "ROOT_GRAPH": {
+      "wave": "U02",
+      "reason": "Original inputs preserved; design unified manifest and actual lock, no fake lock."
+    },
+    "QUALIFICATION": {
+      "wave": "U01/U02/U06",
+      "reason": "Preserve scripts/workflows as historical evidence; adapt paths and gates separately; no automatic dispatch."
+    },
+    "DOCS": {
+      "wave": "U00/U07",
+      "reason": "Preserve donor docs and evidence; synthesize active docs without overwriting ADR numbers or cross-links."
+    },
+    "ROOT_POLICY": {
+      "wave": "U01/U07",
+      "reason": "Review unified policy; preserve original donor file."
+    }
+  },
+  "notes": [
+    "Every donor blob including symlinks accounted for. Null destination requires later decision or historical custody, not deletion.",
+    "Verify source bytes and modes independently at backup/import. Deltas are separate."
+  ],
+  "donor": {
+    "role": "http",
+    "repo": "ThorFuchs/Swift-MCP-Server-HTTP",
+    "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+    "tree": "fabf6c96283058dad4fc9cae4667d0b73966dba1",
+    "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+    "blobs": 95
+  },
+  "entries": [
+    {
+      "path": ".editorconfig",
+      "blob": "33cb97cfe2ad56099cfe1c4920010d127981cbfc",
+      "mode": "100644",
+      "size": 153,
+      "policy": "DEDUP_POLICY",
+      "destination": null,
+      "target_hint": ".editorconfig"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "blob": "9f9c9450f1cbaf25d446bf0b153bb25fb8958fc8",
+      "mode": "100644",
+      "size": 7884,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": ".github/workflows/ci.yml"
+    },
+    {
+      "path": ".github/workflows/http-lifecycle-focused.yml",
+      "blob": "4e8119030eb0017fc6dc9d80b779d4863f4dd23c",
+      "mode": "100644",
+      "size": 1035,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": ".github/workflows/http-lifecycle-focused.yml"
+    },
+    {
+      "path": ".gitignore",
+      "blob": "b3419dfc0759807b1f31f1b29543e3ee249defaf",
+      "mode": "100644",
+      "size": 104,
+      "policy": "ROOT_POLICY",
+      "destination": null,
+      "target_hint": ".gitignore"
+    },
+    {
+      "path": "AGENTS.md",
+      "blob": "7fd75099e4f2dd4f1070e827c3d74e5fe80fd7dc",
+      "mode": "100644",
+      "size": 1025,
+      "policy": "ROOT_POLICY",
+      "destination": null,
+      "target_hint": "AGENTS.md"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "blob": "3672dde1e5c557f0186b0fdd078010d7ebdc97d7",
+      "mode": "100644",
+      "size": 755,
+      "policy": "DEDUP_POLICY",
+      "destination": null,
+      "target_hint": "CONTRIBUTING.md"
+    },
+    {
+      "path": "Docs/ADR/0001-lean-process.md",
+      "blob": "9c6cdf5d6d9f322ad2535ed74a1d6ff06e0bdb11",
+      "mode": "100644",
+      "size": 1883,
+      "policy": "DOCS",
+      "destination": null,
+      "target_hint": "Docs/ADR/0001-lean-process.md"
+    },
+    {
+      "path": "Docs/CLIENT_AUTHORIZATION.md",
+      "blob": "822ceb8c849e1d5a7f1a5ad0856d6fb0ef1fcc80",
+      "mode": "100644",
+      "size": 6395,
+      "policy": "DOCS",
+      "destination": null,
+      "target_hint": "Docs/CLIENT_AUTHORIZATION.md"
+    },
+    {
+      "path": "Docs/HTTP_LIFECYCLE_RUNBOOK.md",
+      "blob": "7aea6ba3eb3a82da99d538600158177165fb0e47",
+      "mode": "100644",
+      "size": 5142,
+      "policy": "DOCS",
+      "destination": null,
+      "target_hint": "Docs/HTTP_LIFECYCLE_RUNBOOK.md"
+    },
+    {
+      "path": "Docs/HTTP_RESPONSE_LIFECYCLE.md",
+      "blob": "741c6c9391165cda759fa6dc0e9986c996069eae",
+      "mode": "100644",
+      "size": 4901,
+      "policy": "DOCS",
+      "destination": null,
+      "target_hint": "Docs/HTTP_RESPONSE_LIFECYCLE.md"
+    },
+    {
+      "path": "Docs/RELEASE_QUALIFICATION.md",
+      "blob": "6177dbf7cffb95c039d698dc5c04cb3ed25236e5",
+      "mode": "100644",
+      "size": 7631,
+      "policy": "DOCS",
+      "destination": null,
+      "target_hint": "Docs/RELEASE_QUALIFICATION.md"
+    },
+    {
+      "path": "Docs/Release/H1_SWIFTNIO_RELEASE_QUALIFICATION.md",
+      "blob": "6b99488042b0e08d8ed57686defb4ea2162baef7",
+      "mode": "100644",
+      "size": 9279,
+      "policy": "DOCS",
+      "destination": null,
+      "target_hint": "Docs/Release/H1_SWIFTNIO_RELEASE_QUALIFICATION.md"
+    },
+    {
+      "path": "Examples/HTTPServer/Package.swift",
+      "blob": "bc50196c593ed145c564d4742cbb4a0c9b8f8e16",
+      "mode": "100644",
+      "size": 1876,
+      "policy": "NESTED_GRAPH",
+      "destination": null,
+      "target_hint": "Examples/HTTPServer/Package.swift"
+    },
+    {
+      "path": "Examples/HTTPServer/README.md",
+      "blob": "8dce1d404aa15158dbe22491ce813790e1aca0b9",
+      "mode": "100644",
+      "size": 1779,
+      "policy": "CONSUMER",
+      "destination": "Examples/HTTPServer/README.md"
+    },
+    {
+      "path": "Examples/HTTPServer/Sources/ExampleHTTPServer/main.swift",
+      "blob": "7a3c1b86be7e1a621d33b76d4e76c21cd8a969ca",
+      "mode": "100644",
+      "size": 6746,
+      "policy": "CONSUMER",
+      "destination": "Examples/HTTPServer/Sources/ExampleHTTPServer/main.swift"
+    },
+    {
+      "path": "Examples/HTTPServer/Sources/ExampleSupport/ExampleCatalog.swift",
+      "blob": "ea227b1e376976dba25063029a19d2669f967cf1",
+      "mode": "120000",
+      "size": 36,
+      "policy": "CONSUMER",
+      "destination": "Examples/HTTPServer/Sources/ExampleSupport/ExampleCatalog.swift"
+    },
+    {
+      "path": "Examples/Shared/ExampleCatalog.swift",
+      "blob": "9433d2a26002cd5b7258a501dc0431baa935e862",
+      "mode": "100644",
+      "size": 4397,
+      "policy": "SHARED_EXAMPLE",
+      "destination": null,
+      "target_hint": "Examples/Shared/ExampleCatalog.swift"
+    },
+    {
+      "path": "LICENSE",
+      "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "mode": "100644",
+      "size": 11357,
+      "policy": "LICENSE",
+      "destination": null,
+      "target_hint": "LICENSE"
+    },
+    {
+      "path": "NOTICE",
+      "blob": "163ae370fec8c581669f9ea42b60b0f630306edf",
+      "mode": "100644",
+      "size": 658,
+      "policy": "NOTICE",
+      "destination": null,
+      "target_hint": "Docs/Migration/Inventory/http-NOTICE.txt"
+    },
+    {
+      "path": "Package.resolved",
+      "blob": "41ab82305cb3e38029e26f8e686937aedd5f8f2f",
+      "mode": "100644",
+      "size": 8121,
+      "policy": "ROOT_GRAPH",
+      "destination": null,
+      "target_hint": "Package.resolved"
+    },
+    {
+      "path": "Package.swift",
+      "blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+      "mode": "100644",
+      "size": 5407,
+      "policy": "ROOT_GRAPH",
+      "destination": null,
+      "target_hint": "Package.swift"
+    },
+    {
+      "path": "README.md",
+      "blob": "dec76f790cb487291751278d72e15a385f731cf3",
+      "mode": "100644",
+      "size": 2073,
+      "policy": "ROOT_POLICY",
+      "destination": null,
+      "target_hint": "README.md"
+    },
+    {
+      "path": "SECURITY.md",
+      "blob": "eb1129e6629f6cdda51fb1ab76156b44910fd26e",
+      "mode": "100644",
+      "size": 744,
+      "policy": "DEDUP_POLICY",
+      "destination": null,
+      "target_hint": "SECURITY.md"
+    },
+    {
+      "path": "Scripts/check-release-graph.py",
+      "blob": "b908161bdd588c12a9667e4365b0200d63242265",
+      "mode": "100644",
+      "size": 3309,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": "Scripts/check-release-graph.py"
+    },
+    {
+      "path": "Scripts/client-conformance.sh",
+      "blob": "a4f68aa4d735d7862d5dd4275ee569d3551fb046",
+      "mode": "100755",
+      "size": 2952,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": "Scripts/client-conformance.sh"
+    },
+    {
+      "path": "Scripts/conformance.sh",
+      "blob": "87c3c20997345e905c64ad3a0fbda82701ba3641",
+      "mode": "100755",
+      "size": 2903,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": "Scripts/conformance.sh"
+    },
+    {
+      "path": "Scripts/conformance_summary.py",
+      "blob": "ea0c596921379e0d20b60fd75b6d026321ddab7b",
+      "mode": "100644",
+      "size": 3667,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": "Scripts/conformance_summary.py"
+    },
+    {
+      "path": "Scripts/qualify-h1.py",
+      "blob": "4aa675f16a11eb452a2f66f2ae10dde20c605e92",
+      "mode": "100644",
+      "size": 8920,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": "Scripts/qualify-h1.py"
+    },
+    {
+      "path": "Scripts/qualify-release.sh",
+      "blob": "036a662ec4c0a0b5882cbd0044f4220d6a1a44d4",
+      "mode": "100644",
+      "size": 2011,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": "Scripts/qualify-release.sh"
+    },
+    {
+      "path": "Scripts/test-qualify-h1.py",
+      "blob": "052bb9d609b87b5147d4184f098ec2897e1910e3",
+      "mode": "100644",
+      "size": 4737,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": "Scripts/test-qualify-h1.py"
+    },
+    {
+      "path": "Scripts/test.sh",
+      "blob": "e5e6f8316c01dd9cea17753d75d97ee627083a8b",
+      "mode": "100755",
+      "size": 253,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": "Scripts/test.sh"
+    },
+    {
+      "path": "Scripts/verify-http-lifecycle.sh",
+      "blob": "53d402c2eb96b16a744ecc5d9d38ad31f187a97e",
+      "mode": "100644",
+      "size": 12569,
+      "policy": "QUALIFICATION",
+      "destination": null,
+      "target_hint": "Scripts/verify-http-lifecycle.sh"
+    },
+    {
+      "path": "Sources/MCPClientAuthorization/Configuration.swift",
+      "blob": "c57f9b7e12b74a5c04788b635041de7d48598246",
+      "mode": "100644",
+      "size": 6219,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPClientAuthorization/Configuration.swift"
+    },
+    {
+      "path": "Sources/MCPClientAuthorization/Discovery.swift",
+      "blob": "a8e4ca28e5c1dbe23080c8a0356dcf6ddc434ea6",
+      "mode": "100644",
+      "size": 7815,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPClientAuthorization/Discovery.swift"
+    },
+    {
+      "path": "Sources/MCPClientAuthorization/Flow.swift",
+      "blob": "df8ae38ba281c0fc13a0d36b658caf27502856a5",
+      "mode": "100644",
+      "size": 12870,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPClientAuthorization/Flow.swift"
+    },
+    {
+      "path": "Sources/MCPClientAuthorization/OAuthClient.swift",
+      "blob": "9d985769861872653463d7cf9b98557299540948",
+      "mode": "100644",
+      "size": 13135,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPClientAuthorization/OAuthClient.swift"
+    },
+    {
+      "path": "Sources/MCPClientAuthorization/Support.swift",
+      "blob": "b7aa516e0fa9a5ec222c781491aea584fbca075b",
+      "mode": "100644",
+      "size": 8845,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPClientAuthorization/Support.swift"
+    },
+    {
+      "path": "Sources/MCPClientAuthorization/TokenStore.swift",
+      "blob": "bf4adafae6f0e682a379312f86a569900925ac9a",
+      "mode": "100644",
+      "size": 2703,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPClientAuthorization/TokenStore.swift"
+    },
+    {
+      "path": "Sources/MCPHTTP/AuthorityPolicy.swift",
+      "blob": "9d56a992897cc25563d579fa176fdce476285fb4",
+      "mode": "100644",
+      "size": 4141,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTP/AuthorityPolicy.swift"
+    },
+    {
+      "path": "Sources/MCPHTTP/HTTPAccessPolicy.swift",
+      "blob": "ad6468b4edb47604290aada80172c4f5f72c9ab4",
+      "mode": "100644",
+      "size": 2174,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTP/HTTPAccessPolicy.swift"
+    },
+    {
+      "path": "Sources/MCPHTTP/HTTPAdmission.swift",
+      "blob": "5580a8126afe42675a2effac0097bfa5c9055610",
+      "mode": "100644",
+      "size": 3983,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTP/HTTPAdmission.swift"
+    },
+    {
+      "path": "Sources/MCPHTTP/HTTPRequestReader.swift",
+      "blob": "919e1049eee14dd5cf647840f5cdd469d87026fb",
+      "mode": "100644",
+      "size": 1152,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTP/HTTPRequestReader.swift"
+    },
+    {
+      "path": "Sources/MCPHTTP/HTTPResponseWriter.swift",
+      "blob": "9af980829c3ced3795bb0a8c454a8a9232bd4145",
+      "mode": "100644",
+      "size": 8371,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTP/HTTPResponseWriter.swift"
+    },
+    {
+      "path": "Sources/MCPHTTP/HTTPTransport.swift",
+      "blob": "1561da03862e2ccf19264ecba2acd101e70d3eac",
+      "mode": "100644",
+      "size": 22427,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTP/HTTPTransport.swift"
+    },
+    {
+      "path": "Sources/MCPHTTP/MCPHTTP.docc/MCPHTTP.md",
+      "blob": "7c1d4982a3c2b1313e15df7df7768d67c1040b19",
+      "mode": "100644",
+      "size": 1416,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTP/MCPHTTP.docc/MCPHTTP.md"
+    },
+    {
+      "path": "Sources/MCPHTTP/SSEWriter.swift",
+      "blob": "cf1ff15e982007217cfd1ca698cc6517fde75dcc",
+      "mode": "100644",
+      "size": 948,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTP/SSEWriter.swift"
+    },
+    {
+      "path": "Sources/MCPHTTP/StandardHeaders.swift",
+      "blob": "1360b7ae9bf1adb641c11d116101db76d4ff936b",
+      "mode": "100644",
+      "size": 6645,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTP/StandardHeaders.swift"
+    },
+    {
+      "path": "Sources/MCPHTTP/ToolHeaderMapping.swift",
+      "blob": "787e04e96f645315ab8d6fcb6cef6202a6432e6c",
+      "mode": "100644",
+      "size": 4431,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTP/ToolHeaderMapping.swift"
+    },
+    {
+      "path": "Sources/MCPHTTPAuthorization/AuthorizationMiddleware.swift",
+      "blob": "de31794ff79ae9550a51910c26bc4a07b2b6ceba",
+      "mode": "100644",
+      "size": 4768,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTPAuthorization/AuthorizationMiddleware.swift"
+    },
+    {
+      "path": "Sources/MCPHTTPAuthorization/BearerChallenge.swift",
+      "blob": "8f3ac778a97f03c3380cf227684a8f8f4fd5729b",
+      "mode": "100644",
+      "size": 1998,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTPAuthorization/BearerChallenge.swift"
+    },
+    {
+      "path": "Sources/MCPHTTPAuthorization/HTTPAuthorizationPolicy.swift",
+      "blob": "96e7262707604bd3d78df13c1b6058daa5211072",
+      "mode": "100644",
+      "size": 3504,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTPAuthorization/HTTPAuthorizationPolicy.swift"
+    },
+    {
+      "path": "Sources/MCPHTTPAuthorization/MCPHTTPAuthorization.docc/MCPHTTPAuthorization.md",
+      "blob": "0786b8c41ba0b5ebc15556aaa163b10d5af546a6",
+      "mode": "100644",
+      "size": 1359,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTPAuthorization/MCPHTTPAuthorization.docc/MCPHTTPAuthorization.md"
+    },
+    {
+      "path": "Sources/MCPHTTPAuthorization/ProtectedResourceMetadata.swift",
+      "blob": "09199add30d6d4cc2116fc34b5bd4280381c89b4",
+      "mode": "100644",
+      "size": 2508,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTPAuthorization/ProtectedResourceMetadata.swift"
+    },
+    {
+      "path": "Sources/MCPHTTPAuthorization/ScopePolicy.swift",
+      "blob": "585ed2409d0398a27adac0b70d1e5e2061021f70",
+      "mode": "100644",
+      "size": 1996,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTPAuthorization/ScopePolicy.swift"
+    },
+    {
+      "path": "Sources/MCPHTTPAuthorization/TokenVerifier.swift",
+      "blob": "43935348d75f6422a6688a4724a425d3d1d8ee2e",
+      "mode": "100644",
+      "size": 780,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTPAuthorization/TokenVerifier.swift"
+    },
+    {
+      "path": "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift",
+      "blob": "7d7b6f54851e720677c469115a1ed9d17359182d",
+      "mode": "100644",
+      "size": 1709,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift"
+    },
+    {
+      "path": "Sources/MCPHTTPClient/HTTPClientTransport.swift",
+      "blob": "e227f81d89c4a640e45e8ff0eb062d17af8dede5",
+      "mode": "100644",
+      "size": 7700,
+      "policy": "SOURCE",
+      "destination": "Sources/MCPHTTPClient/HTTPClientTransport.swift"
+    },
+    {
+      "path": "Tests/MCPClientAuthorizationTests/OAuthClientTests.swift",
+      "blob": "a039ee400451388e943683e87862310ab0445ce0",
+      "mode": "100644",
+      "size": 38914,
+      "policy": "TEST",
+      "destination": "Tests/MCPClientAuthorizationTests/OAuthClientTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPAuthorizationTests/AuthorizationStatusTests.swift",
+      "blob": "e6134fa417ccea96362d8aed6ac29cb5aedd0a40",
+      "mode": "100644",
+      "size": 6475,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPAuthorizationTests/AuthorizationStatusTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPAuthorizationTests/MetadataTests.swift",
+      "blob": "5bc97e93d1b846071845238265a7f7cc4a234dcd",
+      "mode": "100644",
+      "size": 2556,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPAuthorizationTests/MetadataTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPAuthorizationTests/PrimitiveTests.swift",
+      "blob": "70ba8d03b0be894733e3fb1ef09e970012aa064c",
+      "mode": "100644",
+      "size": 6531,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPAuthorizationTests/PrimitiveTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPAuthorizationTests/S07HostAuthorizationTests.swift",
+      "blob": "7209def971fd4509b0d851e94b4fdc0058d7f728",
+      "mode": "100644",
+      "size": 12132,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPAuthorizationTests/S07HostAuthorizationTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPAuthorizationTests/TEST_PLAN.md",
+      "blob": "92eb0b8e3bfc8a65055cf63e5edc5dcd29d8051d",
+      "mode": "100644",
+      "size": 1194,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPAuthorizationTests/TEST_PLAN.md"
+    },
+    {
+      "path": "Tests/MCPHTTPClientTests/AuthorizationRetryTests.swift",
+      "blob": "be31d3c8f8a8c5a69f316f8ddf751bd5d930c601",
+      "mode": "100644",
+      "size": 6852,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPClientTests/AuthorizationRetryTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPClientTests/HTTPClientTransportTests.swift",
+      "blob": "4202cf028f62f51c43ce3ab4da9bc6e51fa226d8",
+      "mode": "100644",
+      "size": 7770,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPClientTests/HTTPClientTransportTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/BoundAuthorityTests.swift",
+      "blob": "38634ce1e45e273a4b651a0c471d0f12143d4483",
+      "mode": "100644",
+      "size": 2418,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPTests/BoundAuthorityTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/EventDrainOwnershipTests.swift",
+      "blob": "21cafdc249a55210daaf7642214a6531f73c9e04",
+      "mode": "100644",
+      "size": 7374,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPTests/EventDrainOwnershipTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/LifecycleListenerTests.swift",
+      "blob": "ca61cae584e39e9f473cf88bfb8b1bb93958519b",
+      "mode": "100644",
+      "size": 11330,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPTests/LifecycleListenerTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+      "blob": "72897a3e870be972ce3a91cc3db27c3608a5dfca",
+      "mode": "100644",
+      "size": 58868,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPTests/NativeListenerTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/PrimitiveTests.swift",
+      "blob": "6b639357dfdced4ef048e628c56f01c12d10d01a",
+      "mode": "100644",
+      "size": 7620,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPTests/PrimitiveTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/Resources/test-cert.pem",
+      "blob": "c92d69c8ef4ae3a493a80170cee625cc12a78a2d",
+      "mode": "100644",
+      "size": 1025,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPTests/Resources/test-cert.pem"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/Resources/test-key.pem",
+      "blob": "591127416343acf0b4fd450d0741eea8953ba620",
+      "mode": "100644",
+      "size": 1704,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPTests/Resources/test-key.pem"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/RuntimeHeaderTests.swift",
+      "blob": "c4c2249d721bbf2c669da4492c12e3a0f57c38e1",
+      "mode": "100644",
+      "size": 3306,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPTests/RuntimeHeaderTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/S07HeaderAcceptanceTests.swift",
+      "blob": "d8f6dea09bb51678a61dc315d8cbf2d8883cf4dc",
+      "mode": "100644",
+      "size": 11256,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPTests/S07HeaderAcceptanceTests.swift"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/TEST_PLAN.md",
+      "blob": "3f44c3c02747f2f6a0081d79b818a32ec94155e0",
+      "mode": "100644",
+      "size": 2892,
+      "policy": "TEST",
+      "destination": "Tests/MCPHTTPTests/TEST_PLAN.md"
+    },
+    {
+      "path": "Tools/Conformance/.npmrc",
+      "blob": "56cb6c3668d486f78d94ec3e12e1dca46dac7efe",
+      "mode": "100644",
+      "size": 58,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/.npmrc"
+    },
+    {
+      "path": "Tools/Conformance/.nvmrc",
+      "blob": "a45fd52cc5891570d6299fab38643103c3955474",
+      "mode": "100644",
+      "size": 3,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/.nvmrc"
+    },
+    {
+      "path": "Tools/Conformance/README.md",
+      "blob": "0dcc4220e0ba0d0a6bd9a859e485194a7819276c",
+      "mode": "100644",
+      "size": 962,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/README.md"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/PROVENANCE.md",
+      "blob": "46110163f5bf64bcdd5994924786eaf6dd014a61",
+      "mode": "100644",
+      "size": 1773,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/PROVENANCE.md"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Package.resolved",
+      "blob": "41ab82305cb3e38029e26f8e686937aedd5f8f2f",
+      "mode": "100644",
+      "size": 8121,
+      "policy": "NESTED_GRAPH",
+      "destination": null,
+      "target_hint": "Tools/Conformance/SwiftFixture/Package.resolved"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Package.swift",
+      "blob": "466a73e8b982a2f696b0c15f70faf425bc30c538",
+      "mode": "100644",
+      "size": 2999,
+      "policy": "NESTED_GRAPH",
+      "destination": null,
+      "target_hint": "Tools/Conformance/SwiftFixture/Package.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureCatalog.swift",
+      "blob": "1ed22296a02e05494b8e5f0b73fa4d488d780584",
+      "mode": "100644",
+      "size": 12982,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureCatalog.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureJSON.swift",
+      "blob": "f5ad1f3f8ef5868a73bbcade736e12ab7a6ed3d3",
+      "mode": "100644",
+      "size": 1942,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureJSON.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureOptions.swift",
+      "blob": "c30365fe2a98b02e01fc84f97a49ed8fde8732a9",
+      "mode": "100644",
+      "size": 2589,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureOptions.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureRounds.swift",
+      "blob": "7b6af967af3296a0bcb5a3603bf9090b5b20d71c",
+      "mode": "100644",
+      "size": 7296,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureRounds.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureRuntime.swift",
+      "blob": "91ff402b5c2f2a6633524e659e92e3b18285ee73",
+      "mode": "100644",
+      "size": 6065,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureRuntime.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureSkills.swift",
+      "blob": "4004f46d49613dcbf7ca2b5ef6e7b711ab9211d7",
+      "mode": "100644",
+      "size": 1963,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureSkills.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureTasks.swift",
+      "blob": "f34cb8efafe35319d4c15cddefec3c9ea1519c83",
+      "mode": "100644",
+      "size": 5248,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Sources/ConformanceFixture/FixtureTasks.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Sources/SwiftConformanceClient/ClientMain.swift",
+      "blob": "b3017123f0379369565ee69ded9b2913b57baf03",
+      "mode": "100644",
+      "size": 7998,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Sources/SwiftConformanceClient/ClientMain.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Sources/SwiftConformanceServer/FixtureMain.swift",
+      "blob": "d80e76fb4a1332d7dd70bbd8ea34e16fd3adc385",
+      "mode": "100644",
+      "size": 4549,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Sources/SwiftConformanceServer/FixtureMain.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Tests/FixtureTests/FixtureTests.swift",
+      "blob": "237109ae945ea40be414f6166eba91550cc4766e",
+      "mode": "100644",
+      "size": 15603,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Tests/FixtureTests/FixtureTests.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Tests/FixtureTests/MutationTests.swift",
+      "blob": "d0865df20d8375503d0d8ceab1b48c26d0af0ab7",
+      "mode": "100644",
+      "size": 1420,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/Tests/FixtureTests/MutationTests.swift"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/UPSTREAM_LICENSE",
+      "blob": "4a93985763241755401a10678395303de4e720ba",
+      "mode": "100644",
+      "size": 12227,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/SwiftFixture/UPSTREAM_LICENSE"
+    },
+    {
+      "path": "Tools/Conformance/package-lock.json",
+      "blob": "aa79a685f94608fcfa51f90ab6d50b2b3cc7aecf",
+      "mode": "100644",
+      "size": 55948,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/package-lock.json"
+    },
+    {
+      "path": "Tools/Conformance/package.json",
+      "blob": "704c6288da7cab5847790123f3119bb87ca18592",
+      "mode": "100644",
+      "size": 217,
+      "policy": "CONSUMER",
+      "destination": "Tools/Conformance/package.json"
+    }
+  ]
+}

@@ -1,0 +1,808 @@
+{
+  "schema": 1,
+  "status": "INVENTORY_CAPTURED_NOT_BACKED_UP",
+  "snapshot_date": "2026-11-30",
+  "donors": [
+    {
+      "role": "core",
+      "repo": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "tree": "0e48f0d522a45115f7acfa6b38c45d0742ffa082",
+      "manifest_blob": "d0a18d972b092ba9726aedb69849721e43936cc4",
+      "lock_blob": "dfb7b3c9663db897deefdec8164685c32db8c46e",
+      "products": [
+        {
+          "name": "MCPProtocol",
+          "targets": [
+            "MCPProtocol"
+          ]
+        },
+        {
+          "name": "MCPServer",
+          "targets": [
+            "MCPServer"
+          ]
+        },
+        {
+          "name": "MCPStdio",
+          "targets": [
+            "MCPStdio"
+          ]
+        },
+        {
+          "name": "MCPServiceLifecycle",
+          "targets": [
+            "MCPServiceLifecycle"
+          ]
+        },
+        {
+          "name": "MCPObservability",
+          "targets": [
+            "MCPObservability"
+          ]
+        },
+        {
+          "name": "MCPServerTesting",
+          "targets": [
+            "MCPServerTesting"
+          ]
+        },
+        {
+          "name": "MCPClient",
+          "targets": [
+            "MCPClient"
+          ]
+        },
+        {
+          "name": "MCPClientStdio",
+          "targets": [
+            "MCPClientStdio"
+          ]
+        },
+        {
+          "name": "MCPTasks",
+          "targets": [
+            "MCPTasks"
+          ]
+        },
+        {
+          "name": "MCPTasksTesting",
+          "targets": [
+            "MCPTasksTesting"
+          ]
+        },
+        {
+          "name": "MCPTasksSQLite",
+          "targets": [
+            "MCPTasksSQLite"
+          ]
+        },
+        {
+          "name": "MCPSkills",
+          "targets": [
+            "MCPSkills"
+          ]
+        },
+        {
+          "name": "MCPSkillsClient",
+          "targets": [
+            "MCPSkillsClient"
+          ]
+        },
+        {
+          "name": "MCPTasksClient",
+          "targets": [
+            "MCPTasksClient"
+          ]
+        },
+        {
+          "name": "MCPApps",
+          "targets": [
+            "MCPApps"
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "identity": "swift-asn1",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-asn1.git",
+          "state": {
+            "revision": "917b472dbe53ba699cbb0495f9a95a084bc6364d",
+            "version": "1.7.4"
+          }
+        },
+        {
+          "identity": "swift-async-algorithms",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-async-algorithms.git",
+          "state": {
+            "revision": "13713a4ffdee8abd929f92568ee9462a46ae26e0",
+            "version": "1.1.7"
+          }
+        },
+        {
+          "identity": "swift-collections",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-collections.git",
+          "state": {
+            "revision": "f96b909e1a9e469620bc5037c1e24e00153f376f",
+            "version": "1.7.5"
+          }
+        },
+        {
+          "identity": "swift-crypto",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "state": {
+            "revision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+            "version": "4.5.2"
+          }
+        },
+        {
+          "identity": "swift-distributed-tracing",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-distributed-tracing.git",
+          "state": {
+            "revision": "9f982a7ec8dd815bf57024e39de592813ca14399",
+            "version": "1.7.4"
+          }
+        },
+        {
+          "identity": "swift-json",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/ThorFuchs/Swift-JSON.git",
+          "state": {
+            "revision": "f2a0d12da7028edfbcb0cb307f19a921a3a12d03",
+            "version": "1.9.0"
+          }
+        },
+        {
+          "identity": "swift-log",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-log.git",
+          "state": {
+            "revision": "e3da04078777e6a1b72ce19981fbd6539b0847d8",
+            "version": "1.17.0"
+          }
+        },
+        {
+          "identity": "swift-metrics",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-metrics.git",
+          "state": {
+            "revision": "2c13e7385089ea705ee3009ea6cbe41db843930e",
+            "version": "2.13.0"
+          }
+        },
+        {
+          "identity": "swift-service-context",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-service-context.git",
+          "state": {
+            "revision": "853ba3d9ce78851b9cc20108e8bd4f13f7fa546c",
+            "version": "1.5.1"
+          }
+        },
+        {
+          "identity": "swift-service-lifecycle",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/swift-server/swift-service-lifecycle.git",
+          "state": {
+            "revision": "a18ee16b8039866fd919bdb4e8e906882d4ecc75",
+            "version": "2.13.0"
+          }
+        },
+        {
+          "identity": "swift-sqlite",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/ThorFuchs/Swift-SQLite.git",
+          "state": {
+            "revision": "df12fe55265de81e2fc4bca91cb85704343b528f",
+            "version": "1.2.0"
+          }
+        },
+        {
+          "identity": "swift-subprocess",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/swiftlang/swift-subprocess.git",
+          "state": {
+            "revision": "dbe21bd7dfd4ffef8c32588918542a8abfa1b54c",
+            "version": "1.0.2"
+          }
+        },
+        {
+          "identity": "swift-system",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-system.git",
+          "state": {
+            "revision": "869129b7bf4ecc57b97d0193ad29690ca2134750",
+            "version": "1.8.1"
+          }
+        }
+      ],
+      "branches": [
+        {
+          "name": "ci/core-self-hosted-linux-routing",
+          "sha": "660c6d48cca14822a0c0693dda25ebcab3060992"
+        },
+        {
+          "name": "diagnostic/core-a16n2-delivery-trace",
+          "sha": "a2a4d3f3d11122c3e596a27277fe820b4ef2c647"
+        },
+        {
+          "name": "diagnostic/core29-a21-red",
+          "sha": "df6b6dfb0dd9d9583a89243f01c7f4c2dc30b284"
+        },
+        {
+          "name": "diagnostic/core53-a15-integrated-proof",
+          "sha": "94b80a5a2a437af8b28d38b4312f30e822606706"
+        },
+        {
+          "name": "feat/tasks-extension",
+          "sha": "cfd0a98e2d1e70d2e4bb0189eb715833ffb80bd4"
+        },
+        {
+          "name": "feat/tasks-runtime",
+          "sha": "e9df02a6f167e2ddeeff37883c00552f28bbd34d"
+        },
+        {
+          "name": "fix/core-input-coordinator-unused-local",
+          "sha": "d8b1418fcbf62861e37c7377d71770caea7abb94"
+        },
+        {
+          "name": "fix/core29-a21-catalog-metadata",
+          "sha": "1237d9f11e580f9c68ba6d7064d0c16de7fa1cd3"
+        },
+        {
+          "name": "fix/core53-shared-frozen-wire-plans",
+          "sha": "74f0ff89e12060c0d9c886de0be4949ddd7ee7bb"
+        },
+        {
+          "name": "fix/core53-stdio-child-lifecycle",
+          "sha": "b173846dcbd8267a50878b7cf3bf515d42414b2c"
+        },
+        {
+          "name": "fix/fd-count-test",
+          "sha": "c575541cf7c81e203c13d2991c03be1b1522fb31"
+        },
+        {
+          "name": "main",
+          "sha": "1b44c3c91d9f1ce128401e3ba2679555c11ab700"
+        },
+        {
+          "name": "qualification/core29-a22b3d-combined-aaeb70b",
+          "sha": "aaeb70b8534501dd08a7e5ebac716cb9e6965a74"
+        },
+        {
+          "name": "test/core29-a22b3-stdio-eof-correlation",
+          "sha": "768f2511ba2248837c02867c1e931a95ea2989fb"
+        },
+        {
+          "name": "test/core29-a22b3c-real-server-teardown",
+          "sha": "f40d373efcab14a10b139d84afe080cba208d582"
+        },
+        {
+          "name": "test/core29-a22c-mrtr-contracts",
+          "sha": "ae1fd5ffb81dabfc1e54d13682611ab4c8428d90"
+        },
+        {
+          "name": "test/core29-a22d-retained-state",
+          "sha": "fca6a5ff790b3683a7ee23e889286bf0dfb2a6d1"
+        },
+        {
+          "name": "test/core29-a23-consumer-contracts",
+          "sha": "51f2b871681d57cd1206d54657872ad00a31734d"
+        }
+      ],
+      "tree_inventory": "Docs/Migration/Inventory/core-tree.json",
+      "tree_entries": 819,
+      "blob_entries": 592,
+      "manifests": [
+        {
+          "path": "Examples/ResearchExplorer/Package.swift",
+          "sha": "5307c0973763381042b169a8f85b68366b7f410e"
+        },
+        {
+          "path": "Examples/StdioServer/Package.swift",
+          "sha": "853e8dc81d34e49c71c2a10be1743d433fc917e3"
+        },
+        {
+          "path": "Package.swift",
+          "sha": "d0a18d972b092ba9726aedb69849721e43936cc4"
+        },
+        {
+          "path": "Tools/StdioFixture/Package.swift",
+          "sha": "6f2e6cbe7a5dda1aec7084a65c2589e28b92e0b6"
+        }
+      ],
+      "workflows": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "sha": "73f084dd49718340f938c0829d57973e763bc24e"
+        }
+      ]
+    },
+    {
+      "role": "http",
+      "repo": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "tree": "fabf6c96283058dad4fc9cae4667d0b73966dba1",
+      "manifest_blob": "e785b3717b21306fd08fc3f598d419440ad93d18",
+      "lock_blob": "41ab82305cb3e38029e26f8e686937aedd5f8f2f",
+      "products": [
+        {
+          "name": "MCPHTTP",
+          "targets": [
+            "MCPHTTP"
+          ]
+        },
+        {
+          "name": "MCPHTTPAuthorization",
+          "targets": [
+            "MCPHTTPAuthorization"
+          ]
+        },
+        {
+          "name": "MCPHTTPClient",
+          "targets": [
+            "MCPHTTPClient"
+          ]
+        },
+        {
+          "name": "MCPClientAuthorization",
+          "targets": [
+            "MCPClientAuthorization"
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "identity": "async-http-client",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/swift-server/async-http-client.git",
+          "state": {
+            "revision": "4603a8036d921ea999fadb742931546c341f4bd7",
+            "version": "1.35.0"
+          }
+        },
+        {
+          "identity": "swift-algorithms",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-algorithms.git",
+          "state": {
+            "revision": "87e50f483c54e6efd60e885f7f5aa946cee68023",
+            "version": "1.2.1"
+          }
+        },
+        {
+          "identity": "swift-asn1",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-asn1.git",
+          "state": {
+            "revision": "917b472dbe53ba699cbb0495f9a95a084bc6364d",
+            "version": "1.7.4"
+          }
+        },
+        {
+          "identity": "swift-async-algorithms",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-async-algorithms.git",
+          "state": {
+            "revision": "3da39bbc4e687d4192af7c9cf4eab805745a0b9c",
+            "version": "1.1.5"
+          }
+        },
+        {
+          "identity": "swift-atomics",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-atomics.git",
+          "state": {
+            "revision": "0442cb5a3f98ab802acb777929fdb446bda11a34",
+            "version": "1.3.1"
+          }
+        },
+        {
+          "identity": "swift-certificates",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-certificates.git",
+          "state": {
+            "revision": "84f03fafeca28c19f5fc4b528df3d22ce8896bd7",
+            "version": "1.21.1"
+          }
+        },
+        {
+          "identity": "swift-collections",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-collections.git",
+          "state": {
+            "revision": "a0cb0954ecb21e4e31b0070e6ed5674e8556685a",
+            "version": "1.6.0"
+          }
+        },
+        {
+          "identity": "swift-configuration",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-configuration.git",
+          "state": {
+            "revision": "0b0c23215764302f7db752b079c024fbaff12e62",
+            "version": "1.5.0"
+          }
+        },
+        {
+          "identity": "swift-crypto",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "state": {
+            "revision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+            "version": "4.5.2"
+          }
+        },
+        {
+          "identity": "swift-distributed-tracing",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-distributed-tracing.git",
+          "state": {
+            "revision": "9f982a7ec8dd815bf57024e39de592813ca14399",
+            "version": "1.7.4"
+          }
+        },
+        {
+          "identity": "swift-http-api-proposal",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-http-api-proposal.git",
+          "state": {
+            "revision": "638af2b908d8109857389689d361e1f45f6617ea",
+            "version": "0.2.0"
+          }
+        },
+        {
+          "identity": "swift-http-server",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/swift-server/swift-http-server.git",
+          "state": {
+            "revision": "0b8f1691b83a6cedbe1c15096e6b8d7f485d59a9"
+          }
+        },
+        {
+          "identity": "swift-http-structured-headers",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-http-structured-headers.git",
+          "state": {
+            "revision": "933538faa42c432d385f02e07df0ace7c5ecfc47",
+            "version": "1.7.0"
+          }
+        },
+        {
+          "identity": "swift-http-types",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-http-types.git",
+          "state": {
+            "revision": "bff4b6903cdc99dda49649dd52f46c11cfd3ed50",
+            "version": "1.8.0"
+          }
+        },
+        {
+          "identity": "swift-json",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/ThorFuchs/Swift-JSON.git",
+          "state": {
+            "revision": "f2a0d12da7028edfbcb0cb307f19a921a3a12d03",
+            "version": "1.9.0"
+          }
+        },
+        {
+          "identity": "swift-log",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-log.git",
+          "state": {
+            "revision": "e3da04078777e6a1b72ce19981fbd6539b0847d8",
+            "version": "1.17.0"
+          }
+        },
+        {
+          "identity": "swift-mcp-server",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/ThorFuchs/Swift-MCP-Server.git",
+          "state": {
+            "branch": "main",
+            "revision": "d892bd34add1ad067ae6f286bd74c824486d8c07"
+          }
+        },
+        {
+          "identity": "swift-metrics",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-metrics.git",
+          "state": {
+            "revision": "2c13e7385089ea705ee3009ea6cbe41db843930e",
+            "version": "2.13.0"
+          }
+        },
+        {
+          "identity": "swift-nio",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio.git",
+          "state": {
+            "revision": "b003027fc38b649a43e9aad77c3d4e4a2c5b6997",
+            "version": "2.105.2"
+          }
+        },
+        {
+          "identity": "swift-nio-extras",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-extras.git",
+          "state": {
+            "revision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
+            "version": "1.35.2"
+          }
+        },
+        {
+          "identity": "swift-nio-http2",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-http2.git",
+          "state": {
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "version": "1.46.0"
+          }
+        },
+        {
+          "identity": "swift-nio-ssl",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-ssl.git",
+          "state": {
+            "revision": "15e0b9e495786807272dd4891fa4bac76aa43034",
+            "version": "2.37.6"
+          }
+        },
+        {
+          "identity": "swift-nio-transport-services",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-transport-services.git",
+          "state": {
+            "revision": "67787bb645a5e67d2edcdfbe48a216cc549222d5",
+            "version": "1.28.0"
+          }
+        },
+        {
+          "identity": "swift-numerics",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-numerics.git",
+          "state": {
+            "revision": "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+            "version": "1.1.1"
+          }
+        },
+        {
+          "identity": "swift-service-context",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-service-context.git",
+          "state": {
+            "revision": "853ba3d9ce78851b9cc20108e8bd4f13f7fa546c",
+            "version": "1.5.1"
+          }
+        },
+        {
+          "identity": "swift-service-lifecycle",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/swift-server/swift-service-lifecycle.git",
+          "state": {
+            "revision": "a18ee16b8039866fd919bdb4e8e906882d4ecc75",
+            "version": "2.13.0"
+          }
+        },
+        {
+          "identity": "swift-sqlite",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/ThorFuchs/Swift-SQLite.git",
+          "state": {
+            "revision": "448cc8d9507f1ff6adce3eeac44568cc364ed5c3",
+            "version": "0.2.0"
+          }
+        },
+        {
+          "identity": "swift-subprocess",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/swiftlang/swift-subprocess.git",
+          "state": {
+            "revision": "dbe21bd7dfd4ffef8c32588918542a8abfa1b54c",
+            "version": "1.0.2"
+          }
+        },
+        {
+          "identity": "swift-system",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-system.git",
+          "state": {
+            "revision": "869129b7bf4ecc57b97d0193ad29690ca2134750",
+            "version": "1.8.1"
+          }
+        }
+      ],
+      "branches": [
+        {
+          "name": "ci/mac-host-parity-2026-11-22",
+          "sha": "92c814244addee7bb45a8ab9c665354331a97f72"
+        },
+        {
+          "name": "diagnostic/core-a16e-http-consumer",
+          "sha": "c99b65a9ee7879187e6d67e9771b8daa30115502"
+        },
+        {
+          "name": "diagnostic/core-a16n-notification-latency",
+          "sha": "f7ca22e42ef26032106c6eaebce42fac21708686"
+        },
+        {
+          "name": "diagnostic/core-a16n2-delivery-trace",
+          "sha": "c5e6917ae3d0012080f5c22dd606fa5380b30579"
+        },
+        {
+          "name": "diagnostic/core-a16n3-cross-referee",
+          "sha": "06c930be335d88cc438a21aeaf9acc2ee1c1917d"
+        },
+        {
+          "name": "diagnostic/core-a16n4-http-notifications",
+          "sha": "eae3df9c1354520aa521cce12d034265767f6207"
+        },
+        {
+          "name": "diagnostic/core-a21-http-consumer",
+          "sha": "65d32ebf5ed9b2eb33a286a9bceb595f8e231077"
+        },
+        {
+          "name": "diagnostic/core-a22a-http-admission",
+          "sha": "046e4d5ea72c90944943d325be94094671b14edd"
+        },
+        {
+          "name": "diagnostic/core-a22b1-http-regression",
+          "sha": "58f2ae212b781c57c5ba2a6a0334a518aae5fbd9"
+        },
+        {
+          "name": "diagnostic/core-a22b2-http-regression",
+          "sha": "51cd161d26209dad386254d82c8fbce547540e55"
+        },
+        {
+          "name": "diagnostic/core-a22d-d12-http-identity",
+          "sha": "234cdace564e4209289f33eead728279361fc7cb"
+        },
+        {
+          "name": "diagnostic/h3-official-http-server",
+          "sha": "ce47a4fabcb381f9d81d73b6855e4ac8393b2131"
+        },
+        {
+          "name": "diagnostic/h4-write-boundary",
+          "sha": "3376d428eaf579da0b70ba900df3e4b8405ecd5b"
+        },
+        {
+          "name": "diagnostic/http-link-native-2026-11-22",
+          "sha": "22d837623cef015532d80922138dc3bcc18e3493"
+        },
+        {
+          "name": "diagnostic/http-link-ownership-2026-11-22",
+          "sha": "f2fe9c0516d3c5edba4f1b3363f9971098498748"
+        },
+        {
+          "name": "diagnostic/stalled-writer-lifecycle-2026-11-22",
+          "sha": "1b71b9fc3f494bb7d13c153ea55f1de8f07edf72"
+        },
+        {
+          "name": "diagnostic/swiftnio-upstream-eof-2026-11-23",
+          "sha": "2dcf32861732bac2a683abb5862dceef7dfb551e"
+        },
+        {
+          "name": "docs/h5-public-sdk-catalogs",
+          "sha": "9c87f45f0122f9112e862dc8b300e4c15b0b790b"
+        },
+        {
+          "name": "docs/rc-readiness-2026-11-23",
+          "sha": "1244dde2636e06fc487dd0ae03da31d5fac2bc3c"
+        },
+        {
+          "name": "fix/macos-release-connection-consume",
+          "sha": "c5bdda890993d925e434129619c518aeeec2f15e"
+        },
+        {
+          "name": "main",
+          "sha": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe"
+        },
+        {
+          "name": "release/swift-http-server-0.5.0",
+          "sha": "3d9d6e94945fae0729cb70c220e32f46cbeec259"
+        },
+        {
+          "name": "spike/swiftnio-early-eof-consumer",
+          "sha": "5d7ce4f3bc65b4b327379c0f1e0c21707a4b7081"
+        }
+      ],
+      "tree_inventory": "Docs/Migration/Inventory/http-tree.json",
+      "tree_entries": 129,
+      "blob_entries": 95,
+      "manifests": [
+        {
+          "path": "Examples/HTTPServer/Package.swift",
+          "sha": "bc50196c593ed145c564d4742cbb4a0c9b8f8e16"
+        },
+        {
+          "path": "Package.swift",
+          "sha": "e785b3717b21306fd08fc3f598d419440ad93d18"
+        },
+        {
+          "path": "Tools/Conformance/SwiftFixture/Package.swift",
+          "sha": "466a73e8b982a2f696b0c15f70faf425bc30c538"
+        }
+      ],
+      "workflows": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "sha": "9f9c9450f1cbaf25d446bf0b153bb25fb8958fc8"
+        },
+        {
+          "path": ".github/workflows/http-lifecycle-focused.yml",
+          "sha": "4e8119030eb0017fc6dc9d80b779d4863f4dd23c"
+        }
+      ]
+    }
+  ],
+  "existing_products": 19,
+  "planned_products": [
+    "MCPProtocol",
+    "MCPServer",
+    "MCPStdio",
+    "MCPServiceLifecycle",
+    "MCPObservability",
+    "MCPServerTesting",
+    "MCPClient",
+    "MCPClientStdio",
+    "MCPTasks",
+    "MCPTasksTesting",
+    "MCPTasksSQLite",
+    "MCPSkills",
+    "MCPSkillsClient",
+    "MCPTasksClient",
+    "MCPApps",
+    "MCPHTTP",
+    "MCPHTTPAuthorization",
+    "MCPHTTPClient",
+    "MCPClientAuthorization",
+    "MCPInProcess"
+  ],
+  "external_identity_count_before_resolution": 28,
+  "shared_pin_differences": [
+    {
+      "identity": "swift-async-algorithms",
+      "core": {
+        "revision": "13713a4ffdee8abd929f92568ee9462a46ae26e0",
+        "version": "1.1.7"
+      },
+      "http": {
+        "revision": "3da39bbc4e687d4192af7c9cf4eab805745a0b9c",
+        "version": "1.1.5"
+      }
+    },
+    {
+      "identity": "swift-collections",
+      "core": {
+        "revision": "f96b909e1a9e469620bc5037c1e24e00153f376f",
+        "version": "1.7.5"
+      },
+      "http": {
+        "revision": "a0cb0954ecb21e4e31b0070e6ed5674e8556685a",
+        "version": "1.6.0"
+      }
+    },
+    {
+      "identity": "swift-sqlite",
+      "core": {
+        "revision": "df12fe55265de81e2fc4bca91cb85704343b528f",
+        "version": "1.2.0"
+      },
+      "http": {
+        "revision": "448cc8d9507f1ff6adce3eeac44568cc364ed5c3",
+        "version": "0.2.0"
+      }
+    }
+  ],
+  "limitations": [
+    "GitHub recursive tree metadata and branch tip inventory only, not Git bundles, tags, all reachable objects, LFS bytes, untracked files or private local evidence.",
+    "Donor heads continue to advance. Snapshot is not a final qualified combined tree.",
+    "No native SwiftPM build or platform qualification."
+  ]
+}

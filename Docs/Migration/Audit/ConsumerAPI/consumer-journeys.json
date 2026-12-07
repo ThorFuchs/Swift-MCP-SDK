@@ -1,0 +1,582 @@
+{
+  "schema": 1,
+  "status": "STATIC_AUDIT_NOT_EXECUTED",
+  "base": "16b3c09618fdd99e6835716b33997d38cc489525",
+  "prior_source_register_blob": "95038b2fa8ed07257a0c561942fff3269450b77d",
+  "additional_source_anchors": [
+    {
+      "id": "server",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/Server.swift",
+      "blob": "6819f80d3d23f4b5808ad806753dd08b6910a1a3",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/Server.swift"
+    },
+    {
+      "id": "server_configuration",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/ServerConfiguration.swift",
+      "blob": "994a9d6d6641545f36f097cae6ffe2157a2cea81",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/ServerConfiguration.swift"
+    },
+    {
+      "id": "catalog",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/CatalogSnapshot.swift",
+      "blob": "a7422b2164546d11efefbc8a251e2f0ad9f148e3",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/CatalogSnapshot.swift"
+    },
+    {
+      "id": "cursor",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/Pagination.swift",
+      "blob": "39bb0ed7b17313fa11fc31f0bc61c3adedbf3da2",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/Pagination.swift"
+    },
+    {
+      "id": "resource_profile",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/ResourceProfile.swift",
+      "blob": "0fda96ef3328c493c5eaa403d52ee3f36c58c43c",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/ResourceProfile.swift"
+    },
+    {
+      "id": "resource_provider",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/ResourceProvider.swift",
+      "blob": "72ea6e33a9b5531f43fedeaaa7205656b4ce8d96",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/ResourceProvider.swift"
+    },
+    {
+      "id": "prompt_provider",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/PromptProvider.swift",
+      "blob": "6d3c9ce7036c38b041bf18d075658179cd44584a",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPServer/PromptProvider.swift"
+    },
+    {
+      "id": "client_error",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPClient/ClientError.swift",
+      "blob": "85684f3f20bf78220c7b9484f200801deeb5c89d",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPClient/ClientError.swift"
+    },
+    {
+      "id": "stdio_client",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPClientStdio/StdioClientTransport.swift",
+      "blob": "3c3a195dec42ea6eb03bfbb8ead574b2333d16e8",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPClientStdio/StdioClientTransport.swift"
+    },
+    {
+      "id": "stdio_server",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPStdio/StdioTransport.swift",
+      "blob": "912ecfad7ab87ccef00847de340b9fe28d15a17c",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPStdio/StdioTransport.swift"
+    },
+    {
+      "id": "tasks_client",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPTasksClient/TasksClient.swift",
+      "blob": "8ffa70440204dfca5b6b205e9e7f15109a4b1169",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPTasksClient/TasksClient.swift"
+    },
+    {
+      "id": "skills_client",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPSkillsClient/SkillsClient.swift",
+      "blob": "4fd4cb78d168ccf9bd7070e3370a0c44a42dd82d",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPSkillsClient/SkillsClient.swift"
+    },
+    {
+      "id": "apps",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPApps/MCPApps.swift",
+      "blob": "2eba81cdd815d8c538e33296f21deae7e51f0e9e",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Sources/MCPApps/MCPApps.swift"
+    },
+    {
+      "id": "apps_doc",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Docs/APPS.md",
+      "blob": "7bf4292a258321f36ceee743d1a9bbf67cf94a9c",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/blob/1b44c3c91d9f1ce128401e3ba2679555c11ab700/Docs/APPS.md"
+    },
+    {
+      "id": "authority",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPHTTP/AuthorityPolicy.swift",
+      "blob": "9d56a992897cc25563d579fa176fdce476285fb4",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/2cbedd510b15f510c24373ea45ca4fc9cf754cbe/Sources/MCPHTTP/AuthorityPolicy.swift"
+    },
+    {
+      "id": "h5_host",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "9c87f45f0122f9112e862dc8b300e4c15b0b790b",
+      "path": "Tools/ExternalConsumer/Sources/HTTPExternalConsumer/Host.swift",
+      "blob": "63e7710bb1dacb4d7cc6bd0dc03cf743a1a5b5ec",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/9c87f45f0122f9112e862dc8b300e4c15b0b790b/Tools/ExternalConsumer/Sources/HTTPExternalConsumer/Host.swift"
+    },
+    {
+      "id": "h5_consumer",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "9c87f45f0122f9112e862dc8b300e4c15b0b790b",
+      "path": "Tools/ExternalConsumer/Sources/HTTPExternalConsumer/Consumer.swift",
+      "blob": "665fb8521886f588b61bc0055ffaf68a2a6211b3",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/9c87f45f0122f9112e862dc8b300e4c15b0b790b/Tools/ExternalConsumer/Sources/HTTPExternalConsumer/Consumer.swift"
+    },
+    {
+      "id": "h5_exchange",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "9c87f45f0122f9112e862dc8b300e4c15b0b790b",
+      "path": "Tools/ExternalConsumer/Sources/HTTPExternalConsumer/Exchange.swift",
+      "blob": "2fd3ed18e8d666b8041d84a3dea9ba0f2175a107",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/9c87f45f0122f9112e862dc8b300e4c15b0b790b/Tools/ExternalConsumer/Sources/HTTPExternalConsumer/Exchange.swift"
+    },
+    {
+      "id": "h5_receipt",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "9c87f45f0122f9112e862dc8b300e4c15b0b790b",
+      "path": "Docs/Release/H5_EXTERNAL_CONSUMER.md",
+      "blob": "bf37208c6615861238aa1d9f2b524b523139b2ef",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/blob/9c87f45f0122f9112e862dc8b300e4c15b0b790b/Docs/Release/H5_EXTERNAL_CONSUMER.md"
+    },
+    {
+      "id": "jf_prepared",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "3f6baad59c1d244e4e9a86a459807d3cafedded2",
+      "path": "Tools/FoundationModelsSpike/JF4/PreparedGeneration.swift",
+      "blob": "9d83436faec57c05b163f512d9d3402b02980999",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/3f6baad59c1d244e4e9a86a459807d3cafedded2/Tools/FoundationModelsSpike/JF4/PreparedGeneration.swift"
+    },
+    {
+      "id": "jf_nested_example",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "3f6baad59c1d244e4e9a86a459807d3cafedded2",
+      "path": "Tools/FoundationModelsSpike/JF4/Consumer/Sources/JF42Consumer/NestedExample.swift",
+      "blob": "10bee20a6fadbade6f02894ec091fa72a04db5f7",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/3f6baad59c1d244e4e9a86a459807d3cafedded2/Tools/FoundationModelsSpike/JF4/Consumer/Sources/JF42Consumer/NestedExample.swift"
+    },
+    {
+      "id": "jf_nested_manifest",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "3f6baad59c1d244e4e9a86a459807d3cafedded2",
+      "path": "Tools/FoundationModelsSpike/JF4/Consumer/Package.swift",
+      "blob": "49856cd9bcd4266133eddeae07b29d082c570ac4",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/3f6baad59c1d244e4e9a86a459807d3cafedded2/Tools/FoundationModelsSpike/JF4/Consumer/Package.swift"
+    },
+    {
+      "id": "jf_value",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "3f6baad59c1d244e4e9a86a459807d3cafedded2",
+      "path": "Tools/FoundationModelsSpike/JF2/ValueBridge.swift",
+      "blob": "be8d0a640f7df7edf18c26cba09efa02122be277",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/blob/3f6baad59c1d244e4e9a86a459807d3cafedded2/Tools/FoundationModelsSpike/JF2/ValueBridge.swift"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J01",
+      "name": "Portable remote HTTP client",
+      "profiles": [
+        "B"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPHTTPClient"
+      ],
+      "source_ids": [
+        "client",
+        "client_views",
+        "http_client",
+        "client_error"
+      ],
+      "current": "Client(transport: HTTPClientTransport(endpoint: ...)); discover/listTools/callTool; arguments JSON and typed result views",
+      "gap": "Bounded all-pages, typed encode/decode, no implicit retry, schema-aware call; public response completeness",
+      "recipe_ids": [
+        "DK-R01",
+        "DK-R03",
+        "DK-R04",
+        "DK-R06",
+        "DK-R08"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J02",
+      "name": "Portable native tool author / server",
+      "profiles": [
+        "A",
+        "C",
+        "D"
+      ],
+      "products": [
+        "MCPServer",
+        "MCPProtocol"
+      ],
+      "source_ids": [
+        "server",
+        "catalog",
+        "cursor",
+        "resource_profile",
+        "tool_registration",
+        "resource_provider",
+        "prompt_provider",
+        "request_context"
+      ],
+      "current": "ToolRegistration.typed with explicit definition JSON, ServerCatalog and Server.make(info:catalog:cursors:)",
+      "gap": "Typed declaration + explicit canonical input/output schema; consistent complete/error/content result factories; finite profile and host key policy; no duplicate schema engine",
+      "recipe_ids": [
+        "DK-R02"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J03",
+      "name": "Dedicated protected server",
+      "profiles": [
+        "A"
+      ],
+      "products": [
+        "MCPServer",
+        "MCPHTTP",
+        "MCPHTTPAuthorization",
+        "MCPServiceLifecycle"
+      ],
+      "source_ids": [
+        "h5_host",
+        "h5_consumer",
+        "server_service",
+        "authority",
+        "verifier"
+      ],
+      "current": "Host configures verifier, issuer/resource/scopes, TLS credentials, authority, listener and caller-owned tasks",
+      "gap": "Scoped composition helper, protected defaults, readiness/join on all exits, external backend types accessible through advanced API",
+      "recipe_ids": [
+        "DK-R08",
+        "DK-R11",
+        "DK-R14"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J04",
+      "name": "Desktop STDIO client/server",
+      "profiles": [
+        "A"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPClientStdio",
+        "MCPServer",
+        "MCPStdio"
+      ],
+      "source_ids": [
+        "stdio_client",
+        "stdio_server",
+        "client_transport",
+        "server_service"
+      ],
+      "current": "Construct child configuration and own run/shutdown; server FD ownership; no detached process manager",
+      "gap": "Structured with-session scope and readiness/cancellation/reap contract; no implicit executable selection; no iOS support",
+      "recipe_ids": [
+        "DK-R07"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J05",
+      "name": "Embedded local provider",
+      "profiles": [
+        "C"
+      ],
+      "products": [
+        "MCPServer",
+        "MCPClient",
+        "MCPInProcess"
+      ],
+      "source_ids": [
+        "loopback",
+        "server",
+        "client_transport"
+      ],
+      "current": "Only test LoopbackTransport exists; actual HTTP loopback uses two separate real transport products",
+      "gap": "Production direct no socket/process, explicit principal and origin, session-owned shutdown; HTTP loopback separate security/run/join evidence",
+      "recipe_ids": [
+        "DK-R09",
+        "DK-R10"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J06",
+      "name": "Mobile remote and foreground host",
+      "profiles": [
+        "B",
+        "D"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPHTTPClient",
+        "MCPServer",
+        "MCPHTTP"
+      ],
+      "source_ids": [
+        "client_config",
+        "http_transport",
+        "http_client",
+        "server_service"
+      ],
+      "current": "Portable engine/transport candidates; host callbacks and caller-owned listener",
+      "gap": "App-owned lifecycle integration, foreground sharing, restart with fresh session, explicit access/consent; no hidden background task",
+      "recipe_ids": [
+        "DK-R05",
+        "DK-R15",
+        "DK-R16"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J07",
+      "name": "Native Apple tools and sampling",
+      "profiles": [
+        "B",
+        "C",
+        "D"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPServer"
+      ],
+      "source_ids": [
+        "jf_prepared",
+        "jf_nested_example",
+        "jf_value",
+        "tool_registration",
+        "client_config",
+        "client_views"
+      ],
+      "current": "Swift-JSON JF spike; generic raw registration and typed callback seams; no admitted adapter",
+      "gap": "MF1/MF2 public exact-or-reject adapters, MF3 consent/model policy; optional MCPFoundationModels, JF5 released bridge first",
+      "recipe_ids": [
+        "DK-R18",
+        "DK-R19",
+        "DK-R20"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J08",
+      "name": "OAuth and native Apple identity",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "products": [
+        "MCPHTTPClient",
+        "MCPClientAuthorization",
+        "MCPHTTPAuthorization"
+      ],
+      "source_ids": [
+        "user_agent",
+        "token_store",
+        "oauth",
+        "verifier",
+        "http_auth_seam"
+      ],
+      "current": "Host-provided agent/store/verifier, OAuth actor owns protocol; no native Apple implementations in donors",
+      "gap": "AI1/2 optional native adapters; federated SIWA cooperating authorization server; AI4 optional direct broker; explicit state and cancellation",
+      "recipe_ids": [
+        "DK-R11",
+        "DK-R17"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J09",
+      "name": "Extensions and rich app content",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "products": [
+        "MCPTasks",
+        "MCPTasksClient",
+        "MCPTasksSQLite",
+        "MCPSkills",
+        "MCPSkillsClient",
+        "MCPApps"
+      ],
+      "source_ids": [
+        "tasks_client",
+        "skills_client",
+        "apps",
+        "apps_doc"
+      ],
+      "current": "TasksClient/SkillsClient wrap same Client; MCPApps server metadata/resource helpers",
+      "gap": "Task state and Skills identity audits; no implicit remote skill execution; host-side Apps renderer outside current inventory; explicit capability gating",
+      "recipe_ids": [
+        "DK-R12",
+        "DK-R13"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J10",
+      "name": "Independent test and operational consumer",
+      "profiles": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "products": [
+        "MCPServerTesting",
+        "MCPTasksTesting",
+        "MCPObservability"
+      ],
+      "source_ids": [
+        "h5_receipt",
+        "h5_exchange",
+        "client_views",
+        "client_types",
+        "dk_acceptance"
+      ],
+      "current": "H5 external consumer prepared, not native; old resource/prompt access conflicts with typed CS3 source",
+      "gap": "Reconcile candidate public APIs; source-bound positive/negative recipes, real runtime and versioned consumer, logs redacted",
+      "recipe_ids": [
+        "DK-R14"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "CA01",
+      "area": "Canonical typed declaration",
+      "owner": "MCPServer",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "Portable Codable tool descriptor with explicit schema, reusable typed domain handler and optional JSONSchemaDSL authored schema; no new macro or automatic schema inference. Test mismatched schemas/types, absence/null, structured/app-error results and bounds.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA02",
+      "area": "Typed client value symmetry",
+      "owner": "MCPClient",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "A bounded typed encode/call/decode path over canonical Client; do not erase ToolResult variants, raw data, original schema or validation state. B4 and input encoding feasibility; do not present a raw view constructor as validated.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA03",
+      "area": "Bounded catalog and capability API",
+      "owner": "MCPClient",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "B1/B2 plus exact retained metadata and stable IDs: page/item/work budgets, cancellation, opaque cursor including empty, repeated cursor, partial listings, unknown extensions and generation races. No automatic tool execution.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA04",
+      "area": "Consistent provider result API",
+      "owner": "MCPServer",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "ToolRegistration.typed creates complete structured result; resource/prompt typed provider currently encodes complete result authored by caller. Consider additive typed content/result factories and definition helpers; retain raw escape hatch and exact validation.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA05",
+      "area": "Structured composition and readiness",
+      "owner": "Transport owners / MCPInProcess / MCPServiceLifecycle",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "Prefer scoped helper(s) in existing owner products over umbrella runtime: readiness only after bound/started, joined shutdown/error/cancel, explicit ownership for external HTTPClient and shared Server, one-shot vs new session.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA06",
+      "area": "Portable policy / advanced backend seam",
+      "owner": "MCPHTTP / MCPHTTPClient / MCPClientStdio",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "Common path should not require NIO/AsyncHTTPClient/Subprocess imports when no advanced type is named, where possible. Keep advanced injection signatures; explicit TLS, authority, endpoints, keys, process config, quotas. No forced extra imports or fictitious reexports.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA07",
+      "area": "Error, retry and state semantics",
+      "owner": "MCPClient / transport / authorization owners",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "B3/B5: distinguish protocol/application/extension/transport/auth/cancel/limit and unknown execution outcome; never blanket retry tools. UI-observable authorization state if needed; signOut/refresh races and cancellation. No new global state machine.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA08",
+      "area": "MF public schema/value boundary",
+      "owner": "MCPFoundationModels candidate + Swift-JSON owner",
+      "gate": "PRE_FREEZE_FEASIBILITY",
+      "acceptance": "Minimal MF1/MF2 through actual public Tool/Generable APIs, JF candidate not a published dependency, exact original schema authority and reports, no Codable-only requirement, Sendable/actor/cumulative budget feasibility; full delivery separate.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA09",
+      "area": "Apple authorization seam",
+      "owner": "MCPClientAuthorization / optional Apple adapter",
+      "gate": "PRE_FREEZE_FEASIBILITY",
+      "acceptance": "AI1/AI2 public interface, explicit presentation and store namespace, callback/cancel exactly once; AI3 identity boundary and AI4 broker optional. No direct token substitution; actual provider registration/entitlements outside library.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA10",
+      "area": "H5 consumer API drift",
+      "owner": "HTTP donor / unified SDK",
+      "gate": "RECONCILE_BEFORE_EXTERNAL_QUALIFICATION",
+      "acceptance": "H5 Exchange.swift accesses objectValue on contents[0] and prompt; current Core returns ResourceContents and PromptResult. Typed types lack objectValue in inspected declarations. Source-level mismatch hypothesis; native compilation on combined graph required. Preserve assertions, update to pattern matching/typed messages and exact raw evidence.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA11",
+      "area": "Full surface and platform admission",
+      "owner": "Control Tower",
+      "gate": "MANDATORY_RC1",
+      "acceptance": "All four deployment profiles, 20 products, API/symbol and exact platform closures, actual native runtime/consumer proofs, frozen authority and existing A2/H3/H4/H5 gates. MCPApps host renderer not implied by server support.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    },
+    {
+      "id": "CA12",
+      "area": "Developer Kit / public examples",
+      "owner": "SDK Developer Experience",
+      "gate": "ACCEPTED_INITIAL_KIT_SCOPE",
+      "acceptance": "16 initial core recipes and 4 optional gated recipes per ADR0002. Source-bound versioned consumers, independent recipe/agent/distribution qualification. Review each CA decision against the corresponding recipe, no invented API.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE"
+    }
+  ],
+  "limitations": [
+    "Source snapshots and selected declarations only; no full symbol graph, native compile, evaluated closure, live service/model or Apple identity test.",
+    "Relevant products listed per journey, not an evaluated minimal dependency graph.",
+    "Examples and design sketches not released API."
+  ]
+}

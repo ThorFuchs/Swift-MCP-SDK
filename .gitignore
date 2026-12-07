@@ -60,3 +60,13 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Local scaffold artifacts
+.DS_Store
+*.xcuserstate
+
+# Private local custody workspaces (never commit raw evidence)
+/.t02-private*/
+
+# Installed conformance referee; reproduced from its npm lockfile.
+/Tools/Conformance/node_modules/

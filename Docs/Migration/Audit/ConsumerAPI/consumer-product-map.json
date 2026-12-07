@@ -1,0 +1,483 @@
+{
+  "schema": 1,
+  "status": "STATIC_AUDIT_REVIEW_REQUIRED",
+  "base": "16b3c09618fdd99e6835716b33997d38cc489525",
+  "source_map_blob": "ec1ad3674ff3c018ec381dfea597cfe6723e30ea",
+  "product_count": 20,
+  "products": [
+    {
+      "name": "MCPProtocol",
+      "owner": "core",
+      "existing_internal_dependencies": [],
+      "existing_external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "expert",
+      "contract": "Exact wire, scalar and JSON semantics; visible only as needed by application types."
+    },
+    {
+      "name": "MCPServer",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPJSONSchemaAdapter",
+        "MCPProtocol"
+      ],
+      "existing_external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "primary",
+      "contract": "Portable semantic server and typed provider registration."
+    },
+    {
+      "name": "MCPStdio",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "existing_external_products": [
+        {
+          "product": "SystemPackage",
+          "package": "swift-system",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "desktop_only",
+      "consumer_role": "composition",
+      "contract": "Desktop server transport; FD and run ownership."
+    },
+    {
+      "name": "MCPServiceLifecycle",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPServer"
+      ],
+      "existing_external_products": [
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        },
+        {
+          "product": "ServiceLifecycle",
+          "package": "swift-service-lifecycle",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "desktop_only",
+      "consumer_role": "composition",
+      "contract": "Desktop service hosting, readiness/drain/join; not global app lifecycle."
+    },
+    {
+      "name": "MCPObservability",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "existing_external_products": [
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        },
+        {
+          "product": "Metrics",
+          "package": "swift-metrics",
+          "platform_condition": null
+        },
+        {
+          "product": "ServiceContextModule",
+          "package": "swift-service-context",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "policy",
+      "contract": "Opt-in logging/metrics and redaction."
+    },
+    {
+      "name": "MCPServerTesting",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "existing_external_products": [],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "testing",
+      "contract": "Test harness, event/clock observations and test loopback."
+    },
+    {
+      "name": "MCPClient",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPJSONSchemaAdapter",
+        "MCPProtocol"
+      ],
+      "existing_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "primary",
+      "contract": "Portable semantic client; default app-facing remote and local API."
+    },
+    {
+      "name": "MCPClientStdio",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol"
+      ],
+      "existing_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "Subprocess",
+          "package": "swift-subprocess",
+          "platform_condition": null
+        },
+        {
+          "product": "SystemPackage",
+          "package": "swift-system",
+          "platform_condition": ".linux"
+        }
+      ],
+      "platform_contract": "desktop_only",
+      "consumer_role": "composition",
+      "contract": "Desktop subprocess/client transport; never mobile."
+    },
+    {
+      "name": "MCPTasks",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "existing_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "extension",
+      "contract": "Server task runtime."
+    },
+    {
+      "name": "MCPTasksTesting",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPTasks"
+      ],
+      "existing_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "testing",
+      "contract": "Task store conformance kit."
+    },
+    {
+      "name": "MCPTasksSQLite",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPProtocol",
+        "MCPTasks"
+      ],
+      "existing_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "SQLiteSwift",
+          "package": "Swift-SQLite",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "extension",
+      "contract": "Optional durable task store."
+    },
+    {
+      "name": "MCPSkills",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer",
+        "MCPSkillsFormat"
+      ],
+      "existing_external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "extension",
+      "contract": "Server skill catalog and registration."
+    },
+    {
+      "name": "MCPTasksClient",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPClient"
+      ],
+      "existing_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "extension",
+      "contract": "Client task outcomes and explicit wait/cancel."
+    },
+    {
+      "name": "MCPSkillsClient",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPClient",
+        "MCPSkillsFormat"
+      ],
+      "existing_external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "extension",
+      "contract": "Client discovery, verification and file access."
+    },
+    {
+      "name": "MCPApps",
+      "owner": "core",
+      "existing_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "existing_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "extension",
+      "contract": "Server app-view resource and metadata; not a host renderer."
+    },
+    {
+      "name": "MCPHTTP",
+      "owner": "http",
+      "existing_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "existing_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOHTTPServer",
+          "package": "swift-http-server",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOCore",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "HTTPAPIs",
+          "package": "swift-http-api-proposal",
+          "platform_condition": null
+        },
+        {
+          "product": "BasicContainers",
+          "package": "swift-collections",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "mobile_foreground_only_on_ios",
+      "consumer_role": "composition",
+      "contract": "HTTP server listener, security and ownership."
+    },
+    {
+      "name": "MCPHTTPClient",
+      "owner": "http",
+      "existing_internal_dependencies": [
+        "MCPClient"
+      ],
+      "existing_external_products": [
+        {
+          "product": "AsyncHTTPClient",
+          "package": "async-http-client",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOCore",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOHTTP1",
+          "package": "swift-nio",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "composition",
+      "contract": "HTTP client exchange; caller-owned HTTPClient."
+    },
+    {
+      "name": "MCPClientAuthorization",
+      "owner": "http",
+      "existing_internal_dependencies": [
+        "MCPHTTPClient",
+        "MCPProtocol"
+      ],
+      "existing_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "AsyncHTTPClient",
+          "package": "async-http-client",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOCore",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        }
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "policy",
+      "contract": "Client-side OAuth and host credential interfaces."
+    },
+    {
+      "name": "MCPHTTPAuthorization",
+      "owner": "http",
+      "existing_internal_dependencies": [
+        "MCPHTTP",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "existing_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "platform_contract": "mobile_foreground_only_on_ios",
+      "consumer_role": "policy",
+      "contract": "Server-side token verification/scopes; explicit protected resource boundary."
+    },
+    {
+      "name": "MCPInProcess",
+      "owner": "unified",
+      "existing_internal_dependencies": null,
+      "planned_internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "platform_contract": "portable_candidate",
+      "consumer_role": "composition",
+      "contract": "New direct production client/server transport; no test product dependency."
+    }
+  ],
+  "internal_targets": [
+    "MCPJSONSchemaAdapter",
+    "MCPSkillsFormat"
+  ],
+  "optional_candidates": [
+    "MCPFoundationModels",
+    "MCPAppleAuthorization"
+  ],
+  "policy": "Keep 20 planned libraries; no umbrella product added. API layering independent of SwiftPM product count; optional adapter distribution pending evidence."
+}

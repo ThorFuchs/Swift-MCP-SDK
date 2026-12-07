@@ -1,0 +1,25 @@
+// swift-tools-version: 6.4
+// SPDX-License-Identifier: Apache-2.0
+import PackageDescription
+
+let package = Package(
+    name: "ExampleHTTPServer",
+    platforms: [.macOS(.v15)],
+    dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.8.0"),
+        .package(url: "https://github.com/apple/swift-system.git", from: "1.8.1"),
+        .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),
+        .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.12.1"),
+        .package(name: "Swift-MCP-SDK", path: "../..")],
+    targets: [.target(name: "ExampleSupport", dependencies: [
+        .product(name: "MCPProtocol", package: "Swift-MCP-SDK"), .product(name: "MCPServer", package: "Swift-MCP-SDK"), .product(name: "JSON", package: "swift-json")]),
+        .executableTarget(name: "ExampleHTTPServer", dependencies: ["ExampleSupport",
+        .product(name: "MCPProtocol", package: "Swift-MCP-SDK"), .product(name: "JSON", package: "swift-json"),
+        .product(name: "SystemPackage", package: "swift-system"), .product(name: "Logging", package: "swift-log"),
+        .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"),
+        .product(name: "MCPServer", package: "Swift-MCP-SDK"),
+        .product(name: "MCPHTTP", package: "Swift-MCP-SDK"),
+        .product(name: "MCPHTTPAuthorization", package: "Swift-MCP-SDK"),
+        .product(name: "MCPServiceLifecycle", package: "Swift-MCP-SDK"),
+    ])],
+    swiftLanguageModes: [.v6]
+)

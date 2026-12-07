@@ -1,0 +1,169 @@
+{
+  "adaptations": [
+    {
+      "adapted_blob": "4a67080704741268f7016f86b14b7529d9f49c21",
+      "adapted_sha256": "ed3c4338f89b157c3889595f32a327249b21eaef408105a5d86fda3f71e5343e",
+      "after": "PASS compiling MCPHTTPClientTests with the exact B3 file in that same diagnostic checkout; tests were not run",
+      "b3_source_commit": "c99b65a9ee7879187e6d67e9771b8daa30115502",
+      "b3_source_tree": "7b5f93ce363ba0fef2a48452e8d6a5fdd3ede66f",
+      "base_blob": "4202cf028f62f51c43ce3ab4da9bc6e51fa226d8",
+      "base_commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "base_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "before": "FAIL compiling MCPHTTPClientTests in the isolated macOS 27 diagnostic checkout",
+      "kind": "typed-consumer-test-compatibility",
+      "origin_commit": "2d5449f0c8aae7f145a48232b7c15a5e9b336609",
+      "origin_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "origin_tree": "a98bdf936b7f710e7a99b227752b354ccb657fd7",
+      "path": "Tests/MCPHTTPClientTests/HTTPClientTransportTests.swift",
+      "qualification": "development diagnostic only; inherited B3 qualification is not transferred",
+      "reason": "Diagnostic compilation against the imported Core main reported JSON-to-ElicitationResponse and JSON-to-SubscriptionFilter type errors. The exact two-call B3 migration addresses both without changing assertions."
+    },
+    {
+      "adapted_blob": "6702ba7832ec7cc24176ba441131c1cf3bd1244c",
+      "adapted_sha256": "0a24a8afe52ed5c4c246b3804fd49d9935c7f99189c0d471c4fe15961ba8317d",
+      "base_blob": "589cc827b9e5e3fcad9e19eae80886cad1933a69",
+      "base_commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "base_repository": "ThorFuchs/Swift-MCP-Server",
+      "kind": "authorized-package-direct-event-delivery",
+      "path": "Sources/MCPServer/Dispatcher.swift",
+      "qualification": "Development checks only; independent review and release qualification remain open.",
+      "reason": "Maintainer-authorized narrow package seam; preserve existing public Core signatures and canonical bounded event machinery."
+    },
+    {
+      "adapted_blob": "f9cdeace057a9677a97134ff8557740f38f4331a",
+      "adapted_sha256": "93160c6e0bf858d4a6f15a0c4b2736ef6a3378e0427087414499aa06b4b7f914",
+      "base_blob": "6819f80d3d23f4b5808ad806753dd08b6910a1a3",
+      "base_commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "base_repository": "ThorFuchs/Swift-MCP-Server",
+      "kind": "authorized-package-direct-event-delivery",
+      "path": "Sources/MCPServer/Server.swift",
+      "qualification": "Development checks only; independent review and release qualification remain open.",
+      "reason": "Maintainer-authorized narrow package seam; preserve existing public Core signatures and canonical bounded event machinery."
+    },
+    {
+      "adapted_blob": "6f7ed586414e2c069e41c6284c4606e4d55a8e43",
+      "adapted_sha256": "6508574280b8d72d137cbcb517c0841c0a687ad565a6af021128e9709b77826e",
+      "base_blob": "c68ebf95dbec85e9207888fe71028fa151dcc285",
+      "base_commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "base_repository": "ThorFuchs/Swift-MCP-Server",
+      "kind": "authorized-package-direct-event-delivery",
+      "path": "Sources/MCPServer/SubscriptionHub.swift",
+      "qualification": "Development checks only; independent review and release qualification remain open.",
+      "reason": "Maintainer-authorized narrow package seam; preserve existing public Core signatures and canonical bounded event machinery."
+    },
+    {
+      "adapted_blob": "125282a95949dde782f79ae3f3bbbc46f228a2d4",
+      "adapted_sha256": "8d3323afbff7d7a23e47a336a3c8b2c3975525d401aa226f547e9a0ad2424cd1",
+      "base_blob": "919e1049eee14dd5cf647840f5cdd469d87026fb",
+      "base_commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "base_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "kind": "authorized-hummingbird-http-migration",
+      "path": "Sources/MCPHTTP/HTTPRequestReader.swift",
+      "qualification": "Development checks only; independent review and native/release qualification remain open.",
+      "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics."
+    },
+    {
+      "adapted_blob": "735328837d15d1461a6e63b2ae8a2f73b6c4a34a",
+      "adapted_sha256": "33c87725f31082984ab9f6dd5144d35528a69c8c2eb673423a95109759ead7e2",
+      "base_blob": "9af980829c3ced3795bb0a8c454a8a9232bd4145",
+      "base_commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "base_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "kind": "authorized-hummingbird-http-migration",
+      "path": "Sources/MCPHTTP/HTTPResponseWriter.swift",
+      "qualification": "Development checks only; independent review and native/release qualification remain open.",
+      "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics."
+    },
+    {
+      "adapted_blob": "0d7e7fa553eebf10c2abad1f3b9cc8df2241045c",
+      "adapted_sha256": "92a6cb411ddc6ba2d4c8b38b2c89eba02cd085fde77c408c7721cfea9c44fe96",
+      "base_blob": "1561da03862e2ccf19264ecba2acd101e70d3eac",
+      "base_commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "base_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "kind": "authorized-hummingbird-http-migration",
+      "path": "Sources/MCPHTTP/HTTPTransport.swift",
+      "qualification": "Development checks only; independent review and native/release qualification remain open.",
+      "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics. Successor also adds owned iOS NIOTS group selection and a real macOS NIOTS HTTP/TLS listener witness."
+    },
+    {
+      "adapted_blob": "bfea5a647d9c1edd08c68e957f9bca44fc7d0ea8",
+      "adapted_sha256": "7cbb6850d4e48698125c91edb1e901a583c0bf503613b59e077ccb07325095cf",
+      "base_blob": "ca61cae584e39e9f473cf88bfb8b1bb93958519b",
+      "base_commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "base_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "kind": "authorized-hummingbird-http-migration",
+      "path": "Tests/MCPHTTPTests/LifecycleListenerTests.swift",
+      "qualification": "Development checks only; independent review and native/release qualification remain open.",
+      "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics."
+    },
+    {
+      "adapted_blob": "5a6378adaf90aea2ad39ca92a4e6a1d6f894553b",
+      "adapted_sha256": "05fb487ba06cdb2d1f3a5524459dc1478da90f0489a9aa8b2b334d3a40f1c47f",
+      "base_blob": "72897a3e870be972ce3a91cc3db27c3608a5dfca",
+      "base_commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "base_repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "kind": "authorized-hummingbird-http-migration",
+      "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+      "qualification": "Development checks only; independent review and native/release qualification remain open.",
+      "reason": "Maintainer-ratified Hummingbird 2.29.0 backend and approved source-breaking SDK-owned TLS identity; retain HTTP admission, policy and ownership semantics. Successor also adds owned iOS NIOTS group selection and a real macOS NIOTS HTTP/TLS listener witness."
+    }
+  ],
+  "diagnostic_base_commit": "6a65faccceda0bd88abc990b74f280f78d03ffd9",
+  "diagnostic_base_tree": "13b3e88e36a30eab959a1802cb3ca21372b694ba",
+  "diagnostic_manifest_change": "macOS floor set to 27 only in a separate temporary checkout; SDK manifest remains at macOS 15",
+  "diagnostic_manifest_sha256": "a77630e2721c117c0f90c838efd27b0abda2a9b62a1fb51944169a68bbdb39cd",
+  "diagnostic_pin_states_match_integrated_lock": true,
+  "local_log_digests": [
+    {
+      "bytes": 22740,
+      "name": "diagnostic-http27.stdout",
+      "sha256": "c071e0a8ca249b3839fdb3cebb03c4953d993e98874d0a27571e2ab7f388dbae"
+    },
+    {
+      "bytes": 8394,
+      "name": "diagnostic-http27.stderr",
+      "sha256": "2854184cbdc2b8045ef1a26c8b1c8464532e5d0e803cd18ade7313227a2437f2"
+    },
+    {
+      "bytes": 1180,
+      "name": "diagnostic-http27-tests.stdout",
+      "sha256": "85c45841515feb94b3cd817ba8f3689df9748e67fc092f2440bb8dde1fbfd62b"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-http27-tests.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2837,
+      "name": "diagnostic-http27-MCPHTTPClientTests.stdout",
+      "sha256": "62d8ce6ad37dfe05f53a4fcdc651811753f06f477acd0b53d3f6dc4137cf8a1d"
+    },
+    {
+      "bytes": 13689,
+      "name": "diagnostic-http27-MCPHTTPClientTests.stderr",
+      "sha256": "c4bca7269c9acfff2e4d03f2cccae7b52418b5c32b9ce83651794688034be23c"
+    },
+    {
+      "bytes": 862,
+      "name": "diagnostic-http27-MCPClientAuthorizationTests.stdout",
+      "sha256": "d7c62f452b36175b83873d88296a95ba7dd4148394d8d9a699a755bda8d7cc42"
+    },
+    {
+      "bytes": 2517,
+      "name": "diagnostic-http27-MCPClientAuthorizationTests.stderr",
+      "sha256": "f86343c5225161de510351541211d9fe6ae6ae6b20636d63b40945a4d12e7977"
+    },
+    {
+      "bytes": 448,
+      "name": "diagnostic-http27-clienttests-b3.stdout",
+      "sha256": "be1649dd0194c1c4855f72af28ba883e4ba31dba1679e0b0e6ccc715ade1b5d0"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-http27-clienttests-b3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "schema": "rc1-development-compatibility-adaptations-v1",
+  "sdk_conservation_commit": "75772b8a344be8eef045fa9b15948d2629b18654"
+}

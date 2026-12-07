@@ -1,0 +1,1007 @@
+{
+  "schema": 1,
+  "status": "TARGET_DIRECTION_ADOPTED_STATIC_AUDIT_OPEN",
+  "parent": "820861a38ff506fc4c9d3701477eb799f324b063",
+  "products_source_blob": "2edd20eb3eaebddb8de327e0cd57c47bc87ce95d",
+  "target_map_blob": "ec1ad3674ff3c018ec381dfea597cfe6723e30ea",
+  "native_policy": {
+    "swift_tools": "6.4",
+    "swift_language": "6",
+    "initial_compiler": "6.4.2",
+    "macos": "15.0",
+    "ios_ipados": "18.0",
+    "ubuntu_primary_proposed": "24.04 LTS",
+    "ubuntu_secondary_proposed": "26.04 LTS",
+    "ubuntu_architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "intel_macos": "REVIEW_REQUIRED",
+    "required_profiles": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  "wasm_policy": {
+    "target": "wasm32-unknown-wasip1",
+    "sdk": "swift-6.4.2-RELEASE_wasm",
+    "sdk_sha256_from_json_contract": "83baca83553f8c443cda7b84800912e6e709c3acd2e7ebf277794ca5836c0da5",
+    "initial_runtimes_from_json_contract": [
+      "WasmKit 0.3.1",
+      "Node 26.5.0"
+    ],
+    "tiers": {
+      "W0": "first wire/schema consumer",
+      "W1": "semantic/in-process and task candidate",
+      "W2": "optional extension candidate",
+      "W_X": "not in current WASI product claim"
+    },
+    "scope": "W0 feasibility before API freeze; optional product runtime admission before advertised support. Browser separate, no expansion of four mandatory native RC1 profiles.",
+    "browser": "PROPOSED_SEPARATE_ADAPTER_NOT_ADMITTED"
+  },
+  "products": [
+    {
+      "name": "MCPProtocol",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W0",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [],
+      "donor_external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Exact JSON-RPC, scalar IDs, frozen schema and headers; verify resource lookup and crypto dependency closure."
+    },
+    {
+      "name": "MCPServer",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W1",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPJSONSchemaAdapter",
+        "MCPProtocol"
+      ],
+      "donor_external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Semantic providers, dispatch, budgets, cursors, MRTR, subscriptions. Mutex, clock, random, crypto, resource and cooperative scheduling probes."
+    },
+    {
+      "name": "MCPStdio",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "EXCLUDED_DESKTOP_ONLY",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W_X",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "donor_external_products": [
+        {
+          "product": "SystemPackage",
+          "package": "swift-system",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Native file descriptor lifecycle; WASI fd I/O is not an admitted stdio server contract."
+    },
+    {
+      "name": "MCPServiceLifecycle",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "EXCLUDED_DESKTOP_ONLY",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W_X",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPServer"
+      ],
+      "donor_external_products": [
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        },
+        {
+          "product": "ServiceLifecycle",
+          "package": "swift-service-lifecycle",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Signals, native service orchestration; mobile/browser lifecycle belongs to host."
+    },
+    {
+      "name": "MCPObservability",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W2",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "donor_external_products": [
+        {
+          "product": "Logging",
+          "package": "swift-log",
+          "platform_condition": null
+        },
+        {
+          "product": "Metrics",
+          "package": "swift-metrics",
+          "platform_condition": null
+        },
+        {
+          "product": "ServiceContextModule",
+          "package": "swift-service-context",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Optional metrics/logging/context implementations; exact logging dependencies and host sink isolation to prove."
+    },
+    {
+      "name": "MCPServerTesting",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W1",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "donor_external_products": [],
+      "reason": "Direct harness and event/clock contracts; split host-only tests; not production runtime."
+    },
+    {
+      "name": "MCPClient",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W1",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPJSONSchemaAdapter",
+        "MCPProtocol"
+      ],
+      "donor_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Existing ClientTransport seam; exact request/response semantics, Mutex, cache, deadlines, cancellation."
+    },
+    {
+      "name": "MCPClientStdio",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "EXCLUDED_DESKTOP_ONLY",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W_X",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol"
+      ],
+      "donor_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "Subprocess",
+          "package": "swift-subprocess",
+          "platform_condition": null
+        },
+        {
+          "product": "SystemPackage",
+          "package": "swift-system",
+          "platform_condition": ".linux"
+        }
+      ],
+      "reason": "swift-subprocess iOS 99; do not resolve/spawn as mobile or Wasm feature."
+    },
+    {
+      "name": "MCPTasks",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W1",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "donor_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "JSONSchema",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "reason": "TaskStore contract/in-memory behavior and exact state machine; cooperative scheduling, entropy and 32-bit time conversions."
+    },
+    {
+      "name": "MCPTasksTesting",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W1",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPTasks"
+      ],
+      "donor_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Store conformance kit; separate native durability tests."
+    },
+    {
+      "name": "MCPTasksSQLite",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W_X",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPProtocol",
+        "MCPTasks"
+      ],
+      "donor_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "SQLiteSwift",
+          "package": "Swift-SQLite",
+          "platform_condition": null
+        }
+      ],
+      "reason": "SQLiteSwift uses Apple SQLite or Linux CSQLiteSwift; no WASI/OPFS backend admitted."
+    },
+    {
+      "name": "MCPSkills",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W2",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer",
+        "MCPSkillsFormat"
+      ],
+      "donor_external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Catalog bytes and digests candidate; directory enumeration, symlink/path safety and preopens need independent proof."
+    },
+    {
+      "name": "MCPSkillsClient",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W2",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPClient",
+        "MCPSkillsFormat"
+      ],
+      "donor_external_products": [
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        },
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Digest/size/frontmatter and exact content identity; inherits Client and Crypto closure."
+    },
+    {
+      "name": "MCPTasksClient",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W1",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPClient"
+      ],
+      "donor_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Typed task calls and outcomes over same Client, no native transport import."
+    },
+    {
+      "name": "MCPApps",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W2",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "donor_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Server-side metadata/resources only; does not imply browser UI renderer."
+    },
+    {
+      "name": "MCPHTTP",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_FOREGROUND_SESSION",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W_X",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "donor_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOHTTPServer",
+          "package": "swift-http-server",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOCore",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "HTTPAPIs",
+          "package": "swift-http-api-proposal",
+          "platform_condition": null
+        },
+        {
+          "product": "BasicContainers",
+          "package": "swift-collections",
+          "platform_condition": null
+        }
+      ],
+      "reason": "NIOHTTPServer native listener, TLS, HTTP/1.1, bounded writer. No WASI socket-listener claim."
+    },
+    {
+      "name": "MCPHTTPAuthorization",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_FOREGROUND_SESSION",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W_X",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPHTTP",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "donor_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        }
+      ],
+      "reason": "Current target imports MCPHTTP; protected resource policy native, not Wasm verifier admission."
+    },
+    {
+      "name": "MCPHTTPClient",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W_X",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPClient"
+      ],
+      "donor_external_products": [
+        {
+          "product": "AsyncHTTPClient",
+          "package": "async-http-client",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOCore",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOHTTP1",
+          "package": "swift-nio",
+          "platform_condition": null
+        }
+      ],
+      "reason": "AsyncHTTPClient + NIO. Browser uses separate host adapter behind ClientTransport, never existing target unchanged."
+    },
+    {
+      "name": "MCPClientAuthorization",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W_X",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPHTTPClient",
+        "MCPProtocol"
+      ],
+      "donor_external_products": [
+        {
+          "product": "JSON",
+          "package": "swift-json",
+          "platform_condition": null
+        },
+        {
+          "product": "AsyncHTTPClient",
+          "package": "async-http-client",
+          "platform_condition": null
+        },
+        {
+          "product": "NIOCore",
+          "package": "swift-nio",
+          "platform_condition": null
+        },
+        {
+          "product": "Crypto",
+          "package": "swift-crypto",
+          "platform_condition": ".linux"
+        }
+      ],
+      "reason": "Current dependency on MCPHTTPClient and AsyncHTTPClient; native OAuth and host storage. Future portable seams require owner review."
+    },
+    {
+      "name": "MCPInProcess",
+      "native_target": {
+        "macos15": "REQUIRED_APPLICABLE",
+        "ios18": "REQUIRED_APPLICABLE",
+        "ubuntu_arm64": "REQUIRED_APPLICABLE",
+        "ubuntu_x86_64": "REQUIRED_APPLICABLE"
+      },
+      "wasm_tier": "W1",
+      "admission": "PLANNED_NOT_EXECUTED",
+      "direct_internal_dependencies": [
+        "MCPClient",
+        "MCPProtocol",
+        "MCPServer"
+      ],
+      "donor_external_products": [],
+      "reason": "New production direct transport; explicit per-exchange trust, no socket/subprocess and no testing dependency."
+    }
+  ],
+  "internal_targets": [
+    {
+      "name": "MCPJSONSchemaAdapter",
+      "wasm_tier": "W0",
+      "status": "OPEN"
+    },
+    {
+      "name": "MCPSkillsFormat",
+      "wasm_tier": "W2",
+      "status": "OPEN"
+    }
+  ],
+  "optional_native_candidates": [
+    "MCPFoundationModels",
+    "MCPAppleAuthorization"
+  ],
+  "gates": [
+    {
+      "id": "PA01",
+      "stage": "U02",
+      "goal": "Versioned graph and floors",
+      "criteria": "Actual evaluated SwiftPM graph; all pin/checkout identities; per-product deployment/API availability; fresh versioned consumer, no revision/branch dependency in release, no fork. Probe macOS 15 and iOS 18 product resolution before transplant.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PA02",
+      "stage": "U02",
+      "goal": "Distribution isolation",
+      "criteria": "Resolve and link independent mobile and WASI consumers without subprocess, POSIX listener, SQLite or Apple-only modules unless explicitly applicable. Conditional target edges are not evidence. Split versioned packages in monorepo only if actual graph requires; no duplicated engine.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PA03",
+      "stage": "U04",
+      "goal": "HTTP cancellation without early EOF",
+      "criteria": "H1.4 R2 exact evidence; replace speculative timer with proof of admission/status authority or keep JSON + mandatory acknowledged subscriptions; preserve existing stronger lifecycle contracts or explicitly review changed scope. H4 head/static and body/end write bounds; full referee on actual official reverted NIO and backend release.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PA04",
+      "stage": "U06",
+      "goal": "Apple minimum deployment",
+      "criteria": "Build/link independently on target triples arm64-apple-macosx15.0, arm64-apple-ios18.0, arm64-apple-ios18.0-simulator; test actual 15.x host and 18.x simulator plus real iPhone/iPad runtime (or report unavailable); newest runtime separately. Intel Mac support not yet decided.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PA05",
+      "stage": "U06",
+      "goal": "Ubuntu native runtime",
+      "criteria": "Proposed first Ubuntu 24.04 LTS ARM64/x86_64, 26.04 secondary; confirm actual OS/image digests/Swift 6.4.2 availability. Debug/Release native actual sockets, TLS/OAuth, stdio process, SQLite reopen/recovery, in-process; sanitizer coverage separate. Existing compile-only lane does not pass runtime.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PA06",
+      "stage": "U06",
+      "goal": "Mobile host lifecycle",
+      "criteria": "A/B/C/D mandatory as existing contract. Explicit loopback and foreground LAN security/permission, remote client HTTPS/OAuth, direct in-process, real TCP loopback, bounded cancellation/join, background session end/restart, no subprocess/daemon or background SSE promise.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PW00",
+      "stage": "U02",
+      "goal": "WASI minimal wire consumer",
+      "criteria": "Matching official Swift 6.4.2 full-language WASI SDK; JSON/JSONSchema exact version; native vs wasm32 scalar/JSON ID/schema/header witness; Crypto product .wasi edge; resource discovery fail closed; actual compile/link/run in Node and WasmKit with declared host resources.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PW01",
+      "stage": "U03/U05",
+      "goal": "WASI semantic engine consumer",
+      "criteria": "MCPClient/Server/MCPInProcess + tasks and tests only after W0; explicit host authority, entropy, monotonic clock, cooperative cancellation, Mutex and async ownership, finite stack/linear memory, checked 32-bit casts, all profiles, same immutable resources and exact protocol outcomes.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PW02",
+      "stage": "U06",
+      "goal": "WASI optional extensions",
+      "criteria": "Skills and Apps metadata and optional observability; strict bounded file access and digest checks, no implicit file/remote execution. No current SQLite or native HTTP target on Wasm. Each product independently qualified.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PW03",
+      "stage": "separate optional track",
+      "goal": "Browser adapter feasibility",
+      "criteria": "Browser Fetch POST + ReadableStream SSE + AbortController; byte exact not JSON.parse/Number; CORS allow required custom headers, content-type and exposed challenge; manual redirects/credential/consent boundary, origin policy; no native sockets/processes. Host-supplied OAuth and storage only after reviewed contracts, no client secret. Real browser test, not Node WASI.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PA07",
+      "stage": "U08",
+      "goal": "Release/consumer evidence",
+      "criteria": "All required A/B/C/D native profile and minimum-runtime gates; scoped optional Wasm labels only when executed. Versioned consumer, exact tree/pin/runtime, Debug/Release, positive/negative named counts, raw receipts, no silent skips, license/SBOM, separate optional native adapters and developer kit.",
+      "status": "OPEN"
+    }
+  ],
+  "source_anchors": [
+    {
+      "id": "sdk_products",
+      "repository": "ThorFuchs/Swift-MCP-SDK",
+      "commit": "820861a38ff506fc4c9d3701477eb799f324b063",
+      "path": "Docs/Architecture/products.json",
+      "blob": "2edd20eb3eaebddb8de327e0cd57c47bc87ce95d"
+    },
+    {
+      "id": "sdk_map",
+      "repository": "ThorFuchs/Swift-MCP-SDK",
+      "commit": "820861a38ff506fc4c9d3701477eb799f324b063",
+      "path": "Docs/Migration/Audit/target-map.json",
+      "blob": "ec1ad3674ff3c018ec381dfea597cfe6723e30ea"
+    },
+    {
+      "id": "sdk_manifest",
+      "repository": "ThorFuchs/Swift-MCP-SDK",
+      "commit": "820861a38ff506fc4c9d3701477eb799f324b063",
+      "path": "Package.swift",
+      "blob": "56df05f76463998eda8aae0dfa0ca46ea292f6d9"
+    },
+    {
+      "id": "core_manifest",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Package.swift",
+      "blob": "d0a18d972b092ba9726aedb69849721e43936cc4"
+    },
+    {
+      "id": "http_manifest",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Package.swift",
+      "blob": "e785b3717b21306fd08fc3f598d419440ad93d18"
+    },
+    {
+      "id": "json_manifest",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "564ca8ce5ea057edc847666c4223da20084fc59c",
+      "path": "Package.swift",
+      "blob": "088e256101f1f5f330e20ba5c915cd5e188ba11f"
+    },
+    {
+      "id": "json_wasi",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "564ca8ce5ea057edc847666c4223da20084fc59c",
+      "path": "Documentation/Architecture/WebAssembly.md",
+      "blob": "c480d5c27eef24f52d775b8af5f6519684e3a030"
+    },
+    {
+      "id": "json_wasm_policy",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "564ca8ce5ea057edc847666c4223da20084fc59c",
+      "path": "Documentation/Architecture/WASIMetricPolicy.json",
+      "blob": "5a2dc008beee324aafe4f860ff218c60548e7570"
+    },
+    {
+      "id": "json_floor_runner",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "564ca8ce5ea057edc847666c4223da20084fc59c",
+      "path": "Scripts/qualify_platform_floor.py",
+      "blob": "60bd627fd8df46d26a84d9bfd4ce6122556b807f"
+    },
+    {
+      "id": "json_wasm_consumer",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "564ca8ce5ea057edc847666c4223da20084fc59c",
+      "path": "Tools/WasmAudit/README.md",
+      "blob": "48a5e6b1a6d444abbfa877c91a81cd731cf774a8"
+    },
+    {
+      "id": "json_qual_history",
+      "repository": "ThorFuchs/Swift-JSON",
+      "commit": "564ca8ce5ea057edc847666c4223da20084fc59c",
+      "path": "Documentation/Qualification/Release1.10.md",
+      "blob": "7d1baa18223973f7375a9b4de83d47b72473ace4"
+    },
+    {
+      "id": "sqlite_manifest",
+      "repository": "ThorFuchs/Swift-SQLite",
+      "commit": "df12fe55265de81e2fc4bca91cb85704343b528f",
+      "path": "Package.swift",
+      "blob": "222d58c213425ec5e5eae5dde17a1739ee4fd362"
+    },
+    {
+      "id": "subprocess_manifest",
+      "repository": "swiftlang/swift-subprocess",
+      "commit": "dbe21bd7dfd4ffef8c32588918542a8abfa1b54c",
+      "path": "Package.swift",
+      "blob": "ed58aa57f3b69408f3a83f0ba6eda307d02955bf"
+    },
+    {
+      "id": "crypto_manifest",
+      "repository": "apple/swift-crypto",
+      "commit": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+      "path": "Package.swift",
+      "blob": "227c9d757db563ca160df35eafd970c78894e897"
+    },
+    {
+      "id": "http_backend_manifest",
+      "repository": "swift-server/swift-http-server",
+      "commit": "0b8f1691b83a6cedbe1c15096e6b8d7f485d59a9",
+      "path": "Package.swift",
+      "blob": "3b7b9de3944e8bd31bab1b0181a199b814583fab"
+    },
+    {
+      "id": "http_backend_release_manifest",
+      "repository": "swift-server/swift-http-server",
+      "commit": "3e50d9404eb916cd6d030b81af90fdaec73efebc",
+      "path": "Package.swift",
+      "blob": "a885f9c374f01dc721f02768d288ba43f48a22a6"
+    },
+    {
+      "id": "ahc_manifest",
+      "repository": "swift-server/async-http-client",
+      "commit": "4603a8036d921ea999fadb742931546c341f4bd7",
+      "path": "Package.swift",
+      "blob": "d08f7678f14b0a39921c5f84d9b54ba8e98004c9"
+    },
+    {
+      "id": "wire_codec",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPProtocol/WireCodec.swift",
+      "blob": "ca81eb3268f102867eda19e5e2a7d7aec30592d4"
+    },
+    {
+      "id": "wire_id",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPProtocol/RequestID.swift",
+      "blob": "599cc404c9d211fc8539c8f3db9cee47fccc4e7b"
+    },
+    {
+      "id": "client_transport",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPClient/ClientTransport.swift",
+      "blob": "9ca9412836b87eb599c64336da040a5c3bf22345"
+    },
+    {
+      "id": "client",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPClient/Client.swift",
+      "blob": "7953099ee15fcf9999af33894a1359498fd59e75"
+    },
+    {
+      "id": "server",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/Server.swift",
+      "blob": "6819f80d3d23f4b5808ad806753dd08b6910a1a3"
+    },
+    {
+      "id": "budget",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/RequestBudget.swift",
+      "blob": "121511649f4657784138ca57b6507d4e11792a1a"
+    },
+    {
+      "id": "cursor",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/Pagination.swift",
+      "blob": "39bb0ed7b17313fa11fc31f0bc61c3adedbf3da2"
+    },
+    {
+      "id": "state",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/RequestStateProtector.swift",
+      "blob": "6ef33b86bbb6852f5f77a78bfb1208ed1d5fda87"
+    },
+    {
+      "id": "task_runtime",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPTasks/TaskRuntime.swift",
+      "blob": "447b883f4b70932e48673122843b61070e153281"
+    },
+    {
+      "id": "task_store",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPTasks/TaskStore.swift",
+      "blob": "333c23dbe76474f177c0a077233a35a5b2462b28"
+    },
+    {
+      "id": "skills_catalog",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPSkills/SkillCatalog.swift",
+      "blob": "44edc4a3a837de7c06fdfc5e4341d9ce72e85d2f"
+    },
+    {
+      "id": "skills_client",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPSkillsClient/SkillsClient.swift",
+      "blob": "4fd4cb78d168ccf9bd7070e3370a0c44a42dd82d"
+    },
+    {
+      "id": "skills_format",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPSkillsFormat/Frontmatter.swift",
+      "blob": "70ce32bb4035c9124a0ab700d004009086fd14f6"
+    },
+    {
+      "id": "apps",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPApps/MCPApps.swift",
+      "blob": "2eba81cdd815d8c538e33296f21deae7e51f0e9e"
+    },
+    {
+      "id": "sqlite_store",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPTasksSQLite/SQLiteTaskStore.swift",
+      "blob": "a3a6079f8c138c5b31ef3f9c3c3ed3918a82068a"
+    },
+    {
+      "id": "oauth_support",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPClientAuthorization/Support.swift",
+      "blob": "b7aa516e0fa9a5ec222c781491aea584fbca075b"
+    },
+    {
+      "id": "http_client",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPHTTPClient/HTTPClientTransport.swift",
+      "blob": "e227f81d89c4a640e45e8ff0eb062d17af8dede5"
+    },
+    {
+      "id": "http_listener",
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "2cbedd510b15f510c24373ea45ca4fc9cf754cbe",
+      "path": "Sources/MCPHTTP/HTTPTransport.swift",
+      "blob": "1561da03862e2ccf19264ecba2acd101e70d3eac"
+    },
+    {
+      "id": "server_profile",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/ResourceProfile.swift",
+      "blob": "0fda96ef3328c493c5eaa403d52ee3f36c58c43c"
+    },
+    {
+      "id": "server_config",
+      "repository": "ThorFuchs/Swift-MCP-Server",
+      "commit": "1b44c3c91d9f1ce128401e3ba2679555c11ab700",
+      "path": "Sources/MCPServer/ServerConfiguration.swift",
+      "blob": "994a9d6d6641545f36f097cae6ffe2157a2cea81"
+    }
+  ],
+  "external_evidence": [
+    {
+      "source": "Swift-JSON official 1.10.0 release",
+      "url": "https://github.com/ThorFuchs/Swift-JSON/releases/tag/1.10.0",
+      "commit": "564ca8ce5ea057edc847666c4223da20084fc59c",
+      "tree": "3ee5c5f6946a4548116d8b7aa80e83b432e47f83",
+      "status": "PUBLISHED_REPORTED_QUALIFICATION_NOT_MCP",
+      "qualification_asset_sha256": "d555b8a1f9aa85ccdbaea5ea9366a0969d805abfbf528fb568f5326fa13e1295",
+      "reported_wasi_subprocesses": 82,
+      "reported_test_method_executions": 2046
+    },
+    {
+      "source": "H1.4 HTTP diagnostic",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/actions/runs/46489445845",
+      "head": "7544541e560f84121730604581f2f4749ea4c868",
+      "scope": "reported native tests with local NIO revert; raw custody not independently reviewed here; ordinary referee not no-patch proof"
+    },
+    {
+      "source": "H1.4 tightened runner",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/actions/runs/46515207746",
+      "head": "a4e56a2a79ad9ee3829533cac7902dafb7839110",
+      "status": "IN_PROGRESS_AT_REVIEW",
+      "scope": "regular macOS jobs green; conservative job running; not admitted"
+    },
+    {
+      "source": "SwiftNIO maintainer revert intent",
+      "url": "https://github.com/apple/swift-nio/pull/3783#discussion_r4736573579",
+      "status": "ANNOUNCED_NOT_RELEASED_AT_REVIEW"
+    },
+    {
+      "source": "Official Swift WASM guide",
+      "url": "https://www.swift.org/documentation/articles/wasm-getting-started.html",
+      "scope": "matching compiler/SDK; guide currently shows 6.4.3; no implicit upgrade"
+    },
+    {
+      "source": "Official Swift WASM porting",
+      "url": "https://docs.swift.org/latest/documentation/wasmguide/porting/",
+      "scope": "limited Foundation, no Dispatch, experimental threads"
+    }
+  ]
+}
