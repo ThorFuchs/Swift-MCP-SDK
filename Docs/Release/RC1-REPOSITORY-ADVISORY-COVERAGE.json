@@ -895,5 +895,9 @@
   "root_lock_sha256": "2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16",
   "schema": "swift-mcp-rc1-repository-advisory-review-v1",
   "scope": "Only recorded repository-owned published advisory feeds and Swift ecosystem identifiers; native components, global feeds, missing identities, unsupported ranges and reachability require separate review.",
-  "sdk_commit": "07317eece78f15de8556014744905e3261329338"
+  "source_identity_assertion": {
+    "commit": "07317eece78f15de8556014744905e3261329338",
+    "tree": "6abe99e6241cba8b55b7adb9b46e36e4e85fc022",
+    "verification": "CALLER_REPORTED_NOT_INDEPENDENTLY_VERIFIED"
+  }
 }
