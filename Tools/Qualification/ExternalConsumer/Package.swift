@@ -1,0 +1,24 @@
+// swift-tools-version: 6.4
+// SPDX-License-Identifier: Apache-2.0
+import PackageDescription
+
+// Copy this package outside the SDK checkout before resolving and executing it.
+// This is an immutable development candidate, not a released version.
+let package = Package(
+    name: "RC1ExternalConsumer",
+    platforms: [.macOS(.v15)],
+    dependencies: [
+        .package(url: "https://github.com/ThorFuchs/Swift-MCP-SDK.git", revision: "07317eece78f15de8556014744905e3261329338"),
+        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", exact: "1.9.0"),
+    ],
+    targets: [.executableTarget(name: "RC1ExternalConsumer", dependencies: [
+        .product(name: "JSON", package: "swift-json"),
+        .product(name: "MCPProtocol", package: "swift-mcp-sdk"),
+        .product(name: "MCPServer", package: "swift-mcp-sdk"),
+        .product(name: "MCPClient", package: "swift-mcp-sdk"),
+        .product(name: "MCPInProcess", package: "swift-mcp-sdk"),
+        .product(name: "MCPHTTP", package: "swift-mcp-sdk"),
+        .product(name: "MCPHTTPClient", package: "swift-mcp-sdk"),
+    ])],
+    swiftLanguageModes: [.v6]
+)
