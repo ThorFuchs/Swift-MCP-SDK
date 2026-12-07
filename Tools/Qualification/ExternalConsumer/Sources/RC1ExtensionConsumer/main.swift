@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#elseif canImport(Musl)
+import Musl
+#endif
 import Synchronization
 import JSON
 import MCPProtocol
@@ -97,7 +104,7 @@ private func exercise(_ client: Client, _ observation: Observation, label: Strin
 private func sqliteWitness() async throws {
     guard let path = ProcessInfo.processInfo.environment["RC1_TASK_SQLITE_PATH"], !path.isEmpty else { throw WitnessFailure.unexpected("missing SQLite path") }
     let owner = TaskOwner(issuer: "host", subject: "owner", resource: "local"), other = TaskOwner(issuer: "host", subject: "other", resource: "local")
-    let now = Date(), record = TaskRecord(id: UUID().uuidString, owner: owner, created: now, expires: now.addingTimeInterval(3600), updated: now, status: .completed, result: try json(#"{"resultType":"complete","content":[]}"#))
+    let now = Date(timeIntervalSince1970: 1_800_000_000), record = TaskRecord(id: UUID().uuidString, owner: owner, created: now, expires: now.addingTimeInterval(3600), updated: now, status: .completed, result: try json(#"{"resultType":"complete","content":[]}"#))
     let first = try await SQLiteTaskStore.open(path: path)
     do { try await first.create(record); await first.close() } catch { await first.close(); throw error }
     let reopened = try await SQLiteTaskStore.open(path: path)
@@ -109,7 +116,11 @@ private func sqliteWitness() async throws {
     print("EXTENSION_CONSUMER sqlite=committed-reopen,owner-isolation work-resumption=not-tested")
 }
 @main struct RC1ExtensionConsumer {
-    static func main() async throws {
+    static func main() async {
+        do { try await run() }
+        catch { FileHandle.standardError.write(Data("EXTENSION_WITNESS_FAILED \(error)\n".utf8)); exit(1) }
+    }
+    private static func run() async throws {
         try await sqliteWitness()
         let runtime = TaskRuntime(configuration: .init(pollInterval: .milliseconds(10)))
         let server = try await makeServer(runtime)
