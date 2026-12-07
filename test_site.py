@@ -15,6 +15,13 @@ class SiteTests(unittest.TestCase):
   self.assertNotIn('/Swift-MCP-SDK/MCPServer/documentation/mcpserver/',text)
   self.assertIn('Reference in preparation',text)
   self.assertIn('No SDK release or API freeze is implied',text)
+ def test_source_links_are_pinned_and_distinguished(self):
+  text=build_site.landing('a'*40,set())
+  self.assertIn('not a compiled DocC API reference',text)
+  for path in ('MCPProtocol.md','UnderstandingWireModel.md','GeneratedWireReference'):
+   self.assertIn(path,text)
+  self.assertIn(build_site.DOC_SOURCE,text)
+  self.assertNotIn('/Swift-MCP-SDK/MCPProtocol/documentation/',text)
  def test_rejects_sensitive_marker(self):
   with tempfile.TemporaryDirectory() as d:
    root=Path(d);(root/'index.html').write_text('<p>/Users/example/private</p>')
