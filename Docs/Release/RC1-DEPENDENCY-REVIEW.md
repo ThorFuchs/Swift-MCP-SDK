@@ -10,6 +10,8 @@ The [CycloneDX 1.6 SBOM](RC1-DEPENDENCY-SBOM.cdx.json) records those exact packa
 
 The [machine-readable evidence](RC1-DEPENDENCY-EVIDENCE.json) records every tracked license/notice filename, exact SHA-256 and immutable source URL. The [generator](../../Scripts/build-rc1-dependency-evidence.py) validates checkout revisions, graph/lock identities and the local CycloneDX schema before writing the two outputs. The recorded run used Python 3.9.6, `jsonschema` 4.25.1 and `referencing` 0.36.2; generator SHA-256 `4571843a4f0c1e8d7caa795c26391be91c8f3ac0249aa7da665a7d5632cc4a89`. These are host tooling identities, not new SDK dependencies.
 
+A subsequent [per-component obligation and native-source review](RC1-NATIVE-COMPONENT-REVIEW.md) identifies additional terms and a BoringSSL security finding; the [proposed NOTICE](RC1-PROPOSED-NOTICE.md) remains a draft pending distribution-scope and legal review.
+
 ## Licenses and notices
 
 All 27 checkout-root license files contain the Apache License 2.0 heading. Across the 27 tracked trees, 58 filenames matching LICENSE, LICENCE, COPYING or NOTICE were inventoried. The exact texts and hashes were preserved in the private evidence archive below. Root headings are evidence of declared text, not a conclusion about all bundled code or distribution compatibility.
