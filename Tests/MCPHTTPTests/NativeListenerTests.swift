@@ -5,6 +5,7 @@ import Synchronization
 import Testing
 import JSON
 import NIOCore
+import Logging
 import MCPProtocol
 import MCPServer
 import MCPTasks
@@ -143,6 +144,18 @@ private func codeHTTP(_ result:CurlResult) throws -> Int? {
 
 
 
+
+private final class HTTPLogCapture: Sendable {
+    struct Entry: Sendable { let level:Logger.Level, message:String }
+    let entries = Mutex<[Entry]>([])
+}
+private struct HTTPLogHandler: LogHandler {
+    let capture:HTTPLogCapture
+    var metadata:Logger.Metadata = [:]
+    var logLevel:Logger.Level = .debug
+    subscript(metadataKey key:String) -> Logger.Metadata.Value? { get { metadata[key] } set { metadata[key] = newValue } }
+    func log(event:LogEvent) { capture.entries.withLock { $0.append(.init(level:event.level,message:event.message.description)) } }
+}
 
 private final class HTTPCallCounter:Sendable {
     private let value = Mutex(0)
@@ -745,6 +758,25 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
             await runtime.shutdown(); _ = await running.result
             throw error
         }
+    }
+
+    @Test func nativeHTTPRegularShutdownDoesNotLogAcceptCancellation() async throws {
+        let capture = HTTPLogCapture()
+        let logger = Logger(label:"http-shutdown-test",factory:{ _ in HTTPLogHandler(capture:capture) })
+        let core = try await httpCore()
+        let configuration = try HTTPTransport.Configuration(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP),drainMilliseconds:100)
+        let transport = try HTTPTransport(server:core,configuration:configuration,makeEventLoops:{ HTTPEventLoopOwner() },observeBoundChannel:{ _ in },listenerLogger:logger)
+        let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        async let run:Void = runHTTP(transport,ready:ready.continuation)
+        var iterator = ready.stream.makeAsyncIterator()
+        _ = try #require(await iterator.next())
+        await transport.shutdown(); try await run
+        let entries = capture.entries.withLock { $0 }
+        #expect(entries.contains { $0.message.contains("Server started and listening") })
+        #expect(!entries.contains { $0.level >= .error && $0.message.contains("Waiting on child channel: CancellationError") })
+        #expect(!entries.contains { $0.level >= .error })
+        #expect(await transport.activity.connections == 0)
+        #expect(await transport.activity.requests == 0)
     }
 
     @Test func nativeHTTPShutdownWithNoConnections() async throws {

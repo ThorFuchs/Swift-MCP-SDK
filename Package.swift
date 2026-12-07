@@ -112,7 +112,7 @@ let package = Package(
         .target(name: "MCPHTTPAuthorization", dependencies: ["MCPHTTP",
             "MCPServer", "MCPProtocol",
             .product(name: "JSON", package: "swift-json")]),
-        .testTarget(name: "MCPHTTPTests", dependencies: ["MCPHTTPAuthorization", "MCPHTTP", "MCPTasks",
+        .testTarget(name: "MCPHTTPTests", dependencies: ["MCPHTTPAuthorization", "MCPHTTP", "MCPTasks", .product(name: "Logging", package: "swift-log"),
             .product(name: "NIOCore", package: "swift-nio"), .product(name: "NIOPosix", package: "swift-nio"),
             .product(name: "NIOTransportServices", package: "swift-nio-transport-services", condition: .when(platforms: [.macOS, .iOS])),
             "MCPServiceLifecycle",

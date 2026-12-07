@@ -52,20 +52,22 @@ public actor HTTPTransport {
     private let requests = HTTPRequestOwners()
     private let makeEventLoops: @Sendable () -> HTTPEventLoopOwner
     private let observeBoundChannel: @Sendable (any Channel) -> Void
+    private let listenerLogger: Logger
     public init(server: MCPServer.Server, configuration: Configuration) throws {
         guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
         self.server = server; self.configuration = configuration
-        self.makeEventLoops = { HTTPEventLoopOwner() }; self.observeBoundChannel = { _ in }
+        self.makeEventLoops = { HTTPEventLoopOwner() }; self.observeBoundChannel = { _ in }; self.listenerLogger = Logger(label:"MCPHTTP")
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
     }
     // Internal injection lets the same listener/TLS implementation be exercised
     // with an owned NIOTS group on macOS, where production uses POSIX.
     init(server: MCPServer.Server, configuration: Configuration,
          makeEventLoops: @escaping @Sendable () -> HTTPEventLoopOwner,
-         observeBoundChannel: @escaping @Sendable (any Channel) -> Void) throws {
+         observeBoundChannel: @escaping @Sendable (any Channel) -> Void,
+         listenerLogger: Logger = Logger(label:"MCPHTTP")) throws {
         guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
         self.server = server; self.configuration = configuration
-        self.makeEventLoops = makeEventLoops; self.observeBoundChannel = observeBoundChannel
+        self.makeEventLoops = makeEventLoops; self.observeBoundChannel = observeBoundChannel; self.listenerLogger = listenerLogger
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
     }
     public struct Activity:Sendable { public let connections:Int, requests:Int; public let writeTimeouts:UInt64 }
@@ -98,7 +100,7 @@ public actor HTTPTransport {
                 observeBoundChannel(channel)
                 if let address = channel.localAddress { addresses.continuation.yield(address) }
                 addresses.continuation.finish()
-            }, eventLoopGroup:eventLoops.group,logger:Logger(label:"MCPHTTP"))
+            }, eventLoopGroup:eventLoops.group,logger:listenerLogger)
         do {
             try await withThrowingTaskGroup(of:Completion.self) { group in
                 group.addTask { try await listener.run(); return .listener }
