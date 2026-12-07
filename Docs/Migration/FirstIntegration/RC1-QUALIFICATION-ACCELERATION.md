@@ -1,5 +1,7 @@
 # Wave 1 qualification acceleration — working receipt
 
+> Historical preparation state at `531f065`: the subsequent [native execution receipt](RC1-NATIVE-EXECUTION.md) records the completed test and consumer runs. Statements below about unexecuted preparation describe that earlier checkpoint and remain preserved as history.
+
 **Status: PARTIAL / HOST WINDOW REQUIRED.** This receipt refines the existing [Wave 1 queue](../../Release/RC1-SPRINT-PLAN.md#5-living-execution-queue); it is not an admission or another roadmap. The production/test candidate for the existing Closure II evidence remains `07317eece78f15de8556014744905e3261329338`, tree `6abe99e6241cba8b55b7adb9b46e36e4e85fc022`. The historical required-conformance decision applies only to `4ad459193a23c49481c3b59f0f734ea915041191` and its recorded host. PR #22 remains draft; HTTP shutdown remains HOLD.
 
 ## A1 — Scoped shutdown evidence and seam review
