@@ -15,3 +15,9 @@ export function classifyChecks(checks, commandPassed = true) {
     skipped_checks:checks.filter(c=>c.status==='SKIPPED').map(c=>({id:c.id,name:c.name,reason:c.errorMessage})),
     wire_schema:checks.filter(c=>String(c.id).includes('wire-schema')).map(c=>({id:c.id,status:c.status}))};
 }
+
+// Optional diagnostics do not change the required pass rate, but incomplete or
+// failing diagnostic evidence must still produce a visible non-zero HOLD.
+export function diagnosticsNeedHold(results, expectedCount) {
+  return results.length !== expectedCount || results.some(r => !['SUCCESS','WARNING'].includes(r.status));
+}

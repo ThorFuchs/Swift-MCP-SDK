@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import {spawn, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {parse as parseYAML} from 'yaml';
-import {matchesScenario, classifyChecks} from './results.mjs';
+import {matchesScenario, classifyChecks, diagnosticsNeedHold} from './results.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 process.chdir(root); process.umask(0o077);
@@ -107,7 +107,7 @@ try {
     await serverFixture(serverBin,async url=>{for(const scenario of serverExtensions){const dir=path.join(out,'extensions/server',scenario);let passed=await run(referee,['server','--url',url,'--scenario',scenario,'--spec-version',revision,'--force','--output-dir',path.join(dir,'results'),'--timeout','90000'],dir,'referee');extensionResults.push(extensionResult('server',scenario,dir,passed));}},path.join(out,'extensions/server-fixture'));
     for(const scenario of clientExtensions){noOtherSwift();const dir=path.join(out,'extensions/client',scenario);let passed=await run(referee,['client','--command',clientBin,'--scenario',scenario,'--spec-version',revision,'--force','--output-dir',path.join(dir,'results'),'--timeout','180000'],dir,'referee');extensionResults.push(extensionResult('client',scenario,dir,passed));}
   }
-  if(['all','extensions'].includes(mode))save(path.join(out,'extensions','summary.json'),{classification:'additional_diagnostics',results:extensionResults});
+  if(['all','extensions'].includes(mode)){save(path.join(out,'extensions','summary.json'),{classification:'additional_diagnostics',results:extensionResults});if(diagnosticsNeedHold(extensionResults,serverExtensions.length+clientExtensions.length))hold=true;}
   for(const leg of ['server','client']) {const p=path.join(out,leg,'summary.json');if(fs.existsSync(p)){const summary=readjson(p);if(summary.results.some(x=>x.classification==='REQUIRED'&&['FAILURE','HARNESS_ERROR','SKIPPED'].includes(x.status)))ok=false;if(summary.results.some(x=>x.classification==='NOT_SCORED'&&['HARNESS_ERROR','SKIPPED'].includes(x.status)))hold=true;}}
 } catch(e) {ok=false;manifest.harness_error=String(e);console.error(String(e));}
 manifest.finished=new Date().toISOString();manifest.disposition=!ok?'FAILURE':hold?'HOLD':'SUCCESS';save(path.join(out,'run-manifest.json'),manifest);

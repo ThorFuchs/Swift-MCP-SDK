@@ -28,3 +28,5 @@
 Test target inclusion does not imply a passing test result for the current candidate. `MCPInProcess` has narrow maintainer admission as a development product; this is not API freeze, platform, dependency or release admission. The U01 scaffold checker accepts both pre-import and integrated-development registry states; it does not qualify imported source or runtime behavior.
 
 The named smoke tests passed on source commit `63ef2639c6ea8a76978f8e0c3debd3f3242f4070` using macOS 27.3 / Swift 6.4.2. The TasksTesting product is exercised by the SQLite conformance-kit case. One selected test per product is not full-suite, cross-platform, security, or release qualification.
+
+The [official wire-role conformance evidence](CONFORMANCE-RESULTS.md) covers the server/HTTP and client/HTTP roles on the recorded development host. It does not qualify STDIO, MCPInProcess, product-specific Tasks or Skills, physical writer suspension, minimum runtimes, dependency admission or release. Full conformance admission remains HOLD.

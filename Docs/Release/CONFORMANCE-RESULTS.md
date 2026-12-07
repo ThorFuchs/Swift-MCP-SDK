@@ -1,0 +1,144 @@
+# Official MCP conformance — development evidence
+
+**Disposition: HOLD.** The official referee reported all 69 required scenarios passing in both Debug and Release. A non-scored Tasks status-notification scenario is skipped by the upstream referee, and optional client authorization diagnostics have separately reported failures. These are not added to or hidden inside the required pass rate. Full conformance admission remains on HOLD pending independent review and a decision on the upstream skipped diagnostic. Product, platform, dependency and RC1 release admission remain independent.
+
+The two complete runs use the same clean source commit `33235d4ba592cc72c7de13f7ce3a661fe68eab85`, tree `3b59b98d3f78e471ac26c8957414250e0aceabc3`. The SDK was built on arm64 macOS 27.3 (26C5035r), Apple Swift 6.4.2 and Node 26.14.0. The Debug and Release runs are separate; an executable declaring macOS 15 does not prove execution on macOS 15.
+
+| Identity | Value |
+|---|---|
+| Official upstream | `f44482ba17df816d3176962a11cdf36aec9bda00`, tree `b889cc09cd0eb93197e27eef49a28c5a73507d9d` |
+| npm referee | `@modelcontextprotocol/conformance@0.2.0-alpha.12`; installed CLI SHA-256 `b56fb575e61edaac83c2008af40a6a78b47815c4038a02a9b04cd336d38832a0` |
+| npm lock | SHA-256 `a0ad16502c391fcb156a844311a0c67d5ad13ecf86f637eaba172c6a0e99eb19` |
+| Frozen requirements | Git blob `b0c4f8560429e8f4b6c89833cc0b35405bc004ff`; SHA-256 `ae2f4f6210fd729e2e318edd5bbfa31a43cee0bc608e48052fa26dbf1d939b57`; byte-identical to installed referee and pinned upstream |
+| Root / fixture lock | SHA-256 `2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16` / `d6e147e44e768e23e2e233ee1dcd3516007b2404b3c6b7d229c29d2f03b773ad`; 27 shared states identical, both checkout sets verified |
+| Debug graphs | Root `573b6bb58d1e87eef505fb7dac476764c4d755687666d3a87e1d91c6664afda5`; fixture `ebd437cd2cb6b2bdbdcf27d2dec7e0df8cfbbee88a42b11d03b2224cd5fe0df1` (SHA-256) |
+| Release graphs | Root `ceedc0436e1a763fbc8f147ec176d535c6f112f95c492dd89557d6b10711aac8`; fixture `ebd437cd2cb6b2bdbdcf27d2dec7e0df8cfbbee88a42b11d03b2224cd5fe0df1` (SHA-256) |
+| Debug raw evidence | Private archive SHA-256 `ec655747e23079a39cbd7bcc39e85b996c09b7e6004c0c4f473780c9ca6dc96b` |
+| Release raw evidence | Private archive SHA-256 `db178113828a6c1e46adf29c0514b8e452a8285c02841334af123060f9834b20` |
+
+The canonical invocation was `Scripts/conformance.sh all debug` and separately `Scripts/conformance.sh all release`. The official `--requirements 2026-07-28` selector and scoring were used for each role; seven Skills diagnostics were invoked separately. No expected-failures baseline was used. Full exact command arrays, timestamps, exit codes, dependency graph JSON, per-scenario checks and private fixture/client logs are in each archive. The first debug attempt, including the original reporting defect and its own raw data, remains separately archived with SHA-256 `90b71709913946e12710a5022f1495a379ef3d3106215c8319578bac3ebe4056`.
+
+## Required scenarios
+
+A `WARNING` records a non-failing referee warning or skipped subcheck, not a silent failure. The client header scenario has legacy initialize-related subchecks skipped for this stateless protocol revision; the server stateless scenario reports a SHOULD notification warning.
+
+| Role | Scenario | Debug | Release | Checks D / R |
+|---|---|---|---|---|
+| server | `server-stateless` | WARNING | SUCCESS | 30 / 30 |
+| server | `completion-complete` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `tools-list` | SUCCESS | SUCCESS | 4 / 4 |
+| server | `tools-call-simple-text` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `tools-call-image` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `tools-call-audio` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `tools-call-embedded-resource` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `tools-call-mixed-content` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `tools-call-error` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `tools-call-with-progress` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `server-sse-multiple-streams` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `resources-list` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `resources-read-text` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `resources-read-binary` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `resources-templates-read` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `sep-2164-resource-not-found` | SUCCESS | SUCCESS | 4 / 4 |
+| server | `prompts-list` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `prompts-get-simple` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `prompts-get-with-args` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `prompts-get-embedded-resource` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `prompts-get-with-image` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `dns-rebinding-protection` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `caching` | SUCCESS | SUCCESS | 8 / 8 |
+| server | `input-required-result-basic-elicitation` | SUCCESS | SUCCESS | 3 / 3 |
+| server | `input-required-result-basic-sampling` | SUCCESS | SUCCESS | 3 / 3 |
+| server | `input-required-result-basic-list-roots` | SUCCESS | SUCCESS | 3 / 3 |
+| server | `input-required-result-request-state` | SUCCESS | SUCCESS | 3 / 3 |
+| server | `input-required-result-multiple-input-requests` | SUCCESS | SUCCESS | 3 / 3 |
+| server | `input-required-result-multi-round` | SUCCESS | SUCCESS | 4 / 4 |
+| server | `input-required-result-missing-input-response` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `input-required-result-non-tool-request` | SUCCESS | SUCCESS | 3 / 3 |
+| server | `input-required-result-result-type` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `input-required-result-unsupported-methods` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `input-required-result-tampered-state` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `input-required-result-capability-check` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `input-required-result-ignore-extra-params` | SUCCESS | SUCCESS | 2 / 2 |
+| server | `input-required-result-validate-input` | SUCCESS | SUCCESS | 3 / 3 |
+| client | `tools_call` | SUCCESS | SUCCESS | 2 / 2 |
+| client | `request-metadata` | SUCCESS | SUCCESS | 8 / 8 |
+| client | `auth/metadata-default` | SUCCESS | SUCCESS | 33 / 33 |
+| client | `auth/metadata-var1` | SUCCESS | SUCCESS | 35 / 35 |
+| client | `auth/metadata-var2` | SUCCESS | SUCCESS | 35 / 35 |
+| client | `auth/metadata-var3` | SUCCESS | SUCCESS | 37 / 37 |
+| client | `auth/basic-cimd` | SUCCESS | SUCCESS | 25 / 25 |
+| client | `auth/scope-from-www-authenticate` | SUCCESS | SUCCESS | 29 / 29 |
+| client | `auth/scope-from-scopes-supported` | SUCCESS | SUCCESS | 29 / 29 |
+| client | `auth/scope-omitted-when-undefined` | SUCCESS | SUCCESS | 29 / 29 |
+| client | `auth/scope-step-up` | SUCCESS | SUCCESS | 50 / 50 |
+| client | `auth/scope-retry-limit` | SUCCESS | SUCCESS | 26 / 26 |
+| client | `auth/token-endpoint-auth-basic` | SUCCESS | SUCCESS | 34 / 34 |
+| client | `auth/token-endpoint-auth-post` | SUCCESS | SUCCESS | 34 / 34 |
+| client | `auth/token-endpoint-auth-none` | SUCCESS | SUCCESS | 34 / 34 |
+| client | `auth/pre-registration` | SUCCESS | SUCCESS | 25 / 25 |
+| client | `auth/resource-mismatch` | SUCCESS | SUCCESS | 6 / 6 |
+| client | `auth/offline-access-scope` | SUCCESS | SUCCESS | 26 / 26 |
+| client | `auth/offline-access-not-supported` | SUCCESS | SUCCESS | 29 / 29 |
+| client | `auth/authorization-server-migration` | SUCCESS | SUCCESS | 54 / 54 |
+| client | `auth/iss-supported` | SUCCESS | SUCCESS | 29 / 29 |
+| client | `auth/iss-not-advertised` | SUCCESS | SUCCESS | 29 / 29 |
+| client | `auth/iss-supported-missing` | SUCCESS | SUCCESS | 18 / 18 |
+| client | `auth/iss-wrong-issuer` | SUCCESS | SUCCESS | 18 / 18 |
+| client | `auth/iss-unexpected` | SUCCESS | SUCCESS | 18 / 18 |
+| client | `auth/iss-normalized` | SUCCESS | SUCCESS | 18 / 18 |
+| client | `auth/metadata-issuer-mismatch` | SUCCESS | SUCCESS | 9 / 9 |
+| client | `sep-2322-client-request-state` | SUCCESS | SUCCESS | 5 / 5 |
+| client | `http-standard-headers` | WARNING (2 skipped checks) | WARNING (2 skipped checks) | 11 / 11 |
+| client | `http-custom-headers` | SUCCESS | SUCCESS | 18 / 18 |
+| client | `http-invalid-tool-headers` | SUCCESS | SUCCESS | 12 / 12 |
+| client | `json-schema-ref-no-deref` | SUCCESS | SUCCESS | 1 / 1 |
+
+## Official non-scored diagnostics
+
+The `extension`, `pending`, and `added-after-release` classifications come directly from the frozen requirements. FAIL and SKIPPED outcomes remain visible and do not enter the 69 required count.
+
+| Role | Scenario | Reason | Debug | Release |
+|---|---|---|---|---|
+| server | `tasks-lifecycle` | extension | SUCCESS | SUCCESS |
+| server | `tasks-capability-negotiation` | extension | SUCCESS | SUCCESS |
+| server | `tasks-wire-fields` | extension | SUCCESS | SUCCESS |
+| server | `tasks-request-state-removal` | extension | SUCCESS | SUCCESS |
+| server | `tasks-mrtr-input` | extension | SUCCESS | SUCCESS |
+| server | `tasks-request-headers` | extension | SUCCESS | SUCCESS |
+| server | `tasks-dispatch-and-envelope` | extension | SUCCESS | SUCCESS |
+| server | `tasks-status-notifications` | extension | SKIPPED (1 skipped checks) | SKIPPED (1 skipped checks) |
+| server | `tasks-required-task-error` | extension | SUCCESS | SUCCESS |
+| server | `tasks-mrtr-composition` | extension | SUCCESS | SUCCESS |
+| server | `json-schema-2020-12` | pending | SUCCESS | SUCCESS |
+| server | `http-header-validation` | pending | SUCCESS | SUCCESS |
+| server | `http-custom-header-server-validation` | pending | SUCCESS | SUCCESS |
+| client | `auth/client-credentials-jwt` | extension | FAILURE | FAILURE |
+| client | `auth/client-credentials-basic` | extension | FAILURE | FAILURE |
+| client | `auth/enterprise-managed-authorization` | extension | FAILURE | FAILURE |
+| client | `auth/dpop` | extension | FAILURE | FAILURE |
+| client | `auth/dpop-nonce` | extension | FAILURE | FAILURE |
+| client | `auth/wif-jwt-bearer` | extension | FAILURE | FAILURE |
+| client | `json-schema-2020-12-preservation` | added-after-release | SUCCESS | SUCCESS |
+
+## Additional Skills diagnostics
+
+| Role | Scenario | Debug | Release |
+|---|---|---|---|
+| server | `sep-2640-skills-enumeration` | SUCCESS | SUCCESS |
+| server | `sep-2640-skills-manifest` | SUCCESS | SUCCESS |
+| server | `sep-2640-skills-directory` | SUCCESS | SUCCESS |
+| client | `sep-2640-client-no-prefetch` | SUCCESS | SUCCESS |
+| client | `sep-2640-client-verify-digest` | SUCCESS | SUCCESS |
+| client | `sep-2640-client-verify-size` | SUCCESS | SUCCESS |
+| client | `sep-2640-client-verify-frontmatter` | SUCCESS | SUCCESS |
+
+## Wire validation and ownership
+
+Debug wire-schema check outcomes: `{('server', 'wire-schema-valid', 'SUCCESS'): 46, ('client', 'wire-schema-valid', 'SUCCESS'): 2}`. Release wire-schema check outcomes: `{('server', 'wire-schema-valid', 'SUCCESS'): 46, ('client', 'wire-schema-valid', 'SUCCESS'): 2}`. A `wire-schema-harness-error` is reported as a harness issue, not an SDK defect.
+
+Debug fixture shutdowns: `[{'fixture': 'server', 'code': 0, 'signal': None, 'joined_and_zero': True}, {'fixture': 'extensions/server-fixture', 'code': 0, 'signal': None, 'joined_and_zero': True}]`. Release fixture shutdowns: `[{'fixture': 'server', 'code': 0, 'signal': None, 'joined_and_zero': True}, {'fixture': 'extensions/server-fixture', 'code': 0, 'signal': None, 'joined_and_zero': True}]`. Each successful `joined_and_zero` result comes from the fixture's lifecycle and activity guards.
+
+The Tasks notification case is explicitly skipped by the pinned upstream referee pending its subscriptions/listen rewrite. Six non-scored client authorization extension scenarios report failures. The current fixture uses its standard authorization-code handler for these optional grant/proof scenarios; their failures are not attributed to an SDK defect without a separate investigation. No frozen requirement or referee implementation was modified. Exact-tree independent Control Tower review, a decision on the upstream skip, minimum macOS and iOS device runtime, Linux, physical writer suspension, product-specific extension qualification, official dependency/security admission and RC1 release remain open.
+
+The setup evidence, including the initial client fixture compilation failure, the corrected build, the version-mismatch negative control and both smokes, is retained separately with SHA-256 `866664c43c5af35428ba23662678cb9c63585e646b698cf599b83567c036e4e0`. The checkout audit of all 27 root and fixture revisions has SHA-256 `40f5fc0ba781d17392f2e68cb1fe0885afa6e1d5f04312b23fd45d7a19834283`.
