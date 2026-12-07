@@ -73,7 +73,8 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
         let service = try ServerService(server:core,components:[component],policy:DrainCoordinator(drainMilliseconds:2000))
         let bytes = Data(#"{"jsonrpc":"2.0","id":1,"method":"subscriptions/listen","params":{"notifications":{"toolsListChanged":true},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#.utf8)
         let clientStarted = LifecycleClientFlag(), clientStatus = Mutex<Int32?>(nil), bound = Mutex<HTTPTransport.Address?>(nil)
-        try await withThrowingTaskGroup(of:Void.self) { group in
+        let shutdownStarted = Mutex<ContinuousClock.Instant?>(nil)
+        do { try await withThrowingTaskGroup(of:Void.self) { group in
             defer { service.requestShutdown(); group.cancelAll() }
             group.addTask { try await service.run() }
             var iterator = address.stream.makeAsyncIterator()
@@ -85,7 +86,12 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
             #expect(await core.activity.subscriptions == 1)
             #expect(clientStarted.value.withLock { $0 })
             #expect(await transport.activity.connections >= 1)
-            service.requestShutdown(); service.requestShutdown(); try await group.waitForAll()
+            shutdownStarted.withLock { $0 = .now }; service.requestShutdown(); service.requestShutdown(); try await group.waitForAll()
+        } } catch {
+            let report = await service.report, io = await transport.activity, activity = await core.activity
+            let elapsed = shutdownStarted.withLock { $0 }.map { $0.duration(to:.now).description } ?? "not-started"
+            print("LIFECYCLE_FAILURE_DIAGNOSTIC tls=\(tls) error=\(error) elapsed=\(elapsed) started=\(report.started) joined=\(report.joined) escalated=\(report.escalated) failure=\(String(describing:report.failure)) connections=\(io.connections) requests=\(io.requests) coreActive=\(activity.active) subscriptions=\(activity.subscriptions)")
+            throw error
         }
         #expect(clientStatus.withLock { $0 } == 0)
         let report = await service.report, activity = await core.activity, io = await transport.activity
