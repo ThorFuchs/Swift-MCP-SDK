@@ -779,6 +779,20 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
         #expect(await transport.activity.requests == 0)
     }
 
+    @Test(arguments:[false,true]) func nativeHTTPShutdownWithPartialInputIsBounded(tls:Bool) async throws {
+        let security:HTTPTransport.Security = tls ? try await httpSecurity() : .loopbackDevelopment(anonymousHTTP)
+        try await withHTTP(httpCore(),security:security,io:120000,drain:100) { address,transport in
+            let socket = try HTTPTestSocket(address); defer { socket.closeSocket() }
+            if tls { try socket.send(Data([0x16,0x03,0x03])) }
+            else { try socket.send(Data("POST /mcp HTTP/1.1\r\nHost:".utf8)) }
+            try await waitHTTP { await transport.activity.connections == 1 }
+            let start = ContinuousClock.now
+            await transport.shutdown()
+            try await waitHTTP({ await transport.activity.connections == 0 },milliseconds:2000)
+            #expect(ContinuousClock.now < start.advanced(by:.seconds(2)))
+        }
+    }
+
     @Test func nativeHTTPShutdownWithNoConnections() async throws {
         try await withHTTP(httpCore()) { _,_ in }
     }

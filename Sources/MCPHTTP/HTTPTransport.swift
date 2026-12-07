@@ -13,6 +13,19 @@ import JSON
 import MCPProtocol
 import MCPServer
 
+private protocol HTTPGracefulListener: Sendable {
+    func run() async throws
+    func shutdownGracefully() async throws
+}
+extension HummingbirdCore.Server: HTTPGracefulListener {}
+
+private func makeHTTPListener<C:ServerChildChannel>(_ child:C, configuration:HummingbirdCore.ServerConfiguration,
+    onServerRunning:@escaping @Sendable (any Channel) async -> Void,
+    eventLoopGroup:any EventLoopGroup, logger:Logger) -> any HTTPGracefulListener {
+    HummingbirdCore.Server(childChannelSetup:child,configuration:configuration,onServerRunning:onServerRunning,
+        eventLoopGroup:eventLoopGroup,logger:logger)
+}
+
 /// One-shot transport with a caller-owned run lifetime. Construction does not
 /// create a concrete listener (D11). Shutdown joins accepted-channel handlers.
 public actor HTTPTransport {
@@ -85,7 +98,8 @@ public actor HTTPTransport {
             idleTimeout:.milliseconds(configuration.ioMilliseconds),
             httpDecoderConfiguration:.init(maxHeaderFieldSize:configuration.headerBytes,
                 maxHeaderListSize:configuration.headerBytes,maxHeaderFieldCount:configuration.headerCount)))
-        let limited = LimitedHTTPChannel(base:http,owners:requests,limit:configuration.connections)
+        let channels = HTTPChannelTracker(limit:configuration.connections)
+        let limited = LimitedHTTPChannel(base:http,owners:requests,channels:channels,limit:configuration.connections)
         let child: any ServerChildChannel
         switch configuration.security {
         case .loopbackDevelopment: tls = false; child = limited
@@ -95,7 +109,7 @@ public actor HTTPTransport {
         let addresses = AsyncStream<NIOCore.SocketAddress>.makeStream(bufferingPolicy:.bufferingNewest(1))
         let eventLoops = makeEventLoops()
         let observeBoundChannel = self.observeBoundChannel
-        let listener = child.server(configuration:.init(address:.hostname(configuration.host,port:configuration.port)),
+        let listener = makeHTTPListener(child,configuration:.init(address:.hostname(configuration.host,port:configuration.port)),
             onServerRunning: { channel in
                 observeBoundChannel(channel)
                 if let address = channel.localAddress { addresses.continuation.yield(address) }
@@ -118,6 +132,8 @@ public actor HTTPTransport {
                     while await requests.count > 0 && ContinuousClock.now < deadline {
                         try await Task.sleep(for:.milliseconds(10))
                     }
+                    channels.closeAll()
+                    try await listener.shutdownGracefully()
                     return .stopped
                 }
                 defer { group.cancelAll() }
@@ -167,10 +183,60 @@ private actor HTTPRequestOwners {
     }
 }
 
+// Tracks accepted channels before async handlers start, including incomplete TLS
+// handshakes. The stop gate closes races with accepts while shutdown begins.
+private final class HTTPChannelTracker: Sendable {
+    private struct State {
+        var stopping = false
+        var channels:[UUID:any Channel] = [:]
+        var watchers:[UUID:AsyncStream<Void>.Continuation] = [:]
+    }
+    private let state = Mutex(State())
+    private let limit:Int
+    init(limit:Int) { self.limit = limit }
+    func subscribeStop() -> (UUID,AsyncStream<Void>) {
+        let id = UUID(), pair = AsyncStream<Void>.makeStream()
+        let subscribed = state.withLock { state in
+            guard !state.stopping else { return false }
+            state.watchers[id] = pair.continuation; return true
+        }
+        if !subscribed { pair.continuation.finish() }
+        return (id,pair.stream)
+    }
+    func unsubscribeStop(_ id:UUID) {
+        let signal = state.withLock { $0.watchers.removeValue(forKey:id) }
+        signal?.finish()
+    }
+    func insert(_ channel:any Channel) -> Bool {
+        let id = UUID()
+        let accepted = state.withLock { state in
+            guard !state.stopping, state.channels.count < limit else { return false }
+            state.channels[id] = channel; return true
+        }
+        if accepted {
+            channel.closeFuture.whenComplete { [self] _ in _ = state.withLock { $0.channels.removeValue(forKey:id) } }
+        }
+        return accepted
+    }
+    func closeAll() {
+        let (channels,signals) = state.withLock { state in
+            state.stopping = true
+            let signals = Array(state.watchers.values); state.watchers.removeAll()
+            return (Array(state.channels.values),signals)
+        }
+        for signal in signals { signal.finish() }
+        for channel in channels { channel.close(promise:nil) }
+    }
+}
+
 private struct LimitedHTTPChannel: ServerChildChannel {
-    let base: HTTP1Channel, owners: HTTPRequestOwners, limit: Int
+    let base: HTTP1Channel, owners: HTTPRequestOwners, channels: HTTPChannelTracker, limit: Int
     func setup(channel:any Channel, logger:Logger) -> EventLoopFuture<HTTP1Channel.Value> {
-        base.setup(channel:channel,logger:logger)
+        guard channels.insert(channel) else {
+            channel.close(promise:nil)
+            return channel.eventLoop.makeFailedFuture(CoreFailure.disconnected)
+        }
+        return base.setup(channel:channel,logger:logger)
     }
     func handle(value:HTTP1Channel.Value,logger:Logger) async {
         guard let token = await owners.connect(limit:limit) else {
@@ -178,7 +244,14 @@ private struct LimitedHTTPChannel: ServerChildChannel {
             catch { logger.debug("Rejected connection closed: \(error)") }
             return
         }
-        await base.handle(value:value,logger:logger)
+        let (watch,stop) = channels.subscribeStop()
+        defer { channels.unsubscribeStop(watch) }
+        await withTaskGroup(of:Void.self) { group in
+            group.addTask { await base.handle(value:value,logger:logger) }
+            group.addTask { for await _ in stop {} }
+            _ = await group.next()
+            group.cancelAll()
+        }
         await owners.disconnect(token)
     }
 }
