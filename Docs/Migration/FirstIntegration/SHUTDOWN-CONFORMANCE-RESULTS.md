@@ -1,6 +1,6 @@
 # Shutdown candidate — complete conformance evidence
 
-**Disposition: REVIEW_REQUIRED.** Both complete runs have finished on the same clean candidate source, but their required-wire results are not independently admitted. The official Tasks scenario remains `UPSTREAM_NOT_SCORABLE / NOT_ADMITTED` and the six optional OAuth extensions remain `OPTIONAL_EXTENSION_NOT_ADMITTED`; their RC1 scope is unresolved. The [machine-readable matrix](SHUTDOWN-CONFORMANCE-RESULTS.json) enumerates all 89 official scenarios and seven separate Skills diagnostics per configuration, including check IDs, warning/skip/failure statuses and wire-schema outcomes. It contains no raw OAuth context or credentials.
+**Disposition: REVIEW_REQUIRED.** Both complete runs have finished on the same clean candidate source, but their required-wire results are not independently admitted. The official Tasks scenario remains `UPSTREAM_NOT_SCORABLE / NOT_ADMITTED` and the six optional OAuth extensions remain `OPTIONAL_EXTENSION_NOT_ADMITTED`; A6 is deferred beyond RC1 by [Issue #23](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/23). The [machine-readable matrix](SHUTDOWN-CONFORMANCE-RESULTS.json) enumerates all 89 official scenarios and seven separate Skills diagnostics per configuration, including check IDs, warning/skip/failure statuses and wire-schema outcomes. It contains no raw OAuth context or credentials.
 
 ## Exact identity and execution
 
