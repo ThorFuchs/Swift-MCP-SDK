@@ -62,7 +62,8 @@ public final class SQLiteTaskStore: TaskStore {
     ///     above it throw `TaskStoreError.payloadTooLarge`. Default 4 MiB.
     /// - Returns: The opened, migrated task store.
     public static func open(_ configuration: SQLiteConfiguration, maximumPayloadBytes: Int = 4 << 20) async throws -> SQLiteTaskStore {
-        guard maximumPayloadBytes > 0, maximumPayloadBytes * 2 + 65536 <= configuration.limits.hardMaxResultBytes else {
+        guard maximumPayloadBytes > 0, configuration.limits.hardMaxResultBytes >= 65536,
+              maximumPayloadBytes <= (configuration.limits.hardMaxResultBytes - 65536) / 2 else {
             throw SQLiteError.invalidConfiguration("maximumPayloadBytes must be positive and fit twice, plus 64 KiB, into limits.hardMaxResultBytes")
         }
         let database = try await SQLiteDatabase.open(configuration, migrations: migrations)
