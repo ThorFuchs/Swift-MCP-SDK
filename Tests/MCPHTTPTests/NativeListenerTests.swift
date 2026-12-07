@@ -827,6 +827,32 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
     }
 
     #if os(macOS) || os(iOS)
+    @Test func shutdownRequestedDuringListenerStartupJoinsOwnedResources() async throws {
+        let core = try await httpCore(), factoryEntered = Mutex(false), requested = Mutex(false), stopped = Mutex(false)
+        let bound = Mutex<(any NIOCore.Channel)?>(nil), gate = DispatchSemaphore(value:0)
+        let owner = HTTPEventLoopOwner(testingTransportServices:())
+        defer { gate.signal() }
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP),drainMilliseconds:100),makeEventLoops:{ factoryEntered.withLock { $0 = true }; gate.wait(); return owner },observeBoundChannel:{ channel in bound.withLock { $0 = channel } })
+        let running = Task { try await transport.run { _ in } }
+        try await waitHTTP { factoryEntered.withLock { $0 } }
+        let stopper = Task { requested.withLock { $0 = true }; await transport.shutdown(); stopped.withLock { $0 = true } }
+        try await waitHTTP { requested.withLock { $0 } }
+        try await Task.sleep(for:.milliseconds(50))
+        #expect(!stopped.withLock { $0 })
+        gate.signal(); await stopper.value
+        let result = await running.result
+        if let channel = bound.withLock({ $0 }) { try await channel.closeFuture.get(); #expect(!channel.isActive) }
+        let afterShutdown = owner.group.next().scheduleTask(in:.milliseconds(1)) { 42 }
+        do { _ = try await afterShutdown.futureResult.get(); Issue.record("Owned event loop remained active after startup shutdown") }
+        catch { if case EventLoopError.shutdown = error {} else { Issue.record("Unexpected event loop shutdown result: \(error)") } }
+        let io = await transport.activity, activity = await core.activity
+        #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+        switch result {
+        case .success: print("STARTUP_SHUTDOWN run=success")
+        case .failure(let error): throw error
+        }
+    }
+
     @Test func parentCancellationDuringReadinessJoinsOwnedResources() async throws {
         let core = try await httpCore(), entered = Mutex(false), cancelled = Mutex(false)
         let bound = Mutex<(any NIOCore.Channel)?>(nil), owner = HTTPEventLoopOwner(testingTransportServices:())
