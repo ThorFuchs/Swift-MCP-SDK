@@ -793,6 +793,217 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
         }
     }
 
+    @Test func shutdownBeforeRunIsAnObservedNoOp() async throws {
+        let core = try await httpCore()
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP),drainMilliseconds:100))
+        await transport.shutdown()
+        let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let running = Task { try await transport.run { ready.continuation.yield($0) } }
+        var iterator = ready.stream.makeAsyncIterator()
+        let address = try #require(await iterator.next())
+        let response = try await curlHTTP(address,data:rpcHTTP())
+        #expect(response.exit == 0 && response.status == 200)
+        await transport.shutdown(); try await running.value
+        let io = await transport.activity, activity = await core.activity
+        #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+    }
+
+    @Test func shutdownDuringReadinessCancelsCallbackAndJoinsListener() async throws {
+        let core = try await httpCore(), entered = Mutex(false), cancelled = Mutex(false)
+        let bound = Mutex<(any NIOCore.Channel)?>(nil)
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP),drainMilliseconds:100),makeEventLoops:{ HTTPEventLoopOwner() },observeBoundChannel:{ channel in bound.withLock { $0 = channel } })
+        let running = Task { try await transport.run { _ in
+            entered.withLock { $0 = true }
+            do { try await Task.sleep(for:.seconds(60)) }
+            catch { cancelled.withLock { $0 = true }; throw error }
+        } }
+        try await waitHTTP { entered.withLock { $0 } }
+        await transport.shutdown(); try await running.value
+        let channel = try #require(bound.withLock { $0 })
+        try await channel.closeFuture.get()
+        #expect(!channel.isActive && cancelled.withLock { $0 })
+        let io = await transport.activity, activity = await core.activity
+        #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+    }
+
+    #if os(macOS) || os(iOS)
+    @Test func parentCancellationDuringReadinessJoinsOwnedResources() async throws {
+        let core = try await httpCore(), entered = Mutex(false), cancelled = Mutex(false)
+        let bound = Mutex<(any NIOCore.Channel)?>(nil), owner = HTTPEventLoopOwner(testingTransportServices:())
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP),drainMilliseconds:100),makeEventLoops:{ owner },observeBoundChannel:{ channel in bound.withLock { $0 = channel } })
+        let running = Task { try await transport.run { _ in
+            entered.withLock { $0 = true }
+            do { try await Task.sleep(for:.seconds(60)) }
+            catch { cancelled.withLock { $0 = true }; throw error }
+        } }
+        try await waitHTTP { entered.withLock { $0 } }
+        running.cancel()
+        do { try await running.value; Issue.record("Parent cancellation unexpectedly returned success") }
+        catch is CancellationError { print("READINESS_PARENT_CANCELLATION run=CancellationError") }
+        catch { throw error }
+        let channel = try #require(bound.withLock { $0 }); try await channel.closeFuture.get()
+        #expect(!channel.isActive && cancelled.withLock { $0 })
+        let afterShutdown = owner.group.next().scheduleTask(in:.milliseconds(1)) { 42 }
+        do { _ = try await afterShutdown.futureResult.get(); Issue.record("Owned event loop remained active after parent cancellation") }
+        catch { if case EventLoopError.shutdown = error {} else { Issue.record("Unexpected event loop shutdown result: \(error)") } }
+        let io = await transport.activity, activity = await core.activity
+        #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+    }
+
+    @Test func readinessFailurePropagatesAndShutsOwnedEventLoop() async throws {
+        enum ReadinessFailure:Error { case sentinel }
+        let core = try await httpCore(), bound = Mutex<(any NIOCore.Channel)?>(nil)
+        let owner = HTTPEventLoopOwner(testingTransportServices:())
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP),drainMilliseconds:100),makeEventLoops:{ owner },observeBoundChannel:{ channel in bound.withLock { $0 = channel } })
+        await #expect(throws:ReadinessFailure.self) { try await transport.run { _ in throw ReadinessFailure.sentinel } }
+        let channel = try #require(bound.withLock { $0 })
+        try await channel.closeFuture.get()
+        #expect(!channel.isActive)
+        let afterShutdown = owner.group.next().scheduleTask(in:.milliseconds(1)) { 42 }
+        do { _ = try await afterShutdown.futureResult.get(); Issue.record("Owned event loop accepted a scheduled task after shutdown") }
+        catch { if case EventLoopError.shutdown = error {} else { Issue.record("Unexpected event loop shutdown result: \(error)") } }
+        let io = await transport.activity, activity = await core.activity
+        #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+    }
+    #endif
+
+    @Test func cooperativeRequestFinishesDuringDrainBeforeRunJoins() async throws {
+        let entered = Mutex(false), cancelled = Mutex(false), returned = Mutex(false), joined = Mutex(false)
+        let gate = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        defer { gate.continuation.finish() }
+        let tool = ToolRegistration(definition:try parseHTTP(#"{"name":"wait","inputSchema":{"type":"object"}}"#)) { _,_ in
+            entered.withLock { $0 = true }
+            var iterator = gate.stream.makeAsyncIterator(); _ = await iterator.next()
+            do { try Task.checkCancellation() } catch { cancelled.withLock { $0 = true }; throw error }
+            returned.withLock { $0 = true }
+            return try parseHTTP(#"{"resultType":"complete","content":[{"type":"text","text":"drained"}]}"#)
+        }
+        let core = try await httpCore(tools:[tool])
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP),drainMilliseconds:1500))
+        let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let running = Task { try await transport.run { ready.continuation.yield($0) }; joined.withLock { $0 = true } }
+        var iterator = ready.stream.makeAsyncIterator(); let address = try #require(await iterator.next())
+        let socket = try HTTPTestSocket(address); defer { socket.closeSocket() }
+        try socket.request(rpcHTTP(method:"tools/call",params:#""name":"wait","arguments":{},"#),method:"tools/call")
+        try await waitHTTP { entered.withLock { $0 } }
+        await transport.shutdown()
+        try await Task.sleep(for:.milliseconds(50))
+        #expect(!joined.withLock { $0 } && !cancelled.withLock { $0 })
+        gate.continuation.yield(()); gate.continuation.finish()
+        try await running.value
+        let response = String(decoding:try await socket.receive(),as:UTF8.self)
+        #expect(response.contains("drained") && returned.withLock { $0 } && !cancelled.withLock { $0 } && joined.withLock { $0 })
+        let io = await transport.activity, activity = await core.activity
+        #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0 && activity.bufferedBytes == 0)
+    }
+
+    @Test func drainDeadlineClosesPeerCancelsProviderAndJoinsRun() async throws {
+        let entered = Mutex(false), cancelled = Mutex(false), joined = Mutex(false)
+        let tool = ToolRegistration(definition:try parseHTTP(#"{"name":"wait","inputSchema":{"type":"object"}}"#)) { _,_ in
+            entered.withLock { $0 = true }
+            do { try await Task.sleep(for:.seconds(60)) } catch { cancelled.withLock { $0 = true }; throw error }
+            throw CoreFailure.invalidState
+        }
+        let core = try await httpCore(tools:[tool])
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP),drainMilliseconds:150))
+        let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let running = Task { try await transport.run { ready.continuation.yield($0) }; joined.withLock { $0 = true } }
+        var iterator = ready.stream.makeAsyncIterator(); let address = try #require(await iterator.next())
+        let socket = try HTTPTestSocket(address); defer { socket.closeSocket() }
+        try socket.request(rpcHTTP(method:"tools/call",params:#""name":"wait","arguments":{},"#),method:"tools/call")
+        try await waitHTTP { entered.withLock { $0 } }
+        let start = ContinuousClock.now
+        await transport.shutdown(); try await running.value
+        let elapsed = start.duration(to:ContinuousClock.now)
+        _ = try await socket.receive(); #expect(try await socket.receive().isEmpty)
+        #expect(cancelled.withLock { $0 } && joined.withLock { $0 })
+        #expect(elapsed >= .milliseconds(100) && elapsed < .seconds(3))
+        let io = await transport.activity, activity = await core.activity
+        #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0 && activity.bufferedBytes == 0)
+    }
+
+    @Test(arguments:[false,true]) func connectionsRacingWithShutdownReleaseOwners(tls:Bool) async throws {
+        let security:HTTPTransport.Security = tls ? try await httpSecurity() : .loopbackDevelopment(anonymousHTTP)
+        let core = try await httpCore(), ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:security,connections:8,ioMilliseconds:120000,drainMilliseconds:100))
+        let running = Task { try await transport.run { ready.continuation.yield($0) } }
+        var iterator = ready.stream.makeAsyncIterator(); let address = try #require(await iterator.next())
+        let peers = try (0..<6).map { _ in try HTTPTestSocket(address) }
+        defer { for peer in peers { peer.closeSocket() } }
+        try await waitHTTP { await transport.activity.connections == 6 }
+        let go = Mutex(false), waiting = Mutex(0), completed = Mutex(0), closed = Mutex(0)
+        let racers:[Task<Void,any Error>] = peers.map { socket in Task {
+            waiting.withLock { $0 += 1 }
+            while !go.withLock({ $0 }) { try await Task.sleep(for:.milliseconds(1)) }
+            do {
+                if tls { try socket.send(Data([0x16,0x03,0x03])) } else { try socket.send(Data("POST /mcp HTTP/1.1\r\nHost:".utf8)) }
+                _ = try await socket.receive()
+                completed.withLock { $0 += 1 }
+            } catch let error as POSIXError {
+                #expect([POSIXErrorCode.ECONNRESET,.EPIPE,.EIO,.ECONNABORTED].contains(error.code))
+                closed.withLock { $0 += 1 }
+            }
+        } }
+        try await waitHTTP { waiting.withLock { $0 } == 6 }
+        let start = ContinuousClock.now
+        go.withLock { $0 = true }; await transport.shutdown(); try await running.value
+        for racer in racers { try await racer.value }
+        #expect(start.duration(to:ContinuousClock.now) < .seconds(3))
+        #expect(completed.withLock { $0 } + closed.withLock { $0 } == 6)
+        print("SHUTDOWN_ACCEPT_RACE tls=\(tls) reserved=6 eof=\(completed.withLock { $0 }) closed=\(closed.withLock { $0 })")
+        let io = await transport.activity, activity = await core.activity
+        #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+    }
+
+    @Test(arguments:[false,true]) func saturatedChannelsRecoverAndCloseOnJoinedShutdown(tls:Bool) async throws {
+        let security:HTTPTransport.Security = tls ? try await httpSecurity() : .loopbackDevelopment(anonymousHTTP)
+        let core = try await httpCore(), bound = Mutex<(any NIOCore.Channel)?>(nil)
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:security,connections:2,ioMilliseconds:120000,drainMilliseconds:100),makeEventLoops:{ HTTPEventLoopOwner() },observeBoundChannel:{ channel in bound.withLock { $0 = channel } })
+        let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
+        let running = Task { try await transport.run { ready.continuation.yield($0) } }
+        var iterator = ready.stream.makeAsyncIterator(); let address = try #require(await iterator.next())
+        let first = try HTTPTestSocket(address), second = try HTTPTestSocket(address)
+        defer { first.closeSocket(); second.closeSocket() }
+        if tls { try first.send(Data([0x16,0x03,0x03])); try second.send(Data([0x16,0x03,0x03])) }
+        else { try first.send(Data("POST /mcp HTTP/1.1\r\nHost:".utf8)); try second.send(Data("POST /mcp HTTP/1.1\r\nHost:".utf8)) }
+        try await waitHTTP { await transport.activity.connections == 2 }
+        let rejected = try HTTPTestSocket(address); defer { rejected.closeSocket() }
+        do { #expect(try await rejected.receive().isEmpty) }
+        catch let error as POSIXError { #expect(error.code == .ECONNRESET) }
+        #expect(await transport.activity.connections == 2)
+        first.closeSocket(); try await waitHTTP { await transport.activity.connections == 1 }
+        let replacement = try HTTPTestSocket(address); defer { replacement.closeSocket() }
+        if tls { try replacement.send(Data([0x16,0x03,0x03])) } else { try replacement.send(Data("POST /mcp HTTP/1.1\r\nHost:".utf8)) }
+        try await waitHTTP { await transport.activity.connections == 2 }
+        let start = ContinuousClock.now
+        await transport.shutdown(); try await running.value
+        #expect(start.duration(to:ContinuousClock.now) < .seconds(3))
+        for socket in [second,replacement] {
+            do { _ = try await socket.receive(); #expect(try await socket.receive().isEmpty) }
+            catch let error as POSIXError { #expect(error.code == .ECONNRESET) }
+        }
+        let listener = try #require(bound.withLock { $0 }); try await listener.closeFuture.get()
+        let io = await transport.activity, activity = await core.activity
+        #expect(!listener.isActive && io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+    }
+
+    #if os(macOS) || os(iOS)
+    @Test func bindFailurePreservesOtherListenerAndShutsOwnedEventLoop() async throws {
+        let core = try await httpCore(), owner = HTTPEventLoopOwner(testingTransportServices:())
+        try await withHTTP(core) { address,_ in
+            let observed = Mutex(false)
+            let duplicate = try HTTPTransport(server:core,configuration:.init(port:address.port,authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP)),makeEventLoops:{ owner },observeBoundChannel:{ _ in observed.withLock { $0 = true } })
+            await #expect(throws:(any Error).self) { try await duplicate.run { _ in Issue.record("Occupied port became ready") } }
+            #expect(!observed.withLock { $0 })
+            let afterShutdown = owner.group.next().scheduleTask(in:.milliseconds(1)) { 42 }
+            do { _ = try await afterShutdown.futureResult.get(); Issue.record("Owned event loop remained active after bind failure") }
+            catch { if case EventLoopError.shutdown = error {} else { Issue.record("Unexpected event loop shutdown result: \(error)") } }
+            let response = try await curlHTTP(address,data:rpcHTTP())
+            #expect(response.exit == 0 && response.status == 200)
+        }
+    }
+    #endif
+
     @Test func nativeHTTPShutdownWithNoConnections() async throws {
         try await withHTTP(httpCore()) { _,_ in }
     }
