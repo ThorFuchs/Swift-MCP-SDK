@@ -1,0 +1,664 @@
+{
+  "source_commit": "bc6c466071b39dcaac882942649c2581d29aacba",
+  "method": "static literal SwiftPM manifest parser; not package resolution",
+  "products": {
+    "MCPProtocol": [
+      "MCPProtocol"
+    ],
+    "MCPServer": [
+      "MCPServer"
+    ],
+    "MCPStdio": [
+      "MCPStdio"
+    ],
+    "MCPServiceLifecycle": [
+      "MCPServiceLifecycle"
+    ],
+    "MCPObservability": [
+      "MCPObservability"
+    ],
+    "MCPServerTesting": [
+      "MCPServerTesting"
+    ],
+    "MCPClient": [
+      "MCPClient"
+    ],
+    "MCPClientStdio": [
+      "MCPClientStdio"
+    ],
+    "MCPTasks": [
+      "MCPTasks"
+    ],
+    "MCPTasksTesting": [
+      "MCPTasksTesting"
+    ],
+    "MCPTasksSQLite": [
+      "MCPTasksSQLite"
+    ],
+    "MCPSkills": [
+      "MCPSkills"
+    ],
+    "MCPSkillsClient": [
+      "MCPSkillsClient"
+    ],
+    "MCPTasksClient": [
+      "MCPTasksClient"
+    ],
+    "MCPApps": [
+      "MCPApps"
+    ],
+    "MCPHTTP": [
+      "MCPHTTP"
+    ],
+    "MCPHTTPAuthorization": [
+      "MCPHTTPAuthorization"
+    ],
+    "MCPHTTPClient": [
+      "MCPHTTPClient"
+    ],
+    "MCPClientAuthorization": [
+      "MCPClientAuthorization"
+    ],
+    "MCPInProcess": [
+      "MCPInProcess"
+    ]
+  },
+  "source_targets": {
+    "MCPProtocol": {
+      "dependencies": [
+        {
+          "kind": "external_product",
+          "name": "Crypto",
+          "package": "swift-crypto",
+          "condition": ".product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux]))"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "JSONSchema",
+          "package": "swift-json",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPProtocol/MCPProtocol.docc"
+    },
+    "MCPJSONSchemaAdapter": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "JSONSchema",
+          "package": "swift-json",
+          "condition": null
+        }
+      ],
+      "catalog": null
+    },
+    "MCPServer": {
+      "dependencies": [
+        {
+          "kind": "external_product",
+          "name": "Crypto",
+          "package": "swift-crypto",
+          "condition": ".product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux]))"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "target",
+          "name": "MCPJSONSchemaAdapter"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "JSONSchema",
+          "package": "swift-json",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "Logging",
+          "package": "swift-log",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPServer/MCPServer.docc"
+    },
+    "MCPInProcess": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPClient"
+        },
+        {
+          "kind": "target",
+          "name": "MCPServer"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        }
+      ],
+      "catalog": null
+    },
+    "MCPStdio": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPServer"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "external_product",
+          "name": "SystemPackage",
+          "package": "swift-system",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPStdio/MCPStdio.docc"
+    },
+    "MCPServiceLifecycle": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPServer"
+        },
+        {
+          "kind": "external_product",
+          "name": "Logging",
+          "package": "swift-log",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "ServiceLifecycle",
+          "package": "swift-service-lifecycle",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPServiceLifecycle/MCPServiceLifecycle.docc"
+    },
+    "MCPObservability": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPServer"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "external_product",
+          "name": "Logging",
+          "package": "swift-log",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "Metrics",
+          "package": "swift-metrics",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "ServiceContextModule",
+          "package": "swift-service-context",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPObservability/MCPObservability.docc"
+    },
+    "MCPServerTesting": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPServer"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "target",
+          "name": "MCPClient"
+        }
+      ],
+      "catalog": "Sources/MCPServerTesting/MCPServerTesting.docc"
+    },
+    "MCPClient": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "target",
+          "name": "MCPJSONSchemaAdapter"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "JSONSchema",
+          "package": "swift-json",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPClient/MCPClient.docc"
+    },
+    "MCPClientStdio": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPClient"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "Subprocess",
+          "package": "swift-subprocess",
+          "condition": ".product(name: \"Subprocess\", package: \"swift-subprocess\", condition: .when(platforms: [.macOS, .linux]))"
+        },
+        {
+          "kind": "external_product",
+          "name": "SystemPackage",
+          "package": "swift-system",
+          "condition": ".product(name: \"SystemPackage\", package: \"swift-system\", condition: .when(platforms: [.linux]))"
+        }
+      ],
+      "catalog": "Sources/MCPClientStdio/MCPClientStdio.docc"
+    },
+    "MCPTasks": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPServer"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "JSONSchema",
+          "package": "swift-json",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPTasks/MCPTasks.docc"
+    },
+    "MCPTasksTesting": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPTasks"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPTasksTesting/MCPTasksTesting.docc"
+    },
+    "MCPTasksSQLite": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPTasks"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "SQLiteSwift",
+          "package": "Swift-SQLite",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPTasksSQLite/MCPTasksSQLite.docc"
+    },
+    "MCPSkills": {
+      "dependencies": [
+        {
+          "kind": "external_product",
+          "name": "Crypto",
+          "package": "swift-crypto",
+          "condition": ".product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux]))"
+        },
+        {
+          "kind": "target",
+          "name": "MCPServer"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "target",
+          "name": "MCPSkillsFormat"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPSkills/MCPSkills.docc"
+    },
+    "MCPSkillsFormat": {
+      "dependencies": [],
+      "catalog": null
+    },
+    "MCPTasksClient": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPClient"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPTasksClient/MCPTasksClient.docc"
+    },
+    "MCPSkillsClient": {
+      "dependencies": [
+        {
+          "kind": "external_product",
+          "name": "Crypto",
+          "package": "swift-crypto",
+          "condition": ".product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux]))"
+        },
+        {
+          "kind": "target",
+          "name": "MCPClient"
+        },
+        {
+          "kind": "target",
+          "name": "MCPSkillsFormat"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPSkillsClient/MCPSkillsClient.docc"
+    },
+    "MCPApps": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPServer"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPApps/MCPApps.docc"
+    },
+    "MCPHTTP": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPServer"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "HummingbirdCore",
+          "package": "hummingbird",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "HummingbirdTLS",
+          "package": "hummingbird",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "HTTPTypes",
+          "package": "swift-http-types",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "NIOSSL",
+          "package": "swift-nio-ssl",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "NIOHTTPTypes",
+          "package": "swift-nio-extras",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "NIOCore",
+          "package": "swift-nio",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "NIOPosix",
+          "package": "swift-nio",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "NIOTransportServices",
+          "package": "swift-nio-transport-services",
+          "condition": ".product(name: \"NIOTransportServices\", package: \"swift-nio-transport-services\", condition: .when(platforms: [.macOS, .iOS]))"
+        },
+        {
+          "kind": "external_product",
+          "name": "Logging",
+          "package": "swift-log",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "BasicContainers",
+          "package": "swift-collections",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPHTTP/MCPHTTP.docc"
+    },
+    "MCPHTTPClient": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPClient"
+        },
+        {
+          "kind": "external_product",
+          "name": "AsyncHTTPClient",
+          "package": "async-http-client",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "NIOCore",
+          "package": "swift-nio",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "NIOHTTP1",
+          "package": "swift-nio",
+          "condition": null
+        }
+      ],
+      "catalog": null
+    },
+    "MCPClientAuthorization": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPHTTPClient"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "AsyncHTTPClient",
+          "package": "async-http-client",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "NIOCore",
+          "package": "swift-nio",
+          "condition": null
+        },
+        {
+          "kind": "external_product",
+          "name": "Crypto",
+          "package": "swift-crypto",
+          "condition": ".product(name: \"Crypto\", package: \"swift-crypto\", condition: .when(platforms: [.linux]))"
+        }
+      ],
+      "catalog": null
+    },
+    "MCPHTTPAuthorization": {
+      "dependencies": [
+        {
+          "kind": "target",
+          "name": "MCPHTTP"
+        },
+        {
+          "kind": "target",
+          "name": "MCPServer"
+        },
+        {
+          "kind": "target",
+          "name": "MCPProtocol"
+        },
+        {
+          "kind": "external_product",
+          "name": "JSON",
+          "package": "swift-json",
+          "condition": null
+        }
+      ],
+      "catalog": "Sources/MCPHTTPAuthorization/MCPHTTPAuthorization.docc"
+    }
+  },
+  "example_directories": [
+    {
+      "directory": "HTTPServer",
+      "standalone_package": true
+    },
+    {
+      "directory": "HTTPShared",
+      "standalone_package": false
+    },
+    {
+      "directory": "InProcessClient",
+      "standalone_package": true
+    },
+    {
+      "directory": "Shared",
+      "standalone_package": false
+    },
+    {
+      "directory": "StdioServer",
+      "standalone_package": true
+    }
+  ],
+  "nonproduct_targets": [
+    "MCPJSONSchemaAdapter",
+    "MCPSkillsFormat"
+  ],
+  "missing_product_catalogs": [
+    "MCPClientAuthorization",
+    "MCPHTTPClient",
+    "MCPInProcess"
+  ]
+}

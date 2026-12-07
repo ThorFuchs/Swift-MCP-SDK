@@ -1,0 +1,396 @@
+{
+  "status": "PARTIAL_SEMANTIC_REVIEW",
+  "source_commit": "bc6c466071b39dcaac882942649c2581d29aacba",
+  "source_tree": "e7b829c11512b7090e9e4f0be3cb0b51e3f3949b",
+  "public_symbol_count": 2559,
+  "direct_comment_count": 513,
+  "effective_comment_count": 790,
+  "semantic_reviewed_count": 2559,
+  "source_reviewed_count": 2275,
+  "graph_origin_reviewed_count": 284,
+  "classifications": {
+    "partial": 777,
+    "missing": 1769,
+    "contradictory": 8,
+    "documented": 5
+  },
+  "modules": {
+    "MCPApps": {
+      "total": 51,
+      "comment_present": 15,
+      "effective_comment_present": 24,
+      "semantic_reviewed": 51,
+      "source_reviewed": 41,
+      "graph_origin_reviewed": 10,
+      "kinds": {
+        "swift.enum": 3,
+        "swift.enum.case": 6,
+        "swift.init": 5,
+        "swift.struct": 4,
+        "swift.property": 19,
+        "swift.method": 4,
+        "swift.type.method": 3,
+        "swift.type.property": 2,
+        "swift.func.op": 5
+      }
+    },
+    "MCPClient": {
+      "total": 268,
+      "comment_present": 152,
+      "effective_comment_present": 186,
+      "semantic_reviewed": 268,
+      "source_reviewed": 232,
+      "graph_origin_reviewed": 36,
+      "kinds": {
+        "swift.struct": 26,
+        "swift.property": 117,
+        "swift.init": 13,
+        "swift.enum": 12,
+        "swift.enum.case": 40,
+        "swift.type.property": 8,
+        "swift.type.method": 2,
+        "swift.method": 23,
+        "swift.typealias": 1,
+        "swift.func.op": 24,
+        "swift.protocol": 1,
+        "swift.class": 1
+      }
+    },
+    "MCPClientAuthorization": {
+      "total": 108,
+      "comment_present": 38,
+      "effective_comment_present": 61,
+      "semantic_reviewed": 108,
+      "source_reviewed": 85,
+      "graph_origin_reviewed": 23,
+      "kinds": {
+        "swift.struct": 6,
+        "swift.property": 34,
+        "swift.init": 9,
+        "swift.protocol": 2,
+        "swift.method": 22,
+        "swift.class": 2,
+        "swift.enum": 3,
+        "swift.enum.case": 22,
+        "swift.func.op": 8
+      }
+    },
+    "MCPClientStdio": {
+      "total": 26,
+      "comment_present": 23,
+      "effective_comment_present": 26,
+      "semantic_reviewed": 26,
+      "source_reviewed": 24,
+      "graph_origin_reviewed": 2,
+      "kinds": {
+        "swift.class": 1,
+        "swift.struct": 1,
+        "swift.property": 11,
+        "swift.init": 2,
+        "swift.method": 3,
+        "swift.enum": 1,
+        "swift.enum.case": 6,
+        "swift.func.op": 1
+      }
+    },
+    "MCPHTTP": {
+      "total": 130,
+      "comment_present": 15,
+      "effective_comment_present": 33,
+      "semantic_reviewed": 130,
+      "source_reviewed": 112,
+      "graph_origin_reviewed": 18,
+      "kinds": {
+        "swift.struct": 11,
+        "swift.method": 20,
+        "swift.property": 35,
+        "swift.type.method": 6,
+        "swift.init": 10,
+        "swift.enum": 10,
+        "swift.enum.case": 29,
+        "swift.class": 1,
+        "swift.protocol": 1,
+        "swift.func.op": 7
+      }
+    },
+    "MCPHTTPAuthorization": {
+      "total": 62,
+      "comment_present": 6,
+      "effective_comment_present": 14,
+      "semantic_reviewed": 62,
+      "source_reviewed": 54,
+      "graph_origin_reviewed": 8,
+      "kinds": {
+        "swift.struct": 7,
+        "swift.method": 14,
+        "swift.property": 15,
+        "swift.init": 8,
+        "swift.protocol": 1,
+        "swift.enum": 3,
+        "swift.enum.case": 10,
+        "swift.func.op": 4
+      }
+    },
+    "MCPHTTPClient": {
+      "total": 23,
+      "comment_present": 11,
+      "effective_comment_present": 15,
+      "semantic_reviewed": 23,
+      "source_reviewed": 20,
+      "graph_origin_reviewed": 3,
+      "kinds": {
+        "swift.struct": 2,
+        "swift.property": 9,
+        "swift.init": 2,
+        "swift.method": 3,
+        "swift.protocol": 1,
+        "swift.enum": 1,
+        "swift.enum.case": 3,
+        "swift.func.op": 2
+      }
+    },
+    "MCPInProcess": {
+      "total": 22,
+      "comment_present": 3,
+      "effective_comment_present": 11,
+      "semantic_reviewed": 22,
+      "source_reviewed": 15,
+      "graph_origin_reviewed": 7,
+      "kinds": {
+        "swift.class": 1,
+        "swift.method": 8,
+        "swift.struct": 1,
+        "swift.init": 2,
+        "swift.enum": 1,
+        "swift.enum.case": 6,
+        "swift.property": 2,
+        "swift.func.op": 1
+      }
+    },
+    "MCPObservability": {
+      "total": 48,
+      "comment_present": 6,
+      "effective_comment_present": 14,
+      "semantic_reviewed": 48,
+      "source_reviewed": 40,
+      "graph_origin_reviewed": 8,
+      "kinds": {
+        "swift.enum": 3,
+        "swift.type.property": 10,
+        "swift.struct": 4,
+        "swift.property": 10,
+        "swift.init": 4,
+        "swift.type.method": 1,
+        "swift.enum.case": 4,
+        "swift.class": 1,
+        "swift.method": 9,
+        "swift.func.op": 2
+      }
+    },
+    "MCPProtocol": {
+      "total": 764,
+      "comment_present": 13,
+      "effective_comment_present": 28,
+      "semantic_reviewed": 764,
+      "source_reviewed": 748,
+      "graph_origin_reviewed": 16,
+      "kinds": {
+        "swift.struct": 8,
+        "swift.property": 27,
+        "swift.func.op": 8,
+        "swift.method": 10,
+        "swift.init": 7,
+        "swift.enum": 171,
+        "swift.enum.case": 204,
+        "swift.type.property": 164,
+        "swift.type.method": 9,
+        "swift.typealias": 155,
+        "swift.protocol": 1
+      }
+    },
+    "MCPServer": {
+      "total": 559,
+      "comment_present": 67,
+      "effective_comment_present": 129,
+      "semantic_reviewed": 559,
+      "source_reviewed": 490,
+      "graph_origin_reviewed": 69,
+      "kinds": {
+        "swift.struct": 48,
+        "swift.init": 48,
+        "swift.property": 186,
+        "swift.enum": 24,
+        "swift.enum.case": 94,
+        "swift.method": 86,
+        "swift.type.method": 14,
+        "swift.typealias": 7,
+        "swift.class": 7,
+        "swift.type.property": 23,
+        "swift.protocol": 3,
+        "swift.func.op": 19
+      }
+    },
+    "MCPServerTesting": {
+      "total": 44,
+      "comment_present": 4,
+      "effective_comment_present": 15,
+      "semantic_reviewed": 44,
+      "source_reviewed": 34,
+      "graph_origin_reviewed": 10,
+      "kinds": {
+        "swift.class": 2,
+        "swift.init": 4,
+        "swift.property": 14,
+        "swift.enum": 3,
+        "swift.enum.case": 5,
+        "swift.method": 10,
+        "swift.struct": 3,
+        "swift.func.op": 3
+      }
+    },
+    "MCPServiceLifecycle": {
+      "total": 80,
+      "comment_present": 8,
+      "effective_comment_present": 26,
+      "semantic_reviewed": 80,
+      "source_reviewed": 64,
+      "graph_origin_reviewed": 16,
+      "kinds": {
+        "swift.struct": 6,
+        "swift.method": 22,
+        "swift.init": 7,
+        "swift.protocol": 1,
+        "swift.enum": 4,
+        "swift.enum.case": 18,
+        "swift.class": 2,
+        "swift.property": 15,
+        "swift.typealias": 1,
+        "swift.func.op": 4
+      }
+    },
+    "MCPSkills": {
+      "total": 27,
+      "comment_present": 13,
+      "effective_comment_present": 16,
+      "semantic_reviewed": 27,
+      "source_reviewed": 25,
+      "graph_origin_reviewed": 2,
+      "kinds": {
+        "swift.struct": 5,
+        "swift.init": 5,
+        "swift.property": 13,
+        "swift.method": 2,
+        "swift.type.method": 1,
+        "swift.func.op": 1
+      }
+    },
+    "MCPSkillsClient": {
+      "total": 34,
+      "comment_present": 23,
+      "effective_comment_present": 26,
+      "semantic_reviewed": 34,
+      "source_reviewed": 31,
+      "graph_origin_reviewed": 3,
+      "kinds": {
+        "swift.struct": 4,
+        "swift.type.method": 1,
+        "swift.type.property": 1,
+        "swift.method": 4,
+        "swift.property": 13,
+        "swift.init": 1,
+        "swift.enum": 1,
+        "swift.enum.case": 7,
+        "swift.func.op": 2
+      }
+    },
+    "MCPStdio": {
+      "total": 103,
+      "comment_present": 9,
+      "effective_comment_present": 24,
+      "semantic_reviewed": 103,
+      "source_reviewed": 87,
+      "graph_origin_reviewed": 16,
+      "kinds": {
+        "swift.struct": 5,
+        "swift.property": 33,
+        "swift.init": 5,
+        "swift.method": 13,
+        "swift.enum": 5,
+        "swift.enum.case": 35,
+        "swift.class": 2,
+        "swift.func.op": 5
+      }
+    },
+    "MCPTasks": {
+      "total": 126,
+      "comment_present": 62,
+      "effective_comment_present": 89,
+      "semantic_reviewed": 126,
+      "source_reviewed": 99,
+      "graph_origin_reviewed": 27,
+      "kinds": {
+        "swift.struct": 6,
+        "swift.property": 37,
+        "swift.init": 11,
+        "swift.enum": 6,
+        "swift.enum.case": 21,
+        "swift.method": 31,
+        "swift.class": 2,
+        "swift.typealias": 1,
+        "swift.protocol": 1,
+        "swift.func.op": 10
+      }
+    },
+    "MCPTasksClient": {
+      "total": 45,
+      "comment_present": 21,
+      "effective_comment_present": 25,
+      "semantic_reviewed": 45,
+      "source_reviewed": 40,
+      "graph_origin_reviewed": 5,
+      "kinds": {
+        "swift.struct": 2,
+        "swift.type.property": 2,
+        "swift.type.method": 1,
+        "swift.property": 16,
+        "swift.method": 8,
+        "swift.init": 3,
+        "swift.enum": 3,
+        "swift.enum.case": 8,
+        "swift.func.op": 2
+      }
+    },
+    "MCPTasksSQLite": {
+      "total": 13,
+      "comment_present": 13,
+      "effective_comment_present": 13,
+      "semantic_reviewed": 13,
+      "source_reviewed": 13,
+      "graph_origin_reviewed": 0,
+      "kinds": {
+        "swift.class": 1,
+        "swift.type.property": 1,
+        "swift.method": 7,
+        "swift.property": 2,
+        "swift.type.method": 2
+      }
+    },
+    "MCPTasksTesting": {
+      "total": 26,
+      "comment_present": 11,
+      "effective_comment_present": 15,
+      "semantic_reviewed": 26,
+      "source_reviewed": 21,
+      "graph_origin_reviewed": 5,
+      "kinds": {
+        "swift.struct": 2,
+        "swift.init": 2,
+        "swift.method": 3,
+        "swift.enum": 2,
+        "swift.enum.case": 11,
+        "swift.property": 3,
+        "swift.func.op": 3
+      }
+    }
+  }
+}

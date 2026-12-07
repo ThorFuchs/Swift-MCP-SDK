@@ -1,0 +1,125 @@
+{
+  "status": "PASS_SCOPED",
+  "files": [
+    {
+      "module": "MCPProtocol",
+      "file": "MCPProtocol.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "ef9564c55ff2211d83467cd1d297c4f01aa2f07abc882def72d12639b1cca56d"
+    },
+    {
+      "module": "MCPServer",
+      "file": "MCPServer.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "aa5ae0605732bb66fe5d80dd643d72d3f0d99634b800134fea63d631f620c9eb"
+    },
+    {
+      "module": "MCPStdio",
+      "file": "MCPStdio.symbols.json",
+      "from_attempt": "inherited-graphs-retry-6",
+      "sha256": "4a88feaf58976f392ddb31165cd92dd4db8808feec14b66a367aeea50ccfc05e"
+    },
+    {
+      "module": "MCPServiceLifecycle",
+      "file": "MCPServiceLifecycle.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "d6a08729dcd1e64128bd46b679d0f8a833e0fadc9c13b4e7e6ec2e79199248ef"
+    },
+    {
+      "module": "MCPObservability",
+      "file": "MCPObservability.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "d9d8e0819d25b1ce188b9c9e65d0925a4bc861f09e43078345e8074dd3c0725c"
+    },
+    {
+      "module": "MCPServerTesting",
+      "file": "MCPServerTesting.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "205f7b71079b91b045d5d70c98eecd97441f486e23f055774b321f2c68d15f88"
+    },
+    {
+      "module": "MCPClient",
+      "file": "MCPClient.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "98701a29ad87c4d41219e2ce777111ba3459332660be1f62f0f7546e6f98cec6"
+    },
+    {
+      "module": "MCPClientStdio",
+      "file": "MCPClientStdio.symbols.json",
+      "from_attempt": "inherited-graphs-retry-6",
+      "sha256": "f300cdd8a84887b5154a8173bee40532446e611ab664b215adf16ba8def734ca"
+    },
+    {
+      "module": "MCPTasks",
+      "file": "MCPTasks.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "02f28ececce422bdcc8853ee4544df7fc241da9a8902d44281fd9b77e94fa413"
+    },
+    {
+      "module": "MCPTasksTesting",
+      "file": "MCPTasksTesting.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "f5d4f7f3a6369196ae7f82ceead52e3cd04ac4a69b1d31e3c8f76ec35ecfead5"
+    },
+    {
+      "module": "MCPTasksSQLite",
+      "file": "MCPTasksSQLite.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "2258bd17b17b0d13e20f040895be5e65e46a1faac215f91f25c448ba2e10809b"
+    },
+    {
+      "module": "MCPSkills",
+      "file": "MCPSkills.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "c81ca417b808944384ec42ebcd358e4209732d07ecea1bb7964f4677bef28739"
+    },
+    {
+      "module": "MCPSkillsClient",
+      "file": "MCPSkillsClient.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "f60d5e525ddd7b8ae8203270a7211b347efa73b79802c42c708f3fbf29d3a726"
+    },
+    {
+      "module": "MCPTasksClient",
+      "file": "MCPTasksClient.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "45590a21af3f82660c510ae1442760d80b98e778367eca7a0697fa27a0d33d0a"
+    },
+    {
+      "module": "MCPApps",
+      "file": "MCPApps.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "b2f1c546a6f24b4d9dd187f23b7276b78a48e1ebf92f730bff0ff91a7a29e2d0"
+    },
+    {
+      "module": "MCPHTTP",
+      "file": "MCPHTTP.symbols.json",
+      "from_attempt": "inherited-graphs-retry-6",
+      "sha256": "0167d6e1ffa02fd26e2b8134b0570f28d5097924617d223f1a9804a858c0e533"
+    },
+    {
+      "module": "MCPHTTPAuthorization",
+      "file": "MCPHTTPAuthorization.symbols.json",
+      "from_attempt": "inherited-graphs-retry-6",
+      "sha256": "97e064d22eb25709cfcf48a0fcc788676f7595978a789e100cb256f5d6c57041"
+    },
+    {
+      "module": "MCPHTTPClient",
+      "file": "MCPHTTPClient.symbols.json",
+      "from_attempt": "inherited-graphs-retry-2b",
+      "sha256": "73f48e04ebbd4bef8b4ad13b9639d199f8c16995f903081fce99cdf95c93e8f5"
+    },
+    {
+      "module": "MCPClientAuthorization",
+      "file": "MCPClientAuthorization.symbols.json",
+      "from_attempt": "inherited-graphs-retry-2b",
+      "sha256": "b19d1a50fdc2e86df834655bf1245350a061b772e8e6a4c839caadd38e78330b"
+    },
+    {
+      "module": "MCPInProcess",
+      "file": "MCPInProcess.symbols.json",
+      "from_attempt": "inherited-graphs-20",
+      "sha256": "224b692a82228b4c2ed48ec972e495ffebb8a4d810b95efcc2d01b55073fda6a"
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "source_commit": "bc6c466071b39dcaac882942649c2581d29aacba",
+  "source_tree": "e7b829c11512b7090e9e4f0be3cb0b51e3f3949b",
+  "method": "Each original declaration identity and memberOf/sourceOrigin relationship was checked for every synthesized symbol. Documentation and declaration variants were compared by origin; each family was reviewed against its emitted inherited documentation and the demangled Swift 6.4.2 origin. This graph-origin review does not assert inspection of Swift standard-library source, independent review, or proof of final DocC inheritance.",
+  "groups": [
+    {
+      "origin_identifier": "s:SLsE3zzloiySnyxGx_xtFZ",
+      "demangled_origin": "$sSLsE3zzloiySnyxGx_xtFZ ---> static (extension in Swift):Swift.Comparable...< infix(A, A) -> Swift.Range<A>",
+      "name": "..<(_:_:)",
+      "instances": 1,
+      "documentation_sha256": "2367be02d82f5b971a11a78024a526240e484d03dfc69f555707b3d2e426d70d",
+      "declaration_sha256": "b18e2642664f2766db6a3ff1642d0d9d442eea9e22ec14a24a254ae5955b0b73",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Comparable supplies a half-open range operator with an excluded upper bound and an ordering precondition."
+    },
+    {
+      "origin_identifier": "s:SLsE3zzlopys16PartialRangeUpToVyxGxFZ",
+      "demangled_origin": "$sSLsE3zzlopys16PartialRangeUpToVyxGxFZ ---> static (extension in Swift):Swift.Comparable...< prefix(A) -> Swift.PartialRangeUpTo<A>",
+      "name": "..<(_:)",
+      "instances": 1,
+      "documentation_sha256": "68be4b68e76f9468c897f546646ec959b7f19dddd0f2671e9bbc9ce1ae050d4a",
+      "declaration_sha256": "e4d0dcd918986502f5f1e78cab3cd630510c2b2084d6b267f0b0b655b07a22f6",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Comparable supplies a prefix partial range excluding its upper bound."
+    },
+    {
+      "origin_identifier": "s:SLsE3zzzoPys16PartialRangeFromVyxGxFZ",
+      "demangled_origin": "$sSLsE3zzzoPys16PartialRangeFromVyxGxFZ ---> static (extension in Swift):Swift.Comparable.... postfix(A) -> Swift.PartialRangeFrom<A>",
+      "name": "...(_:)",
+      "instances": 1,
+      "documentation_sha256": "9751c6504d792e3707478ccb0271bf45d2a6fc4959203ebe86c7eb57bc1820a9",
+      "declaration_sha256": "1ac46ab7a795a8320f377b804979eafe46aa2d7bb8ae2537b9d3b844ba25c4c7",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Comparable supplies a one-sided range operator; the exact origin and declaration distinguish through from from."
+    },
+    {
+      "origin_identifier": "s:SLsE3zzzoiySNyxGx_xtFZ",
+      "demangled_origin": "$sSLsE3zzzoiySNyxGx_xtFZ ---> static (extension in Swift):Swift.Comparable.... infix(A, A) -> Swift.ClosedRange<A>",
+      "name": "...(_:_:)",
+      "instances": 1,
+      "documentation_sha256": "ee311b5d93948db2a116997648b8557b523147da3f4b7d96674ff105215ded35",
+      "declaration_sha256": "10c86b02d8b9fa525b1e405abdecba1997153f00ccd4c8c143efa6dbe8086144",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Comparable supplies a closed range operator including both bounds and requiring ordered bounds."
+    },
+    {
+      "origin_identifier": "s:SLsE3zzzopys19PartialRangeThroughVyxGxFZ",
+      "demangled_origin": "$sSLsE3zzzopys19PartialRangeThroughVyxGxFZ ---> static (extension in Swift):Swift.Comparable.... prefix(A) -> Swift.PartialRangeThrough<A>",
+      "name": "...(_:)",
+      "instances": 1,
+      "documentation_sha256": "86369b206fbcc537dd302b57fcdf7ca1a3fdbbfcdcad03d30e513acb3cb7144e",
+      "declaration_sha256": "62b787321a7eeffdc0bef48d3d55e1801db4693e1957f99cb9fb120fd359b7b6",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Comparable supplies a one-sided range operator; the exact origin and declaration distinguish through from from."
+    },
+    {
+      "origin_identifier": "s:SLsRi_zRi0_zrlE1goiySbx_xtFZ",
+      "demangled_origin": "$sSLsRi_zRi0_zrlE1goiySbx_xtFZ ---> static (extension in Swift):Swift.Comparable< where A: ~Swift.Copyable, A: ~Swift.Escapable>.> infix(A, A) -> Swift.Bool",
+      "name": ">(_:_:)",
+      "instances": 1,
+      "documentation_sha256": "a0375854527d127474166dcfe1dd8553878987e3392760e9fcb8de6a715950b9",
+      "declaration_sha256": "8c0c4a394d854f2ca33b98a120647ee884455234069777410c3262b659358f59",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Comparable supplies the default greater-than operator."
+    },
+    {
+      "origin_identifier": "s:SLsRi_zRi0_zrlE2geoiySbx_xtFZ",
+      "demangled_origin": "$sSLsRi_zRi0_zrlE2geoiySbx_xtFZ ---> static (extension in Swift):Swift.Comparable< where A: ~Swift.Copyable, A: ~Swift.Escapable>.>= infix(A, A) -> Swift.Bool",
+      "name": ">=(_:_:)",
+      "instances": 1,
+      "documentation_sha256": "0e1614f9e9b9801528fb171be0a37d22e0ef8573516e28499db22d91ab77352f",
+      "declaration_sha256": "9b92d5c8c81ebfb7abb034a835ae8afc7c0a589db747c90b4d513aca24f38c09",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Comparable supplies the default greater-than-or-equal operator."
+    },
+    {
+      "origin_identifier": "s:SLsRi_zRi0_zrlE2leoiySbx_xtFZ",
+      "demangled_origin": "$sSLsRi_zRi0_zrlE2leoiySbx_xtFZ ---> static (extension in Swift):Swift.Comparable< where A: ~Swift.Copyable, A: ~Swift.Escapable>.<= infix(A, A) -> Swift.Bool",
+      "name": "<=(_:_:)",
+      "instances": 1,
+      "documentation_sha256": "200832de66603eca0c70b08b930c06a82bbf5c2549767b51f5fda58ebe0e472f",
+      "declaration_sha256": "7bc51965f21b98bc305ed964d952854a73558c737a9c6dca100113c5a0c031b6",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Comparable supplies the default less-than-or-equal operator."
+    },
+    {
+      "origin_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ",
+      "demangled_origin": "$sSQsRi_zRi0_zrlE2neoiySbx_xtFZ ---> static (extension in Swift):Swift.Equatable< where A: ~Swift.Copyable, A: ~Swift.Escapable>.!= infix(A, A) -> Swift.Bool",
+      "name": "!=(_:_:)",
+      "instances": 101,
+      "documentation_sha256": "46b345753892f37f3d240b9adb43a08579ccf3723afbafdc8391882c3a1db96b",
+      "declaration_sha256": "2592db7de73ec053dc29e78f1693ea58f5ea5fdc1134daa5a086ed42e2e9eb19",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Equatable default inequality is the inverse of the conforming type’s equality."
+    },
+    {
+      "origin_identifier": "s:SYsSERzSS8RawValueSYRtzrlE6encode2toys7Encoder_p_tKF",
+      "demangled_origin": "$sSYsSERzSS8RawValueSYRtzrlE6encode2toys7Encoder_p_tKF ---> (extension in Swift):Swift.RawRepresentable< where A: Swift.Encodable, A.Swift.RawRepresentable.RawValue == Swift.String>.encode(to: Swift.Encoder) throws -> ()",
+      "name": "encode(to:)",
+      "instances": 1,
+      "documentation_sha256": "26b84067dde1f1c76eacab8d4e27d4c196489383e03483288df2e8c3bd50b01f",
+      "declaration_sha256": "dc0bc8a0f3a783ebc6c00bf6043a22a49fd5b020c84128479cd0b87bd1f0bdcb",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift RawRepresentable supplies Encodable conformance for a string raw value and forwards encoder errors."
+    },
+    {
+      "origin_identifier": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp",
+      "demangled_origin": "$sSYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp ---> (extension in Swift):Swift.RawRepresentable< where A: Swift.Hashable, A.Swift.RawRepresentable.RawValue: Swift.Hashable>.hashValue : Swift.Int",
+      "name": "hashValue",
+      "instances": 23,
+      "documentation_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "declaration_sha256": "f8f2f0c3e9fe08c0ae0714775363195f7adcd2167425243849adfd6b37e6beaa",
+      "documented_in_inherited_graph": false,
+      "semantic_note": "Swift RawRepresentable supplies this Hashable property for the conforming raw value; no documentation comment was emitted in either graph."
+    },
+    {
+      "origin_identifier": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF",
+      "demangled_origin": "$sSYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF ---> (extension in Swift):Swift.RawRepresentable< where A: Swift.Hashable, A.Swift.RawRepresentable.RawValue: Swift.Hashable>.hash(into: inout Swift.Hasher) -> ()",
+      "name": "hash(into:)",
+      "instances": 23,
+      "documentation_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "declaration_sha256": "204157562f33ce067e7f349bca4b08a4f0143a8e4081c56099100406c236fa66",
+      "documented_in_inherited_graph": false,
+      "semantic_note": "Swift RawRepresentable supplies this Hashable method for the conforming raw value; no documentation comment was emitted in either graph."
+    },
+    {
+      "origin_identifier": "s:SYsSeRzSS8RawValueSYRtzrlE4fromxs7Decoder_p_tKcfc",
+      "demangled_origin": "$sSYsSeRzSS8RawValueSYRtzrlE4fromxs7Decoder_p_tKcfc ---> (extension in Swift):Swift.RawRepresentable< where A: Swift.Decodable, A.Swift.RawRepresentable.RawValue == Swift.String>.init(from: Swift.Decoder) throws -> A",
+      "name": "init(from:)",
+      "instances": 1,
+      "documentation_sha256": "3343aed8e465c1279cd8b2f2eea95e31e977a2c1d6c63e001ee76a7a4025c7a6",
+      "declaration_sha256": "4d98b4005abc293079783a35614e081414ee1e633b3228ad349d870ca0b50115",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift RawRepresentable supplies Decodable conformance for a string raw value and reports invalid or corrupt input."
+    },
+    {
+      "origin_identifier": "s:ScA12_ConcurrencyE14assertIsolated_4file4lineySSyXK_s12StaticStringVSutF",
+      "demangled_origin": "$sScA12_ConcurrencyE14assertIsolated_4file4lineySSyXK_s12StaticStringVSutF ---> (extension in _Concurrency):Swift.Actor.assertIsolated(_: @autoclosure () -> Swift.String, file: Swift.StaticString, line: Swift.UInt) -> ()",
+      "name": "assertIsolated(_:file:line:)",
+      "instances": 18,
+      "documentation_sha256": "a2075907ad12ae3adda58e13172a67c99390015b815e7894feb69308de1c101b",
+      "declaration_sha256": "2b4eb0efb97c8c7e37d7ba0f5c7beb919c0b025f4e82acb98e6aeaee8ed7eda7",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Actor default checks executor isolation in debug configurations; the inherited documentation states the optimization-dependent behavior."
+    },
+    {
+      "origin_identifier": "s:ScA12_ConcurrencyE14assumeIsolated_4file4lineqd__qd__xYiKXE_s12StaticStringVSutKs8SendableRd__lF",
+      "demangled_origin": "$sScA12_ConcurrencyE14assumeIsolated_4file4lineqd__qd__xYiKXE_s12StaticStringVSutKs8SendableRd__lF ---> (extension in _Concurrency):Swift.Actor.assumeIsolated<A where A1: Swift.Sendable>(_: (isolated A) throws -> A1, file: Swift.StaticString, line: Swift.UInt) throws -> A1",
+      "name": "assumeIsolated(_:file:line:)",
+      "instances": 18,
+      "documentation_sha256": "37c14e6427b94573da56739233d4a6b51ac3115a27132d9c66d318fe9828154d",
+      "declaration_sha256": "48cf10af520b6ce431c591b5feee4a2eea7bf269a949886a91074a4c6a7cf4d7",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Actor default verifies the current actor executor and runs an isolated synchronous operation, trapping on an incorrect executor."
+    },
+    {
+      "origin_identifier": "s:ScA12_ConcurrencyE18withSerialExecutoryqd__qd__Scf_pYaqd_0_YKYCXEYaqd_0_YKs5ErrorRd_0_Ri_d__r0_lF",
+      "demangled_origin": "$sScA12_ConcurrencyE18withSerialExecutoryqd__qd__Scf_pYaqd_0_YKYCXEYaqd_0_YKs5ErrorRd_0_Ri_d__r0_lF ---> (extension in _Concurrency):Swift.Actor.withSerialExecutor<A, B where B1: Swift.Error, A1: ~Swift.Copyable>(nonisolated(nonsending) (Swift.SerialExecutor) async throws(B1) -> A1) async throws(B1) -> A1",
+      "name": "withSerialExecutor(_:)",
+      "instances": 18,
+      "documentation_sha256": "afa25f607ef0d6408750f006c6d6512806859ab8a4760b73690ef2f57ca905c4",
+      "declaration_sha256": "bc51857d8abb06361f5193e24fe3d421ebf619ad92d79aa4e750063467b91f9f",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Actor default retains the actor while providing access to its serial executor; the graph distinguishes synchronous and asynchronous overloads."
+    },
+    {
+      "origin_identifier": "s:ScA12_ConcurrencyE18withSerialExecutoryqd__qd__Scf_pqd_0_YKXEqd_0_YKs5ErrorRd_0_Ri_d__r0_lF",
+      "demangled_origin": "$sScA12_ConcurrencyE18withSerialExecutoryqd__qd__Scf_pqd_0_YKXEqd_0_YKs5ErrorRd_0_Ri_d__r0_lF ---> (extension in _Concurrency):Swift.Actor.withSerialExecutor<A, B where B1: Swift.Error, A1: ~Swift.Copyable>((Swift.SerialExecutor) throws(B1) -> A1) throws(B1) -> A1",
+      "name": "withSerialExecutor(_:)",
+      "instances": 18,
+      "documentation_sha256": "afa25f607ef0d6408750f006c6d6512806859ab8a4760b73690ef2f57ca905c4",
+      "declaration_sha256": "4afc26de2d31f698e35cdaabb18a8c2a523f17f7d54880cdb3272f8a3048d4aa",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Actor default retains the actor while providing access to its serial executor; the graph distinguishes synchronous and asynchronous overloads."
+    },
+    {
+      "origin_identifier": "s:ScA12_ConcurrencyE20preconditionIsolated_4file4lineySSyXK_s12StaticStringVSutF",
+      "demangled_origin": "$sScA12_ConcurrencyE20preconditionIsolated_4file4lineySSyXK_s12StaticStringVSutF ---> (extension in _Concurrency):Swift.Actor.preconditionIsolated(_: @autoclosure () -> Swift.String, file: Swift.StaticString, line: Swift.UInt) -> ()",
+      "name": "preconditionIsolated(_:file:line:)",
+      "instances": 18,
+      "documentation_sha256": "81c83a5150d00d8f15695d75a377774ab2e0ca800fe2713937192a475efffe2c",
+      "declaration_sha256": "6f3244d3d9d3ab304c696afd7d62e15482bf9b7432e8436b2f54d803938d11f2",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Swift Actor default performs an executor-isolation precondition with the behavior described in its inherited documentation."
+    },
+    {
+      "origin_identifier": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp",
+      "demangled_origin": "$ss5ErrorP10FoundationE20localizedDescriptionSSvp ---> (extension in Foundation):Swift.Error.localizedDescription : Swift.String",
+      "name": "localizedDescription",
+      "instances": 37,
+      "documentation_sha256": "7b4f5c4e718fed6adf06659e85e424407408b88f1655c069e857de9d4e8d10ee",
+      "declaration_sha256": "d34c65be484cb39c0f8bfdbc5cd34ca1adea189091e94ba695c406acc5844f00",
+      "documented_in_inherited_graph": true,
+      "semantic_note": "Foundation Error default supplies a localized description; applications should still treat error text according to their privacy policy."
+    }
+  ]
+}
