@@ -12,6 +12,7 @@ from urllib.parse import quote, urlsplit
 
 import jsonschema
 from referencing import Registry, Resource
+from rc1_advisory_matching import match_feed
 
 if not __debug__:
     raise SystemExit('evidence generation must not run with Python assertions disabled')
@@ -19,6 +20,8 @@ repo = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--run-dir', type=Path, required=True)
 parser.add_argument('--advisories', type=Path, required=True)
+parser.add_argument('--unreviewed-advisories', type=Path)
+parser.add_argument('--repository-advisories', action='append', nargs=2, metavar=('LOCKED_IDENTITY','JSON_FILE'), default=[])
 parser.add_argument('--schema-dir', type=Path, required=True)
 parser.add_argument('--output-dir', type=Path, required=True)
 args = parser.parse_args()
@@ -122,9 +125,42 @@ evidence = {'schema':'swift-mcp-rc1-dependency-evidence-v1','sdk_commit':manifes
     'matched_ranges':matches,'scope':'SwiftPM root graph and reviewed Swift advisory records only; nested native components, other ecosystems, license compatibility and complete vulnerability coverage are not assessed.',
     'schema_validation':{'format':'CycloneDX 1.6','schema_sha256':sha((args.schema_dir/'bom-1.6.schema.json').read_bytes())}}
 args.output_dir.mkdir(parents=True,exist_ok=True)
+if args.unreviewed_advisories or args.repository_advisories:
+    # Keep the original reviewed-URL inventory untouched; enriched data is
+    # explicitly additive and identities without proof remain visible.
+    inputs = [('global_reviewed',args.advisories,None)]
+    if args.unreviewed_advisories:
+        inputs.append(('global_unreviewed',args.unreviewed_advisories,None))
+    inputs.extend(('repository',Path(path),identity) for identity,path in args.repository_advisories)
+    enriched = {'schema':'swift-mcp-rc1-advisory-enrichment-v1','sources':[],'matches':[],
+                'unresolved_identities':[],'ignored_ecosystems':{},
+                'scope':'Only supplied global feeds and explicitly named repository feeds; no conclusion about unqueried repositories, vendors, ecosystems, native components or reachability.'}
+    for kind,path,identity in inputs:
+        raw=path.read_bytes(); source_pages=json.loads(raw)
+        rows=[x for page in source_pages for x in page]
+        if kind.startswith('global_'):
+            expected=kind.removeprefix('global_')
+            if any(row.get('type')!=expected for row in rows): raise SystemExit('unexpected advisory feed type')
+        outcome=match_feed(list(pins.values()),source_pages,kind,identity)
+        endpoint = ('https://api.github.com/advisories?ecosystem=swift&type='+kind.removeprefix('global_')+'&per_page=100') if kind.startswith('global_') else ('https://api.github.com/repos/'+canonical(pins[identity]['location']).removeprefix('github.com/')+'/security-advisories?per_page=100')
+        enriched['sources'].append({'kind':kind,'repository_identity':identity,'declared_endpoint':endpoint,'sha256':sha(raw),
+            'local_file_mtime_utc':datetime.datetime.fromtimestamp(path.stat().st_mtime,datetime.timezone.utc).isoformat(),
+            'pages':[len(page) for page in source_pages],'records':len(rows)})
+        enriched['matches'].extend(outcome['matches']);enriched['unresolved_identities'].extend(outcome['unresolved_identities'])
+        for eco,count in outcome['ignored_ecosystems'].items(): enriched['ignored_ecosystems'][eco]=enriched['ignored_ecosystems'].get(eco,0)+count
+    evidence['advisory_enrichment']=enriched
+    evidence['schema']='swift-mcp-rc1-dependency-evidence-v2'
+    evidence['scope']='Original reviewed Swift URL-only inventory plus separately identified supplied feeds; native components, unsupplied sources and reachability remain open.'
 (args.output_dir/'RC1-DEPENDENCY-SBOM.cdx.json').write_text(json.dumps(bom,sort_keys=True,indent=2)+'\n')
 (args.output_dir/'RC1-DEPENDENCY-EVIDENCE.json').write_text(json.dumps(evidence,sort_keys=True,indent=2)+'\n')
-print(json.dumps({'packages':len(pins),'root_direct_packages':len(edges['swift-mcp-sdk']),'edges':sum(map(len,edges.values())),
+summary={'packages':len(pins),'root_direct_packages':len(edges['swift-mcp-sdk']),'edges':sum(map(len,edges.values())),
  'license_notice_files':sum(map(len,licenses.values())),'advisories_in_feed':len(feed),'matching_ranges':len(matches),
  'in_range':sum(x['version_in_range'] is True for x in matches),'unknown':sum(x['version_in_range'] is None for x in matches),
- 'schema_validation':'PASS','advisory_response_sha256':sha(advisorybytes)},sort_keys=True))
+ 'schema_validation':'PASS','advisory_response_sha256':sha(advisorybytes)}
+if 'advisory_enrichment' in evidence:
+    found=evidence['advisory_enrichment']
+    summary['original_reviewed_url_only_in_range']=summary.pop('in_range')
+    summary['enriched_in_range']=sum(x['version_in_range'] is True for x in found['matches'])
+    summary['enriched_unknown_range']=sum(x['version_in_range'] is None for x in found['matches'])
+    summary['unresolved_identities']=len(found['unresolved_identities'])
+print(json.dumps(summary,sort_keys=True))
