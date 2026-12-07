@@ -21,6 +21,8 @@ The two complete runs use the same clean source commit `c942c5cf61b39637dde8f789
 
 The canonical invocation was `Scripts/conformance.sh all debug` and separately `Scripts/conformance.sh all release`. The official `--requirements 2026-07-28` selector and scoring were used for each role; seven Skills diagnostics were invoked separately. No expected-failures baseline was used. Full exact command arrays, timestamps, exit codes, dependency graph JSON, per-scenario checks and private fixture/client logs are in each archive. The first debug attempt, including the original reporting defect and its own raw data, remains separately archived with SHA-256 `90b71709913946e12710a5022f1495a379ef3d3106215c8319578bac3ebe4056`.
 
+The later [HTTP shutdown candidate](../Migration/FirstIntegration/HTTP-SHUTDOWN-CANDIDATE.md) changes production lifecycle code. The required-conformance acceptance below remains tied to its original execution source; exact-candidate Debug/Release conformance requalification is pending.
+
 ## Required scenarios
 
 A `WARNING` records a non-failing referee warning or skipped subcheck, not a silent failure. The client header scenario has legacy initialize-related subchecks skipped for this stateless protocol revision; the server stateless scenario reports a SHOULD notification warning.
