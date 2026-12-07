@@ -729,6 +729,7 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
                     #expect(try failedTask["error"]?.objectValue?["code"]?.numberValue?.integer(as:Int.self,limits:.balanced) == -32603)
                     await transport.shutdown()
                     try await waitHTTP({ b.finished },milliseconds:15000)
+                    try await waitHTTP({ let activity = await transport.activity; return activity.connections == 0 && activity.requests == 0 },milliseconds:15000)
                     let tail = b.text
                     let cancelled = try #require(tail.range(of:"notifications/cancelled"))
                     let complete = try #require(tail.range(of:"\"resultType\":\"complete\""))
