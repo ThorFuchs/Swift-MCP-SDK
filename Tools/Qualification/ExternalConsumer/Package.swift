@@ -19,6 +19,13 @@ let package = Package(
         .product(name: "MCPInProcess", package: "swift-mcp-sdk"),
         .product(name: "MCPHTTP", package: "swift-mcp-sdk"),
         .product(name: "MCPHTTPClient", package: "swift-mcp-sdk"),
+    ]), .executableTarget(name: "RC1StdioConsumer", dependencies: [
+        .product(name: "JSON", package: "swift-json"),
+        .product(name: "MCPProtocol", package: "swift-mcp-sdk"),
+        .product(name: "MCPServer", package: "swift-mcp-sdk"),
+        .product(name: "MCPClient", package: "swift-mcp-sdk"),
+        .product(name: "MCPStdio", package: "swift-mcp-sdk"),
+        .product(name: "MCPClientStdio", package: "swift-mcp-sdk"),
     ])],
     swiftLanguageModes: [.v6]
 )
