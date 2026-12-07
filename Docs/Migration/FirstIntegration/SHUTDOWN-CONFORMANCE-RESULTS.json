@@ -1,0 +1,2647 @@
+{
+  "disposition": "REVIEW_REQUIRED",
+  "execution_source": {
+    "commit": "4ad459193a23c49481c3b59f0f734ea915041191",
+    "tracked_changes": "",
+    "tree": "580a0fedbd6eff92363a5ee6ccf98fd5e9e3b737"
+  },
+  "profiles": {
+    "debug": {
+      "additional_skills": [
+        {
+          "checks": 32,
+          "failing_check_ids": [],
+          "leg": "server",
+          "scenario": "sep-2640-skills-enumeration",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": [
+            {
+              "id": "wire-schema-valid",
+              "status": "SUCCESS"
+            }
+          ]
+        },
+        {
+          "checks": 6,
+          "failing_check_ids": [],
+          "leg": "server",
+          "scenario": "sep-2640-skills-manifest",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": [
+            {
+              "id": "wire-schema-valid",
+              "status": "SUCCESS"
+            }
+          ]
+        },
+        {
+          "checks": 7,
+          "failing_check_ids": [],
+          "leg": "server",
+          "scenario": "sep-2640-skills-directory",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": [
+            {
+              "id": "wire-schema-valid",
+              "status": "SUCCESS"
+            }
+          ]
+        },
+        {
+          "checks": 1,
+          "failing_check_ids": [],
+          "leg": "client",
+          "scenario": "sep-2640-client-no-prefetch",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": []
+        },
+        {
+          "checks": 1,
+          "failing_check_ids": [],
+          "leg": "client",
+          "scenario": "sep-2640-client-verify-digest",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": []
+        },
+        {
+          "checks": 1,
+          "failing_check_ids": [],
+          "leg": "client",
+          "scenario": "sep-2640-client-verify-size",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": []
+        },
+        {
+          "checks": 1,
+          "failing_check_ids": [],
+          "leg": "client",
+          "scenario": "sep-2640-client-verify-frontmatter",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": []
+        }
+      ],
+      "admission": "NOT_ASSESSED",
+      "commands_all_exit_zero": true,
+      "dependency_hashes": {
+        "fixture_graph_sha256": "ebd437cd2cb6b2bdbdcf27d2dec7e0df8cfbbee88a42b11d03b2224cd5fe0df1",
+        "fixture_lock_sha256": "d6e147e44e768e23e2e233ee1dcd3516007b2404b3c6b7d229c29d2f03b773ad",
+        "root_graph_sha256": "573b6bb58d1e87eef505fb7dac476764c4d755687666d3a87e1d91c6664afda5",
+        "root_lock_sha256": "2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16"
+      },
+      "finished_utc": "2026-12-07T06:41:36.055Z",
+      "harness_error": null,
+      "raw_archive": {
+        "bytes": 100131,
+        "name": "shutdown-conformance-full-debug-4ad4591.tar.gz",
+        "sha256": "4182051a38cf70fb83a9e59e76df1b958b8f16d3e9549451bcdf97cb5e2e42a1"
+      },
+      "referee": {
+        "installed_executable_sha256": "b56fb575e61edaac83c2008af40a6a78b47815c4038a02a9b04cd336d38832a0",
+        "installed_package_sha256": "4ae4ff57332d4cc1ed631b70e57d549b8c529dbf22f75b234e446bc6a2811bde",
+        "package_lock_sha256": "a0ad16502c391fcb156a844311a0c67d5ad13ecf86f637eaba172c6a0e99eb19",
+        "upstream_commit": "f44482ba17df816d3176962a11cdf36aec9bda00",
+        "version": "0.2.0-alpha.12"
+      },
+      "requirements": {
+        "git_blob": "b0c4f8560429e8f4b6c89833cc0b35405bc004ff",
+        "official_package_sha256": "ae2f4f6210fd729e2e318edd5bbfa31a43cee0bc608e48052fa26dbf1d939b57",
+        "revision": "2026-07-28",
+        "sha256": "ae2f4f6210fd729e2e318edd5bbfa31a43cee0bc608e48052fa26dbf1d939b57"
+      },
+      "run_id": "2026-12-07T06-39-07-305Z-all-debug",
+      "runner_disposition": "HOLD",
+      "runner_exit": 1,
+      "scenario_results": {
+        "client": [
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools_call",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 8,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "request-metadata",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 33,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/metadata-default",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 35,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/metadata-var1",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 35,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/metadata-var2",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 37,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/metadata-var3",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 25,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/basic-cimd",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/scope-from-www-authenticate",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/scope-from-scopes-supported",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/scope-omitted-when-undefined",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 50,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/scope-step-up",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 26,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/scope-retry-limit",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 34,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/token-endpoint-auth-basic",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 34,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/token-endpoint-auth-post",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 34,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/token-endpoint-auth-none",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 25,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/pre-registration",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 6,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/resource-mismatch",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 26,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/offline-access-scope",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/offline-access-not-supported",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 54,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/authorization-server-migration",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-supported",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-not-advertised",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 18,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-supported-missing",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 18,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-wrong-issuer",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 18,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-unexpected",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 18,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-normalized",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 9,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/metadata-issuer-mismatch",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 5,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "sep-2322-client-request-state",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 11,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "http-standard-headers",
+            "skipped_check_ids": [
+              "sep-2243-client-includes-standard-headers",
+              "sep-2243-client-includes-standard-headers"
+            ],
+            "status": "WARNING",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 18,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "http-custom-headers",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 12,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "http-invalid-tool-headers",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 1,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "json-schema-ref-no-deref",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 24,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "client-credentials-grant-type",
+              "client-credentials-jwt-verified"
+            ],
+            "reason": "extension",
+            "scenario": "auth/client-credentials-jwt",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 24,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "client-credentials-grant-type",
+              "client-credentials-basic-auth"
+            ],
+            "reason": "extension",
+            "scenario": "auth/client-credentials-basic",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 24,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "complete-flow-token-exchange",
+              "complete-flow-jwt-bearer"
+            ],
+            "reason": "extension",
+            "scenario": "auth/enterprise-managed-authorization",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "sep-1932-client-token-request-proof",
+              "sep-1932-client-dpop-auth-scheme",
+              "sep-1932-client-fresh-proof"
+            ],
+            "reason": "extension",
+            "scenario": "auth/dpop",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 31,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "sep-1932-client-token-request-proof",
+              "sep-1932-client-dpop-auth-scheme",
+              "sep-1932-client-fresh-proof",
+              "sep-1932-client-as-nonce",
+              "sep-1932-client-rs-nonce"
+            ],
+            "reason": "extension",
+            "scenario": "auth/dpop-nonce",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 9,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "wif-assertion-verified"
+            ],
+            "reason": "extension",
+            "scenario": "auth/wif-jwt-bearer",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 9,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "added-after-release",
+            "scenario": "json-schema-2020-12-preservation",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          }
+        ],
+        "server": [
+          {
+            "checks": 30,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "server-stateless",
+            "skipped_check_ids": [],
+            "status": "WARNING",
+            "warning_check_ids": [
+              "sep-2575-server-sends-prompts-list-changed-on-subscription"
+            ],
+            "wire_schema": []
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "completion-complete",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 4,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-list",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-simple-text",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-image",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-audio",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-embedded-resource",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-mixed-content",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-error",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-with-progress",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "server-sse-multiple-streams",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "resources-list",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "resources-read-text",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "resources-read-binary",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "resources-templates-read",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 4,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "sep-2164-resource-not-found",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "prompts-list",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "prompts-get-simple",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "prompts-get-with-args",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "prompts-get-embedded-resource",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "prompts-get-with-image",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "dns-rebinding-protection",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 8,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "caching",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-basic-elicitation",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-basic-sampling",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-basic-list-roots",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-request-state",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-multiple-input-requests",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 4,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-multi-round",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-missing-input-response",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-non-tool-request",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-result-type",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-unsupported-methods",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-tampered-state",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-capability-check",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-ignore-extra-params",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-validate-input",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 9,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-lifecycle",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 5,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-capability-negotiation",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 4,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-wire-fields",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-request-state-removal",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 4,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-mrtr-input",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 5,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-request-headers",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 9,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-dispatch-and-envelope",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 1,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-status-notifications",
+            "skipped_check_ids": [
+              "tasks-status-notifications"
+            ],
+            "status": "SKIPPED",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 3,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-required-task-error",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-mrtr-composition",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 8,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "pending",
+            "scenario": "json-schema-2020-12",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 14,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "pending",
+            "scenario": "http-header-validation",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 10,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "pending",
+            "scenario": "http-custom-header-server-validation",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          }
+        ]
+      },
+      "server_shutdowns": [
+        {
+          "code": 0,
+          "fixture": "server",
+          "joined_and_zero": true,
+          "signal": null
+        },
+        {
+          "code": 0,
+          "fixture": "extensions/server-fixture",
+          "joined_and_zero": true,
+          "signal": null
+        }
+      ],
+      "started_utc": "2026-12-07T06:39:07.309Z"
+    },
+    "release": {
+      "additional_skills": [
+        {
+          "checks": 32,
+          "failing_check_ids": [],
+          "leg": "server",
+          "scenario": "sep-2640-skills-enumeration",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": [
+            {
+              "id": "wire-schema-valid",
+              "status": "SUCCESS"
+            }
+          ]
+        },
+        {
+          "checks": 6,
+          "failing_check_ids": [],
+          "leg": "server",
+          "scenario": "sep-2640-skills-manifest",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": [
+            {
+              "id": "wire-schema-valid",
+              "status": "SUCCESS"
+            }
+          ]
+        },
+        {
+          "checks": 7,
+          "failing_check_ids": [],
+          "leg": "server",
+          "scenario": "sep-2640-skills-directory",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": [
+            {
+              "id": "wire-schema-valid",
+              "status": "SUCCESS"
+            }
+          ]
+        },
+        {
+          "checks": 1,
+          "failing_check_ids": [],
+          "leg": "client",
+          "scenario": "sep-2640-client-no-prefetch",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": []
+        },
+        {
+          "checks": 1,
+          "failing_check_ids": [],
+          "leg": "client",
+          "scenario": "sep-2640-client-verify-digest",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": []
+        },
+        {
+          "checks": 1,
+          "failing_check_ids": [],
+          "leg": "client",
+          "scenario": "sep-2640-client-verify-size",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": []
+        },
+        {
+          "checks": 1,
+          "failing_check_ids": [],
+          "leg": "client",
+          "scenario": "sep-2640-client-verify-frontmatter",
+          "skipped_check_ids": [],
+          "status": "SUCCESS",
+          "warning_check_ids": [],
+          "wire_schema": []
+        }
+      ],
+      "admission": "NOT_ASSESSED",
+      "commands_all_exit_zero": true,
+      "dependency_hashes": {
+        "fixture_graph_sha256": "ebd437cd2cb6b2bdbdcf27d2dec7e0df8cfbbee88a42b11d03b2224cd5fe0df1",
+        "fixture_lock_sha256": "d6e147e44e768e23e2e233ee1dcd3516007b2404b3c6b7d229c29d2f03b773ad",
+        "root_graph_sha256": "ceedc0436e1a763fbc8f147ec176d535c6f112f95c492dd89557d6b10711aac8",
+        "root_lock_sha256": "2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16"
+      },
+      "finished_utc": "2026-12-07T06:44:31.272Z",
+      "harness_error": null,
+      "raw_archive": {
+        "bytes": 99651,
+        "name": "shutdown-conformance-full-release-4ad4591.tar.gz",
+        "sha256": "f635b9da7826bc976c00ef53849ac4c5a036864394c4044c6f9f68578154369e"
+      },
+      "referee": {
+        "installed_executable_sha256": "b56fb575e61edaac83c2008af40a6a78b47815c4038a02a9b04cd336d38832a0",
+        "installed_package_sha256": "4ae4ff57332d4cc1ed631b70e57d549b8c529dbf22f75b234e446bc6a2811bde",
+        "package_lock_sha256": "a0ad16502c391fcb156a844311a0c67d5ad13ecf86f637eaba172c6a0e99eb19",
+        "upstream_commit": "f44482ba17df816d3176962a11cdf36aec9bda00",
+        "version": "0.2.0-alpha.12"
+      },
+      "requirements": {
+        "git_blob": "b0c4f8560429e8f4b6c89833cc0b35405bc004ff",
+        "official_package_sha256": "ae2f4f6210fd729e2e318edd5bbfa31a43cee0bc608e48052fa26dbf1d939b57",
+        "revision": "2026-07-28",
+        "sha256": "ae2f4f6210fd729e2e318edd5bbfa31a43cee0bc608e48052fa26dbf1d939b57"
+      },
+      "run_id": "2026-12-07T06-42-03-433Z-all-release",
+      "runner_disposition": "HOLD",
+      "runner_exit": 1,
+      "scenario_results": {
+        "client": [
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools_call",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 8,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "request-metadata",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 33,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/metadata-default",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 35,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/metadata-var1",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 35,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/metadata-var2",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 37,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/metadata-var3",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 25,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/basic-cimd",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/scope-from-www-authenticate",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/scope-from-scopes-supported",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/scope-omitted-when-undefined",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 50,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/scope-step-up",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 26,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/scope-retry-limit",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 34,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/token-endpoint-auth-basic",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 34,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/token-endpoint-auth-post",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 34,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/token-endpoint-auth-none",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 25,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/pre-registration",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 6,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/resource-mismatch",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 26,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/offline-access-scope",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/offline-access-not-supported",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 54,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/authorization-server-migration",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-supported",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-not-advertised",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 18,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-supported-missing",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 18,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-wrong-issuer",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 18,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-unexpected",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 18,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/iss-normalized",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 9,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "auth/metadata-issuer-mismatch",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 5,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "sep-2322-client-request-state",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 11,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "http-standard-headers",
+            "skipped_check_ids": [
+              "sep-2243-client-includes-standard-headers",
+              "sep-2243-client-includes-standard-headers"
+            ],
+            "status": "WARNING",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 18,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "http-custom-headers",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 12,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "http-invalid-tool-headers",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 1,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "json-schema-ref-no-deref",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 24,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "client-credentials-grant-type",
+              "client-credentials-jwt-verified"
+            ],
+            "reason": "extension",
+            "scenario": "auth/client-credentials-jwt",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 24,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "client-credentials-grant-type",
+              "client-credentials-basic-auth"
+            ],
+            "reason": "extension",
+            "scenario": "auth/client-credentials-basic",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 24,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "complete-flow-token-exchange",
+              "complete-flow-jwt-bearer"
+            ],
+            "reason": "extension",
+            "scenario": "auth/enterprise-managed-authorization",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 29,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "sep-1932-client-token-request-proof",
+              "sep-1932-client-dpop-auth-scheme",
+              "sep-1932-client-fresh-proof"
+            ],
+            "reason": "extension",
+            "scenario": "auth/dpop",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 31,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "sep-1932-client-token-request-proof",
+              "sep-1932-client-dpop-auth-scheme",
+              "sep-1932-client-fresh-proof",
+              "sep-1932-client-as-nonce",
+              "sep-1932-client-rs-nonce"
+            ],
+            "reason": "extension",
+            "scenario": "auth/dpop-nonce",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 9,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [
+              "wif-assertion-verified"
+            ],
+            "reason": "extension",
+            "scenario": "auth/wif-jwt-bearer",
+            "skipped_check_ids": [],
+            "status": "FAILURE",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 9,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "added-after-release",
+            "scenario": "json-schema-2020-12-preservation",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          }
+        ],
+        "server": [
+          {
+            "checks": 30,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "server-stateless",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "completion-complete",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 4,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-list",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-simple-text",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-image",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-audio",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-embedded-resource",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-mixed-content",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-error",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "tools-call-with-progress",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "server-sse-multiple-streams",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "resources-list",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "resources-read-text",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "resources-read-binary",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "resources-templates-read",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 4,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "sep-2164-resource-not-found",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "prompts-list",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "prompts-get-simple",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "prompts-get-with-args",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "prompts-get-embedded-resource",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "prompts-get-with-image",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "dns-rebinding-protection",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 8,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "caching",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-basic-elicitation",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-basic-sampling",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-basic-list-roots",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-request-state",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-multiple-input-requests",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 4,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-multi-round",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-missing-input-response",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-non-tool-request",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-result-type",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-unsupported-methods",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-tampered-state",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-capability-check",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-ignore-extra-params",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "REQUIRED",
+            "failing_check_ids": [],
+            "scenario": "input-required-result-validate-input",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 9,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-lifecycle",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 5,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-capability-negotiation",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 4,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-wire-fields",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 3,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-request-state-removal",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 4,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-mrtr-input",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 5,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-request-headers",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 9,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-dispatch-and-envelope",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 1,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-status-notifications",
+            "skipped_check_ids": [
+              "tasks-status-notifications"
+            ],
+            "status": "SKIPPED",
+            "warning_check_ids": [],
+            "wire_schema": []
+          },
+          {
+            "checks": 3,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-required-task-error",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 2,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "extension",
+            "scenario": "tasks-mrtr-composition",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 8,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "pending",
+            "scenario": "json-schema-2020-12",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 14,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "pending",
+            "scenario": "http-header-validation",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          },
+          {
+            "checks": 10,
+            "classification": "NOT_SCORED",
+            "failing_check_ids": [],
+            "reason": "pending",
+            "scenario": "http-custom-header-server-validation",
+            "skipped_check_ids": [],
+            "status": "SUCCESS",
+            "warning_check_ids": [],
+            "wire_schema": [
+              {
+                "id": "wire-schema-valid",
+                "status": "SUCCESS"
+              }
+            ]
+          }
+        ]
+      },
+      "server_shutdowns": [
+        {
+          "code": 0,
+          "fixture": "server",
+          "joined_and_zero": true,
+          "signal": null
+        },
+        {
+          "code": 0,
+          "fixture": "extensions/server-fixture",
+          "joined_and_zero": true,
+          "signal": null
+        }
+      ],
+      "started_utc": "2026-12-07T06:42:03.434Z"
+    }
+  },
+  "schema": "sdk-shutdown-conformance-v1"
+}
