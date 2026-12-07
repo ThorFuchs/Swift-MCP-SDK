@@ -1,0 +1,46 @@
+# Sprint 2 independent semantic review — baseline snapshot
+
+Status: `REVIEW_REQUIRED`: reviewer findings, not maintainer acceptance or source qualification. This was performed by a separate read-only reviewer agent with access to the shared conversation; it is not a blind review or human sign-off. Source identity: `bc6c466071b39dcaac882942649c2581d29aacba`, tree `e7b829c11512b7090e9e4f0be3cb0b51e3f3949b`. Reviewed matrix SHA-256 `6dd9d43c09f1dd22a281e5ee5ed2660f1654788c4df934e8c4ce42f061c32897`; ledger SHA-256 `23c4e5702584946704353dde0940417ea367acd1fdb67d91dd287ef3944bd7f4`. The records and counts below refer to that immutable historical snapshot, not any successor corrections.
+
+## Sample and method
+
+From the matrix, select the minimum SHA-256 of `module + NUL + precise_identifier` for each `(module, classification)` and `(symbol kind, classification)` bucket of partial and missing entries. Union that with every documented and contradictory entry, named high-risk lifecycle, security, persistence, concurrency, ownership and cancellation APIs, and one synthesized example per available classification. Deduplicate by module and precise identifier. The executable selector is `/private/tmp/independent-sprint2-sample.py` (SHA-256 `6b405a0de70d2141fb9fb61e38b1f3670e777d8a2e7dcf57ee69a856e19d5b56`); its exact 75 selected IDs, classification, source locations and selection buckets are in `/private/tmp/independent-sprint2-sample.json` (SHA-256 `d95686fcb89387d1f939893ef75757d0c3513f299c0e493814bd423424d3bca5`). It covers all 20 products and 12 symbol kinds: 8 contradictory, 5 documented, 34 partial, 28 missing. The named high-risk set includes stdio and HTTP shutdown, in-process close, task runtime, store opening, OAuth challenge, server dispatch, request cancellation and work reservation.
+
+Reviewed selected source declarations/comments and the relevant implementing paths. For all 13 synthesized entries in the sample, independently checked the inherited graph's `memberOf` relationship, parent identity and `sourceOrigin`; all 13 matched. Graph/source evidence alone is not proof of final DocC rendering, upstream library behavior on every toolchain, platform qualification, or release acceptance. For the 284 framework-origin records, use the separate four-module inherited-render evidence and do not infer presentation for other modules.
+
+The 75-entry selection is stratified and deterministic, not statistically representative of all APIs. Samples showing missing or partial comments were consistent with their recorded broad status in this scoped inspection except the findings below; some low-risk property summaries such as `Page.items` may deserve documented classification under an explicitly approved risk-based policy. The review did not re-audit all 2,559 symbols or independently execute native/runtime tests.
+
+## All eight initially contradictory records
+
+- `MCPClientStdio.StdioClientTransportError.messageTooLarge`: supported; the case comment only describes an overlong line, while `exchange` also throws it for a body containing LF, regardless of length. Source `Sources/MCPClientStdio/StdioClientTransport.swift:26-27,195-204`.
+- `MCPClientStdio.StdioClientTransportError.busy`: source confirms duplicate active ID also triggers busy. Whether an omitted trigger is categorized contradictory or partial is a taxonomy decision; the current case description is incomplete. Source `Sources/MCPClientStdio/StdioClientTransport.swift:21-23,204`.
+- `MCPHTTPClient.HTTPClientTransportError.messageTooLarge`: supported as a source-level documentation discrepancy: the SSE parser throws that case but the JSON collect call does not map its over-limit error to it. No actual oversized-body runtime result is asserted. Source `Sources/MCPHTTPClient/HTTPClientTransport.swift:13-14,91-96,123-127`.
+- `MCPHTTPClient.HTTPClientTransportError.status(_:)`: supported; unhandled 401/403 with an authorizer throws status after consuming the body without testing whether it is JSON-RPC. Source `Sources/MCPHTTPClient/HTTPClientTransport.swift:9-10,67-76`.
+- `MCPProtocol.RequestID`: supported as a public-contract issue; `init(JSON)` checks mathematical integrality but public `integer(JSONNumber)` construction bypasses that check. The prior fractional typecheck is compile-only, not an executed wire defect. Source `Sources/MCPProtocol/RequestID.swift:4-13`.
+- `MCPTasks.TaskRuntime.isRunning`: supported; `shutdown` finishes the stream while `jobs` remains nonnil until `run` cleanup, so this Boolean can remain true when new task acceptance has ended. Source `Sources/MCPTasks/TaskRuntime.swift:113-135,213-240`.
+- `MCPTasks.TaskStoreError.outcomeUnknown`: supported as an overly broad description; `create` catches and reads back, but `mutate` does not catch update outcomeUnknown. Source `Sources/MCPTasks/TaskStore.swift:85-88`, `Sources/MCPTasks/TaskRuntime.swift:225-228,447-464`.
+- `MCPTasks.TaskStore`: supported; global count/expiry/unfinished exist and InMemoryTaskStore explicitly does not survive restart, conflicting with blanket owner scope and durable-create wording. Source `Sources/MCPTasks/TaskStore.swift:93-120,122-153`.
+
+## All five initially documented records
+
+- `MCPHTTPClient.HTTPClientAuthorizing.handleChallenge(_:)`: **recommend partial**. The comment describes true and throw but omits false, which is an ordinary no-retry outcome. `HTTPClientTransport.swift:67-76` branches on that Bool; `OAuthClient.swift:88-115` has explicit false paths.
+- `MCPInProcess.InProcessSession.mirrorsToolParameters`: **recommend partial/presentation pending**. The sole inherited summary says “Default for transports without HTTP parameter-header mirroring” and does not state the false value. This module is outside the four-module render proof. The SDK default implementation returns false and the session has no override; the two related synthesized destinations in `MCPClientStdio` and `MCPServerTesting` were already marked partial. Source `Sources/MCPClient/ClientTransport.swift:33-42`, `Sources/MCPInProcess/InProcessSession.swift:11`.
+- `MCPHTTPClient.HTTPAuthorizationChallenge.wwwAuthenticate`: source-supported only insofar as the returned response-header array is passed through unchanged. The underlying NIO header ordering and consumer-created instances were not independently verified; retain this limitation in acceptance. Source `Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:21-22`, `Sources/MCPHTTPClient/HTTPClientTransport.swift:69-72`.
+- `MCPProtocol.ScalarText`: source-supported at the reviewed scope: equality and hash use UTF-8 bytes without normalization; the type does not model JSON values. Source `Sources/MCPProtocol/ScalarText.swift:2-13`.
+- `MCPServer.Server.stopAdmission()`: source-supported at the reviewed scope: inspection and request admission are stopped; the method does not join active work. Source `Sources/MCPServer/Server.swift:197-199`, `Sources/MCPServer/AdmissionController.swift:63-69`.
+
+## Discrepancy-triggered expansion
+
+Because one of two documented HTTP authorization entries was deficient, expanded to **all 23 MCPHTTPClient entries**, including synthesized members. The expansion manifest is `/private/tmp/independent-sprint2-http-expansion.json`, SHA-256 `504d431a888e134870544c9443037a2e14b3ffb92ff8501e7f94cbc966c7f13a`, with exact IDs and recommended classifications. Three findings result (including the documented-entry issue already counted above):
+
+1. `HTTPClientAuthorizing.handleChallenge(_:)`: documented → partial, as above.
+2. `HTTPAuthorizationChallenge.sentAuthorization`: partial → contradictory. The comment says it records the sent Authorization value if any, but a value added via the separate `headers()` callback is sent without being assigned to `sentAuthorization` unless the authorizer also supplies one. Source `Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:23-25`; `Sources/MCPHTTPClient/HTTPClientTransport.swift:54-64`.
+3. `HTTPClientTransport`: partial → contradictory. Its overview says one POST per request, but `exchange` can issue a subsequent POST once each for a 401 and 403 challenge. Source `Sources/MCPHTTPClient/HTTPClientTransport.swift:17-20,45-76`.
+
+Under those three recommendations plus the InProcess recommendation above, the proposed successor counts would be documented 3, partial 777, missing 1,769, contradictory 10. These are review recommendations, not changes to the historical matrix or maintainer decisions.
+
+## Additional static observation
+
+`SQLiteTaskStore.open(_:maximumPayloadBytes:)` calculates `maximumPayloadBytes * 2 + 65536` inside a validation guard; a sufficiently large positive Int can overflow checked arithmetic before the intended invalid-configuration throw. Source `Sources/MCPTasksSQLite/SQLiteTaskStore.swift:64-66`. This is a static owner-triage candidate, not an executed crash witness or a task-store qualification finding. Keep SQLite durability contingent on backend configuration, storage and hardware guarantees; do not infer exactly-once side effects.
+
+No production files were modified, no native build or test was executed and no independent acceptance is claimed. Contradictions and high-risk findings require owner disposition; the Direct-entry DocC issue and approved-candidate source drift are separate D01/reconciliation gates.

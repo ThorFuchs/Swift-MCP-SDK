@@ -1,0 +1,162 @@
+
+> swift-docc-render@0.1.0 build
+> vue-cli-service build && node ./bin/transformIndex.js
+
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+All browser targets in the browserslist configuration have supported ES module.
+Therefore we don't build two separate bundles for differential loading.
+
+
+-  Building for production...
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ WARNING  Compiled with 1 warning2:16:34 PM
+
+ warning
+
+entrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
+Entrypoints:
+  index (292 KiB)
+      js/chunk-vendors.8bb66478.js
+      css/index.8d4c01bb.css
+      js/index.a5f37840.js
+
+
+  File                                      Size             Gzipped
+
+  dist/js/documentation-topic.a9ae3e1c.j    190.46 KiB       52.39 KiB
+  s
+  dist/js/chunk-vendors.8bb66478.js         171.47 KiB       57.47 KiB
+  dist/js/671.197c1d37.js                   127.33 KiB       43.34 KiB
+  dist/js/index.a5f37840.js                 89.25 KiB        28.49 KiB
+  dist/js/topic.373dbc67.js                 59.22 KiB        15.79 KiB
+  dist/js/tutorials-overview.d84819f0.js    21.69 KiB        6.61 KiB
+  dist/js/416.c46b3086.js                   17.17 KiB        5.75 KiB
+  dist/js/highlight-js-scss-js.6dc40f91.    14.40 KiB        4.85 KiB
+  js
+  dist/js/981.21016981.js                   14.07 KiB        5.25 KiB
+  dist/js/highlight-js-css-js.6a1f0b6c.j    13.32 KiB        4.44 KiB
+  s
+  dist/js/highlight-js-custom-swift.9b95    9.11 KiB         3.92 KiB
+  84b0.js
+  dist/js/127.978d0861.js                   9.06 KiB         3.16 KiB
+  dist/js/highlight-js-swift-js.9bc017b7    8.39 KiB         3.63 KiB
+  .js
+  dist/js/highlight-js-typescript-js.9b2    7.99 KiB         3.24 KiB
+  70b56.js
+  dist/js/highlight-js-javascript-js.463    6.75 KiB         2.79 KiB
+  89717.js
+  dist/js/highlight-js-php-js.4c0a7090.j    6.61 KiB         2.70 KiB
+  s
+  dist/js/highlight-js-cpp-js.c4d63969.j    6.23 KiB         2.69 KiB
+  s
+  dist/js/highlight-js-perl-js.52ae345c.    4.98 KiB         2.13 KiB
+  js
+  dist/js/highlight-js-c-js.6059ad3a.js     4.40 KiB         2.06 KiB
+  dist/js/highlight-js-ruby-js.013bb247.    4.30 KiB         1.97 KiB
+  js
+  dist/js/highlight-js-python-js.c050f61    3.81 KiB         1.67 KiB
+  8.js
+  dist/js/highlight-js-custom-markdown.5    3.75 KiB         1.53 KiB
+  b745889.js
+  dist/js/highlight-js-bash-js.f42a1d3a.    3.52 KiB         1.76 KiB
+  js
+  dist/js/highlight-js-custom-pkl.9fcf66    3.22 KiB         1.35 KiB
+  1e.js
+  dist/js/highlight-js-objectivec-js.d1c    3.21 KiB         1.65 KiB
+  d434f.js
+  dist/js/highlight-js-llvm-js.3d5e9220.    3.09 KiB         1.62 KiB
+  js
+  dist/js/highlight-js-java-js.d0776d11.    2.99 KiB         1.42 KiB
+  js
+  dist/js/highlight-js-markdown-js.37b33    2.48 KiB         1.10 KiB
+  5d9.js
+  dist/js/highlight-js-xml-js.9d3ac47d.j    2.29 KiB         0.99 KiB
+  s
+  dist/js/highlight-js-yaml-js.9c616705.    2.26 KiB         1.05 KiB
+  js
+  dist/js/highlight-js-http-js.af24475e.    1.22 KiB         0.65 KiB
+  js
+  dist/js/highlight-js-diff-js.caa6d9aa.    0.93 KiB         0.53 KiB
+  js
+  dist/js/highlight-js-json-js.6f4facb9.    0.84 KiB         0.54 KiB
+  js
+  dist/js/highlight-js-shell-js.e71539fa    0.66 KiB         0.44 KiB
+  .js
+  dist/css/documentation-topic.e32d4ec6.    83.51 KiB        12.73 KiB
+  css
+  dist/css/topic.c46406db.css               57.84 KiB        9.49 KiB
+  dist/css/671.77c75d1c.css                 44.58 KiB        7.90 KiB
+  dist/css/index.8d4c01bb.css               31.12 KiB        5.96 KiB
+  dist/css/tutorials-overview.bab9a2e5.c    30.54 KiB        5.55 KiB
+  ss
+  dist/css/482.01b3b97a.css                 5.90 KiB         1.62 KiB
+
+  Images and other types of assets omitted.
+  Build at: 2026-12-07T13:16:34.112Z - Hash: 920666395a6c82e1 - Time: 16386ms
+
+ DONE  Build complete. The dist directory is ready to be deployed.
+ INFO  Check out deployment instructions at https://cli.vuejs.org/guide/deployment.html

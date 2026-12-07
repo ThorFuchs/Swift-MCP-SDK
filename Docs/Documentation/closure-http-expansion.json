@@ -1,0 +1,338 @@
+[
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient19HTTPClientTransportV",
+    "path": [
+      "HTTPClientTransport"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "contradictory",
+    "finding": "One logical exchange may make multiple POSTs because 401 and 403 can each be retried.",
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:17",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:41"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient19HTTPClientTransportV19maximumMessageBytesSivp",
+    "path": [
+      "HTTPClientTransport",
+      "maximumMessageBytes"
+    ],
+    "baseline_classification": "missing",
+    "recommended_classification": "missing",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:23",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:84"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient19HTTPClientTransportV21mirrorsToolParametersSbvp",
+    "path": [
+      "HTTPClientTransport",
+      "mirrorsToolParameters"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "partial",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:41",
+      "Sources/MCPClient/ClientTransport.swift:35"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient19HTTPClientTransportV7timeout7NIOCore10TimeAmountVvp",
+    "path": [
+      "HTTPClientTransport",
+      "timeout"
+    ],
+    "baseline_classification": "missing",
+    "recommended_classification": "missing",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:24",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:65"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient19HTTPClientTransportV8endpoint10Foundation3URLVvp",
+    "path": [
+      "HTTPClientTransport",
+      "endpoint"
+    ],
+    "baseline_classification": "missing",
+    "recommended_classification": "missing",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:22"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient19HTTPClientTransportV8endpoint6client19maximumMessageBytes7timeout13authorization7headersAC10Foundation3URLV_05AsyncB00B0CSi7NIOCore10TimeAmountVAA0B11Authorizing_pSgSaySS4name_SS5valuetGyYaYbKctcfc",
+    "path": [
+      "HTTPClientTransport",
+      "init(endpoint:client:maximumMessageBytes:timeout:authorization:headers:)"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "partial",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:28"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient19HTTPClientTransportV8exchange_7receivey9MCPClient15OutgoingRequestV_y10Foundation4DataVYaYbKctYaKF",
+    "path": [
+      "HTTPClientTransport",
+      "exchange(_:receive:)"
+    ],
+    "baseline_classification": "missing",
+    "recommended_classification": "missing",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:43"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient21HTTPClientAuthorizingP",
+    "path": [
+      "HTTPClientAuthorizing"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "partial",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:4"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient21HTTPClientAuthorizingP15handleChallengeySbAA017HTTPAuthorizationE0VYaKF",
+    "path": [
+      "HTTPClientAuthorizing",
+      "handleChallenge(_:)"
+    ],
+    "baseline_classification": "documented",
+    "recommended_classification": "partial",
+    "finding": "The Bool false outcome and its no-retry behavior are not described.",
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:10",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:67"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient21HTTPClientAuthorizingP20authorizationHeaders3forSaySS4name_SS5valuetG10Foundation3URLV_tYaKF",
+    "path": [
+      "HTTPClientAuthorizing",
+      "authorizationHeaders(for:)"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "partial",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:7",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:57"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient24HTTPClientTransportErrorO",
+    "path": [
+      "HTTPClientTransportError"
+    ],
+    "baseline_classification": "missing",
+    "recommended_classification": "missing",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:8"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient24HTTPClientTransportErrorO11contentTypeyACSScACmF",
+    "path": [
+      "HTTPClientTransportError",
+      "contentType(_:)"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "partial",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:11",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:97"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient24HTTPClientTransportErrorO15messageTooLargeyA2CmF",
+    "path": [
+      "HTTPClientTransportError",
+      "messageTooLarge"
+    ],
+    "baseline_classification": "contradictory",
+    "recommended_classification": "contradictory",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:13",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:91",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:127"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient24HTTPClientTransportErrorO6statusyACSicACmF",
+    "path": [
+      "HTTPClientTransportError",
+      "status(_:)"
+    ],
+    "baseline_classification": "contradictory",
+    "recommended_classification": "contradictory",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:9",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:67"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient26HTTPAuthorizationChallengeV",
+    "path": [
+      "HTTPAuthorizationChallenge"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "partial",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:17"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient26HTTPAuthorizationChallengeV15wwwAuthenticateSaySSGvp",
+    "path": [
+      "HTTPAuthorizationChallenge",
+      "wwwAuthenticate"
+    ],
+    "baseline_classification": "documented",
+    "recommended_classification": "documented",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:20",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:70"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient26HTTPAuthorizationChallengeV17sentAuthorizationSSSgvp",
+    "path": [
+      "HTTPAuthorizationChallenge",
+      "sentAuthorization"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "contradictory",
+    "finding": "Headers added through the headers callback are sent but not captured in sentAuthorization unless provided again by authorization.authorizationHeaders.",
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:22",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:58"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient26HTTPAuthorizationChallengeV6statusSivp",
+    "path": [
+      "HTTPAuthorizationChallenge",
+      "status"
+    ],
+    "baseline_classification": "missing",
+    "recommended_classification": "missing",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:19"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient26HTTPAuthorizationChallengeV8endpoint10Foundation3URLVvp",
+    "path": [
+      "HTTPAuthorizationChallenge",
+      "endpoint"
+    ],
+    "baseline_classification": "missing",
+    "recommended_classification": "missing",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:18"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:13MCPHTTPClient26HTTPAuthorizationChallengeV8endpoint6status15wwwAuthenticate17sentAuthorizationAC10Foundation3URLV_SiSaySSGSSSgtcfc",
+    "path": [
+      "HTTPAuthorizationChallenge",
+      "init(endpoint:status:wwwAuthenticate:sentAuthorization:)"
+    ],
+    "baseline_classification": "missing",
+    "recommended_classification": "missing",
+    "finding": null,
+    "evidence": [
+      "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:26"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:13MCPHTTPClient24HTTPClientTransportErrorO",
+    "path": [
+      "HTTPClientTransportError",
+      "!=(_:_:)"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "partial",
+    "finding": null,
+    "evidence": [
+      "Docs/Documentation/synthesized-review-evidence.json",
+      "Docs/Documentation/inherited-manifest.json",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:8"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:13MCPHTTPClient26HTTPAuthorizationChallengeV",
+    "path": [
+      "HTTPAuthorizationChallenge",
+      "!=(_:_:)"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "partial",
+    "finding": null,
+    "evidence": [
+      "Docs/Documentation/synthesized-review-evidence.json",
+      "Docs/Documentation/inherited-manifest.json",
+      "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift:18"
+    ]
+  },
+  {
+    "module": "MCPHTTPClient",
+    "precise_identifier": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:13MCPHTTPClient24HTTPClientTransportErrorO",
+    "path": [
+      "HTTPClientTransportError",
+      "localizedDescription"
+    ],
+    "baseline_classification": "partial",
+    "recommended_classification": "partial",
+    "finding": null,
+    "evidence": [
+      "Docs/Documentation/synthesized-review-evidence.json",
+      "Docs/Documentation/inherited-manifest.json",
+      "Sources/MCPHTTPClient/HTTPClientTransport.swift:8"
+    ]
+  }
+]

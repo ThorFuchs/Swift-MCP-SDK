@@ -1,0 +1,2903 @@
+[
+  {
+    "module": "MCPApps",
+    "id": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF::SYNTHESIZED::s:7MCPApps13AppPermissionO",
+    "path": [
+      "AppPermission",
+      "hash(into:)"
+    ],
+    "kind": "swift.method",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPApps,missing",
+      "kind_class:swift.method,missing",
+      "synth_missing"
+    ],
+    "location": {},
+    "reason": [
+      "For AppPermission: Swift RawRepresentable supplies this Hashable method for the conforming raw value; no documentation comment was emitted in either graph. The graph contains no SDK or inherited comment for this standard-library member; it remains a missing item pending an explicit exception or a rendering strategy."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPApps",
+    "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:7MCPApps18AppDefinitionErrorV",
+    "path": [
+      "AppDefinitionError",
+      "localizedDescription"
+    ],
+    "kind": "swift.property",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPApps,partial"
+    ],
+    "location": {},
+    "reason": [
+      "For AppDefinitionError: Foundation Error default supplies a localized description; applications should still treat error text according to their privacy policy. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPClient",
+    "id": "s:9MCPClient11ToolHeadersV11DeclarationV4pathSaySSGvp",
+    "path": [
+      "ToolHeaders",
+      "Declaration",
+      "path"
+    ],
+    "kind": "swift.property",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPClient,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPClient/ToolHeaders.swift",
+      "position": {
+        "line": 12,
+        "character": 19
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The ordered argument property names selected by annotation extraction; no direct property documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPClient",
+    "id": "s:9MCPClient18ElicitationRequestV4ModeO4formyAE4JSONAGO_tcAEmF",
+    "path": [
+      "ElicitationRequest",
+      "Mode",
+      "form(requestedSchema:)"
+    ],
+    "kind": "swift.enum.case",
+    "classification": "partial",
+    "buckets": [
+      "kind_class:swift.enum.case,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPClient/ClientTypes.swift",
+      "position": {
+        "line": 220,
+        "character": 13
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Carries requestedSchema JSON for form mode; decoding defaults a missing schema to null before later validation. The comment omits this boundary."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPClient/ClientTypes.swift",
+      "module": "MCPClient",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 219,
+              "character": 12
+            },
+            "end": {
+              "line": 219,
+              "character": 88
+            }
+          },
+          "text": "Ask the user to fill a form; `requestedSchema` is a flat JSON Schema object."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPClient",
+    "id": "s:9MCPClient4PageV",
+    "path": [
+      "Page"
+    ],
+    "kind": "swift.struct",
+    "classification": "partial",
+    "buckets": [
+      "kind_class:swift.struct,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPClient/ClientViews.swift",
+      "position": {
+        "line": 20,
+        "character": 14
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Holds a single decoded item page, optional cursor and raw JSON without cross-page consistency; the overview omits cursor ownership and constructor validation."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPClient/ClientViews.swift",
+      "module": "MCPClient",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 19,
+              "character": 4
+            },
+            "end": {
+              "line": 19,
+              "character": 68
+            }
+          },
+          "text": "One listing page; no cross-page snapshot consistency is implied."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPClient",
+    "id": "s:9MCPClient4PageV5itemsSayxGvp",
+    "path": [
+      "Page",
+      "items"
+    ],
+    "kind": "swift.property",
+    "classification": "partial",
+    "buckets": [
+      "kind_class:swift.property,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPClient/ClientViews.swift",
+      "position": {
+        "line": 22,
+        "character": 15
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The items on this page. The brief comment omits parsing, lifetime or validation details."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPClient/ClientViews.swift",
+      "module": "MCPClient",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 21,
+              "character": 8
+            },
+            "end": {
+              "line": 21,
+              "character": 37
+            }
+          },
+          "text": "Items decoded from this page."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPClient",
+    "id": "s:9MCPClient6ClientC9transport13configurationAcA0B9Transport_p_AA0B13ConfigurationVtcfc",
+    "path": [
+      "Client",
+      "init(transport:configuration:)"
+    ],
+    "kind": "swift.init",
+    "classification": "partial",
+    "buckets": [
+      "kind_class:swift.init,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPClient/Client.swift",
+      "position": {
+        "line": 46,
+        "character": 11
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Stores transport and configuration without starting the transport or discovering server; the brief summary omits ownership and caller lifetime."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPClient/Client.swift",
+      "module": "MCPClient",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 45,
+              "character": 8
+            },
+            "end": {
+              "line": 45,
+              "character": 97
+            }
+          },
+          "text": "Creates a client over a supplied transport without starting it or discovering the server."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPClient",
+    "id": "s:ScA12_ConcurrencyE20preconditionIsolated_4file4lineySSyXK_s12StaticStringVSutF::SYNTHESIZED::s:9MCPClient6ClientC",
+    "path": [
+      "Client",
+      "preconditionIsolated(_:file:line:)"
+    ],
+    "kind": "swift.method",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPClient,partial",
+      "kind_class:swift.method,partial",
+      "synth_partial"
+    ],
+    "location": {},
+    "reason": [
+      "For Client: Swift Actor default performs an executor-isolation precondition with the behavior described in its inherited documentation. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPClientAuthorization",
+    "id": "s:22MCPClientAuthorization06StoredB0V9expiresAt10Foundation4DateVSgvp",
+    "path": [
+      "StoredAuthorization",
+      "expiresAt"
+    ],
+    "kind": "swift.property",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPClientAuthorization,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPClientAuthorization/TokenStore.swift",
+      "position": {
+        "line": 21,
+        "character": 15
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Optional wall-clock expiry persisted from the server lifetime and converted on restore; the comment omits conversion and missing-value behavior."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPClientAuthorization/TokenStore.swift",
+      "module": "MCPClientAuthorization",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 20,
+              "character": 8
+            },
+            "end": {
+              "line": 20,
+              "character": 58
+            }
+          },
+          "text": "When the access token expires, if the server said."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPClientAuthorization",
+    "id": "s:22MCPClientAuthorization10TokenStoreP",
+    "path": [
+      "TokenStore"
+    ],
+    "kind": "swift.protocol",
+    "classification": "partial",
+    "buckets": [
+      "kind_class:swift.protocol,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPClientAuthorization/TokenStore.swift",
+      "position": {
+        "line": 36,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Host-owned asynchronous persistence keyed by endpoint, with errors propagated by OAuthClient; the type comment omits concurrency and each requirement contract."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPClientAuthorization/TokenStore.swift",
+      "module": "MCPClientAuthorization",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 31,
+              "character": 4
+            },
+            "end": {
+              "line": 31,
+              "character": 89
+            }
+          },
+          "text": "Host-owned persistence for authorization state, keyed by the MCP endpoint (ADR-0006)."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 32,
+              "character": 3
+            },
+            "end": {
+              "line": 32,
+              "character": 3
+            }
+          },
+          "text": ""
+        },
+        {
+          "range": {
+            "start": {
+              "line": 33,
+              "character": 4
+            },
+            "end": {
+              "line": 33,
+              "character": 89
+            }
+          },
+          "text": "`OAuthClient` loads once before its first request, saves after every authorization or"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 34,
+              "character": 4
+            },
+            "end": {
+              "line": 34,
+              "character": 96
+            }
+          },
+          "text": "refresh, and deletes on sign-out or when the endpoint moves to another authorization server."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 35,
+              "character": 4
+            },
+            "end": {
+              "line": 35,
+              "character": 97
+            }
+          },
+          "text": "A failing store is reported to the caller; the client never falls back to a store of its own."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPClientAuthorization",
+    "id": "s:22MCPClientAuthorization11OAuthClientC15handleChallengeySb13MCPHTTPClient017HTTPAuthorizationF0VYaKF",
+    "path": [
+      "OAuthClient",
+      "handleChallenge(_:)"
+    ],
+    "kind": "swift.method",
+    "classification": "partial",
+    "buckets": [
+      "high_risk"
+    ],
+    "location": {
+      "uri": "Sources/MCPClientAuthorization/OAuthClient.swift",
+      "position": {
+        "line": 87,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Handles matching 401 and eligible 403 challenges with issuer-bound refresh/authorization and step-up limits, coordinates concurrent flows and returns false for unsupported cases; no direct method documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPClientAuthorization",
+    "id": "s:22MCPClientAuthorization16OAuthClientErrorO02noD8IdentityyACSS_tcACmF",
+    "path": [
+      "OAuthClientError",
+      "noClientIdentity(issuer:)"
+    ],
+    "kind": "swift.enum.case",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPClientAuthorization,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPClientAuthorization/Configuration.swift",
+      "position": {
+        "line": 110,
+        "character": 9
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Thrown when no configured preregistration, usable metadata document or permitted dynamic registration is available for the issuer; the case lacks complete trigger, associated-value and propagation documentation."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPClientStdio",
+    "id": "s:14MCPClientStdio0B20ClientTransportErrorO",
+    "path": [
+      "StdioClientTransportError"
+    ],
+    "kind": "swift.enum",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPClientStdio,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPClientStdio/StdioClientTransport.swift",
+      "position": {
+        "line": 14,
+        "character": 12
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The enum groups lifecycle and exchange errors, but some cases cover more triggers than their summaries state."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPClientStdio/StdioClientTransport.swift",
+      "module": "MCPClientStdio",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 13,
+              "character": 4
+            },
+            "end": {
+              "line": 13,
+              "character": 74
+            }
+          },
+          "text": "Failures of the exchange channel or its owning child-process lifetime."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPClientStdio",
+    "id": "s:14MCPClientStdio0B20ClientTransportErrorO15messageTooLargeyA2CmF",
+    "path": [
+      "StdioClientTransportError",
+      "messageTooLarge"
+    ],
+    "kind": "swift.enum.case",
+    "classification": "contradictory",
+    "buckets": [
+      "all_contradictory"
+    ],
+    "location": {
+      "uri": "Sources/MCPClientStdio/StdioClientTransport.swift",
+      "position": {
+        "line": 26,
+        "character": 9
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The description claims only an overlong line, but exchange also throws this exact error for any request body containing a newline, regardless of length."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPClientStdio/StdioClientTransport.swift",
+      "module": "MCPClientStdio",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 25,
+              "character": 8
+            },
+            "end": {
+              "line": 25,
+              "character": 49
+            }
+          },
+          "text": "A line longer than `maximumMessageBytes`."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPClientStdio",
+    "id": "s:14MCPClientStdio0B20ClientTransportErrorO4busyyA2CmF",
+    "path": [
+      "StdioClientTransportError",
+      "busy"
+    ],
+    "kind": "swift.enum.case",
+    "classification": "contradictory",
+    "buckets": [
+      "all_contradictory"
+    ],
+    "location": {
+      "uri": "Sources/MCPClientStdio/StdioClientTransport.swift",
+      "position": {
+        "line": 22,
+        "character": 9
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "This case also occurs if an exchange reuses an active JSON-RPC ID; the description lists only excess concurrency and inbox overflow."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPClientStdio/StdioClientTransport.swift",
+      "module": "MCPClientStdio",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 20,
+              "character": 8
+            },
+            "end": {
+              "line": 20,
+              "character": 78
+            }
+          },
+          "text": "More concurrent requests than `maximumPendingRequests`, or an exchange"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 21,
+              "character": 8
+            },
+            "end": {
+              "line": 21,
+              "character": 65
+            }
+          },
+          "text": "whose bounded delivery inbox cannot accept another frame."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPHTTP",
+    "id": "s:7MCPHTTP12HeaderFieldsV17mirroredNameField3forSSSgSS_tFZ",
+    "path": [
+      "HeaderFields",
+      "mirroredNameField(for:)"
+    ],
+    "kind": "swift.type.method",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPHTTP,partial",
+      "kind_class:swift.type.method,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPHTTP/StandardHeaders.swift",
+      "position": {
+        "line": 104,
+        "character": 23
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Uses core WireMethod mapping or taskId for tasks/get, update and cancel; the comment omits nil behavior and extension coverage boundaries."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPHTTP/StandardHeaders.swift",
+      "module": "MCPHTTP",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 102,
+              "character": 8
+            },
+            "end": {
+              "line": 102,
+              "character": 86
+            }
+          },
+          "text": "The params field mirrored into `Mcp-Name` for a method: the core methods' name"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 103,
+              "character": 8
+            },
+            "end": {
+              "line": 103,
+              "character": 81
+            }
+          },
+          "text": "fields, and `taskId` for the Tasks extension's `tasks/get|update|cancel`."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPHTTP",
+    "id": "s:7MCPHTTP13HTTPTransportC7AddressV3tlsSbvp",
+    "path": [
+      "HTTPTransport",
+      "Address",
+      "tls"
+    ],
+    "kind": "swift.property",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPHTTP,missing",
+      "kind_class:swift.property,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPHTTP/HTTPTransport.swift",
+      "position": {
+        "line": 58,
+        "character": 96
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "True for protected-resource TLS mode and false for loopback development; no direct property documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPHTTP",
+    "id": "s:7MCPHTTP13HTTPTransportC8shutdownyyF",
+    "path": [
+      "HTTPTransport",
+      "shutdown()"
+    ],
+    "kind": "swift.method",
+    "classification": "missing",
+    "buckets": [
+      "high_risk"
+    ],
+    "location": {
+      "uri": "Sources/MCPHTTP/HTTPTransport.swift",
+      "position": {
+        "line": 87,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "When state is running, marks stopping and finishes the stop signal; it is a no-op in other states and does not itself await run. Shutdown ownership and joining remain under qualification. No direct method documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPHTTPAuthorization",
+    "id": "s:20MCPHTTPAuthorization15BearerChallengeV6ReasonO",
+    "path": [
+      "BearerChallenge",
+      "Reason"
+    ],
+    "kind": "swift.enum",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPHTTPAuthorization,missing",
+      "kind_class:swift.enum,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPHTTPAuthorization/BearerChallenge.swift",
+      "position": {
+        "line": 7,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The String-backed enum contains RFC 6750 challenge error values; no direct type documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPHTTPAuthorization",
+    "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:20MCPHTTPAuthorization15BearerChallengeV7FailureO",
+    "path": [
+      "BearerChallenge",
+      "Failure",
+      "localizedDescription"
+    ],
+    "kind": "swift.property",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPHTTPAuthorization,partial"
+    ],
+    "location": {},
+    "reason": [
+      "For BearerChallenge.Failure: Foundation Error default supplies a localized description; applications should still treat error text according to their privacy policy. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPHTTPClient",
+    "id": "s:13MCPHTTPClient19HTTPClientTransportV",
+    "path": [
+      "HTTPClientTransport"
+    ],
+    "kind": "swift.struct",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPHTTPClient,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientTransport.swift",
+      "position": {
+        "line": 20,
+        "character": 14
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The type summary describes POST, framing and cancellation but does not explain caller-owned HTTPClient lifetime, configured bounds and timeouts, or authorization retry behavior."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientTransport.swift",
+      "module": "MCPHTTPClient",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 16,
+              "character": 4
+            },
+            "end": {
+              "line": 16,
+              "character": 89
+            }
+          },
+          "text": "Streamable HTTP for MCP 2026-07-28: one POST per request with `MCP-Protocol-Version`,"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 17,
+              "character": 4
+            },
+            "end": {
+              "line": 17,
+              "character": 89
+            }
+          },
+          "text": "`Mcp-Method`, `Mcp-Name` and mirrored `Mcp-Param-*` headers; the response is a single"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 18,
+              "character": 4
+            },
+            "end": {
+              "line": 18,
+              "character": 88
+            }
+          },
+          "text": "JSON message or an SSE stream of notifications ending with the response. Closing the"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 19,
+              "character": 4
+            },
+            "end": {
+              "line": 19,
+              "character": 68
+            }
+          },
+          "text": "stream (cancelling the calling task) is the cancellation signal."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPHTTPClient",
+    "id": "s:13MCPHTTPClient21HTTPClientAuthorizingP15handleChallengeySbAA017HTTPAuthorizationE0VYaKF",
+    "path": [
+      "HTTPClientAuthorizing",
+      "handleChallenge(_:)"
+    ],
+    "kind": "swift.method",
+    "classification": "documented",
+    "buckets": [
+      "all_documented"
+    ],
+    "location": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift",
+      "position": {
+        "line": 13,
+        "character": 9
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The comment states 401/403 handling, return/throw semantics and one retry per status, which match the caller implementation."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift",
+      "module": "MCPHTTPClient",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 9,
+              "character": 8
+            },
+            "end": {
+              "line": 9,
+              "character": 84
+            }
+          },
+          "text": "Called when a request is answered with `401` or `403`. Returns true when new"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 10,
+              "character": 8
+            },
+            "end": {
+              "line": 10,
+              "character": 93
+            }
+          },
+          "text": "credentials are available and the transport should send the request once more; throws"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 11,
+              "character": 8
+            },
+            "end": {
+              "line": 11,
+              "character": 93
+            }
+          },
+          "text": "when authorization failed. The transport retries a request at most once after a `401`"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 12,
+              "character": 8
+            },
+            "end": {
+              "line": 12,
+              "character": 78
+            }
+          },
+          "text": "and once after a `403`, so a step-up can follow a first authorization."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPHTTPClient",
+    "id": "s:13MCPHTTPClient24HTTPClientTransportErrorO15messageTooLargeyA2CmF",
+    "path": [
+      "HTTPClientTransportError",
+      "messageTooLarge"
+    ],
+    "kind": "swift.enum.case",
+    "classification": "contradictory",
+    "buckets": [
+      "all_contradictory"
+    ],
+    "location": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientTransport.swift",
+      "position": {
+        "line": 13,
+        "character": 9
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The case comment covers a message or SSE event exceeding the limit. The SSE parser explicitly throws this case, whereas the JSON path calls AsyncHTTPClient collect(upTo:) without mapping its oversized-body error to this case. This source-level error-contract discrepancy needs owner review; no runtime outcome is claimed."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientTransport.swift",
+      "module": "MCPHTTPClient",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 12,
+              "character": 8
+            },
+            "end": {
+              "line": 12,
+              "character": 85
+            }
+          },
+          "text": "A message or SSE event larger than `HTTPClientTransport.maximumMessageBytes`."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPHTTPClient",
+    "id": "s:13MCPHTTPClient24HTTPClientTransportErrorO6statusyACSicACmF",
+    "path": [
+      "HTTPClientTransportError",
+      "status(_:)"
+    ],
+    "kind": "swift.enum.case",
+    "classification": "contradictory",
+    "buckets": [
+      "all_contradictory"
+    ],
+    "location": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientTransport.swift",
+      "position": {
+        "line": 9,
+        "character": 9
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The case comment says non-success without a JSON-RPC body, but the authorization branch throws status for an unhandled 401/403 after collecting its body without checking whether that body is JSON-RPC. Owner review is required; no runtime outcome is claimed."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientTransport.swift",
+      "module": "MCPHTTPClient",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 8,
+              "character": 8
+            },
+            "end": {
+              "line": 8,
+              "character": 53
+            }
+          },
+          "text": "A non-success status without a JSON-RPC body."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPHTTPClient",
+    "id": "s:13MCPHTTPClient26HTTPAuthorizationChallengeV15wwwAuthenticateSaySSGvp",
+    "path": [
+      "HTTPAuthorizationChallenge",
+      "wwwAuthenticate"
+    ],
+    "kind": "swift.property",
+    "classification": "documented",
+    "buckets": [
+      "all_documented"
+    ],
+    "location": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift",
+      "position": {
+        "line": 21,
+        "character": 15
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The property comment identifies the authentication header values and their order; the challenge is populated from the response header values."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift",
+      "module": "MCPHTTPClient",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 20,
+              "character": 8
+            },
+            "end": {
+              "line": 20,
+              "character": 56
+            }
+          },
+          "text": "Every `WWW-Authenticate` header value, in order."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPHTTPClient",
+    "id": "s:13MCPHTTPClient26HTTPAuthorizationChallengeV8endpoint6status15wwwAuthenticate17sentAuthorizationAC10Foundation3URLV_SiSaySSGSSSgtcfc",
+    "path": [
+      "HTTPAuthorizationChallenge",
+      "init(endpoint:status:wwwAuthenticate:sentAuthorization:)"
+    ],
+    "kind": "swift.init",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPHTTPClient,missing",
+      "kind_class:swift.init,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift",
+      "position": {
+        "line": 26,
+        "character": 11
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "No initializer documentation describes the endpoint, status, challenge headers, or sensitive sentAuthorization value."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPInProcess",
+    "id": "s:12MCPInProcess02InB7SessionC",
+    "path": [
+      "InProcessSession"
+    ],
+    "kind": "swift.class",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPInProcess,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPInProcess/InProcessSession.swift",
+      "position": {
+        "line": 10,
+        "character": 13
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The summary captures a trusted bounded session and one-client ownership but omits the verified-principal boundary, session-origin isolation, cancellation/join ownership, and development-only admission."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPInProcess/InProcessSession.swift",
+      "module": "MCPInProcess",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 6,
+              "character": 4
+            },
+            "end": {
+              "line": 6,
+              "character": 60
+            }
+          },
+          "text": "A trusted, bounded direct connection to one Core server."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 7,
+              "character": 3
+            },
+            "end": {
+              "line": 7,
+              "character": 3
+            }
+          },
+          "text": ""
+        },
+        {
+          "range": {
+            "start": {
+              "line": 8,
+              "character": 4
+            },
+            "end": {
+              "line": 8,
+              "character": 76
+            }
+          },
+          "text": "Give each `Client` its own session. Sharing a session between clients is"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 9,
+              "character": 4
+            },
+            "end": {
+              "line": 9,
+              "character": 72
+            }
+          },
+          "text": "unsupported because each client allocates request IDs independently."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPInProcess",
+    "id": "s:12MCPInProcess02InB7SessionC5closeyyYaKF",
+    "path": [
+      "InProcessSession",
+      "close()"
+    ],
+    "kind": "swift.method",
+    "classification": "partial",
+    "buckets": [
+      "high_risk"
+    ],
+    "location": {
+      "uri": "Sources/MCPInProcess/InProcessSession.swift",
+      "position": {
+        "line": 187,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The comment describes session-owned cancellation and joining, but omits Failure.reentrantClose and that uncooperative host callbacks can delay joining."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPInProcess/InProcessSession.swift",
+      "module": "MCPInProcess",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 186,
+              "character": 8
+            },
+            "end": {
+              "line": 186,
+              "character": 79
+            }
+          },
+          "text": "Cancel and join this session's work without stopping the shared server."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPInProcess",
+    "id": "s:12MCPInProcess02InB7SessionC7FailureO17reentrantExchangeyA2EmF",
+    "path": [
+      "InProcessSession",
+      "Failure",
+      "reentrantExchange"
+    ],
+    "kind": "swift.enum.case",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPInProcess,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPInProcess/InProcessSession.swift",
+      "position": {
+        "line": 25,
+        "character": 75
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "No case comment explains rejection of a same-session exchange from inherited callback context."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPInProcess",
+    "id": "s:9MCPClient15ClientTransportPAAE21mirrorsToolParametersSbvp::SYNTHESIZED::s:12MCPInProcess02InB7SessionC",
+    "path": [
+      "InProcessSession",
+      "mirrorsToolParameters"
+    ],
+    "kind": "swift.property",
+    "classification": "documented",
+    "buckets": [
+      "all_documented",
+      "synth_documented"
+    ],
+    "location": {},
+    "reason": [
+      "The inherited protocol-extension documentation identifies the default for a transport without HTTP header mirroring; the default implementation returns false and InProcessSession does not override it."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPObservability",
+    "id": "s:16MCPObservability17RequestTraceScopeO",
+    "path": [
+      "RequestTraceScope"
+    ],
+    "kind": "swift.enum",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPObservability,partial",
+      "kind_class:swift.enum,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPObservability/ServiceContextKeys.swift",
+      "position": {
+        "line": 25,
+        "character": 12
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The scope propagates validated request trace metadata in task-local ServiceContext and preserves other existing context; the summary leaves the clearing behavior implicit."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPObservability/ServiceContextKeys.swift",
+      "module": "MCPObservability",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 23,
+              "character": 4
+            },
+            "end": {
+              "line": 23,
+              "character": 75
+            }
+          },
+          "text": "Host-controlled, task-scoped propagation of already validated metadata."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 24,
+              "character": 4
+            },
+            "end": {
+              "line": 24,
+              "character": 83
+            }
+          },
+          "text": "Values are not automatically logged/exported; baggage can contain private data."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPObservability",
+    "id": "s:16MCPObservability17RequestTraceScopeO7current9MCPServer0bC7ContextVSgvpZ",
+    "path": [
+      "RequestTraceScope",
+      "current"
+    ],
+    "kind": "swift.type.property",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPObservability,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPObservability/ServiceContextKeys.swift",
+      "position": {
+        "line": 26,
+        "character": 22
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Reads RequestTraceContext from the current ServiceContext or nil; no direct property documentation exists."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPProtocol",
+    "id": "s:11MCPProtocol10ScalarTextV",
+    "path": [
+      "ScalarText"
+    ],
+    "kind": "swift.struct",
+    "classification": "documented",
+    "buckets": [
+      "all_documented"
+    ],
+    "location": {
+      "uri": "Sources/MCPProtocol/ScalarText.swift",
+      "position": {
+        "line": 3,
+        "character": 14
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The summary describes scalar-exact non-normalizing identity and the source compares and hashes UTF-8 bytes; the type does not model JSON values."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPProtocol/ScalarText.swift",
+      "module": "MCPProtocol",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 1,
+              "character": 4
+            },
+            "end": {
+              "line": 1,
+              "character": 77
+            }
+          },
+          "text": "Protocol text compared by Unicode scalar identity, without normalization."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 2,
+              "character": 4
+            },
+            "end": {
+              "line": 2,
+              "character": 58
+            }
+          },
+          "text": "This is a name/identity key, never a JSON value model."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPProtocol",
+    "id": "s:11MCPProtocol10WireShapesO9JSONValueO10definitionAA06FrozenB10DefinitionOvpZ",
+    "path": [
+      "WireShapes",
+      "JSONValue",
+      "definition"
+    ],
+    "kind": "swift.type.property",
+    "classification": "missing",
+    "buckets": [
+      "kind_class:swift.type.property,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPProtocol/FrozenWireDefinitions.swift",
+      "position": {
+        "line": 223,
+        "character": 57
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The static property returns the corresponding FrozenWireDefinition case. Frozen schema permits JSONObject, arrays of JSONValue, or string/integer/boolean primitives; this literal schema does not list null or noninteger number primitives. The symbol has no direct documentation explaining this mapping or its definition-specific constraints; schema and overlay admission still require independent review."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPProtocol",
+    "id": "s:11MCPProtocol18EnvelopeProjectionO6ReportV",
+    "path": [
+      "EnvelopeProjection",
+      "Report"
+    ],
+    "kind": "swift.struct",
+    "classification": "missing",
+    "buckets": [
+      "kind_class:swift.struct,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPProtocol/JSONRPCEnvelope.swift",
+      "position": {
+        "line": 30,
+        "character": 18
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Carries the projected IncomingEnvelope and consumed lookup work units; no direct type documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPProtocol",
+    "id": "s:11MCPProtocol20FrozenWireDefinitionO16ListToolsRequestyA2CmF",
+    "path": [
+      "FrozenWireDefinition",
+      "ListToolsRequest"
+    ],
+    "kind": "swift.enum.case",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPProtocol,missing",
+      "kind_class:swift.enum.case,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPProtocol/FrozenWireDefinitions.swift",
+      "position": {
+        "line": 79,
+        "character": 9
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The enum case selects the frozen schema definition by its raw name. Schema requires id, jsonrpc 2.0, tools/list method and PaginatedRequestParams. The symbol has no direct documentation explaining this mapping or its definition-specific constraints; schema and overlay admission still require independent review."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPProtocol",
+    "id": "s:11MCPProtocol7MCPWireO25ReadResourceRequestParamsa",
+    "path": [
+      "MCPWire",
+      "ReadResourceRequestParams"
+    ],
+    "kind": "swift.typealias",
+    "classification": "missing",
+    "buckets": [
+      "kind_class:swift.typealias,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPProtocol/FrozenWireDefinitions.swift",
+      "position": {
+        "line": 424,
+        "character": 21
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The public alias specializes WireProjection with the corresponding shape. Schema requires _meta and URI-marked uri, with optional inputResponses and requestState. The symbol has no direct documentation explaining this mapping or its definition-specific constraints; schema and overlay admission still require independent review."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPProtocol",
+    "id": "s:11MCPProtocol9RequestIDO",
+    "path": [
+      "RequestID"
+    ],
+    "kind": "swift.enum",
+    "classification": "contradictory",
+    "buckets": [
+      "all_contradictory"
+    ],
+    "location": {
+      "uri": "Sources/MCPProtocol/RequestID.swift",
+      "position": {
+        "line": 4,
+        "character": 12
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The type summary describes integer IDs, and the JSON initializer checks isInteger, but the public integer(JSONNumber) case accepts a JSONNumber directly without that initializer check. JSONNumber can represent fractional values. Whether direct case construction is an admitted API contract needs owner review; no runtime or protocol-failure claim follows from this static observation. A compile-only probe accepts constructing the public case from a parsed decimal; it does not execute the probe or demonstrate a wire-path failure."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPProtocol/RequestID.swift",
+      "module": "MCPProtocol",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 4
+            },
+            "end": {
+              "line": 3,
+              "character": 82
+            }
+          },
+          "text": "Exact mathematical integer or scalar string. No machine integer/Double bridge."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPProtocol",
+    "id": "s:11MCPProtocol9WireShapeP",
+    "path": [
+      "WireShape"
+    ],
+    "kind": "swift.protocol",
+    "classification": "missing",
+    "buckets": [
+      "kind_class:swift.protocol,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPProtocol/WireProjection.swift",
+      "position": {
+        "line": 23,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Protocol binds a Sendable marker type to a FrozenWireDefinition; no direct type documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPProtocol",
+    "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:11MCPProtocol17ProtocolErrorCodeO",
+    "path": [
+      "ProtocolErrorCode",
+      "!=(_:_:)"
+    ],
+    "kind": "swift.func.op",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPProtocol,partial"
+    ],
+    "location": {},
+    "reason": [
+      "For ProtocolErrorCode: Swift Equatable default inequality is the inverse of the conforming type’s equality. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServer",
+    "id": "s:9MCPServer13RequestBudgetC7reserve_7libraryAC11ReservationVs6UInt64V_SbtKF",
+    "path": [
+      "RequestBudget",
+      "reserve(_:library:)"
+    ],
+    "kind": "swift.method",
+    "classification": "missing",
+    "buckets": [
+      "high_risk"
+    ],
+    "location": {
+      "uri": "Sources/MCPServer/RequestBudget.swift",
+      "position": {
+        "line": 66,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Reserves positive work and optionally subsystem caps, enforcing available work and reservation limit; invalid/exhausted requests terminate the account. No direct method documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServer",
+    "id": "s:9MCPServer14RequestContextV17checkCancellationyyKF",
+    "path": [
+      "RequestContext",
+      "checkCancellation()"
+    ],
+    "kind": "swift.method",
+    "classification": "missing",
+    "buckets": [
+      "high_risk"
+    ],
+    "location": {
+      "uri": "Sources/MCPServer/RequestContext.swift",
+      "position": {
+        "line": 66,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Checks task cancellation, stored deadline/cancellation reason and continuous deadline, throwing CancellationError or CoreFailure.deadline. No direct method documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServer",
+    "id": "s:9MCPServer17SchemaPreparationO8validate_7against6budgetSb4JSONAGO_AA08PreparedB0VAA13RequestBudgetCtYaKFZ",
+    "path": [
+      "SchemaPreparation",
+      "validate(_:against:budget:)"
+    ],
+    "kind": "swift.type.method",
+    "classification": "missing",
+    "buckets": [
+      "kind_class:swift.type.method,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPServer/SchemaPreparation.swift",
+      "position": {
+        "line": 52,
+        "character": 23
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Validates JSON against the prepared generation under the request budget and returns a Bool; no direct method documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServer",
+    "id": "s:9MCPServer18ContinuationEffectC",
+    "path": [
+      "ContinuationEffect"
+    ],
+    "kind": "swift.class",
+    "classification": "missing",
+    "buckets": [
+      "kind_class:swift.class,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPServer/ContinuationConsumption.swift",
+      "position": {
+        "line": 16,
+        "character": 13
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Actor-owned settlement of a continuation claim, including explicit safe retry release; no direct type documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServer",
+    "id": "s:9MCPServer19ServerConfigurationV11resultBytesSivp",
+    "path": [
+      "ServerConfiguration",
+      "resultBytes"
+    ],
+    "kind": "swift.property",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPServer,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPServer/ServerConfiguration.swift",
+      "position": {
+        "line": 37,
+        "character": 15
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The maximum result bytes; no direct property documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServer",
+    "id": "s:9MCPServer21ResponseErrorObservera",
+    "path": [
+      "ResponseErrorObserver"
+    ],
+    "kind": "swift.typealias",
+    "classification": "partial",
+    "buckets": [
+      "kind_class:swift.typealias,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPServer/Dispatcher.swift",
+      "position": {
+        "line": 24,
+        "character": 17
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Sendable async nonthrowing callback observing ModernProtocolError; the summary notes cancellation cooperation but omits lifetime and delivery limitations."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPServer/Dispatcher.swift",
+      "module": "MCPServer",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 22,
+              "character": 4
+            },
+            "end": {
+              "line": 22,
+              "character": 78
+            }
+          },
+          "text": "Exact error metadata for an owned transport; no second JSON parse/account."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 23,
+              "character": 4
+            },
+            "end": {
+              "line": 23,
+              "character": 76
+            }
+          },
+          "text": "The nonthrowing callback must cooperate with cancellation like the sink."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPServer",
+    "id": "s:9MCPServer6ServerV13stopAdmissionyyYaF",
+    "path": [
+      "Server",
+      "stopAdmission()"
+    ],
+    "kind": "swift.method",
+    "classification": "documented",
+    "buckets": [
+      "all_documented"
+    ],
+    "location": {
+      "uri": "Sources/MCPServer/Server.swift",
+      "position": {
+        "line": 198,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The summary identifies the stopped admission and host responsibility for active work; the implementation stops inspection and admission, and admission stop rejects queued waiters."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPServer/Server.swift",
+      "module": "MCPServer",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 196,
+              "character": 8
+            },
+            "end": {
+              "line": 196,
+              "character": 79
+            }
+          },
+          "text": "Reject queued/future dispatches. Active caller-owned operations must be"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 197,
+              "character": 8
+            },
+            "end": {
+              "line": 197,
+              "character": 75
+            }
+          },
+          "text": "cancelled/joined by the host; this is not complete lifecycle drain."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPServer",
+    "id": "s:9MCPServer6ServerV8dispatch_9principal6origin6mirror4sendy10Foundation4DataV_AA17VerifiedPrincipalV11MCPProtocol10ScalarTextVySayAN17HeaderDeclarationVG_4JSON12JSONPresenceOyA2TOGAA13RequestBudgetCtYaYbKcSgyAKYaYbKctYaKF",
+    "path": [
+      "Server",
+      "dispatch(_:principal:origin:mirror:send:)"
+    ],
+    "kind": "swift.method",
+    "classification": "partial",
+    "buckets": [
+      "high_risk"
+    ],
+    "location": {
+      "uri": "Sources/MCPServer/Server.swift",
+      "position": {
+        "line": 93,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Dispatches one bounded request/notification with host-verified principal and origin; caller owns cancellation and sink errors. The summary omits arguments, failures and at-most-one response detail."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPServer/Server.swift",
+      "module": "MCPServer",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 91,
+              "character": 8
+            },
+            "end": {
+              "line": 91,
+              "character": 81
+            }
+          },
+          "text": "One bounded request/notification. Loss or cancellation is signaled by the"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 92,
+              "character": 8
+            },
+            "end": {
+              "line": 92,
+              "character": 78
+            }
+          },
+          "text": "caller cancelling this task or the sink throwing. No task is detached."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPServer",
+    "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:9MCPServer13RequestBudgetC7FailureO",
+    "path": [
+      "RequestBudget",
+      "Failure",
+      "!=(_:_:)"
+    ],
+    "kind": "swift.func.op",
+    "classification": "partial",
+    "buckets": [
+      "kind_class:swift.func.op,partial"
+    ],
+    "location": {},
+    "reason": [
+      "For RequestBudget.Failure: Swift Equatable default inequality is the inverse of the conforming type’s equality. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServer",
+    "id": "s:ScA12_ConcurrencyE18withSerialExecutoryqd__qd__Scf_pqd_0_YKXEqd_0_YKs5ErrorRd_0_Ri_d__r0_lF::SYNTHESIZED::s:9MCPServer19TerminalCoordinatorC",
+    "path": [
+      "TerminalCoordinator",
+      "withSerialExecutor(_:)"
+    ],
+    "kind": "swift.method",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPServer,partial"
+    ],
+    "location": {},
+    "reason": [
+      "For TerminalCoordinator: Swift Actor default retains the actor while providing access to its serial executor; the graph distinguishes synchronous and asynchronous overloads. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServerTesting",
+    "id": "s:16MCPServerTesting16InProcessHarnessV8exchange_9principal6origin10Foundation4DataVSgAI_0A017VerifiedPrincipalV11MCPProtocol10ScalarTextVtYaKF",
+    "path": [
+      "InProcessHarness",
+      "exchange(_:principal:origin:)"
+    ],
+    "kind": "swift.method",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPServerTesting,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPServerTesting/InProcessHarness.swift",
+      "position": {
+        "line": 14,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Reserves recording capacity, invokes Server.handle, records success or failure, and returns the optional response. A recorder failure during finish can supersede an underlying server error. No direct method documentation exists."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServerTesting",
+    "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:16MCPServerTesting11ManualClockC7FailureO",
+    "path": [
+      "ManualClock",
+      "Failure",
+      "localizedDescription"
+    ],
+    "kind": "swift.property",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPServerTesting,partial"
+    ],
+    "location": {},
+    "reason": [
+      "For ManualClock.Failure: Foundation Error default supplies a localized description; applications should still treat error text according to their privacy policy. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServiceLifecycle",
+    "id": "s:19MCPServiceLifecycle19EmbeddedServerGroupV3runyyYaKF",
+    "path": [
+      "EmbeddedServerGroup",
+      "run()"
+    ],
+    "kind": "swift.method",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPServiceLifecycle,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPServiceLifecycle/ServerService.swift",
+      "position": {
+        "line": 177,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Awaits the wrapped ServiceGroup run and propagates errors; no direct method documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPServiceLifecycle",
+    "id": "s:19MCPServiceLifecycle9ReadinessC",
+    "path": [
+      "Readiness"
+    ],
+    "kind": "swift.class",
+    "classification": "partial",
+    "buckets": [
+      "kind_class:swift.class,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPServiceLifecycle/Readiness.swift",
+      "position": {
+        "line": 2,
+        "character": 13
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The actor owns local readiness state and provides transitions; its summary omits transition rules and errors."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPServiceLifecycle/Readiness.swift",
+      "module": "MCPServiceLifecycle",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 1,
+              "character": 4
+            },
+            "end": {
+              "line": 1,
+              "character": 83
+            }
+          },
+          "text": "Local readiness, never a protocol capability or a process-global health server."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPServiceLifecycle",
+    "id": "s:19MCPServiceLifecycle9ReadinessC10beginDrainyyF",
+    "path": [
+      "Readiness",
+      "beginDrain()"
+    ],
+    "kind": "swift.method",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPServiceLifecycle,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPServiceLifecycle/Readiness.swift",
+      "position": {
+        "line": 11,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Transitions starting or ready to draining and otherwise leaves state unchanged; no direct method documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPSkills",
+    "id": "s:9MCPSkills11SkillSourceV4path5filesACSS_SayAA0B4FileVGtcfc",
+    "path": [
+      "SkillSource",
+      "init(path:files:)"
+    ],
+    "kind": "swift.init",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPSkills,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPSkills/SkillCatalog.swift",
+      "position": {
+        "line": 56,
+        "character": 11
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The initializer only stores the values; SkillCatalog later checks path, file limits, manifest, nesting and duplicate entries. There is no direct documentation."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPSkills",
+    "id": "s:9MCPSkills12SkillCatalogV9resourcesSay9MCPServer16ResourceProviderVGyKF",
+    "path": [
+      "SkillCatalog",
+      "resources()"
+    ],
+    "kind": "swift.method",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPSkills,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPSkills/SkillProtocol.swift",
+      "position": {
+        "line": 60,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Creates resource providers ordered by URI, carrying required scopes and preencoded text or base64 content; callbacks check cancellation. The summary omits ordering, scopes, cancellation and encoding failures."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPSkills/SkillProtocol.swift",
+      "module": "MCPSkills",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 58,
+              "character": 8
+            },
+            "end": {
+              "line": 58,
+              "character": 85
+            }
+          },
+          "text": "One resource per skill file, read with `resources/read`. Add them to the same"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 59,
+              "character": 8
+            },
+            "end": {
+              "line": 59,
+              "character": 44
+            }
+          },
+          "text": "`ServerCatalog` as `registration()`."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPSkillsClient",
+    "id": "s:15MCPSkillsClient10SkillEntryV4nameSSSgvp",
+    "path": [
+      "SkillEntry",
+      "name"
+    ],
+    "kind": "swift.property",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPSkillsClient,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPSkillsClient/SkillsClient.swift",
+      "position": {
+        "line": 21,
+        "character": 15
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Reads the string name from declared frontmatter or returns nil for a missing/non-string field; there is no direct documentation."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPSkillsClient",
+    "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:15MCPSkillsClient14SkillFileEntryV",
+    "path": [
+      "SkillFileEntry",
+      "!=(_:_:)"
+    ],
+    "kind": "swift.func.op",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPSkillsClient,partial"
+    ],
+    "location": {},
+    "reason": [
+      "For SkillFileEntry: Swift Equatable default inequality is the inverse of the conforming type’s equality. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPStdio",
+    "id": "s:8MCPStdio11StdioPolicyV7workersSivp",
+    "path": [
+      "StdioPolicy",
+      "workers"
+    ],
+    "kind": "swift.property",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPStdio,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPStdio/DescriptorOwnership.swift",
+      "position": {
+        "line": 15,
+        "character": 72
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The number of workers; valid 1...128; no direct property documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPStdio",
+    "id": "s:8MCPStdio14StdioTransportC3run6server9principal6originy9MCPServer6ServerV_AH17VerifiedPrincipalV11MCPProtocol10ScalarTextVtYaKF",
+    "path": [
+      "StdioTransport",
+      "run(server:principal:origin:)"
+    ],
+    "kind": "swift.method",
+    "classification": "missing",
+    "buckets": [
+      "high_risk"
+    ],
+    "location": {
+      "uri": "Sources/MCPStdio/StdioTransport.swift",
+      "position": {
+        "line": 261,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "One-shot run activates descriptors, reads/framed input, inspects and dispatches with host-provided principal/origin, drains with a deadline, stops and joins endpoints, and propagates operation/cleanup errors. No direct method documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPStdio",
+    "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:8MCPStdio14StdioTransportC5PhaseO",
+    "path": [
+      "StdioTransport",
+      "Phase",
+      "!=(_:_:)"
+    ],
+    "kind": "swift.func.op",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPStdio,partial"
+    ],
+    "location": {},
+    "reason": [
+      "For StdioTransport.Phase: Swift Equatable default inequality is the inverse of the conforming type’s equality. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPTasks",
+    "id": "s:8MCPTasks10TaskStatusO7workingyA2CmF",
+    "path": [
+      "TaskStatus",
+      "working"
+    ],
+    "kind": "swift.enum.case",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPTasks,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasks/TaskStore.swift",
+      "position": {
+        "line": 8,
+        "character": 9
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Represents ongoing work; no direct case documentation is emitted."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPTasks",
+    "id": "s:8MCPTasks11TaskRuntimeC3runyyYaKF",
+    "path": [
+      "TaskRuntime",
+      "run()"
+    ],
+    "kind": "swift.method",
+    "classification": "partial",
+    "buckets": [
+      "high_risk"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasks/TaskRuntime.swift",
+      "position": {
+        "line": 112,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Rejects concurrent runs, applies restart recovery, owns task and publisher children, then cancels and joins them when the queue ends. The summary omits recovery errors and possible subsequent reuse."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPTasks/TaskRuntime.swift",
+      "module": "MCPTasks",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 110,
+              "character": 8
+            },
+            "end": {
+              "line": 110,
+              "character": 89
+            }
+          },
+          "text": "Owns every task. Applies the restart policy to unfinished stored tasks, then runs"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 111,
+              "character": 8
+            },
+            "end": {
+              "line": 111,
+              "character": 93
+            }
+          },
+          "text": "until `shutdown()` or cancellation, once all task work has been cancelled and joined."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPTasks",
+    "id": "s:8MCPTasks11TaskRuntimeC9isRunningSbvp",
+    "path": [
+      "TaskRuntime",
+      "isRunning"
+    ],
+    "kind": "swift.property",
+    "classification": "contradictory",
+    "buckets": [
+      "all_contradictory"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasks/TaskRuntime.swift",
+      "position": {
+        "line": 134,
+        "character": 15
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The property tests jobs != nil. After shutdown finishes that continuation and before run clears it, isRunning may still be true although a new queued task cannot be accepted, contrary to its accepting-tasks description."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPTasks/TaskRuntime.swift",
+      "module": "MCPTasks",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 133,
+              "character": 8
+            },
+            "end": {
+              "line": 133,
+              "character": 54
+            }
+          },
+          "text": "Whether `run()` is active and accepting tasks."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPTasks",
+    "id": "s:8MCPTasks14TaskStoreErrorO14outcomeUnknownyA2CmF",
+    "path": [
+      "TaskStoreError",
+      "outcomeUnknown"
+    ],
+    "kind": "swift.enum.case",
+    "classification": "contradictory",
+    "buckets": [
+      "all_contradictory"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasks/TaskStore.swift",
+      "position": {
+        "line": 87,
+        "character": 9
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The comment says the runtime resolves unknown write outcomes by reading the task back. The pinned runtime catches outcomeUnknown and reads back during create, but its mutate/update path calls store.update without an equivalent outcomeUnknown read-back; SQLite maps unknown commits for both write operations. The claim needs an operation-specific disposition, not a finding of runtime qualification."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPTasks/TaskStore.swift",
+      "module": "MCPTasks",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 85,
+              "character": 8
+            },
+            "end": {
+              "line": 85,
+              "character": 88
+            }
+          },
+          "text": "The store could not tell whether a write was committed (for example an I/O error"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 86,
+              "character": 8
+            },
+            "end": {
+              "line": 86,
+              "character": 73
+            }
+          },
+          "text": "during commit). The runtime resolves it by reading the task back."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPTasks",
+    "id": "s:8MCPTasks9TaskStoreP",
+    "path": [
+      "TaskStore"
+    ],
+    "kind": "swift.protocol",
+    "classification": "contradictory",
+    "buckets": [
+      "all_contradictory"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasks/TaskStore.swift",
+      "position": {
+        "line": 100,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The protocol comment claims every operation is owner-scoped and every create durable, but count(owner:nil), unfinished and expire intentionally span owners, and InMemoryTaskStore explicitly does not survive restart. These statements require reconciliation with implementation and intended store contract."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPTasks/TaskStore.swift",
+      "module": "MCPTasks",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 92,
+              "character": 4
+            },
+            "end": {
+              "line": 92,
+              "character": 89
+            }
+          },
+          "text": "Durable state of tasks, owned by `TaskRuntime` (ADR-0004). The runtime executes work;"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 93,
+              "character": 4
+            },
+            "end": {
+              "line": 93,
+              "character": 71
+            }
+          },
+          "text": "the store keeps state. Every operation is bounded and owner-scoped."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 94,
+              "character": 3
+            },
+            "end": {
+              "line": 94,
+              "character": 3
+            }
+          },
+          "text": ""
+        },
+        {
+          "range": {
+            "start": {
+              "line": 95,
+              "character": 4
+            },
+            "end": {
+              "line": 95,
+              "character": 87
+            }
+          },
+          "text": "Requirements every implementation must meet (checked by the store conformance kit):"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 96,
+              "character": 4
+            },
+            "end": {
+              "line": 96,
+              "character": 85
+            }
+          },
+          "text": "- `create` returns only once the record is durable; the runtime replies after it."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 97,
+              "character": 4
+            },
+            "end": {
+              "line": 97,
+              "character": 76
+            }
+          },
+          "text": "- `load` returns nil for unknown, expired and other owners' tasks alike."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 98,
+              "character": 4
+            },
+            "end": {
+              "line": 98,
+              "character": 83
+            }
+          },
+          "text": "- `update` is compare-and-set on `version` and never changes a terminal record."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 99,
+              "character": 4
+            },
+            "end": {
+              "line": 99,
+              "character": 97
+            }
+          },
+          "text": "- Expired records are invisible to `load`, `count` and `update` before `expire` removes them."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPTasks",
+    "id": "s:ScA12_ConcurrencyE18withSerialExecutoryqd__qd__Scf_pYaqd_0_YKYCXEYaqd_0_YKs5ErrorRd_0_Ri_d__r0_lF::SYNTHESIZED::s:8MCPTasks17InMemoryTaskStoreC",
+    "path": [
+      "InMemoryTaskStore",
+      "withSerialExecutor(_:)"
+    ],
+    "kind": "swift.method",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPTasks,partial"
+    ],
+    "location": {},
+    "reason": [
+      "For InMemoryTaskStore: Swift Actor default retains the actor while providing access to its serial executor; the graph distinguishes synchronous and asynchronous overloads. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPTasksClient",
+    "id": "s:14MCPTasksClient05TasksB0V6cancelyySSYaKF",
+    "path": [
+      "TasksClient",
+      "cancel(_:)"
+    ],
+    "kind": "swift.method",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPTasksClient,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasksClient/TasksClient.swift",
+      "position": {
+        "line": 110,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Requires declaration and sends tasks/cancel for the taskId; cancellation of a local wait is separate. The short summary omits failures and remote semantics."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPTasksClient/TasksClient.swift",
+      "module": "MCPTasksClient",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 109,
+              "character": 8
+            },
+            "end": {
+              "line": 109,
+              "character": 23
+            }
+          },
+          "text": "`tasks/cancel`."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPTasksClient",
+    "id": "s:14MCPTasksClient12TaskSnapshotV6StatusO10isTerminalSbvp",
+    "path": [
+      "TaskSnapshot",
+      "Status",
+      "isTerminal"
+    ],
+    "kind": "swift.property",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPTasksClient,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasksClient/TasksClient.swift",
+      "position": {
+        "line": 9,
+        "character": 19
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "Returns true exactly for completed, cancelled or failed; no direct property documentation exists."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPTasksSQLite",
+    "id": "s:14MCPTasksSQLite0B9TaskStoreC10migrationsSay0B5Swift0B9MigrationVGvpZ",
+    "path": [
+      "SQLiteTaskStore",
+      "migrations"
+    ],
+    "kind": "swift.type.property",
+    "classification": "partial",
+    "buckets": [
+      "kind_class:swift.type.property,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasksSQLite/SQLiteTaskStore.swift",
+      "position": {
+        "line": 20,
+        "character": 22
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The sole migration creates a STRICT WITHOUT ROWID task table plus owner/expiry indexes; the summary omits schema ownership and migration-failure implications for consumers."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPTasksSQLite/SQLiteTaskStore.swift",
+      "module": "MCPTasksSQLite",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 18,
+              "character": 8
+            },
+            "end": {
+              "line": 18,
+              "character": 85
+            }
+          },
+          "text": "The schema migrations, numbered from 1. The store uses its own database file,"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 19,
+              "character": 8
+            },
+            "end": {
+              "line": 19,
+              "character": 56
+            }
+          },
+          "text": "so these are the file's complete migration list."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPTasksSQLite",
+    "id": "s:14MCPTasksSQLite0B9TaskStoreC4open_19maximumPayloadBytesAC0B5Swift0B13ConfigurationV_SitYaKFZ",
+    "path": [
+      "SQLiteTaskStore",
+      "open(_:maximumPayloadBytes:)"
+    ],
+    "kind": "swift.type.method",
+    "classification": "partial",
+    "buckets": [
+      "high_risk"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasksSQLite/SQLiteTaskStore.swift",
+      "position": {
+        "line": 63,
+        "character": 23
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The function validates positivity and a two-payload-plus-64-KiB hard result limit, then opens and migrates; documentation omits invalid configuration and database failures and concurrency/lifetime."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPTasksSQLite/SQLiteTaskStore.swift",
+      "module": "MCPTasksSQLite",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 56,
+              "character": 8
+            },
+            "end": {
+              "line": 56,
+              "character": 98
+            }
+          },
+          "text": "Opens (and if needed creates and migrates) the task database described by `configuration`."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 57,
+              "character": 7
+            },
+            "end": {
+              "line": 57,
+              "character": 7
+            }
+          },
+          "text": ""
+        },
+        {
+          "range": {
+            "start": {
+              "line": 58,
+              "character": 8
+            },
+            "end": {
+              "line": 58,
+              "character": 21
+            }
+          },
+          "text": "- Parameters:"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 59,
+              "character": 8
+            },
+            "end": {
+              "line": 59,
+              "character": 97
+            }
+          },
+          "text": "  - configuration: SQLite database configuration, including the path and resource limits."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 60,
+              "character": 8
+            },
+            "end": {
+              "line": 60,
+              "character": 83
+            }
+          },
+          "text": "  - maximumPayloadBytes: The byte limit for one stored JSON payload. Writes"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 61,
+              "character": 8
+            },
+            "end": {
+              "line": 61,
+              "character": 75
+            }
+          },
+          "text": "    above it throw `TaskStoreError.payloadTooLarge`. Default 4 MiB."
+        },
+        {
+          "range": {
+            "start": {
+              "line": 62,
+              "character": 8
+            },
+            "end": {
+              "line": 62,
+              "character": 51
+            }
+          },
+          "text": "- Returns: The opened, migrated task store."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPTasksSQLite",
+    "id": "s:14MCPTasksSQLite0B9TaskStoreC8database0B5Swift0B8DatabaseCvp",
+    "path": [
+      "SQLiteTaskStore",
+      "database"
+    ],
+    "kind": "swift.property",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPTasksSQLite,partial"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasksSQLite/SQLiteTaskStore.swift",
+      "position": {
+        "line": 46,
+        "character": 15
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The public property exposes the underlying database; the short description omits ownership, interaction with close and risks of external operations."
+    ],
+    "documentation": {
+      "uri": "Sources/MCPTasksSQLite/SQLiteTaskStore.swift",
+      "module": "MCPTasksSQLite",
+      "lines": [
+        {
+          "range": {
+            "start": {
+              "line": 45,
+              "character": 8
+            },
+            "end": {
+              "line": 45,
+              "character": 41
+            }
+          },
+          "text": "The database the store writes to."
+        }
+      ],
+      "uri_kind": "source-relative"
+    }
+  },
+  {
+    "module": "MCPTasksTesting",
+    "id": "s:15MCPTasksTesting23TaskStoreConformanceKitV5CheckO",
+    "path": [
+      "TaskStoreConformanceKit",
+      "Check"
+    ],
+    "kind": "swift.enum",
+    "classification": "missing",
+    "buckets": [
+      "module_class:MCPTasksTesting,missing"
+    ],
+    "location": {
+      "uri": "Sources/MCPTasksTesting/TaskStoreConformanceKit.swift",
+      "position": {
+        "line": 21,
+        "character": 16
+      },
+      "uri_kind": "source-relative"
+    },
+    "reason": [
+      "The public String-backed enum selects the eight checks; there is no direct documentation for the type itself."
+    ],
+    "documentation": null
+  },
+  {
+    "module": "MCPTasksTesting",
+    "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:15MCPTasksTesting23TaskStoreConformanceKitV6ResultV",
+    "path": [
+      "TaskStoreConformanceKit",
+      "Result",
+      "!=(_:_:)"
+    ],
+    "kind": "swift.func.op",
+    "classification": "partial",
+    "buckets": [
+      "module_class:MCPTasksTesting,partial"
+    ],
+    "location": {},
+    "reason": [
+      "For TaskStoreConformanceKit.Result: Swift Equatable default inequality is the inverse of the conforming type’s equality. Inherited documentation is present in the separate graph, but the proof archive used graphs with inherited docs suppressed; verify the final DocC presentation before treating it as complete."
+    ],
+    "documentation": null
+  }
+]

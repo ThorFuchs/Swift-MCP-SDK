@@ -1,0 +1,35 @@
+
+> swift-docc-render@0.1.0 test:unit
+> vue-cli-service test:unit --runInBand tests/unit/utils/navigatorData.spec.js
+
+Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+PASS tests/unit/utils/navigatorData.spec.js
+  index data
+    ✓ generates a unique hash (1 ms)
+    ✓ flattens deeply nested children (1 ms)
+    ✓ it generates a map of the flattenIndex, with the uid as the key
+    ✓ it gets all children of a node recursively
+    ✓ it gets the direct child nodes of a node.
+    ✓ it gets all the parents of a node, up to the root
+    ✓ it gets all sibling nodes of a node
+  when multiple top-level children are provided
+    flattenNavigationIndex
+      ✓ prefers the root child with the same url path prefix (1 ms)
+      ✓ skips empty languages
+      ✓ does not let a nested module outrank the sole top-level root (merged archive) (1 ms)
+    extractTechnologyProps
+      ✓ prefers the root child with the same url path prefix
+      ✓ skips empty languages
+      ✓ does not let a nested module outrank the sole top-level root (merged archive)
+  flattenModules
+    ✓ flattens nested modules while preserving root modules
+    ✓ filters out non-module children when flattening (1 ms)
+    ✓ extracts root module correctly from interfaceLanguages data structure
+
+Test Suites: 1 passed, 1 total
+Tests:       16 passed, 16 total
+Snapshots:   0 total
+Time:        0.406 s
+Ran all test suites matching /tests\/unit\/utils\/navigatorData.spec.js/i.

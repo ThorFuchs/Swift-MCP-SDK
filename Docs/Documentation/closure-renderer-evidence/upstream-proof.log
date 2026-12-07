@@ -1,0 +1,13 @@
+START MCPProtocol
+RESULT MCPProtocol exit=0
+START MCPServer
+RESULT MCPServer exit=0
+START MCPClient
+RESULT MCPClient exit=0
+START MCPStdio
+RESULT MCPStdio exit=0
+START merge
+RESULT merge exit=0
+START static
+RESULT static exit=0
+DOCC_POC_COMMANDS_COMPLETE
