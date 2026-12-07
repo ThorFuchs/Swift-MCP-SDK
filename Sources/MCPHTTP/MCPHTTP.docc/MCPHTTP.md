@@ -8,9 +8,11 @@ connects verified resource-server authority. ``AuthorityPolicy`` checks actual b
 context, Host and Origin. ``ToolHeaderMapping`` validates permitted nested declarations
 and exact scalar body mirrors. GET and DELETE on the MCP endpoint return 405.
 
-Construction owns no listener. Run owns accepted connections, producer tasks and
-acknowledged writers. Shutdown stops this listener and drains its own streams;
-parent cancellation joins accepted handlers. Connection, header, body, work and I/O
+Construction owns no listener. The transport is one-shot: calling shutdown before
+run is a no-op, and a later run may start normally. Once run has begun, shutdown
+requests that listener to stop; callers await their run task for the joined result.
+Run owns accepted connections, producer tasks and acknowledged writers. Shutdown
+drains its own streams; parent cancellation joins accepted handlers. Connection, header, body, work and I/O
 ceilings remain independent. There are no legacy sessions, GET streams or replay logs.
 
 Prompt peer cancellation before the first head is qualified on macOS27 with the

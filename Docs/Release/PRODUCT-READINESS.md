@@ -33,6 +33,17 @@ The [official wire-role conformance evidence](CONFORMANCE-RESULTS.md) has indepe
 
 The official Tasks diagnostics record nine successes and one upstream-skipped notification scenario; the skip is not a pass. The separate claimed Tasks status-notification path has [native in-process, HTTP and HTTPS loopback/SSE witnesses](../Migration/FirstIntegration/TASK-NOTIFICATIONS-QUALIFICATION.md), including two authenticated principals via a test verifier; Control Tower review remains pending. The upstream skipped scenario, external identity-provider integration, other platforms and full Tasks extension admission remain separate. The reproducible error-level listener cancellation message remains under review.
 
-The [HTTP shutdown candidate](../Migration/FirstIntegration/HTTP-SHUTDOWN-CANDIDATE.md) and its [complete Debug/Release conformance evidence](../Migration/FirstIntegration/SHUTDOWN-CONFORMANCE-RESULTS.md) are pending independent review; previous required-conformance acceptance remains scoped to its recorded source, and the new runners retain HOLD for the upstream-skipped optional Tasks diagnostic.
+The [HTTP shutdown candidate](../Migration/FirstIntegration/HTTP-SHUTDOWN-CANDIDATE.md) remains on HOLD. Its [complete Debug/Release conformance evidence](../Migration/FirstIntegration/SHUTDOWN-CONFORMANCE-RESULTS.md) has [scoped acceptance](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/23#issuecomment-7477333064) for exact execution commit `4ad459193a23c49481c3b59f0f734ea915041191` and its recorded development host; the original runners retain HOLD for the upstream-skipped optional Tasks diagnostic.
 
-The [shutdown closure review](../Migration/FirstIntegration/SHUTDOWN-CLOSURE-REVIEW.md) independently rechecks original conformance archives and records root builds and additional witnesses. HTTP shutdown admission is on HOLD after one retained TLS lifecycle drain-deadline failure; scoped required-conformance evidence is recommended for independent Control Tower review.
+The [shutdown closure review](../Migration/FirstIntegration/SHUTDOWN-CLOSURE-REVIEW.md) independently rechecks original conformance archives and records root builds and additional witnesses. HTTP shutdown admission is on HOLD after one retained TLS lifecycle drain-deadline failure; scoped required-conformance evidence has been independently accepted for its exact execution source and host.
+
+## Deployment-profile gate ledger
+
+| Contracted profile | Current development evidence | Admission still required |
+|---|---|---|
+| A — dedicated server | macOS development-host root builds and HTTP lifecycle witnesses on their recorded sources. | Native macOS minimum-runtime and supported Linux ARM64/x86_64 Debug/Release, STDIO and HTTP lifecycle; shutdown remains on HOLD. |
+| B — remote client | Targeted development-host HTTP and A1–A5 client-authorization smokes. | Applicable macOS/iOS/iPadOS/Linux runtimes, HTTPS/OAuth, minimum-runtime evidence and versioned external consumer. |
+| C — embedded provider | Narrow in-process product and external development-consumer evidence; native HTTP/HTTPS loopback witnesses. | Independent in-process and HTTP product/profile qualification, including trust, cancellation, backpressure and recovery on supported platforms. |
+| D — foreground mobile server | An iOS 18 simulator compile/link and macOS NIOTS witnesses, as [recorded](../Migration/FirstIntegration/NIOTS-INPROCESS-RESULTS.md). | Real iOS/iPadOS device, local-network authorization, foreground/background transition, shutdown and recovery. Simulator linking is not device or minimum-runtime admission. |
+
+Physical writer suspension, dependency/security/license review, API freeze, final versioned consumer, main and RC1 release remain separate gates for applicable profiles. No native device or hosted-runner execution is authorized by this table.
