@@ -1,7 +1,7 @@
 {
   "status": "development-preview",
   "sdk_source_commit": "bc6c466071b39dcaac882942649c2581d29aacba",
-  "documentation_source_commit": "33bc4a549d9264cd153e73a418726bbd20feae5d",
+  "documentation_source_commit": "2504e18e53caf924a6a703fda44c2c87373cc7d0",
   "site_base_path": "/Swift-MCP-SDK",
   "published_references": [],
   "renderer": "not included"
