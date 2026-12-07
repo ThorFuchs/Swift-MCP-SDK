@@ -8,7 +8,7 @@ The recorded Debug run's root graph has SHA-256 `573b6bb58d1e87eef505fb7dac47676
 
 The [CycloneDX 1.6 SBOM](RC1-DEPENDENCY-SBOM.cdx.json) records those exact package identities, versions, revisions, source URLs and graph edges. It intentionally does not claim concluded component licenses or identify unenumerated embedded native components. Its SHA-256 is `6847153dae32145c0fe02612ba8b66c8727aab56ddc734d53ead657ad5e7271b`. It validated against the [official CycloneDX schema](https://github.com/CycloneDX/specification/blob/268705713f7096049b94bff0ad7a069ed693c350/schema/bom-1.6.schema.json) at commit `268705713f7096049b94bff0ad7a069ed693c350`; schema SHA-256 `18f57f7482593bad9f21b4feed09084640cbeff419d62ad5090c5ceccca5b37d`.
 
-The [machine-readable evidence](RC1-DEPENDENCY-EVIDENCE.json) records every tracked license/notice filename, exact SHA-256 and immutable source URL. The [generator](../../Scripts/build-rc1-dependency-evidence.py) validates checkout revisions, graph/lock identities and the local CycloneDX schema before writing the two outputs.
+The [machine-readable evidence](RC1-DEPENDENCY-EVIDENCE.json) records every tracked license/notice filename, exact SHA-256 and immutable source URL. The [generator](../../Scripts/build-rc1-dependency-evidence.py) validates checkout revisions, graph/lock identities and the local CycloneDX schema before writing the two outputs. The recorded run used Python 3.9.6, `jsonschema` 4.25.1 and `referencing` 0.36.2; generator SHA-256 `4571843a4f0c1e8d7caa795c26391be91c8f3ac0249aa7da665a7d5632cc4a89`. These are host tooling identities, not new SDK dependencies.
 
 ## Licenses and notices
 
