@@ -31,6 +31,16 @@ class AdvisoryMatchingTests(unittest.TestCase):
   self.assertTrue(x['matches'][0]['version_in_range'])
  def test_unknown_range_and_prerelease_are_explicit(self):
   self.assertIsNone(affected('4.5.2','>=4.0.0 || <5.0.0'));self.assertIsNone(affected('4.5.2-beta','<=5.1.1'))
+ def test_swift_half_open_version_ranges(self):
+  self.assertTrue(affected('1.19.1','1.0.0..<1.19.2'))
+  self.assertFalse(affected('1.19.2','1.0.0..<1.19.2'))
+  self.assertFalse(affected('1.46.0','1.0.0..<1.20'))
+  self.assertIsNone(affected('1.19.2','1.0.0..1.19.2'))
+ def test_repository_scoped_swift_ecosystem_aliases(self):
+  for alias in ('swiftpm','swift package manager'):
+   a=entry('GHSA-a','swift-crypto','<=5.1.1');a['vulnerabilities'][0]['package']['ecosystem']=alias
+   self.assertTrue(match_feed(PINS,[[a]],'repository','swift-crypto')['matches'][0]['version_in_range'])
+   self.assertEqual(match_feed(PINS,[[a]],'global')['matches'],[])
  def test_incomplete_pagination_rejected(self):
   with self.assertRaises(ValueError):complete_pages([[{}]*100])
   with self.assertRaises(ValueError):complete_pages([[{}],[{}]])

@@ -22,6 +22,10 @@ def affected(version, expression):
     try:
         actual = parse(version)
         if not isinstance(expression,str): return None
+        half_open = re.fullmatch(r'\s*(\d+(?:\.\d+){0,2})\s*\.\.<\s*(\d+(?:\.\d+){0,2})\s*',expression)
+        if half_open:
+            low,high=map(parse,half_open.groups())
+            return low <= actual < high
         interval = re.fullmatch(r'\s*(\d+(?:\.\d+){0,2})\s+-\s+(\d+(?:\.\d+){0,2})\s*',expression)
         if interval:
             low,high=map(parse,interval.groups())
@@ -65,7 +69,9 @@ def match_feed(pins, pages, source, repository_identity=None):
             if advisory.get('state')!='published': raise ValueError('repository advisory not published')
         for item in advisory.get('vulnerabilities',[]):
             package=item.get('package') or {}; ecosystem=(package.get('ecosystem') or '').casefold(); raw=(package.get('name') or '').strip()
-            if ecosystem!='swift': ignored_ecosystems[ecosystem]=ignored_ecosystems.get(ecosystem,0)+1; continue
+            # Repository-scoped aliases are accepted only after source identity verification.
+            if ecosystem!='swift' and not (context and ecosystem in {'swiftpm','swift package manager'}):
+                ignored_ecosystems[ecosystem]=ignored_ecosystems.get(ecosystem,0)+1; continue
             pin=None; method=None
             if raw.lower().startswith('https://'):
                 try: pin=by_repo.get(canonical_repository(raw))
