@@ -917,6 +917,35 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
         catch { if case EventLoopError.shutdown = error {} else { Issue.record("Unexpected closed loop result: \(error)") } }
     }
 
+    #if DEBUG
+    @Test func readinessAndPostShutdownSentinelsRemainDistinct() async throws {
+        enum ReadinessFailure:Error,Equatable { case sentinel }
+        enum CleanupFailure:Error,Equatable { case sentinel }
+        let owner = HTTPEventLoopOwner(testingTransportServices:(),afterOwnedShutdownForTest:{ throw CleanupFailure.sentinel })
+        let core = try await httpCore(), bound = Mutex<(any NIOCore.Channel)?>(nil), slot = Mutex<HTTPChannelTracker?>(nil)
+        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP)),makeEventLoops:{ owner },observeBoundChannel:{ channel in bound.withLock { $0 = channel } },makeChannelTracker:{ limit in
+            let tracker = HTTPChannelTracker(limit:limit); slot.withLock { $0 = tracker }; return tracker
+        })
+        do {
+            try await transport.run { _ in throw ReadinessFailure.sentinel }
+            Issue.record("Expected distinct readiness and cleanup errors")
+        } catch let failure as HTTPEventLoopCleanupFailure {
+            #expect(failure.operationError as? ReadinessFailure == .sentinel)
+            #expect(failure.shutdownError as? CleanupFailure == .sentinel)
+            print("DISTINCT_DUAL_FAILURE operation=ReadinessFailure.sentinel cleanup=CleanupFailure.sentinel injection=after_real_shutdown")
+        } catch { Issue.record("Combined errors were not preserved: \(error)") }
+        let channel = try #require(bound.withLock { $0 }); try await channel.closeFuture.get(); #expect(!channel.isActive)
+        let afterShutdown = owner.group.next().scheduleTask(in:.milliseconds(1)) { 42 }
+        do { _ = try await afterShutdown.futureResult.get(); Issue.record("Owned loop accepted work after actual shutdown") }
+        catch { if case EventLoopError.shutdown = error {} else { Issue.record("Unexpected loop state: \(error)") } }
+        let tracker = try #require(slot.withLock { $0 }), snap = tracker.testSnapshot
+        let io = await transport.activity, activity = await core.activity
+        #expect(snap.reservations.isEmpty && snap.watchers == 0)
+        #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
+        print("DISTINCT_DUAL_CLEANUP listener=closed loop=closed reservations=\(snap.reservations.count) watchers=\(snap.watchers) logical=\(io.connections)")
+    }
+    #endif
+
     @Test func readinessFailurePropagatesAndShutsOwnedEventLoop() async throws {
         enum ReadinessFailure:Error { case sentinel }
         let core = try await httpCore(), bound = Mutex<(any NIOCore.Channel)?>(nil)
