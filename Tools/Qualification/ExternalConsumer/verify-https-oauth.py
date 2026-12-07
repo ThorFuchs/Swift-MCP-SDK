@@ -75,5 +75,6 @@ assert counts['one']['metadata']>=1 and counts['one']['code']==2 and counts['one
 assert counts['two']['metadata']>=1 and counts['two']['code']==1 and counts['two']['refresh']==0 and counts['two']['invalid']==0
 assert b'HTTPS_OAUTH tls=verified invalidTrust=rejected discovery=ok pkce=verified bearer=ok isolation=ok' in outbytes
 assert b'HTTPS_OAUTH scopeStepUp=bounded refresh=ok store=host-owned issuerMigration=ok shutdown=joined' in outbytes
+assert b'HTTPS_CANCELLATION provider=cancelled requestOwners=zero recovery=ok shutdown=joined' in outbytes
 assert b'synthetic-one-read' not in outbytes+errbytes and b'synthetic-one-write' not in outbytes+errbytes and b'synthetic-refresh' not in outbytes+errbytes
 print(json.dumps({'status':'PASS','exit':proc.returncode,'issuer_counts':counts,'issuer_threads_joined':True,'stdout_sha256':hashlib.sha256(outbytes).hexdigest(),'stderr_sha256':hashlib.sha256(errbytes).hexdigest()},sort_keys=True))

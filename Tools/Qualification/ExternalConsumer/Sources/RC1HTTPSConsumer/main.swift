@@ -63,15 +63,35 @@ private final class Agent: AuthorizationUserAgent, Sendable {
         return url
     }
 }
-private func makeServer() async throws -> Server {
+private final class CancellationProbe: Sendable {
+    private let state = Mutex((entered: false, cancelled: false))
+    func markEntered() { state.withLock { $0.entered = true } }
+    func markCancelled() { state.withLock { $0.cancelled = true } }
+    var entered: Bool { state.withLock { $0.entered } }
+    var cancelled: Bool { state.withLock { $0.cancelled } }
+}
+private func waitUntil(_ condition: @escaping @Sendable () async -> Bool) async throws {
+    let deadline = ContinuousClock.now.advanced(by: .seconds(10))
+    while !(await condition()) {
+        guard ContinuousClock.now < deadline else { throw WitnessFailure.unexpected("bounded cancellation wait") }
+        try await Task.sleep(for: .milliseconds(5))
+    }
+}
+private func makeServer(probe: CancellationProbe) async throws -> Server {
     let write=ToolRegistration(definition:try json(#"{"name":"write","inputSchema":{"type":"object"}}"#)) { _,_ in
         try json(#"{"resultType":"complete","content":[{"type":"text","text":"accepted"}]}"#)
     }
     let admin=ToolRegistration(definition:try json(#"{"name":"admin","inputSchema":{"type":"object"}}"#)) { _,_ in
         try json(#"{"resultType":"complete","content":[{"type":"text","text":"unexpected"}]}"#)
     }
+    let wait = ToolRegistration(definition:try json(#"{"name":"cancel_wait","inputSchema":{"type":"object"}}"#)) { _,_ in
+        probe.markEntered()
+        do { try await Task.sleep(for: .seconds(60)) }
+        catch is CancellationError { probe.markCancelled(); throw CancellationError() }
+        return try json(#"{"resultType":"complete","content":[]}"#)
+    }
     return try await Server.make(info:json(#"{"name":"https-oauth-consumer","version":"development"}"#),
-        catalog:ServerCatalog(tools:[write,admin]),
+        catalog:ServerCatalog(tools:[write,admin,wait]),
         cursors:CursorProtector(keys:[.init(identifier:ScalarText("consumer"),material:Data(repeating:1,count:32))],active:ScalarText("consumer"),clock:{1000}))
 }
 private func withServer(core:Server,port:Int,issuer:String,resource:String,cert:Data,key:Data,
@@ -107,7 +127,8 @@ private func runWitness() async throws {
     let resource=try variable("RC1_RESOURCE"),first=try variable("RC1_ISSUER_ONE"),second=try variable("RC1_ISSUER_TWO")
     guard let endpoint=URL(string:resource),let port=endpoint.port else { throw WitnessFailure.unexpected("resource URL") }
     let cert=try Data(contentsOf:URL(fileURLWithPath:certPath)),key=try Data(contentsOf:URL(fileURLWithPath:keyPath))
-    let core=try await makeServer(),store=InMemoryTokenStore(),agent=Agent(issuers:[first,second],resource:resource)
+    let probe=CancellationProbe()
+    let core=try await makeServer(probe:probe),store=InMemoryTokenStore(),agent=Agent(issuers:[first,second],resource:resource)
     let config=OAuthClientConfiguration(identity:ClientIdentity(preRegistered:[.init(issuer:first,clientID:"synthetic-one",authentication:TokenEndpointAuthentication.none),.init(issuer:second,clientID:"synthetic-two",authentication:TokenEndpointAuthentication.none)]),
         redirectURI:URL(string:"http://127.0.0.1:49152/callback")!,allowsInsecureLoopback:true,requestsOfflineAccess:false,maximumStepUps:1)
     // A host explicitly owns both public AsyncHTTPClient instances and their lifetimes.
@@ -135,6 +156,18 @@ private func runWitness() async throws {
             try require(initial.issuer==first && initial.resource==resource && initial.clientID=="synthetic-one" && Set(initial.scopes)==Set(["read"]),"initial identity")
             try require(try await client.callTool("write").text == "accepted","scope step-up")
             try require(agent.count==2,"one step-up")
+            let pending = Task { try await client.callTool("cancel_wait") }
+            do {
+                try await waitUntil { probe.entered }
+                pending.cancel()
+                if case .success = await pending.result { throw WitnessFailure.unexpected("cancelled call succeeded") }
+                try await waitUntil { probe.cancelled }
+                try await waitUntil { let state = await core.activity; return state.active == 0 && state.requests == 0 }
+                try require(try await client.callTool("write").text == "accepted", "post-cancellation recovery")
+            } catch {
+                pending.cancel(); _ = await pending.result
+                throw error
+            }
             do { _ = try await client.callTool("admin");throw WitnessFailure.unexpected("excess scope accepted") }
             catch HTTPClientTransportError.status(let status) { try require(status==403 && agent.count==2,"bounded step-up") }
             guard var saved=await store.load(endpoint:endpoint) else { throw WitnessFailure.unexpected("step-up store") }
@@ -157,6 +190,7 @@ private func runWitness() async throws {
         try await trusted.shutdown().get();try await untrusted.shutdown().get()
         print("HTTPS_OAUTH tls=verified invalidTrust=rejected discovery=ok pkce=verified bearer=ok isolation=ok")
         print("HTTPS_OAUTH scopeStepUp=bounded refresh=ok store=host-owned issuerMigration=ok shutdown=joined")
+        print("HTTPS_CANCELLATION provider=cancelled requestOwners=zero recovery=ok shutdown=joined")
         print("HTTPS_OAUTH clientEventLoop=\(String(reflecting:type(of:trusted.eventLoopGroup)))")
     } catch {
         let original=error
