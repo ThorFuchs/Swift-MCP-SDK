@@ -92,6 +92,13 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
             security = .protectedResource(LifecycleAccess(principal:principal),try HTTPServerTLSIdentity(pemCertificateChain:Data(contentsOf:cert),pemPrivateKey:Data(contentsOf:key)))
         } else { security = .loopbackDevelopment(principal) }
         let observationInstalled = Mutex(false), observer = LifecycleChannelTrace(trace)
+        #if DEBUG
+        let trackerFactory:@Sendable (Int) -> HTTPChannelTracker = { limit in
+            HTTPChannelTracker(limit:limit,phaseObserver:{ phase,count in trace.mark("http.\(phase) active=\(count.map(String.init) ?? "n/a")") })
+        }
+        #else
+        let trackerFactory:@Sendable (Int) -> HTTPChannelTracker = { HTTPChannelTracker(limit:$0) }
+        #endif
         let transport = try HTTPTransport(server:core,configuration:.init(admission:HTTPAdmission(),authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:security,drainMilliseconds:100),makeEventLoops:{ HTTPEventLoopOwner() },observeBoundChannel:{ channel in
             trace.mark("listener.bound")
             channel.closeFuture.whenComplete { result in trace.mark("listener.closeFuture=\(result)") }
@@ -99,7 +106,7 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
                 if case .success = result { observationInstalled.withLock { $0 = true }; trace.mark("child.observer.installed") }
                 else { trace.mark("child.observer.installFailed=\(result)") }
             }
-        })
+        },makeChannelTracker:trackerFactory)
         let address = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
         let component = try TransportService(name:"http",run:{ ready in
             defer { address.continuation.finish() }
@@ -113,8 +120,10 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
                 } onCancel: { trace.mark("transport.owner.cancelled") }
                 trace.mark("transport.run.joined")
             } catch { trace.mark("transport.run.error=\(error)"); throw error }
-        },shutdown:{ trace.mark("transport.shutdown.enter"); await transport.shutdown(); trace.mark("transport.shutdown.return") })
-        let service = try ServerService(server:core,components:[component],policy:DrainCoordinator(drainMilliseconds:2000))
+        },shutdown:{ trace.mark("transport.shutdown.enter"); await transport.shutdown(); trace.mark("transport.shutdown.return") },forceClose:{ trace.mark("component.forceClose") })
+        let service = try ServerService(components:[component],policy:DrainCoordinator(drainMilliseconds:2000),stopAdmission:{
+            trace.mark("stopAdmission.enter"); await core.stopAdmission(); await core.closeSubscriptions(); trace.mark("stopAdmission.return")
+        })
         let bytes = Data(#"{"jsonrpc":"2.0","id":1,"method":"subscriptions/listen","params":{"notifications":{"toolsListChanged":true},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#.utf8)
         let clientStarted = LifecycleClientFlag(), clientStatus = Mutex<Int32?>(nil), bound = Mutex<HTTPTransport.Address?>(nil)
         let shutdownStarted = Mutex<ContinuousClock.Instant?>(nil)

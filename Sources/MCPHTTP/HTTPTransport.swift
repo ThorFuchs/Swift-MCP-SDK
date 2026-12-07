@@ -131,13 +131,33 @@ public actor HTTPTransport {
                 }
                 group.addTask { [stop, requests, server, configuration] in
                     for await _ in stop { break }
+                    #if DEBUG
+                    if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.stop.enter",await requests.count) }
+                    #endif
                     await requests.stop(server:server)
+                    #if DEBUG
+                    if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.stop.return",await requests.count) }
+                    #endif
                     let deadline = ContinuousClock.now.advanced(by:.milliseconds(configuration.drainMilliseconds))
+                    #if DEBUG
+                    if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.drain.start",await requests.count) }
+                    #endif
                     while await requests.count > 0 && ContinuousClock.now < deadline {
                         try await Task.sleep(for:.milliseconds(10))
                     }
+                    #if DEBUG
+                    if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.drain.end",await requests.count) }
+                    channels.tracePhaseForTest("channels.closeAll.enter")
+                    #endif
                     channels.closeAll()
+                    #if DEBUG
+                    if channels.observesPhasesForTest { channels.tracePhaseForTest("channels.closeAll.return",channels.testSnapshot.reservations.count) }
+                    channels.tracePhaseForTest("listener.graceful.enter")
+                    #endif
                     try await listener.shutdownGracefully()
+                    #if DEBUG
+                    channels.tracePhaseForTest("listener.graceful.return")
+                    #endif
                     return .stopped
                 }
                 defer { group.cancelAll() }
@@ -145,11 +165,29 @@ public actor HTTPTransport {
             }
         } catch {
             let operationError = error
-            do { try await eventLoops.shutdown() }
-            catch { throw HTTPEventLoopCleanupFailure(operationError:operationError,shutdownError:error) }
+            #if DEBUG
+            channels.tracePhaseForTest("eventLoops.shutdown.enter")
+            #endif
+            do {
+                try await eventLoops.shutdown()
+                #if DEBUG
+                channels.tracePhaseForTest("eventLoops.shutdown.return")
+                #endif
+            } catch {
+                #if DEBUG
+                channels.tracePhaseForTest("eventLoops.shutdown.error")
+                #endif
+                throw HTTPEventLoopCleanupFailure(operationError:operationError,shutdownError:error)
+            }
             throw operationError
         }
+        #if DEBUG
+        channels.tracePhaseForTest("eventLoops.shutdown.enter")
+        #endif
         try await eventLoops.shutdown()
+        #if DEBUG
+        channels.tracePhaseForTest("eventLoops.shutdown.return")
+        #endif
     }
 }
 
@@ -207,12 +245,16 @@ final class HTTPChannelTracker: Sendable {
     }
     private let afterInsert: (@Sendable (any Channel) -> Void)?
     private let afterStop: (@Sendable () -> Void)?
+    private let phaseObserver: (@Sendable (String,Int?) -> Void)?
     let failSetupForTest:Bool
     init(limit:Int, afterInsert:(@Sendable (any Channel) -> Void)? = nil,
-         afterStop:(@Sendable () -> Void)? = nil, failSetupForTest:Bool = false) {
+         afterStop:(@Sendable () -> Void)? = nil, failSetupForTest:Bool = false,
+         phaseObserver:(@Sendable (String,Int?) -> Void)? = nil) {
         self.limit = limit; self.afterInsert = afterInsert; self.afterStop = afterStop
-        self.failSetupForTest = failSetupForTest
+        self.failSetupForTest = failSetupForTest; self.phaseObserver = phaseObserver
     }
+    var observesPhasesForTest:Bool { phaseObserver != nil }
+    func tracePhaseForTest(_ phase:String,_ count:Int? = nil) { phaseObserver?(phase,count) }
     func recordSetupFailureForTest() { state.withLock { $0.failedSetups += 1 } }
     var testSnapshot:TestSnapshot { state.withLock { state in
         .init(stopping:state.stopping,reservations:Set(state.channels.keys),watchers:state.watchers.count,
