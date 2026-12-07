@@ -20,7 +20,7 @@ assert lock['version'] == 3 and len(lock['pins']) == 27
 assert all(p['identity'] != 'swift-mcp-sdk' for p in lock['pins'])
 parent = args.parent.resolve(); assert parent.is_dir() and not parent.is_relative_to(template.parents[2])
 dest = Path(tempfile.mkdtemp(prefix='swift-mcp-rc1-consumer-',dir=parent))
-for name in ('Package.swift','Sources','audit-resolution.py','verify-raw-stdio.py'):
+for name in ('Package.swift','Sources','audit-resolution.py','verify-raw-stdio.py','verify-https-oauth.py'):
     source=template/name
     if source.is_dir(): shutil.copytree(source,dest/name)
     else: shutil.copy2(source,dest/name)
