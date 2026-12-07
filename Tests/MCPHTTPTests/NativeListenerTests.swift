@@ -921,11 +921,15 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
     @Test func readinessAndPostShutdownSentinelsRemainDistinct() async throws {
         enum ReadinessFailure:Error,Equatable { case sentinel }
         enum CleanupFailure:Error,Equatable { case sentinel }
-        let owner = HTTPEventLoopOwner(testingTransportServices:(),afterOwnedShutdownForTest:{ throw CleanupFailure.sentinel })
         let core = try await httpCore(), bound = Mutex<(any NIOCore.Channel)?>(nil), slot = Mutex<HTTPChannelTracker?>(nil)
-        let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP)),makeEventLoops:{ owner },observeBoundChannel:{ channel in bound.withLock { $0 = channel } },makeChannelTracker:{ limit in
-            let tracker = HTTPChannelTracker(limit:limit); slot.withLock { $0 = tracker }; return tracker
-        })
+        let configuration = try HTTPTransport.Configuration(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:.loopbackDevelopment(anonymousHTTP))
+        let owner = HTTPEventLoopOwner(testingTransportServices:(),afterOwnedShutdownForTest:{ throw CleanupFailure.sentinel })
+        let transport:HTTPTransport
+        do {
+            transport = try HTTPTransport(server:core,configuration:configuration,makeEventLoops:{ owner },observeBoundChannel:{ channel in bound.withLock { $0 = channel } },makeChannelTracker:{ limit in
+                let tracker = HTTPChannelTracker(limit:limit); slot.withLock { $0 = tracker }; return tracker
+            })
+        } catch { try? await owner.shutdown(); throw error }
         do {
             try await transport.run { _ in throw ReadinessFailure.sentinel }
             Issue.record("Expected distinct readiness and cleanup errors")
@@ -1076,17 +1080,18 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
     #if DEBUG
     @Test(arguments:[false,true]) func registryAccountsNormalStopAdmissionAndFinalJoin(tls:Bool) async throws {
         let security:HTTPTransport.Security = tls ? try await httpSecurity() : .loopbackDevelopment(anonymousHTTP)
-        let core = try await httpCore(), slot = Mutex<HTTPChannelTracker?>(nil), stopEntered = Mutex(false)
+        let core = try await httpCore(), slot = Mutex<HTTPChannelTracker?>(nil), stopEntered = Mutex(false), stopTimedOut = Mutex(false)
         let releaseStop = DispatchSemaphore(value:0)
         defer { releaseStop.signal() }
         let transport = try HTTPTransport(server:core,configuration:.init(authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:security,connections:2,ioMilliseconds:120000,drainMilliseconds:100),makeEventLoops:{ HTTPEventLoopOwner() },observeBoundChannel:{ _ in },makeChannelTracker:{ limit in
-            let tracker = HTTPChannelTracker(limit:limit,afterStop:{ stopEntered.withLock { $0 = true }; releaseStop.wait() })
+            let tracker = HTTPChannelTracker(limit:limit,afterStop:{ stopEntered.withLock { $0 = true }; if releaseStop.wait(timeout:.now() + .seconds(5)) == .timedOut { stopTimedOut.withLock { $0 = true } } })
             slot.withLock { $0 = tracker }; return tracker
         })
-        let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
-        let running = Task { try await transport.run { ready.continuation.yield($0) } }
+        let ready = Mutex<HTTPTransport.Address?>(nil)
+        let running = Task { try await transport.run { address in ready.withLock { $0 = address } } }
         do {
-            var iterator = ready.stream.makeAsyncIterator(); let address = try #require(await iterator.next())
+            try await waitHTTP { ready.withLock { $0 != nil } }
+            let address = try #require(ready.withLock { $0 })
             let tracker = try #require(slot.withLock { $0 })
             let first = try HTTPTestSocket(address); defer { first.closeSocket() }
             try await waitHTTP { let io = await transport.activity; return tracker.testSnapshot.reservations.count == 1 && io.connections == 1 }
@@ -1100,6 +1105,7 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
             let retainedID = try #require(tracker.testSnapshot.reservations.first)
             await transport.shutdown(); try await waitHTTP { stopEntered.withLock { $0 } }
             let stopped = tracker.testSnapshot
+            #expect(!stopTimedOut.withLock { $0 })
             #expect(stopped.stopping && stopped.reservations == [retainedID] && stopped.inserted == 2)
             let rejected = try HTTPTestSocket(address); defer { rejected.closeSocket() }
             try await waitHTTP { tracker.testSnapshot.rejectedAfterStop == 1 }
@@ -1108,6 +1114,7 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
             #expect(tracker.testSnapshot.reservations == [retainedID] && tracker.testSnapshot.inserted == 2)
             releaseStop.signal(); try await running.value
             let joined = tracker.testSnapshot, io = await transport.activity, activity = await core.activity
+            #expect(!stopTimedOut.withLock { $0 })
             #expect(joined.stopping && joined.reservations.isEmpty && joined.watchers == 0)
             #expect(joined.inserted == 2 && joined.removed == 2 && joined.rejectedAfterStop == 1)
             #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0)
@@ -1122,10 +1129,11 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
             let tracker = HTTPChannelTracker(limit:limit,failSetupForTest:true)
             slot.withLock { $0 = tracker }; return tracker
         })
-        let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
-        let running = Task { try await transport.run { ready.continuation.yield($0) } }
+        let ready = Mutex<HTTPTransport.Address?>(nil)
+        let running = Task { try await transport.run { address in ready.withLock { $0 = address } } }
         do {
-            var iterator = ready.stream.makeAsyncIterator(); let address = try #require(await iterator.next())
+            try await waitHTTP { ready.withLock { $0 != nil } }
+            let address = try #require(ready.withLock { $0 })
             let tracker = try #require(slot.withLock { $0 }), socket = try HTTPTestSocket(address)
             defer { socket.closeSocket() }
             do { #expect(try await socket.receive().isEmpty) }
@@ -1142,24 +1150,34 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
     }
 
     @Test func registryInsertCloseInterleavingRemovesAlreadyClosedChannel() async throws {
-        let core = try await httpCore(), entered = Mutex(false), releaseInsert = DispatchSemaphore(value:0)
+        let core = try await httpCore(), entered = Mutex(false), insertTimedOut = Mutex(false), releaseInsert = DispatchSemaphore(value:0)
         defer { releaseInsert.signal() }
         try await withHTTP(core) { address,_ in
             let channel = try await ClientBootstrap(group:MultiThreadedEventLoopGroup.singleton).connect(host:address.host,port:address.port).get()
-            let tracker = HTTPChannelTracker(limit:1,afterInsert:{ _ in entered.withLock { $0 = true }; releaseInsert.wait() })
+            let tracker = HTTPChannelTracker(limit:1,afterInsert:{ _ in
+                entered.withLock { $0 = true }
+                if releaseInsert.wait(timeout:.now() + .seconds(5)) == .timedOut { insertTimedOut.withLock { $0 = true } }
+            })
             let insertion = Task.detached { tracker.insert(channel) }
-            try await waitHTTP { entered.withLock { $0 } }
-            let before = tracker.testSnapshot, id = try #require(before.reservations.first)
-            #expect(before.inserted == 1 && before.reservations.count == 1 && !before.stopping)
-            tracker.closeAll(); try await channel.closeFuture.get()
-            let held = tracker.testSnapshot
-            #expect(held.stopping && held.reservations == [id] && held.removed == 0)
-            #expect(!tracker.insert(channel) && tracker.testSnapshot.rejectedAfterStop == 1)
-            releaseInsert.signal(); #expect(await insertion.value)
-            try await waitHTTP { tracker.testSnapshot.reservations.isEmpty }
-            let final = tracker.testSnapshot
-            #expect(final.inserted == 1 && final.removed == 1 && final.watchers == 0)
-            print("REGISTRY_INSERT_CLOSE inserted=\(final.inserted) removed=\(final.removed) stoppedRejects=\(final.rejectedAfterStop) reservations=\(final.reservations.count)")
+            do {
+                try await waitHTTP { entered.withLock { $0 } }
+                let before = tracker.testSnapshot, id = try #require(before.reservations.first)
+                #expect(before.inserted == 1 && before.reservations.count == 1 && !before.stopping)
+                tracker.closeAll(); try await channel.closeFuture.get()
+                let held = tracker.testSnapshot
+                #expect(!insertTimedOut.withLock { $0 })
+                #expect(held.stopping && held.reservations == [id] && held.removed == 0)
+                #expect(!tracker.insert(channel) && tracker.testSnapshot.rejectedAfterStop == 1)
+                releaseInsert.signal(); #expect(await insertion.value)
+                try await waitHTTP { tracker.testSnapshot.reservations.isEmpty }
+                let final = tracker.testSnapshot
+                #expect(!insertTimedOut.withLock { $0 })
+                #expect(final.inserted == 1 && final.removed == 1 && final.watchers == 0)
+                print("REGISTRY_INSERT_CLOSE inserted=\(final.inserted) removed=\(final.removed) stoppedRejects=\(final.rejectedAfterStop) reservations=\(final.reservations.count)")
+            } catch {
+                releaseInsert.signal(); channel.close(promise:nil); _ = await insertion.value
+                throw error
+            }
         }
     }
     #endif

@@ -4,7 +4,7 @@ import Synchronization
 import Testing
 import Logging
 import ServiceLifecycle
-import MCPServiceLifecycle
+@testable import MCPServiceLifecycle
 import MCPServer
 import MCPProtocol
 import MCPStdio
@@ -46,8 +46,10 @@ private final class LifeGate: Sendable {
     }
 }
 private final class LifeClock: LifecycleClock {
-    private struct State { var now: Int64 = 0; var waits: [UUID: (Int64, CheckedContinuation<Void, any Error>)] = [:] }
+    private struct State { var now: Int64 = 0; var waits: [UUID: (Int64, CheckedContinuation<Void, any Error>)] = [:]; var cancelled = 0 }
     private let state = Mutex(State())
+    var waiting:Int { state.withLock { $0.waits.count } }
+    var cancelled:Int { state.withLock { $0.cancelled } }
     func nowMilliseconds() -> Int64 { state.withLock { $0.now } }
     func advance(_ by: Int64) {
         let all = state.withLock { s -> [CheckedContinuation<Void, any Error>] in
@@ -67,7 +69,13 @@ private final class LifeClock: LifecycleClock {
                 }
                 if immediate == 2 { c.resume(throwing:CancellationError()) }; if immediate == 1 { c.resume() }
             }
-        } onCancel: { self.state.withLock { $0.waits.removeValue(forKey:key) }?.1.resume(throwing:CancellationError()) }
+        } onCancel: {
+            let waiter = self.state.withLock { state -> CheckedContinuation<Void, any Error>? in
+                guard let waiter = state.waits.removeValue(forKey:key) else { return nil }
+                state.cancelled += 1; return waiter.1
+            }
+            waiter?.resume(throwing:CancellationError())
+        }
     }
 }
 // macOS can defer peer EOF visibility beyond close() even with no retained
@@ -158,6 +166,71 @@ private func component(_ name: String, dependencies: [String] = [], log: LifeLog
         #expect(await service.report.started == 1); #expect(await service.report.joined == 1)
         #expect(await service.readiness.state == .failed)
     }
+    @Test func completionBeforeDeadlineCancelsAndJoinsTimerWaiter() async throws {
+        let clock = LifeClock(), completion = LifecycleLatch()
+        let policy = try DrainCoordinator(drainMilliseconds:100,clock:clock)
+        let waiting = Task { await policy.wait(completion,until:100) }
+        defer { completion.finish(); waiting.cancel() }
+        do {
+            try await lifeUntil { clock.waiting == 1 }
+            completion.finish()
+            #expect(await waiting.value)
+            #expect(clock.nowMilliseconds() == 0 && clock.waiting == 0 && clock.cancelled == 1)
+        } catch { completion.finish(); waiting.cancel(); _ = await waiting.value; throw error }
+    }
+    @Test func deadlineBeforeCompletionCancelsAndJoinsLatchWaiter() async throws {
+        let clock = LifeClock(), completion = LifecycleLatch()
+        let policy = try DrainCoordinator(drainMilliseconds:100,clock:clock)
+        let waiting = Task { await policy.wait(completion,until:100) }
+        defer { completion.finish(); waiting.cancel() }
+        do {
+            try await lifeUntil { clock.waiting == 1 }
+            clock.advance(100)
+            #expect(!(await waiting.value))
+            // The group has returned and joined its cancelled latch waiter even
+            // though the latch has not been completed.
+            #expect(!completion.finished && clock.waiting == 0)
+            completion.finish()
+        } catch { completion.finish(); waiting.cancel(); _ = await waiting.value; throw error }
+    }
+
+    @Test func alreadyCompletedLatchAtDeadlineReturnsWithoutTimer() async throws {
+        let clock = LifeClock(), completion = LifecycleLatch()
+        let policy = try DrainCoordinator(drainMilliseconds:100,clock:clock)
+        clock.advance(100); completion.finish()
+        // Observe the existing pre-completed fast path; this does not choose
+        // which event should win if completion and the timer race.
+        #expect(await policy.wait(completion,until:100))
+        #expect(clock.waiting == 0 && clock.cancelled == 0)
+    }
+
+    @Test func concurrentDeadlineAndCompletionJoinWithoutAssumingWinner() async throws {
+        let clock = LifeClock(), completion = LifecycleLatch(), go = Mutex(false)
+        let policy = try DrainCoordinator(drainMilliseconds:100,clock:clock)
+        let waiting = Task { await policy.wait(completion,until:100) }
+        let timer = Task {
+            while !go.withLock({ $0 }) { try await Task.sleep(for:.milliseconds(1)) }
+            clock.advance(100)
+        }
+        let finish = Task {
+            while !go.withLock({ $0 }) { try await Task.sleep(for:.milliseconds(1)) }
+            completion.finish()
+        }
+        defer { go.withLock { $0 = true }; completion.finish(); waiting.cancel(); timer.cancel(); finish.cancel() }
+        do {
+            try await lifeUntil { clock.waiting == 1 }
+            go.withLock { $0 = true }
+            try await timer.value; try await finish.value
+            let result = await waiting.value
+            #expect(completion.finished && clock.waiting == 0)
+            print("DEADLINE_CONCURRENT completion_result=\(result) clock_ms=\(clock.nowMilliseconds()) timer_waiters=\(clock.waiting)")
+        } catch {
+            go.withLock { $0 = true }; completion.finish(); waiting.cancel(); timer.cancel(); finish.cancel()
+            _ = try? await timer.value; _ = try? await finish.value; _ = await waiting.value
+            throw error
+        }
+    }
+
     @Test func deadlineReportsEscalationWhileLateCallbackStillMustJoin() async throws {
         let clock = LifeClock(), late = LifeGate(), force = Mutex(0), completed = Mutex(false)
         defer { late.release() }
@@ -178,6 +251,7 @@ private func component(_ name: String, dependencies: [String] = [], log: LifeLog
             try await group.waitForAll()
         }
         #expect(await service.report.joined == 1); #expect(await service.readiness.state == .failed)
+        #expect(force.withLock { $0 } == 1 && completed.withLock { $0 })
     }
     @Test func stalledShutdownCallbackEscalatesBeforeJoiningAndKeepsDependencyAlive() async throws {
         let clock = LifeClock(), callback = LifeGate(), provider = LifeGate(), transport = LifeGate(), log = LifeLog(), forced = Mutex(0)
