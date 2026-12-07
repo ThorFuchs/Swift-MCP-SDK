@@ -10,6 +10,7 @@ class SiteTests(unittest.TestCase):
   self.assertEqual(len(build_site.PRODUCTS),20)
   text=build_site.landing('a'*40,{'MCPProtocol'})
   self.assertIn('Development preview',text)
+  self.assertIn('rel="icon" href="data:image/svg+xml,',text)
   self.assertIn('/Swift-MCP-SDK/MCPProtocol/documentation/mcpprotocol/',text)
   self.assertNotIn('/Swift-MCP-SDK/MCPServer/documentation/mcpserver/',text)
   self.assertIn('Reference in preparation',text)

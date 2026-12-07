@@ -15,6 +15,7 @@ BASE='/Swift-MCP-SDK'
 URL='https://thorfuchs.github.io'+BASE+'/'
 REPOSITORY='https://github.com/ThorFuchs/Swift-MCP-SDK'
 SDK_SOURCE='bc6c466071b39dcaac882942649c2581d29aacba'
+ICON='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath fill=%22%23e77845%22 d=%22M32 4 60 32 32 60 4 32z%22/%3E%3C/svg%3E'
 GROUPS={
  'Core SDK': [('MCPProtocol','Wire models, exact request identities and frozen-schema projections.'),('MCPServer','Server dispatch, tools, resources and prompts.'),('MCPClient','Client requests, responses and subscriptions.'),('MCPInProcess','Direct client–server integration within a process.')],
  'Transports and Authorization': [('MCPStdio','Server transport for standard input and output.'),('MCPClientStdio','Client transport for a local subprocess.'),('MCPHTTP','HTTP server transport.'),('MCPHTTPClient','HTTP client transport.'),('MCPHTTPAuthorization','HTTP protected-resource authorization integration.'),('MCPClientAuthorization','Client-side authorization integration.')],
@@ -56,7 +57,7 @@ def landing(commit,modules):
    cards.append(f'<article class="card product"><h4>{name}</h4><p>{description}</p>{ref}</article>')
   groups.append(f'<h3 class="section-head">{heading}</h3><div class="products">'+''.join(cards)+'</div>')
  guide=(f'<a href="{BASE}/MCPProtocol/documentation/mcpprotocol/understandingwiremodel/">Understand the wire model →</a>' if 'MCPProtocol' in modules else '<span>Wire-model guide in preparation</span>')
- return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Development preview of the Swift MCP SDK documentation."><link rel="canonical" href="{URL}"><title>Swift MCP SDK — Developer Documentation</title><style>{STYLE}</style></head>
+ return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Development preview of the Swift MCP SDK documentation."><link rel="icon" href="{ICON}"><link rel="canonical" href="{URL}"><title>Swift MCP SDK — Developer Documentation</title><style>{STYLE}</style></head>
 <body><a class="skip" href="#main">Skip to content</a><header><div class="wrap top"><a class="brand" href="{BASE}/"><span class="mark">◆</span> Swift MCP SDK</a><nav aria-label="Primary"><a href="#start">Get started</a><a href="#architecture">Architecture</a><a href="#products">Products</a><a href="{REPOSITORY}">GitHub ↗</a></nav></div></header>
 <main id="main" class="wrap"><div class="hero"><span class="badge">Development preview</span><h1>Build with the<br>Model Context Protocol.</h1><p class="lead">A modular Swift SDK for connecting applications, servers and tools through MCP. Explore the architecture, package products and emerging developer documentation.</p><div class="actions"><a class="button" href="#start">Get started</a><a href="{REPOSITORY}">View on GitHub ↗</a></div></div>
 <section id="start"><h2>Get started</h2><p class="muted intro">The SDK is an integrated development candidate. Its APIs, dependency graph and distribution have not been released or frozen.</p><div class="columns"><article class="card"><h3>1. Choose your role</h3><p>Use the server products to expose capabilities, the client products to connect to servers, or both for in-process integration.</p></article><article class="card"><h3>2. Explore an example</h3><p>The in-process consumer demonstrates a client and server using a host-supplied principal.</p><a href="{REPOSITORY}/tree/{SDK_SOURCE}/Examples/InProcessClient">View example source →</a></article><article class="card"><h3>3. Inspect the wire model</h3><p>Understand exact JSON, request identities and schema-based projections in the protocol module.</p>{guide}</article></div></section>
@@ -114,7 +115,7 @@ def main():
   alias.write_bytes(index.read_bytes())
   (out/'index.html').write_text(f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={BASE}/{name}/documentation/{name.lower()}/"><title>{name} reference</title><a href="{BASE}/{name}/documentation/{name.lower()}/">Open {name} reference</a>\n')
  (site/'index.html').write_text(landing(source,set(references)),encoding='utf-8')
- (site/'404.html').write_text(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found — Swift MCP SDK</title><h1>Page not found</h1><p><a href="{BASE}/">Return to the developer portal</a></p></html>\n')
+ (site/'404.html').write_text(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="{ICON}"><title>Page not found — Swift MCP SDK</title><h1>Page not found</h1><p><a href="{BASE}/">Return to the developer portal</a></p></html>\n')
  (site/'.nojekyll').write_text('')
  (site/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+URL+'sitemap.xml\n')
  urls=[URL]+[URL+n+'/documentation/'+n.lower()+'/' for n in sorted(references)]
