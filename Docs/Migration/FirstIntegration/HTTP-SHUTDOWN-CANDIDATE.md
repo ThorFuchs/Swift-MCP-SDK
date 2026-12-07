@@ -32,6 +32,12 @@ The first typed graceful-shutdown attempt did not compile against the existentia
 
 Private raw archive `http-shutdown-candidate-20261207.tar.gz`: 8,387 bytes, SHA-256 `4b1c86b55019433c60d69f24dd72316ac3365f7b2bac558a15a945dd42b49609`. It contains the RED, all seven diagnostic logs, the final qualification log and a 27-pin checkout receipt. All 27 locked root checkouts matched their revisions with clean tracked worktrees. Root and fixture lockfile SHA-256 are respectively `2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16` and `d6e147e44e768e23e2e233ee1dcd3516007b2404b3c6b7d229c29d2f03b773ad`.
 
+## Official conformance smoke on the documentation successor
+
+`Scripts/conformance.sh smoke debug` exited 0 on clean successor `7aec03599c5dea563a5ae2cc54909325b1f205f6`, tree `0f25159898b6760b638746015ef3271302ed76a6`, whose production and test files match the candidate above. The pinned referee's server `server-stateless` smoke reported 29 successful checks and one retained SHOULD warning; client `tools_call` reported two successful checks. The server fixture exited zero with both services joined and zero activity. This is a **smoke only**, not the complete 69-scenario Debug/Release qualification or an admission decision.
+
+Private complete smoke evidence `http-shutdown-conformance-smoke-20261207.tar.gz`: 21,766 bytes, SHA-256 `50a42360d0973e64859e6d396586cae6d5910788567bc7511f08eb5cf55d657e`. The raw fixture/referee outputs remain private.
+
 ## Required review and remaining gates
 
 Request independent Control Tower review of channel setup/admission accounting, per-connection cancellation ownership, the drain/forced-close/quiescence race, error propagation, retained cancellation logs and the lack of a hard bound on non-cooperative downstream work. The accepted required-conformance result remains tied to its original execution source `c942c5cf61b39637dde8f78947ef2756ec15190a`; this candidate changes the production HTTP lifecycle and therefore requires exact-candidate conformance requalification. Full Debug/Release conformance, Release build, Linux, actual macOS 15 and iOS device/runtime, physical writer suspension, dependency/security and release admission were not run or granted in this packet. No official suite or frozen requirements changed.
