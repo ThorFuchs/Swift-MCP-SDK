@@ -37,3 +37,5 @@ python3 -B Scripts/build-rc1-dependency-evidence.py \
   --schema-dir /private/tmp/rc1-cyclonedx-schema \
   --output-dir /private/tmp/rc1-acceleration-dependency-evidence-r3
 ```
+
+The later [SEC01 review](RC1-SECURITY-CLOSURE.md) and [repository-scoped enriched evidence](RC1-DEPENDENCY-EVIDENCE-ENRICHED.json) identify three additional in-range Swift Crypto advisories. This does not replace or alter the historical feed result above. Security admission remains HOLD.

@@ -233,3 +233,7 @@ The following was the queue at the earlier preparation snapshot, not the current
 | 5 | M02 sequencing decision and M03 read-only preparation | Carry forward the accepted feasibility/final versioned graph sequencing. Keep official H3 open and use the [early H3.1 request packet](S02/H3-EARLY-DIAGNOSTIC-PACKET.md) only if it becomes a controlling blocker. Review the [Core real-teardown preflight](S03/S03-T01-TEARDOWN-PREFLIGHT.md), then refresh exact donor candidates and receipts. |
 
 Refresh live refs, receipts and the queue after an admission or material evidence change. Select a dependency-ready task within the [standing execution mandate](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12). Batch routine handoffs for M01–M06 and stop the dependent lane at a protected action or genuine prerequisite.
+
+### Wave 1 security and consumer increment
+
+The [scoped decision ledger](../Migration/FirstIntegration/RC1-SCOPED-ADMISSION.md), [SEC01 source and advisory review](RC1-SECURITY-CLOSURE.md), and [independent consumer receipt](../Migration/FirstIntegration/RC1-CONSUMER-EXPANSION.md) extend the existing Wave 1 queue. STDIO Debug/Release is evidenced on the development host; Linux/minimum runtime remain open. The HTTPS/OAuth fixture has separate qualification status. Security and HTTP shutdown remain HOLD pending explicit decisions. Waves 2 and 3 remain queued. This does not establish a parallel roadmap.

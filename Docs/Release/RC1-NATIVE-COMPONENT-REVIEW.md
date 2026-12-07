@@ -53,3 +53,5 @@ Each locked package has an Apache-2.0 root license text. For an Apache distribut
 ## Proposed NOTICE preparation
 
 A final distribution NOTICE is not yet supportable. For each shipped distribution, retain the SDK Apache license, applicable original component LICENSE and NOTICE texts, applicable copyright and third-party notices, and required modification notices; specifically review the exact BoringSSL license, `CNIOLLHTTP/LICENSE`, XKCP source-header terms, Swift-JSON RhoeJSON attribution, and SQLite third-party notice. Identify test-only and platform-excluded material before deciding inclusion. Preserve complete original legal texts where required; this paragraph is an outline for maintainer/legal review, not a substitute for them.
+
+The subsequent [SEC01 review](RC1-SECURITY-CLOSURE.md) traces the Linux/POSIX NIOSSL verification path and compares actual newer vendored source; its scoped findings supplement rather than overwrite this historical review. Security admission remains HOLD.
