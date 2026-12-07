@@ -1,0 +1,231 @@
+{
+  "scope": "Existing graph plus baseline catalogs; presentation-only conversion, no SDK build or quality-gate claim.",
+  "first_attempt": "MCPApps passed; wrapper aborted exit 1 on an empty shell array under set -u before MCPClientAuthorization conversion. Retry used a separate output directory.",
+  "modules": [
+    {
+      "module": "MCPApps",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPClientAuthorization",
+      "exit_code": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "solutions": [
+            {
+              "replacements": [
+                {
+                  "range": {
+                    "end": {
+                      "column": 11,
+                      "line": 52
+                    },
+                    "start": {
+                      "column": 11,
+                      "line": 52
+                    }
+                  },
+                  "text": "- configuration: <#parameter description#>\n///  "
+                }
+              ],
+              "summary": "Document 'configuration' parameter"
+            }
+          ],
+          "range": {
+            "end": {
+              "line": 53,
+              "column": 92
+            },
+            "start": {
+              "line": 53,
+              "column": 92
+            }
+          },
+          "id": "org.swift.docc.MissingParameterDocumentation",
+          "notes": [],
+          "summary": "Parameter 'configuration' is missing documentation",
+          "source": "file:///private/tmp/swift-mcp-docc-s2.Y3i7zGX1/source/Sources/MCPClientAuthorization/OAuthClient.swift"
+        },
+        {
+          "severity": "warning",
+          "solutions": [
+            {
+              "replacements": [
+                {
+                  "range": {
+                    "end": {
+                      "column": 11,
+                      "line": 52
+                    },
+                    "start": {
+                      "column": 11,
+                      "line": 52
+                    }
+                  },
+                  "text": "- userAgent: <#parameter description#>\n///  "
+                }
+              ],
+              "summary": "Document 'userAgent' parameter"
+            }
+          ],
+          "range": {
+            "end": {
+              "line": 53,
+              "column": 92
+            },
+            "start": {
+              "line": 53,
+              "column": 92
+            }
+          },
+          "id": "org.swift.docc.MissingParameterDocumentation",
+          "notes": [],
+          "summary": "Parameter 'userAgent' is missing documentation",
+          "source": "file:///private/tmp/swift-mcp-docc-s2.Y3i7zGX1/source/Sources/MCPClientAuthorization/OAuthClient.swift"
+        }
+      ]
+    },
+    {
+      "module": "MCPClientStdio",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPHTTP",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPHTTPAuthorization",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPHTTPClient",
+      "exit_code": 0,
+      "diagnostics": [
+        {
+          "solutions": [
+            {
+              "replacements": [
+                {
+                  "range": {
+                    "start": {
+                      "line": 31,
+                      "column": 11
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 11
+                    }
+                  },
+                  "text": "- maximumMessageBytes: <#parameter description#>\n///  "
+                }
+              ],
+              "summary": "Document 'maximumMessageBytes' parameter"
+            }
+          ],
+          "notes": [],
+          "summary": "Parameter 'maximumMessageBytes' is missing documentation",
+          "range": {
+            "start": {
+              "column": 48,
+              "line": 34
+            },
+            "end": {
+              "column": 48,
+              "line": 34
+            }
+          },
+          "source": "file:///private/tmp/swift-mcp-docc-s2.Y3i7zGX1/source/Sources/MCPHTTPClient/HTTPClientTransport.swift",
+          "id": "org.swift.docc.MissingParameterDocumentation",
+          "severity": "warning"
+        },
+        {
+          "solutions": [
+            {
+              "replacements": [
+                {
+                  "range": {
+                    "start": {
+                      "line": 30,
+                      "column": 11
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 11
+                    }
+                  },
+                  "text": "- endpoint: <#parameter description#>\n///  "
+                }
+              ],
+              "summary": "Document 'endpoint' parameter"
+            }
+          ],
+          "notes": [],
+          "summary": "Parameter 'endpoint' is missing documentation",
+          "range": {
+            "start": {
+              "column": 48,
+              "line": 34
+            },
+            "end": {
+              "column": 48,
+              "line": 34
+            }
+          },
+          "source": "file:///private/tmp/swift-mcp-docc-s2.Y3i7zGX1/source/Sources/MCPHTTPClient/HTTPClientTransport.swift",
+          "id": "org.swift.docc.MissingParameterDocumentation",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "module": "MCPInProcess",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPObservability",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPServerTesting",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPServiceLifecycle",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPSkills",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPSkillsClient",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPTasks",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPTasksClient",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "module": "MCPTasksTesting",
+      "exit_code": 0,
+      "diagnostics": []
+    }
+  ]
+}

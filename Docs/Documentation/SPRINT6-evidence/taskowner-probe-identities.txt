@@ -1,0 +1,18 @@
+49a6f57f94e1322ec6a7ba651241a4a11acff21d9be66edd5ee624d6e10cf4ff  /private/tmp/swift-mcp-framework-presentation-20261207/taskowner-probe.swift
+3bd67af17966c49bc20d78beb5cdd30a80d00c2af05eb3a836d41f298c0a0a7d  /private/tmp/swift-mcp-sprint5-module.FBqgv3dN/source/Sources/MCPProtocol/ScalarText.swift
+c1122c8cb6fd21541d3390f6a0f85200879aa86163e2a35fdd53d21d5c6395e5  /private/tmp/swift-mcp-sprint5-module.FBqgv3dN/source/Sources/MCPServer/VerifiedPrincipal.swift
+87bb31b4b33872f5f8bac15dd968609bb7b688657c3f390609a94492af9137c0  /private/tmp/swift-mcp-sprint5-module.FBqgv3dN/source/Sources/MCPTasks/TaskStore.swift
+746c27a4a47631651897ccadc5baef087732e3b9b986b01c9c56da09f03fb50f  /private/tmp/swift-mcp-sprint5-module.FBqgv3dN/build/out/Products/Debug/MCPTasks.o
+3ef8281779752c411914d5b86fc5a4429c109b4a6c888f3c96eba65420b7182a  /private/tmp/swift-mcp-sprint5-module.FBqgv3dN/build/out/Products/Debug/MCPServer.o
+0f7223fd4a805c8eb928b803bcc8c4c3596685d3ca6eee888cd02037712b6cf0  /private/tmp/swift-mcp-sprint5-module.FBqgv3dN/build/out/Products/Debug/MCPProtocol.o
+208373c037e3ec1d818bbca37b6262039c1e050ddc0862e06cd91beb616761b4  /private/tmp/swift-mcp-sprint5-module.FBqgv3dN/build/out/Products/Debug/MCPJSONSchemaAdapter.o
+1dd887b4715e83e137f48e212b6f5afd30e836ced4bf3af8e164a6befdb542d8  /private/tmp/swift-mcp-sprint5-module.FBqgv3dN/build/out/Products/Debug/JSON.o
+4dc1bf0b91055673a09c6c761f8e49a225f9fc3446796b252478c5af599df6e9  /private/tmp/swift-mcp-sprint5-module.FBqgv3dN/build/out/Products/Debug/JSONSchema.o
+13fcf2bba14b640300738f33462cbc872730355fa56b341b1d01a71ac4381359  /private/tmp/swift-mcp-sprint5-module.FBqgv3dN/build/out/Products/Debug/JSONRegexRuntime.o
+ProductName:		macOS
+ProductVersion:		27.3
+BuildVersion:		26C5056a
+Xcode 27.2
+Build version 27B52
+Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
+Target: arm64-apple-macosx27.3.0

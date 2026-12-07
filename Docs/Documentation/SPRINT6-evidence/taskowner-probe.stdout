@@ -1,0 +1,4 @@
+utf8_equal=false
+principals_equal=false
+task_owners_equal=true
+different_scalar_owner_loads_record=true
