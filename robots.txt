@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://thorfuchs.github.io/Swift-MCP-SDK/sitemap.xml
