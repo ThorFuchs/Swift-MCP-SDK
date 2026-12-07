@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 import Synchronization
 import Testing
 import JSON
@@ -209,26 +213,53 @@ private final class HTTPTestSocket:Sendable {
     private let descriptor:Mutex<Int32>
     func constrainReceiveWindow() { var size:Int32 = 1024; let fd = descriptor.withLock { $0 }; _ = setsockopt(fd,SOL_SOCKET,SO_RCVBUF,&size,socklen_t(MemoryLayout<Int32>.size)) }
     init(_ address:HTTPTransport.Address,receiveWindow:Int32? = nil) throws {
-        let fd = socket(AF_INET,SOCK_STREAM,0); guard fd >= 0 else { throw POSIXError(.ENFILE) }
+        #if canImport(Darwin)
+        let fd = Darwin.socket(AF_INET, SOCK_STREAM, 0)
+        #elseif canImport(Glibc)
+        let fd = Glibc.socket(AF_INET, Int32(SOCK_STREAM.rawValue), 0)
+        #endif
+        guard fd >= 0 else { throw POSIXError(.ENFILE) }
         descriptor = Mutex(fd)
         if var size = receiveWindow { _ = setsockopt(fd,SOL_SOCKET,SO_RCVBUF,&size,socklen_t(MemoryLayout<Int32>.size)) }
-        var timeout = timeval(tv_sec:3,tv_usec:0), one:Int32 = 1
+        var timeout = timeval(tv_sec:3,tv_usec:0)
         _ = setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&timeout,socklen_t(MemoryLayout<timeval>.size))
         _ = setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,&timeout,socklen_t(MemoryLayout<timeval>.size))
+        #if canImport(Darwin)
+        var one:Int32 = 1
         _ = setsockopt(fd,SOL_SOCKET,SO_NOSIGPIPE,&one,socklen_t(MemoryLayout<Int32>.size))
-        var target = sockaddr_in(); target.sin_len = UInt8(MemoryLayout<sockaddr_in>.size); target.sin_family = sa_family_t(AF_INET)
+        #endif
+        var target = sockaddr_in()
+        #if canImport(Darwin)
+        target.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        #endif
+        target.sin_family = sa_family_t(AF_INET)
         target.sin_port = UInt16(address.port).bigEndian; target.sin_addr.s_addr = inet_addr("127.0.0.1")
-        let result = withUnsafePointer(to:&target) { p in p.withMemoryRebound(to:sockaddr.self,capacity:1) { connect(fd,$0,socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        #if canImport(Darwin)
+        let result = withUnsafePointer(to:&target) { p in p.withMemoryRebound(to:sockaddr.self,capacity:1) { Darwin.connect(fd,$0,socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        #elseif canImport(Glibc)
+        let result = withUnsafePointer(to:&target) { p in p.withMemoryRebound(to:sockaddr.self,capacity:1) { Glibc.connect(fd,$0,socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        #endif
         guard result == 0 else { closeSocket(); throw POSIXError(POSIXErrorCode(rawValue:errno) ?? .EIO) }
     }
-    deinit { let fd = descriptor.withLock { $0 }; if fd >= 0 { _ = Darwin.close(fd) } }
-    func closeSocket() { let fd = descriptor.withLock { let fd = $0; $0 = -1; return fd }; if fd >= 0 { _ = Darwin.close(fd) } }
+    deinit { let fd = descriptor.withLock { $0 }; if fd >= 0 { Self.closeDescriptor(fd) } }
+    func closeSocket() { let fd = descriptor.withLock { let fd = $0; $0 = -1; return fd }; if fd >= 0 { Self.closeDescriptor(fd) } }
+    private static func closeDescriptor(_ fd:Int32) {
+        #if canImport(Darwin)
+        _ = Darwin.close(fd)
+        #elseif canImport(Glibc)
+        _ = Glibc.close(fd)
+        #endif
+    }
     func send(_ data:Data) throws {
         let fd = descriptor.withLock { $0 }
         try data.withUnsafeBytes { pointer in
             var sent = 0
             while sent < pointer.count {
+                #if canImport(Darwin)
                 let count = Darwin.send(fd,pointer.baseAddress!.advanced(by:sent),pointer.count-sent,0)
+                #elseif canImport(Glibc)
+                let count = Glibc.send(fd,pointer.baseAddress!.advanced(by:sent),pointer.count-sent,Int32(MSG_NOSIGNAL))
+                #endif
                 guard count > 0 else { throw POSIXError(.EIO) }; sent += count
             }
         }
@@ -246,7 +277,11 @@ private final class HTTPTestSocket:Sendable {
     private static func read(_ fd:Int32,marker:String?,maximum:Int) throws -> Data {
         var collected = Data(),buffer = [UInt8](repeating:0,count:4096)
         while collected.count < maximum {
+            #if canImport(Darwin)
             let count = recv(fd,&buffer,min(buffer.count,maximum-collected.count),0)
+            #elseif canImport(Glibc)
+            let count = Glibc.recv(fd,&buffer,min(buffer.count,maximum-collected.count),0)
+            #endif
             if count == 0 { return collected }
             if count < 0 { print("SOCKET_READ_FAILURE bytes=\(collected.count) prefix=\(String(decoding:collected.prefix(1024),as:UTF8.self))"); throw POSIXError(POSIXErrorCode(rawValue:errno) ?? .EIO) }
             collected.append(contentsOf:buffer.prefix(count))

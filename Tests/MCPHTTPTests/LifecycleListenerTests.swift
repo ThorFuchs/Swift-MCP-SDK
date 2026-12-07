@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 import Synchronization
 import Testing
 import JSON
@@ -166,9 +170,23 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
         #expect(activity.active == 0 && activity.subscriptions == 0 && activity.eventBytes == 0 && activity.bufferedBytes == 0)
         #expect(io.connections == 0 && io.requests == 0)
         let value = try #require(bound.withLock { $0 })
-        let fd = socket(AF_INET,SOCK_STREAM,0); defer { _ = Darwin.close(fd) }
-        var target = sockaddr_in(); target.sin_len = UInt8(MemoryLayout<sockaddr_in>.size); target.sin_family = sa_family_t(AF_INET); target.sin_port = UInt16(value.port).bigEndian; target.sin_addr.s_addr = inet_addr("127.0.0.1")
+        #if canImport(Darwin)
+        let fd = Darwin.socket(AF_INET, SOCK_STREAM, 0)
+        defer { _ = Darwin.close(fd) }
+        #elseif canImport(Glibc)
+        let fd = Glibc.socket(AF_INET, Int32(SOCK_STREAM.rawValue), 0)
+        defer { _ = Glibc.close(fd) }
+        #endif
+        var target = sockaddr_in()
+        #if canImport(Darwin)
+        target.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        #endif
+        target.sin_family = sa_family_t(AF_INET); target.sin_port = UInt16(value.port).bigEndian; target.sin_addr.s_addr = inet_addr("127.0.0.1")
+        #if canImport(Darwin)
         let status = withUnsafePointer(to:&target) { p in p.withMemoryRebound(to:sockaddr.self,capacity:1) { Darwin.connect(fd,$0,socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        #elseif canImport(Glibc)
+        let status = withUnsafePointer(to:&target) { p in p.withMemoryRebound(to:sockaddr.self,capacity:1) { Glibc.connect(fd,$0,socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        #endif
         #expect(status == -1 && errno == ECONNREFUSED)
     }
     @Test func embeddedCancellationJoinsListenerAndCooperativeActiveProvider() async throws {
