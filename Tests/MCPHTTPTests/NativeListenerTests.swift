@@ -948,6 +948,28 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
         #expect(io.connections == 0 && io.requests == 0 && activity.active == 0 && activity.requests == 0 && activity.bufferedBytes == 0)
     }
 
+    @Test func tlsLifecycleWhileAnotherHTTPSSubscriptionIsOpen() async throws {
+        let core = try await httpCore()
+        try await withHTTP(core,security:httpSecurity(),io:15000,drain:100) { address,transport in
+            do {
+                let request = rpcHTTP(method:"subscriptions/listen",id:70,params:#""notifications":{"toolsListChanged":true},"#)
+                let stream = try HTTPStreamingCurl(address,body:request,token:"good")
+                defer { stream.stop() }
+                try await waitHTTP({ stream.text.contains("notifications/subscriptions/acknowledged") },milliseconds:15000)
+                #expect(!stream.finished)
+                #expect(await core.activity.subscriptions == 1)
+                print("OVERLAP_WITNESS background_https=active lifecycle_tls=starting")
+                try await NativeLifecycleHTTP().boundReadinessClosesAcceptedSubscriptionChannelsAndListener(tls:true)
+                #expect(!stream.finished)
+                #expect(await core.activity.subscriptions == 1)
+                await transport.shutdown()
+                try await waitHTTP({ stream.finished },milliseconds:15000)
+                #expect(stream.exit == 0 && stream.text.contains("notifications/cancelled") && stream.text.contains("\"resultType\":\"complete\""))
+            } catch { await transport.shutdown(); throw error }
+        }
+        #expect(await core.activity.subscriptions == 0)
+    }
+
     @Test(arguments:[false,true]) func connectionsRacingWithShutdownReleaseOwners(tls:Bool) async throws {
         let security:HTTPTransport.Security = tls ? try await httpSecurity() : .loopbackDevelopment(anonymousHTTP)
         let core = try await httpCore(), ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
