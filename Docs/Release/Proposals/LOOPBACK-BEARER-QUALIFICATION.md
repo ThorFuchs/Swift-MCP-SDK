@@ -1,6 +1,6 @@
 # W1.2 / S08-T03 — loopback bearer (Issue #28)
 
-Status: HISTORICAL_DEBUG_ACCEPTED_SCOPED / RUN_004_NATIVE_DEBUG_GREEN_PENDING_REVIEW / CONSUMER_CLOSURE_ACTIVE. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
+Status: HISTORICAL_DEBUG_ACCEPTED_SCOPED / RUN_004_005_NATIVE_DEBUG_RELEASE_GREEN_PENDING_REVIEW / CONSUMER_CLOSURE_ACTIVE. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
 no change to draft integration PR #22, dependencies or frozen authority.
 Maintainer requested the consumer-driven local IPC mode before final RC1 qualification.
 
@@ -261,3 +261,65 @@ If capacity is insufficient, select separate authorized capacity or
 retain infrastructure HOLD. Signed macOS consumer probe, general
 security/API/dependency and H4/platform gates, exact integrated
 conformance and RC1 admission remain open. No merge or product pin change.
+
+## Run 005 — exact optimized Release GREEN (2026-12-08)
+
+Operator return: `PASS_SCOPED_PENDING_REVIEW` on SDK
+`afffa4d49336f72a2742b522d6ef98f88b662010`, tree
+`cca4fc56560018d76cad067bfe522b85c10afa61`, unchanged 27-pin lock
+`2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16`.
+Native Linux x86_64 / Swift 6.4.2 release toolchain / optimized Release.
+Network isolation false. Same launcher `8910251ea7d8bf8791ca4ce170e349f6274d1acc`,
+blob `be065bfefc05a75705de11059ead805bcbcf1fc2`.
+Twelve synthetic controls passed; historical regression reconciled;
+launcher verified the same-candidate Debug prerequisite and its receipt
+pairs. Available bytes at all three monitored paths were 18204672000
+(approximately 16.95 GiB) at preflight and immediately before execution.
+The original 16 GiB entry and 4 GiB live guard remained unchanged.
+The previous capacity HOLD is retained. The observed free-space increase
+from the failed preflight is 3526983680 bytes; the actual reclaim command,
+LNX01 before/after reconciliation output and storage custody receipt were
+not included in this return. Do not infer completion of those steps solely
+from the increased capacity.
+
+All three stages (graph-before, consumer-closure, graph-after) completed
+exit 0 / JOINED. Actual test exit 0. Both 27-pin graph/workspace/lock/
+clean-checkout audits MATCH. Prior top-level receipts unchanged within the
+loopback launcher's scope, including Run 004.
+
+| Target | Functions | Cases | Debug aggregate seconds | Release aggregate seconds |
+|---|---:|---:|---:|---:|
+| MCPHTTPTests | 8 | 8 | 34.155 | 3.798 |
+| MCPHTTPClientTests | 12 | 17 | 44.388 | 4.461 |
+| MCPHTTPAuthorizationTests | 6 | 13 | 0.018 | 0.007 |
+| Total | 26 | 38 | 78.561 | 8.266 |
+
+Three added witnesses in Release:
+- supplementalAuthorizationRequiresExplicitPermissionAndCatalogScope() PASS 0.139 s.
+- developmentModeRefusesCredentialsBeforeProviderEffects() PASS 0.139 s.
+- pinnedLocalClientDoesNotFollowRedirectOrForwardBearer() PASS 0.002 s.
+
+The same 26 functions/38 cases passed per configuration: 52 function
+executions / 76 case executions across Runs 004 and 005, not 76 distinct
+requirements. All target-local aggregates matched without offline repair.
+The aggregate timing comparison is descriptive of these single executions;
+it excludes compilation and is not a benchmark. No production, manifest or
+lock delta between configurations. The earlier exact 35-case Debug
+admission remains distinct and historical.
+
+Control Tower review recommendation: ACCEPT_SCOPED for these exact
+native Linux x86_64 Debug/Release feature, security-witness and baseline
+regression executions, pending explicit maintainer ratification. Operator
+return reviewed against pinned launcher and source; raw Run 004/005
+summary hashes, stage log digests, minimum sampled free bytes and current
+revocation marker variants not independently obtained here. This is not
+a fresh live audit by Control Tower. Preserve all prior RED/HOLD records.
+
+Next gate: actual signed macOS sandbox consumer evidence (isolated probe),
+then exact consumer scope review and separately authorized integration.
+The client policy witness does not guarantee redirect safety for arbitrary
+HTTP client configurations. No admission of generic SDK security,
+dependency advisories, H4, broad platform coverage, API freeze, final
+integrated conformance or RC1 release. No product pin change, merge, CI
+dispatch or tag. No further Linux feature additions required for the
+currently defined matrix unless review identifies a missing witness.
