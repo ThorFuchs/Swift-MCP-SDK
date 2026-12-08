@@ -74,4 +74,16 @@ import Testing
             _ = try await terminal.encode(id: id, result: nil, error: .standard(.internalError))
         }
     }
+
+    @Test func primaryErrorFailureCannotUseTheResultRecoveryReserve() async throws {
+        let parent = try RequestBudget(workUnits: 64_000_000)
+        let terminal = try await TerminalResponse.reserve(from: parent, work: 32_768, maximumBytes: 1)
+        let id = try RequestID(.string("original"))
+        await #expect(throws: (any Error).self) {
+            _ = try await terminal.encode(id: id, result: nil, error: .standard(.internalError))
+        }
+        await #expect(throws: CoreFailure.limit) {
+            _ = try await terminal.encode(id: id, result: nil, error: .standard(.internalError))
+        }
+    }
 }
