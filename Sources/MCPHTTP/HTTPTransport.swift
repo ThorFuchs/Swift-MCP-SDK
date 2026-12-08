@@ -30,8 +30,21 @@ private func makeHTTPListener<C:ServerChildChannel>(_ child:C, configuration:Hum
 /// create a concrete listener (D11). Shutdown joins accepted-channel handlers.
 public actor HTTPTransport {
     public enum Security: Sendable {
+        /// Anonymous, literal-loopback development endpoint. Credentials are refused.
         case loopbackDevelopment(VerifiedPrincipal)
+        /// TLS protected resource, including optional host metadata routing.
         case protectedResource(any HTTPAccessPolicy, HTTPServerTLSIdentity)
+        /// Explicit local IPC: plain HTTP on 127.0.0.1 or ::1 only, with a host-owned
+        /// bearer verifier/policy. Not an OAuth protected resource or a TLS waiver.
+        /// Host token issuance, verification, scope and revocation remain host-owned.
+        case loopbackProtected(any HTTPAccessPolicy)
+
+        fileprivate var accessPolicy: (any HTTPAccessPolicy)? {
+            switch self {
+            case .loopbackDevelopment: nil
+            case .protectedResource(let access, _), .loopbackProtected(let access): access
+            }
+        }
     }
     public enum ResponseMode: Sendable { case json, sse }
     public struct Configuration: Sendable {
@@ -47,8 +60,10 @@ public actor HTTPTransport {
                   (1...1024).contains(connections), (1...65536).contains(headerBytes),
                   (1...256).contains(headerCount), (1...120_000).contains(ioMilliseconds),
                   (1...30_000).contains(drainMilliseconds) else { throw HTTPAdmission.Failure.invalidConfiguration }
-            if case .loopbackDevelopment = security {
+            switch security {
+            case .loopbackDevelopment, .loopbackProtected:
                 guard host == "127.0.0.1" || host == "::1" else { throw HTTPAdmission.Failure.invalidConfiguration }
+            case .protectedResource: break
             }
             self.host = host; self.port = port; self.admission = try admission ?? HTTPAdmission()
             self.authority = authority; self.security = security; self.responseMode = responseMode
@@ -106,7 +121,7 @@ public actor HTTPTransport {
         let limited = LimitedHTTPChannel(base:http,owners:requests,channels:channels,limit:configuration.connections)
         let child: any ServerChildChannel
         switch configuration.security {
-        case .loopbackDevelopment: tls = false; child = limited
+        case .loopbackDevelopment, .loopbackProtected: tls = false; child = limited
         case .protectedResource(_, let credentials):
             tls = true; child = try TLSChannel(limited,tlsConfiguration:credentials.configuration)
         }
@@ -419,7 +434,19 @@ private struct MCPHTTPRequestHandler {
                 // Credentials are not silently ignored in an anonymous endpoint.
                 guard try headers.uniqueValue("Authorization") == nil else { throw AuthorityPolicy.Failure.forbidden }
                 principal = anonymous
-            case .protectedResource(let access, _): principal = try await authenticate(access,headers:headers)
+            case .protectedResource(let access, _):
+                principal = try await authenticate(access,headers:headers)
+            case .loopbackProtected(let access):
+                // Reject missing, unsupported or malformed credentials before invoking
+                // the host policy. The policy still verifies the actual token on every
+                // request; no anonymous fallback and no OAuth metadata route.
+                do { _ = try HTTPBearerCredentials.token(in: headers) }
+                catch HTTPBearerCredentials.Failure.missingToken {
+                    throw HTTPAccessFailure(response:try .init(status:401,fields:[.init("WWW-Authenticate","Bearer")]))
+                } catch HTTPBearerCredentials.Failure.invalidRequest {
+                    throw HTTPAccessFailure(response:try .init(status:400,fields:[.init("WWW-Authenticate",#"Bearer error="invalid_request""#)]))
+                }
+                principal = try await authenticate(access,headers:headers)
             }
             let origin = ScalarText(host.lowercased() + "|" + (try headers.uniqueValue("Origin") ?? ""))
             let owner = try await owners.insert(.init(principal:principal,origin:origin))
@@ -450,7 +477,7 @@ private struct MCPHTTPRequestHandler {
                     }
                     let validation:RequestIngressValidator = { request,budget in
                         try await budget.consume(UInt64(headers.logicalBytes) * 2 + 256)
-                        if case .protectedResource(let access, _) = configuration.security {
+                        if let access = configuration.security.accessPolicy {
                             if let method = WireMethod(rawValue:request.method.description) {
                                 let name = method.mirroredNameField.flatMap { request.params[$0]?.stringValue }.map(ScalarText.init)
                                 try access.authorize(principal,method:method,name:name)
@@ -459,7 +486,7 @@ private struct MCPHTTPRequestHandler {
                     }
                     let scopes:RequestScopeValidator = { required,budget in
                         try await budget.consume(UInt64(required.reduce(0) { $0 + $1.description.utf8.count + 1 }) * 4 + 64)
-                        if case .protectedResource(let access, _) = configuration.security {
+                        if let access = configuration.security.accessPolicy {
                             try access.authorize(principal,requiredScopes:required)
                         }
                     }
