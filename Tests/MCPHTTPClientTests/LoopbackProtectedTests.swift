@@ -78,7 +78,13 @@ private func localJSON(_ text: String) throws -> JSON {
     try WireCodec.parse(Array(text.utf8), limits: .balanced).result
 }
 
-private func localServer(_ writes: Mutex<Int>) async throws -> Server {
+private final class LocalWrites: Sendable {
+    private let value = Mutex(0)
+    func increment() { value.withLock { $0 += 1 } }
+    var count: Int { value.withLock { $0 } }
+}
+
+private func localServer(_ writes: LocalWrites) async throws -> Server {
     let readable = ToolRegistration(definition: try localJSON(#"{"name":"read","inputSchema":{"type":"object"}}"#),
         requiredScopes: [ScalarText("read")]) { _, context in
             #expect(context.principal.issuer == ScalarText("local-app"))
@@ -89,7 +95,7 @@ private func localServer(_ writes: Mutex<Int>) async throws -> Server {
     let writable = ToolRegistration(definition: try localJSON(#"{"name":"write","inputSchema":{"type":"object"}}"#),
         requiredScopes: [ScalarText("write")]) { _, context in
             #expect(context.principal.subject == ScalarText("writer"))
-            writes.withLock { $0 += 1 }
+            writes.increment()
             return try localJSON(#"{"resultType":"complete","content":[]}"#)
         }
     let denied = ToolRegistration(definition: try localJSON(#"{"name":"methodDenied","inputSchema":{"type":"object"}}"#)) { _, _ in
@@ -213,7 +219,7 @@ private func waitForLocalWitness(_ condition: @escaping @Sendable () async -> Bo
     }
 
     @Test func localBearerAuthenticationScopesRevocationAndPublicClient() async throws {
-        let access = LocalAccess(), writes = Mutex(0)
+        let access = LocalAccess(), writes = LocalWrites()
         let server = try await localServer(writes)
         try await withLocalClient { http in
             try await withLocalListener(server, access: access) { endpoint, _ in
@@ -247,13 +253,13 @@ private func waitForLocalWitness(_ condition: @escaping @Sendable () async -> Bo
                 #expect(try await reader.callTool("read").text == "reader")
                 let denied = try await localRequest(http, endpoint, method: "tools/call", name: "write",
                     headers: [("Authorization", "Bearer reader-fixture")])
-                #expect(denied.status == 403 && writes.withLock { $0 } == 0)
+                #expect(denied.status == 403 && writes.count == 0)
                 let deniedMethod = try await localRequest(http, endpoint, method: "tools/call", name: "methodDenied",
                     headers: [("Authorization", "Bearer writer-fixture")])
                 #expect(deniedMethod.status == 403)
                 let permitted = try await localRequest(http, endpoint, method: "tools/call", name: "write",
                     headers: [("Authorization", "Bearer writer-fixture")])
-                #expect(permitted.status == 200 && writes.withLock { $0 } == 1)
+                #expect(permitted.status == 200 && writes.count == 1)
                 #expect(access.methodCalls > 0 && access.scopeCalls > 0)
                 access.revoke("reader-fixture")
                 let revoked = try await localRequest(http, endpoint, headers: [("Authorization", "Bearer reader-fixture")])
@@ -274,7 +280,7 @@ private func waitForLocalWitness(_ condition: @escaping @Sendable () async -> Bo
             var readerTermination = ""
         }
         let observed = Mutex(Observation())
-        let access = LocalAccess(), server = try await localServer(Mutex(0))
+        let access = LocalAccess(), server = try await localServer(LocalWrites())
         try await withLocalClient { http in
             try await withLocalListener(server, access: access) { endpoint, transport in
                 let reader = Client(transport: HTTPClientTransport(endpoint: endpoint, client: http,
@@ -355,7 +361,7 @@ private func waitForLocalWitness(_ condition: @escaping @Sendable () async -> Bo
     }
 
     @Test func dualLoopbackListenersSharePortAndJoinIndependently() async throws {
-        let access = LocalAccess(), server = try await localServer(Mutex(0))
+        let access = LocalAccess(), server = try await localServer(LocalWrites())
         try await withLocalClient { http in
             try await withLocalListener(server, access: access) { ipv4, _ in
                 let port = try #require(ipv4.port)

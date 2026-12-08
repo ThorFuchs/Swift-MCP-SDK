@@ -28,3 +28,14 @@ Required next execution on authorized native host: source/graph/lock checks,
 (adjust filter to match actual test inventory; verify named receipts). Then focused
 Release, existing HTTP/client authorization regressions and full conformance on
 the eventual integrated source. No workflow activation or hosted spend implied.
+
+## Static fixture review
+
+The initial unexecuted candidate `37f26dd362845051b5af10cb545ae3b6c9848830` passed source readback but
+declared a noncopyable `Synchronization.Mutex<Int>` as an ordinary function
+parameter. A reduced compiler probe on analysis Swift 6.2.1 rejected that
+declaration (ownership required); a Sendable reference owning the Mutex and
+captured across a task group typechecked with Swift 6 language mode.
+This is a language-mechanism probe, not an actual SDK build or native RED.
+The fixture now uses a small Sendable counter reference. No production source
+or test assertions changed. Native Swift 6.4.2 build and execution are NOT_RUN.
