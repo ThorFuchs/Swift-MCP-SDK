@@ -116,7 +116,16 @@ private final class HTTPStreamingCurl: @unchecked Sendable {
             "-H","Authorization: Bearer \(token)","--data-binary",String(decoding:body,as:UTF8.self),
             "https://127.0.0.1:\(address.port)/mcp"]
         process.standardOutput = stdout; process.standardError = stderr
+        #if os(Linux)
+        // Query the actual launching thread; a nil set does not modify its mask.
+        var launchMask = sigset_t()
+        let maskResult = pthread_sigmask(SIG_SETMASK, nil, &launchMask)
+        let launchTermBlocked = maskResult == 0 ? sigismember(&launchMask, SIGTERM) : -1
+        #endif
         try process.run()
+        #if os(Linux)
+        print("HTTPS_STREAM_LAUNCH pid=\(process.processIdentifier) launchThreadSIGTERMBlocked=\(launchTermBlocked) maskQuery=\(maskResult)")
+        #endif
         let reader = stdout.fileHandleForReading
         let thread = Thread { [self] in
             while true {
@@ -139,6 +148,32 @@ private final class HTTPStreamingCurl: @unchecked Sendable {
     var ended:Bool { output.withLock { $0.ended } }
     var processRunning:Bool { process.isRunning }
     var finished:Bool { ended && !process.isRunning }
+    // Read only selected kernel state of this test's own child. Never emit its
+    // arguments, environment, request content or bearer token.
+    func observeStopSignal(_ phase:String) {
+        #if os(Linux)
+        let pid = process.processIdentifier
+        guard process.isRunning,
+              let status = try? String(contentsOfFile:"/proc/\(pid)/status",encoding:.utf8) else {
+            print("HTTPS_STREAM_SIGNAL phase=\(phase) pid=\(pid) childRunning=\(process.isRunning) procStatus=unavailable")
+            return
+        }
+        let allowed:Set<String> = ["Name","State","PPid","Threads","SigBlk","SigPnd","ShdPnd","SigIgn","SigCgt"]
+        var fields:[String:String] = [:]
+        for line in status.split(separator:"\n") {
+            let pair = line.split(separator:":",maxSplits:1)
+            if pair.count == 2, allowed.contains(String(pair[0])) {
+                fields[String(pair[0])] = pair[1].trimmingCharacters(in:.whitespaces)
+            }
+        }
+        guard fields["PPid"] == String(getpid()), fields["Name"] == "curl" else {
+            print("HTTPS_STREAM_SIGNAL phase=\(phase) pid=\(pid) procStatus=notOwnedCurl")
+            return
+        }
+        let observed = fields.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator:" ")
+        print("HTTPS_STREAM_SIGNAL phase=\(phase) pid=\(pid) childRunning=\(process.isRunning) \(observed)")
+        #endif
+    }
     func stop() { if process.isRunning { process.terminate() } }
     var exit:Int32 { process.terminationStatus }
 }
@@ -789,13 +824,16 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
                     #expect(completeTask["taskId"]?.stringValue == aID && completeTask["status"]?.stringValue == "completed")
                     #expect(completeTask["result"]?.objectValue?["content"]?.arrayValue?.first?.objectValue?["text"]?.stringValue == "first complete")
                     let stopStarted = ContinuousClock.now
+                    a.observeStopSignal("beforeStop")
                     a.stop()
+                    a.observeStopSignal("afterStop")
                     do {
                         try await waitHTTP({ if !a.finished { return false }; return await core.activity.subscriptions == 1 },milliseconds:15000)
                         let state = await transport.activity
                         print("HTTPS_STREAM_STOP joined elapsed=\(stopStarted.duration(to:.now)) childRunning=\(a.processRunning) stdoutEOF=\(a.ended) subscriptions=\(await core.activity.subscriptions) requests=\(state.requests) connections=\(state.connections)")
                     } catch {
                         let state = await transport.activity
+                        a.observeStopSignal("waitFailed")
                         print("HTTPS_STREAM_STOP waitFailed elapsed=\(stopStarted.duration(to:.now)) childRunning=\(a.processRunning) stdoutEOF=\(a.ended) subscriptions=\(await core.activity.subscriptions) requests=\(state.requests) connections=\(state.connections) error=\(error)")
                         throw error
                     }
