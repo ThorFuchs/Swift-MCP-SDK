@@ -635,3 +635,50 @@ private func insufficient(_ scope: String, sent: String) -> HTTPAuthorizationCha
         #expect(BearerChallenge.parameters([#"DPoP algs="ES256", bearer Scope=a"#])?["scope"] == "a")
     }
 }
+
+
+// RC1 A2 compatibility witnesses. Do not silently substitute one token endpoint
+// authentication mechanism for an explicitly unsupported mechanism.
+@Suite struct OAuthClientRegistrationContract {
+    @Test func unsupportedAdvertisedRegistrationMethodDoesNotStartRegistration() async throws {
+        let log = Log()
+        let client = oauth(Behavior(authMethods: ["private_key_jwt"]), log: log)
+        await #expect(throws: OAuthClientError.noClientIdentity(issuer: issuer)) {
+            _ = try await client.handleChallenge(challenge())
+        }
+        #expect(log.requests(to: "/register").isEmpty)
+        #expect(log.authorizationRequests.isEmpty && log.requests(to: "/token").isEmpty)
+    }
+
+    @Test(arguments: ["private_key_jwt", "unknown-method", ""])
+    func unsupportedAssignedRegistrationMethodDoesNotStartAuthorization(_ method: String) async throws {
+        let log = Log()
+        let client = oauth(Behavior(registrationMethod: method, registrationSecret: "fixture"), log: log)
+        await #expect(throws: OAuthClientError.invalidDocument("client registration response")) {
+            _ = try await client.handleChallenge(challenge())
+        }
+        #expect(log.requests(to: "/register").count == 1)
+        #expect(log.authorizationRequests.isEmpty && log.requests(to: "/token").isEmpty)
+    }
+
+    @Test(arguments: ["client_secret_basic", "client_secret_post"])
+    func secretBasedAssignedMethodRequiresASecret(_ method: String) async throws {
+        let log = Log()
+        let client = oauth(Behavior(authMethods: [method], registrationMethod: method), log: log)
+        await #expect(throws: OAuthClientError.invalidDocument("client registration response")) {
+            _ = try await client.handleChallenge(challenge())
+        }
+        #expect(log.requests(to: "/register").count == 1)
+        #expect(log.authorizationRequests.isEmpty && log.requests(to: "/token").isEmpty)
+    }
+
+    @Test func supportedExplicitPublicRegistrationRemainsUsable() async throws {
+        let log = Log()
+        let client = oauth(Behavior(authMethods: ["none"], registrationMethod: "none"), log: log)
+        let handled = try await client.handleChallenge(challenge())
+        #expect(handled)
+        let request = try #require(log.requests(to: "/token").first)
+        #expect(form(request.body)["client_id"] == "registered-client")
+        #expect(request.headers["authorization"] == nil)
+    }
+}
