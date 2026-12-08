@@ -289,3 +289,28 @@ retained without reclassification. Same-candidate optimized Release
 remains NOT_RUN, unchanged 16 GiB entry requirement; actual current
 capacity must be measured. No new launcher code, SDK source, dependency,
 merge or execution authority change.
+
+## Run 005 — optimized Release entry capacity HOLD (2026-12-08)
+
+Operator invoked the read-only Release preflight of the unchanged launcher
+`8910251ea7d8bf8791ca4ce170e349f6274d1acc`, blob
+`be065bfefc05a75705de11059ead805bcbcf1fc2`.
+Twelve synthetic controls passed. Available bytes at each reported path
+(/, detached source, /workspaces): 14677688320 (13.67 GiB).
+The mandatory 16 GiB entry floor (17179869184 bytes) was missed by
+2502180864 bytes (2.33 GiB). The live guard remains 4294967296 bytes.
+Preflight stopped at `HOLD: ValueError entry headroom HOLD`, before
+the remaining prerequisite/receipt checks, output directory creation
+or any Swift Release execution. No new runtime RED; optimized Release
+remains NOT_RUN. Historical Run 004 native Debug GREEN unchanged;
+its scoped review remains pending ratification.
+
+Next: read-only storage inventory and Run 004 stage receipt anchors.
+Do not reduce the Release entry floor, remove workspaces, caches or
+evidence, or provision/activate new capacity automatically. A separately
+reviewed and explicitly authorized capacity decision is required if the
+existing volume remains below the floor. Retain all historical receipts;
+any mutable build-data reclamation requires verified ownership,
+reproducibility and explicit approval. The existing pinned launcher
+remains unchanged. No source, dependency, execution, merge or release
+authorization change.
