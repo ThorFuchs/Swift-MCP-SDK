@@ -43,6 +43,10 @@ import SystemPackage
             }
             let big = ToolRegistration(definition:try parse(#"{"name":"big","inputSchema":{"type":"object"}}"#)) { _,_ in
                 diagnostic("ENTERED big")
+                if mode == "consumer-result-limit" {
+                    let payload = String(repeating: "x", count: 117_000)
+                    return try parse(#"{"resultType":"complete","content":[{"type":"text","text":"\#(payload)"}],"structuredContent":{"payload":"\#(payload)"}}"#)
+                }
                 return try parse(#"{"resultType":"complete","content":[{"type":"text","text":""# + large + #""}]}"#)
             }
             let publish = ToolRegistration(definition:try parse(#"{"name":"publish","inputSchema":{"type":"object"}}"#)) { _,context in
@@ -51,9 +55,15 @@ import SystemPackage
             }
             let cursor = try CursorProtector(keys:[.init(identifier:ScalarText("fixture"),material:Data(repeating:7,count:32))],
                 active:ScalarText("fixture"),clock:{1000})
+            let configuration: ServerConfiguration
+            if mode == "consumer-result-limit" {
+                configuration = try ServerConfiguration(activeRequests:4,queuedRequests:16,requestsPerPrincipal:4,terminalWork:900_000,
+                    messageBytes:65_536,resultBytes:524_288,catalogEntries:64,pageEntries:32,deadlineMilliseconds:60_000,bufferedBytes:33_554_432)
+            } else {
+                configuration = try ServerConfiguration(activeRequests:4,queuedRequests:4,requestsPerPrincipal:4,terminalWork:900_000,deadlineMilliseconds:10_000,bufferedBytes:33_554_432)
+            }
             let server = try await Server.make(info:parse(#"{"name":"stdio-fixture","version":"1"}"#),
-                catalog:ServerCatalog(tools:[echo,slow,big,publish,delayed]),cursors:cursor,
-                configuration:ServerConfiguration(activeRequests:4,queuedRequests:4,requestsPerPrincipal:4,terminalWork:900_000,deadlineMilliseconds:10_000,bufferedBytes:33_554_432))
+                catalog:ServerCatalog(tools:[echo,slow,big,publish,delayed]),cursors:cursor,configuration:configuration)
             let policy: StdioPolicy
             switch mode {
             case "tiny": policy = try .init(frameBytes:128,chunkBytes:7,queuedBytes:128)
