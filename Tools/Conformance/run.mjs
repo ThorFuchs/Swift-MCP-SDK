@@ -66,6 +66,8 @@ const out=path.join(root,'.build/conformance',`${stamp}-${mode}-${configuration}
 const manifest={schema:'mcp-conformance-run-v1',mode,configuration,started:new Date().toISOString(),sdk:{commit:exec('git',['rev-parse','HEAD']),tree:exec('git',['rev-parse','HEAD^{tree}']),tracked_changes:exec('git',['status','--porcelain','--untracked-files=normal'])}, requirements:{revision,sha256:hash(reference),git_blob:exec('git',['hash-object',reference]),official_package_sha256:hash(path.join(installed,'requirements',`${revision}.yaml`))}, referee:{version:'0.2.0-alpha.12',upstream_commit:upstream,package_lock_sha256:sha('Tools/Conformance/package-lock.json'),installed_package_sha256:hash(path.join(installed,'package.json')),installed_executable_sha256:hash(path.join(installed,'dist/index.js'))}, dependencies:{root_lock_sha256:hash(rootLock),fixture_lock_sha256:hash(fixtureLock),root:readjson(rootLock).pins,fixture:readjson(fixtureLock).pins},host,execution_guards:{entry_kib:ENTRY_KIB,live_kib:GUARD_KIB,linux_outer_supervisor:process.platform==='linux'},commands:[]};
 save(path.join(out,'run-manifest.json'),manifest);
 async function run(command,args,dir,label,extra={}) {
+  if(interrupted)throw Error(`Interrupted by ${interrupted}`);
+  if(available()<GUARD_KIB)throw Error('Insufficient capacity before command');
   mkdir(dir); const stdout=fs.openSync(path.join(dir,`${label}.stdout`),'w',0o600), stderr=fs.openSync(path.join(dir,`${label}.stderr`),'w',0o600);
   const entry={command:[command,...args],started:new Date().toISOString(),cwd:root}; manifest.commands.push(entry); save(path.join(out,'run-manifest.json'),manifest);
   const child=spawn(command,args,{cwd:root,env:{...process.env,...extra},stdio:['ignore',stdout,stderr],detached:true});
@@ -103,12 +105,37 @@ async function build(product) { noOtherSwift(); if(available()<GUARD_KIB) throw 
 async function serverFixture(bin,body,dir=path.join(out,'server')) {
   mkdir(dir);const ready=path.join(dir,'ready.json'), nonce=crypto.randomBytes(24).toString('hex');
   const err=fs.openSync(path.join(dir,'fixture.stderr'),'w',0o600);const child=spawn(bin,['--host','127.0.0.1','--port','0','--ready-file',ready,'--nonce',nonce],{cwd:root,stdio:['ignore','ignore',err]});
-  ownedFixtures.add(child);let exit;child.on('exit',(code,signal)=>{exit={code,signal};});
-  try {const until=Date.now()+180000;while(!fs.existsSync(ready)){if(exit)throw Error(`fixture exited before readiness: ${JSON.stringify(exit)}`);if(Date.now()>until)throw Error('fixture readiness timeout');await new Promise(r=>setTimeout(r,100));}
+  ownedFixtures.add(child);let exit,spawnError;
+  child.on('exit',(code,signal)=>{exit={code,signal};});
+  child.on('error',error=>{spawnError=String(error);});
+  try {const until=Date.now()+180000;while(!fs.existsSync(ready)){
+    if(spawnError)throw Error('fixture spawn failed: '+spawnError);
+    if(exit)throw Error(`fixture exited before readiness: ${JSON.stringify(exit)}`);
+    if(interrupted)throw Error(`Interrupted by ${interrupted}`);
+    if(available()<GUARD_KIB)throw Error('Insufficient fixture readiness capacity');
+    if(Date.now()>until)throw Error('fixture readiness timeout');
+    await new Promise(r=>setTimeout(r,100));
+  }
     const v=readjson(ready),url=new URL(v.url);const schema=fs.readFileSync('Sources/MCPProtocol/WireProjection.swift','utf8').match(/public static let sha256 = "([0-9a-f]{64})"/)[1];
     if(v.nonce!==nonce||v.pid!==child.pid||v.protocolVersion!==revision||v.readinessSchema!=='swift-mcp-fixture-ready-v2'||v.schemaSHA256!==schema||url.protocol!=='http:'||url.hostname!=='127.0.0.1'||!url.port||url.pathname!=='/mcp'||url.search||url.hash||url.username||url.password)throw Error('fixture readiness record invalid');
     return await body(v.url);
-  } finally {if(!exit) child.kill('SIGTERM');for(let i=0;i<600&&!exit;i++)await new Promise(r=>setTimeout(r,100));if(!exit){child.kill('SIGKILL');throw Error('fixture failed to join within 60 seconds');}ownedFixtures.delete(child);fs.closeSync(err);const log=fs.readFileSync(path.join(dir,'fixture.stderr'),'utf8');const shutdown={fixture:path.relative(out,dir),...exit,joined_and_zero:/FIXTURE_STOPPED started=2 joined=2 active=0/.test(log)};(manifest.server_shutdowns??=[]).push(shutdown);save(path.join(out,'run-manifest.json'),manifest);if(exit.code!==0||!shutdown.joined_and_zero)throw Error('fixture shutdown or ownership verification failed');}
+  } finally {
+    let forced=false;
+    if(!exit&&!spawnError)child.kill('SIGTERM');
+    for(let i=0;i<600&&!exit&&!spawnError;i++)await new Promise(r=>setTimeout(r,100));
+    if(!exit&&!spawnError){
+      forced=true;child.kill('SIGKILL');
+      // Record actual post-escalation join, never treat a forced exit as clean.
+      for(let i=0;i<100&&!exit&&!spawnError;i++)await new Promise(r=>setTimeout(r,100));
+    }
+    ownedFixtures.delete(child);fs.closeSync(err);
+    const log=fs.readFileSync(path.join(dir,'fixture.stderr'),'utf8');
+    const shutdown={fixture:path.relative(out,dir),...exit,spawn_error:spawnError??null,
+      forced,process_joined:exit!==undefined,
+      joined_and_zero:!!exit&&!forced&&/FIXTURE_STOPPED started=2 joined=2 active=0/.test(log)};
+    (manifest.server_shutdowns??=[]).push(shutdown);save(path.join(out,'run-manifest.json'),manifest);
+    if(spawnError||forced||!exit||exit.code!==0||!shutdown.joined_and_zero)throw Error('fixture shutdown or ownership verification failed');
+  }
 }
 function extensionResult(leg,scenario,dir,passed) {
   const files=allChecks(path.join(dir,'results'));if(files.length!==1)return {leg,scenario,status:'HARNESS_ERROR',checks:files.map(x=>path.relative(out,x))};
