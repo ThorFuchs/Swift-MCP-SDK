@@ -6,7 +6,8 @@ import crypto from 'node:crypto';
 import {spawn, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {parse as parseYAML} from 'yaml';
-import {matchesScenario, classifyChecks, diagnosticsNeedHold} from './results.mjs';
+import {matchesScenario, classifyChecks, diagnosticsNeedHold, assessLeg} from './results.mjs';
+import {availableKiB,hostSnapshot,activeSwiftProcesses,ENTRY_KIB,GUARD_KIB} from './host.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 process.chdir(root); process.umask(0o077);
@@ -24,11 +25,10 @@ const rootLock = path.join(root,'Package.resolved'), fixtureLock = path.join(pkg
 const hash = p => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 const sha = p => hash(path.join(root,p));
 function exec(cmd,args,options={}) { const r=spawnSync(cmd,args,{encoding:'utf8',...options}); if(r.status!==0) throw new Error(`${cmd} ${args.join(' ')} failed: ${r.stderr || r.error || r.status}`); return r.stdout.trim(); }
-function available() { const p=exec('df',['-Pk',root]).split('\n').at(-1).trim().split(/\s+/); return Number(p[3]); }
+function available() { return availableKiB([root,pkg,...[path.join(root,'.build'),path.join(pkg,'.build')].filter(p=>fs.existsSync(p))]); }
 function noOtherSwift() {
-  const lines=exec('ps',['-axo','pid=,command=']).split('\n');
-  const found=lines.filter(x => /(?:^|\/)swift-(?:build|test|frontend)(?:\s|$)/.test(x));
-  if(found.length) throw new Error(`Concurrent Swift build/test detected: ${found.join('; ')}`);
+  const found=activeSwiftProcesses(exec('ps',['-axo','pid=,comm=']));
+  if(found.length) throw new Error(`Concurrent Swift process detected: ${found.map(p=>p.pid+':'+p.command).join('; ')}`);
 }
 function mkdir(p) { fs.mkdirSync(p,{recursive:true,mode:0o700}); }
 function save(p,value) { fs.writeFileSync(p,JSON.stringify(value,null,2)+'\n',{mode:0o600}); }
@@ -36,9 +36,22 @@ function readjson(p) { return JSON.parse(fs.readFileSync(p,'utf8')); }
 if (!fs.existsSync(referee)) throw new Error('Pinned referee missing: run npm ci --ignore-scripts --no-audit --no-fund in Tools/Conformance');
 if (readjson(path.join(installed,'package.json')).version !== '0.2.0-alpha.12') throw new Error('Unexpected installed referee version');
 if (hash(reference) !== 'ae2f4f6210fd729e2e318edd5bbfa31a43cee0bc608e48052fa26dbf1d939b57' || hash(path.join(installed,'requirements',`${revision}.yaml`)) !== hash(reference)) throw new Error('Frozen requirements differ from pinned referee');
-const rootPins = new Map(readjson(rootLock).pins.map(p => [p.identity,p.state]));
-const fixturePins = readjson(fixtureLock).pins;
-for (const pin of fixturePins) if (rootPins.has(pin.identity) && JSON.stringify(rootPins.get(pin.identity)) !== JSON.stringify(pin.state)) throw Error(`Shared dependency differs from root lock: ${pin.identity}`);
+const rootRows=readjson(rootLock).pins, fixturePins=readjson(fixtureLock).pins;
+const rootPins=new Map(rootRows.map(p=>[p.identity,p]));
+if(rootPins.size!==rootRows.length || new Set(fixturePins.map(p=>p.identity)).size!==fixturePins.length) throw Error('Duplicate pin identity');
+for(const pin of fixturePins) {
+  const expected=rootPins.get(pin.identity);
+  if(!expected || pin.kind!==expected.kind || pin.location!==expected.location ||
+     pin.state.version!==expected.state.version || pin.state.revision!==expected.state.revision) {
+    throw Error(`Fixture dependency differs from root lock: ${pin.identity}`);
+  }
+}
+if(fixturePins.length!==rootRows.length) throw Error('Fixture pin inventory differs from root');
+if(process.platform==='linux' && process.env.MCP_CONFORMANCE_LINUX_SUPERVISOR!=='1') throw Error('Use Scripts/conformance.sh for Linux ownership supervision');
+const host=hostSnapshot(exec,{capacity:available});
+if(host.free_kib<ENTRY_KIB) throw Error('Insufficient conformance entry capacity: 16 GiB required');
+noOtherSwift();
+if(exec('git',['status','--porcelain','--untracked-files=normal'])) throw Error('Clean exact conformance candidate required');
 const requirements=parseYAML(fs.readFileSync(reference,'utf8'));
 if (requirements.server.length!==37 || requirements.client.length!==32 || requirements.not_scored.filter(x=>x.leg==='server').length!==13 || requirements.not_scored.filter(x=>x.leg==='client').length!==7) throw new Error('Frozen requirements counts differ');
 let interrupted = null;
@@ -50,16 +63,25 @@ for (const signal of ['SIGINT','SIGTERM']) process.on(signal, () => {
 });
 const stamp=new Date().toISOString().replace(/[:.]/g,'-');
 const out=path.join(root,'.build/conformance',`${stamp}-${mode}-${configuration}`); mkdir(out);
-const manifest={schema:'mcp-conformance-run-v1',mode,configuration,started:new Date().toISOString(),sdk:{commit:exec('git',['rev-parse','HEAD']),tree:exec('git',['rev-parse','HEAD^{tree}']),tracked_changes:exec('git',['status','--porcelain','--untracked-files=normal'])}, requirements:{revision,sha256:hash(reference),git_blob:exec('git',['hash-object',reference]),official_package_sha256:hash(path.join(installed,'requirements',`${revision}.yaml`))}, referee:{version:'0.2.0-alpha.12',upstream_commit:upstream,package_lock_sha256:sha('Tools/Conformance/package-lock.json'),installed_package_sha256:hash(path.join(installed,'package.json')),installed_executable_sha256:hash(path.join(installed,'dist/index.js'))}, dependencies:{root_lock_sha256:hash(rootLock),fixture_lock_sha256:hash(fixtureLock),root:readjson(rootLock).pins,fixture:readjson(fixtureLock).pins},host:{os:exec('sw_vers',[]),architecture:process.arch,node:process.version,npm:exec('npm',['--version']),swift:exec('swift',['--version']),xcode:exec('xcodebuild',['-version']),fixture_deployment_target:'macOS 15',memory_bytes:Number(exec('sysctl',['-n','hw.memsize'])),cpu_count:Number(exec('sysctl',['-n','hw.ncpu'])),memory_pressure:exec('memory_pressure',[]),free_kib:available()},commands:[]};
+const manifest={schema:'mcp-conformance-run-v1',mode,configuration,started:new Date().toISOString(),sdk:{commit:exec('git',['rev-parse','HEAD']),tree:exec('git',['rev-parse','HEAD^{tree}']),tracked_changes:exec('git',['status','--porcelain','--untracked-files=normal'])}, requirements:{revision,sha256:hash(reference),git_blob:exec('git',['hash-object',reference]),official_package_sha256:hash(path.join(installed,'requirements',`${revision}.yaml`))}, referee:{version:'0.2.0-alpha.12',upstream_commit:upstream,package_lock_sha256:sha('Tools/Conformance/package-lock.json'),installed_package_sha256:hash(path.join(installed,'package.json')),installed_executable_sha256:hash(path.join(installed,'dist/index.js'))}, dependencies:{root_lock_sha256:hash(rootLock),fixture_lock_sha256:hash(fixtureLock),root:readjson(rootLock).pins,fixture:readjson(fixtureLock).pins},host,execution_guards:{entry_kib:ENTRY_KIB,live_kib:GUARD_KIB,linux_outer_supervisor:process.platform==='linux'},commands:[]};
 save(path.join(out,'run-manifest.json'),manifest);
 async function run(command,args,dir,label,extra={}) {
   mkdir(dir); const stdout=fs.openSync(path.join(dir,`${label}.stdout`),'w',0o600), stderr=fs.openSync(path.join(dir,`${label}.stderr`),'w',0o600);
   const entry={command:[command,...args],started:new Date().toISOString(),cwd:root}; manifest.commands.push(entry); save(path.join(out,'run-manifest.json'),manifest);
   const child=spawn(command,args,{cwd:root,env:{...process.env,...extra},stdio:['ignore',stdout,stderr],detached:true});
   ownedCommands.add(child);
-  const timer=setInterval(()=>{try{if(available()<4194304){entry.disk_guard=true;process.kill(-child.pid,'SIGINT');}}catch{}},10000);
-  let result; try { result=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>resolve({code,signal}));}); } finally {clearInterval(timer);ownedCommands.delete(child);fs.closeSync(stdout);fs.closeSync(stderr);}
-  Object.assign(entry,result,{finished:new Date().toISOString()});save(path.join(out,'run-manifest.json'),manifest);if(interrupted)throw Error(`Interrupted by ${interrupted}`);return result.code===0 && !result.signal;
+  let escalation;
+  const stop = reason => {
+    if(entry.guard_failure) return;
+    entry.guard_failure=reason;
+    try{process.kill(-child.pid,'SIGINT');}catch(e){if(e.code!=='ESRCH')entry.guard_signal_error=String(e);}
+    escalation=setTimeout(()=>{try{process.kill(-child.pid,'SIGKILL');}catch(e){if(e.code!=='ESRCH')entry.guard_signal_error=String(e);}},10000);
+  };
+  const timer=setInterval(()=>{
+    try{if(available()<GUARD_KIB)stop('disk_guard');}catch{stop('capacity_observation_failed');}
+  },1000);
+  let result; try { result=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>resolve({code,signal}));}); } finally {clearInterval(timer);clearTimeout(escalation);ownedCommands.delete(child);fs.closeSync(stdout);fs.closeSync(stderr);}
+  Object.assign(entry,result,{finished:new Date().toISOString()});save(path.join(out,'run-manifest.json'),manifest);if(interrupted)throw Error(`Interrupted by ${interrupted}`);return result.code===0 && !result.signal && !entry.guard_failure;
 }
 function allChecks(dir) {
   let found=[]; if(!fs.existsSync(dir)) return found;
@@ -77,7 +99,7 @@ function summarize(leg,dir,formal=true) {
   }
   const summary={leg,expected:expected.length,required:expected.filter(x=>x.classification==='REQUIRED').length,not_scored:expected.filter(x=>x.classification==='NOT_SCORED').length,results};save(path.join(out,leg,'summary.json'),summary);return summary;
 }
-async function build(product) { noOtherSwift(); if(available()<4194304) throw Error('Insufficient free disk space');if(!await run('swift',['build','-c',configuration,'-j','2','--disable-automatic-resolution','--package-path',pkg,'--product',product],path.join(out,'build'),product)) throw Error(`${product} build failed`);const bin=exec('swift',['build','-c',configuration,'--disable-automatic-resolution','--package-path',pkg,'--show-bin-path']);return path.join(bin,product); }
+async function build(product) { noOtherSwift(); if(available()<GUARD_KIB) throw Error('Insufficient free disk space');if(!await run('swift',['build','-c',configuration,'-j','2','--disable-automatic-resolution','--package-path',pkg,'--product',product],path.join(out,'build'),product)) throw Error(`${product} build failed`);const bin=exec('swift',['build','-c',configuration,'--disable-automatic-resolution','--package-path',pkg,'--show-bin-path']);return path.join(bin,product); }
 async function serverFixture(bin,body,dir=path.join(out,'server')) {
   mkdir(dir);const ready=path.join(dir,'ready.json'), nonce=crypto.randomBytes(24).toString('hex');
   const err=fs.openSync(path.join(dir,'fixture.stderr'),'w',0o600);const child=spawn(bin,['--host','127.0.0.1','--port','0','--ready-file',ready,'--nonce',nonce],{cwd:root,stdio:['ignore','ignore',err]});
@@ -108,9 +130,15 @@ try {
     for(const scenario of clientExtensions){noOtherSwift();const dir=path.join(out,'extensions/client',scenario);let passed=await run(referee,['client','--command',clientBin,'--scenario',scenario,'--spec-version',revision,'--force','--output-dir',path.join(dir,'results'),'--timeout','180000'],dir,'referee');extensionResults.push(extensionResult('client',scenario,dir,passed));}
   }
   if(['all','extensions'].includes(mode)){save(path.join(out,'extensions','summary.json'),{classification:'additional_diagnostics',results:extensionResults});if(diagnosticsNeedHold(extensionResults,serverExtensions.length+clientExtensions.length))hold=true;}
-  for(const leg of ['server','client']) {const p=path.join(out,leg,'summary.json');if(fs.existsSync(p)){const summary=readjson(p);if(summary.results.some(x=>x.classification==='REQUIRED'&&['FAILURE','HARNESS_ERROR','SKIPPED'].includes(x.status)))ok=false;if(summary.results.some(x=>x.classification==='NOT_SCORED'&&['HARNESS_ERROR','SKIPPED'].includes(x.status)))hold=true;}}
+  for(const leg of ['server','client']) {const p=path.join(out,leg,'summary.json');if(fs.existsSync(p)){const summary=readjson(p);if(summary.results.some(x=>x.classification==='REQUIRED'&&['FAILURE','HARNESS_ERROR','SKIPPED'].includes(x.status)))ok=false;if(summary.results.some(x=>x.classification==='NOT_SCORED'&&!['SUCCESS','WARNING'].includes(x.status)))hold=true;}}
+  if(exec('git',['rev-parse','HEAD'])!==manifest.sdk.commit || exec('git',['rev-parse','HEAD^{tree}'])!==manifest.sdk.tree ||
+     exec('git',['status','--porcelain','--untracked-files=normal']) || hash(rootLock)!==manifest.dependencies.root_lock_sha256 ||
+     hash(fixtureLock)!==manifest.dependencies.fixture_lock_sha256) throw Error('Candidate or lock changed during conformance');
+  manifest.source_and_locks_unchanged=true;
 } catch(e) {ok=false;manifest.harness_error=String(e);console.error(String(e));}
 manifest.finished=new Date().toISOString();manifest.disposition=!ok?'FAILURE':hold?'HOLD':'SUCCESS';save(path.join(out,'run-manifest.json'),manifest);
 const summaries={};for(const leg of ['server','client']) {const p=path.join(out,leg,'summary.json');if(fs.existsSync(p))summaries[leg]=readjson(p);}
 const counts={};for(const [leg,summary] of Object.entries(summaries)){counts[leg]={};for(const item of summary.results){const key=`${item.classification}:${item.status}`;counts[leg][key]=(counts[leg][key]??0)+1;}}
-save(path.join(out,'final-summary.json'),{disposition:manifest.disposition,mode,configuration,counts,summaries,additional_diagnostics:extensionResults,server_shutdowns:manifest.server_shutdowns??[],harness_error:manifest.harness_error??null,admission:'NOT_ASSESSED'});console.log(`Conformance ${manifest.disposition}: ${out}`);process.exit(ok&&!hold?0:1);
+const formal={server:assessLeg(summaries.server,37,13),client:assessLeg(summaries.client,32,7)};
+save(path.join(out,'final-summary.json'),{disposition:manifest.disposition,mode,configuration,counts,summaries,formal,
+  additional_diagnostics:extensionResults,server_shutdowns:manifest.server_shutdowns??[],harness_error:manifest.harness_error??null,admission:'NOT_ASSESSED'});console.log(`Conformance ${manifest.disposition}: ${out}`);process.exit(ok&&!hold?0:1);
