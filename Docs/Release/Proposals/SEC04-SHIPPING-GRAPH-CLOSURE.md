@@ -140,3 +140,22 @@ reduction or dependency admission authorized.
    complete refreshed advisory inventory (including native components),
    provenance/license/NOTICE/SBOM, independent security/API review.
    Existing RC1 gates unchanged. No general shipping/security claim.
+
+
+## Maintainer policy and execution decision — 2026-12-08
+
+The maintainer ratifies [Dependency security and open-source contribution
+policy](../SECURITY-POLICY.md): upstream first, official versions,
+evidence-led product-specific dispositions and continued independent
+work. SEC04-A's exact isolated Crypto 5.2.0 / NIO Extras 1.35.4
+experiment is authorized; SEC04-B stays official-upstream-first,
+no fork/distribution exception or risk acceptance. SEC04-X509
+remains review-required. Private upstream coordination is authorized;
+the Swift security process and Swift Crypto's reporting instructions
+require private handling of suspected downstream vulnerabilities.
+Do not open public security issues or PRs for unconfirmed applicability.
+Prepare two narrowly factual private submissions, with public advisory
+reference and no exploit material or private receipts; record delivery
+only after actual submission. The private vulnerability reporting
+endpoint/account interaction is not available in the repository
+connector. No reports submitted as of this checkpoint.
