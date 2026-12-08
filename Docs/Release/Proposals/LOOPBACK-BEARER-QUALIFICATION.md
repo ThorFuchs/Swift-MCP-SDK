@@ -1,6 +1,6 @@
 # W1.2 / S08-T03 — loopback bearer (Issue #28)
 
-Status: NATIVE_X86_64_DEBUG_FEATURE_AND_REGRESSION_ACCEPTED_SCOPED / CONSUMER_CLOSURE_ACTIVE. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
+Status: HISTORICAL_DEBUG_ACCEPTED_SCOPED / RUN_004_NATIVE_DEBUG_GREEN_PENDING_REVIEW / CONSUMER_CLOSURE_ACTIVE. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
 no change to draft integration PR #22, dependencies or frozen authority.
 Maintainer requested the consumer-driven local IPC mode before final RC1 qualification.
 
@@ -200,3 +200,64 @@ dependency pin change. Classifications CODEX_READY / REVIEW_REQUIRED /
 OPERATOR_REQUIRED; protected actions remain separate. Existing global
 security/dependency/physical writer/platform/custody and RC1 gates unchanged.
 No merge, tag, workflow activation, heavy execution or release authorization.
+
+## Run 004 — exact consumer-closure native Debug GREEN (2026-12-08)
+
+Operator return: `PASS_SCOPED_PENDING_REVIEW` on SDK
+`afffa4d49336f72a2742b522d6ef98f88b662010`, tree
+`cca4fc56560018d76cad067bfe522b85c10afa61`, unchanged 27-pin lock
+`2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16`.
+Native Linux x86_64 / Swift 6.4.2 release toolchain / Debug.
+Network isolation false. Exact launcher at `8910251ea7d8bf8791ca4ce170e349f6274d1acc`,
+blob `be065bfefc05a75705de11059ead805bcbcf1fc2`.
+Twelve synthetic classifier controls passed; historical regression
+reconciled before execution. Explicit operator warm Debug 12 GiB entry
+policy: 14679801856 available bytes at each reported path at preflight
+and immediately before execution. The live guard remained 4294967296 bytes.
+Checkout, graph-before, consumer-closure and graph-after all completed
+exit 0 / JOINED. Actual test exit 0. Both 27-pin graph/workspace/lock/
+clean-checkout audits MATCH. Prior top-level receipts unchanged.
+
+| Target | Functions | Cases | Suites | Aggregate seconds |
+|---|---:|---:|---:|---:|
+| MCPHTTPTests | 8 | 8 | 1 | 34.155 |
+| MCPHTTPClientTests | 12 | 17 | 3 | 44.388 |
+| MCPHTTPAuthorizationTests | 6 | 13 | 0 | 0.018 |
+| Total | 26 | 38 | 4 | — |
+
+All named outcomes and target-local aggregates matched without a new
+offline reconciliation. The original 23-function / 35-case inventory
+was rerun on this test-only successor; three new real HTTP witnesses:
+
+- `supplementalAuthorizationRequiresExplicitPermissionAndCatalogScope()`:
+  PASS 1.321 s; default and explicit method denial, catalog scope denial,
+  verified writer principal and one permitted provider effect.
+- `developmentModeRefusesCredentialsBeforeProviderEffects()`:
+  PASS 1.341 s; bearer request rejected 403 without effects, positive
+  credential-free control permitted.
+- `pinnedLocalClientDoesNotFollowRedirectOrForwardBearer()`:
+  PASS 0.004 s; actual HTTP 307 on an authorized local request, positive
+  reachable second-listener control, no redirected request/credential
+  and no MCP response frame. Scope is the endpoint-pinned authorizer with
+  dedicated no-redirect/no-proxy client, not a generic SDK guarantee.
+
+The source delta from admitted 20cecb8 contains only the qualification
+note and append-only test fixture/import additions. No production,
+manifest, lock or old assertion changes. Run 002/003 ACCEPT_SCOPED
+remains exact-source historical admission. Run 004 review recommends
+ACCEPT_SCOPED for these 26 functions/38 Debug cases on afffa4d, pending
+maintainer ratification. These are execution counts, not a claim of
+38 new unique requirements. Operator return is launcher-verified;
+raw Run 004 stage log hashes, minimum sampled free bytes and summary
+SHA-256 have not yet been returned or independently rehashed here.
+
+Next: exact same-candidate optimized Release Run 005, using the
+unchanged launcher and historical Debug receipt verification. Its
+16 GiB entry floor remains mandatory and its 4 GiB live guard unchanged.
+Last reported Run 004 entry capacity was below 16 GiB; actual current
+free space must be measured, not inferred. No Release execution or
+capacity exception authorized by this record. No arbitrary cleanup.
+If capacity is insufficient, select separate authorized capacity or
+retain infrastructure HOLD. Signed macOS consumer probe, general
+security/API/dependency and H4/platform gates, exact integrated
+conformance and RC1 admission remain open. No merge or product pin change.
