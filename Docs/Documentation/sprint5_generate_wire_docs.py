@@ -34,6 +34,13 @@ def main():
     names = model['definitions']
     caveats = model.get('caveats', {})
     reviewed = set(model.get('independently_reviewed_definitions', []))
+    details = model.get('details', {})
+    field_names = model.get('include_schema_fields_for', [])
+    if not isinstance(details, dict) or not isinstance(field_names, list):
+        raise ValueError('invalid detail or schema-field inventory')
+    if (any(not isinstance(n, str) for n in field_names) or len(field_names) != len(set(field_names))
+            or set(details) - set(names) or set(field_names) - set(names)):
+        raise ValueError('unknown or duplicate detail or schema-field definition')
     if reviewed - set(names):
         raise ValueError('reviewed definition not present in model')
     if not names or set(names) - set(schema['$defs']) or set(caveats) - set(names):
@@ -57,6 +64,9 @@ def main():
         caveat = caveats.get(name, '')
         if not isinstance(caveat, str) or '\n' in caveat:
             raise ValueError(f'invalid caveat: {name}')
+        detail = details.get(name, '')
+        if not isinstance(detail, str) or '\n' in detail:
+            raise ValueError(f'invalid canonical detail: {name}')
         definition_bytes = json.dumps(schema['$defs'][name], sort_keys=True, ensure_ascii=False,
                                       separators=(',', ':')).encode()
         definition_digest = hashlib.sha256(definition_bytes).hexdigest()
@@ -80,6 +90,21 @@ def main():
         text = f'# ``{target}``\n\n{description}\n\n'
         if name not in reviewed:
             text += '> Note: This schema-derived description remains under semantic review.\n\n'
+        if detail:
+            text += detail + '\n\n'
+        if name in field_names:
+            shape = schema['$defs'][name]
+            properties, required = shape.get('properties', {}), shape.get('required', [])
+            if (not isinstance(properties, dict) or not isinstance(required, list)
+                    or any(not isinstance(k, str) or '`' in k for k in properties)
+                    or any(not isinstance(k, str) for k in required)
+                    or len(required) != len(set(required)) or set(required) - set(properties)):
+                raise ValueError(f'invalid frozen schema field inventory: {name}')
+            if required:
+                text += 'Frozen schema required members: ' + ', '.join(f'`{key}`' for key in required) + '.\n\n'
+            optional = sorted(set(properties) - set(required))
+            if optional:
+                text += 'Other declared members are optional in the frozen schema: ' + ', '.join(f'`{key}`' for key in optional) + '.\n\n'
         if caveat:
             text += caveat + '\n\n'
         text += ('This selects a frozen schema definition. The SDK can compose '

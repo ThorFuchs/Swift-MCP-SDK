@@ -57,6 +57,38 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(len(list((self.root / 'out').glob('*.md'))), 4)
         self.assertIn('under semantic review', (self.root / 'out' / 'definition-Example.md').read_text())
 
+    def test_reviewed_details_and_schema_fields_are_rendered(self):
+        schema = {'$defs': {'Example': {'type': 'object', 'properties': {'optional': {'type': 'string'}, 'required': {'type': 'string'}}, 'required': ['required']}}}
+        raw = json.dumps(schema).encode()
+        (self.root / 'schema.json').write_bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        definition_digest = hashlib.sha256(json.dumps(schema['$defs']['Example'], sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+        mapping = json.loads((self.root / 'mapping.json').read_text())
+        mapping['schema_sha256'] = digest
+        for row in mapping['symbols']:
+            row['canonical_definition_sha256'] = definition_digest
+        self.write('mapping.json', mapping)
+        self.write('model.json', {'schema_sha256': digest, 'status': 'REVIEW_REQUIRED', 'definitions': {'Example': 'An example.'}, 'details': {'Example': 'A reviewed detail.'}, 'include_schema_fields_for': ['Example']})
+        result = self.run_generator()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = (self.root / 'out' / 'definition-Example.md').read_text()
+        self.assertIn('A reviewed detail.', page)
+        self.assertIn('Frozen schema required members: `required`.', page)
+        self.assertIn('optional in the frozen schema: `optional`.', page)
+        self.assertIn('under semantic review', page)
+
+    def test_unknown_detail_or_duplicate_field_inventory_fails_closed(self):
+        model = json.loads((self.root / 'model.json').read_text())
+        model['details'] = {'Unknown': 'not permitted'}
+        self.write('model.json', model)
+        self.assertNotEqual(self.run_generator().returncode, 0)
+        self.assertFalse((self.root / 'out').exists())
+        model['details'] = {}
+        model['include_schema_fields_for'] = ['Example', 'Example']
+        self.write('model.json', model)
+        self.assertNotEqual(self.run_generator().returncode, 0)
+        self.assertFalse((self.root / 'out').exists())
+
     def test_missing_mapping_fails_before_output(self):
         data = json.loads((self.root / 'mapping.json').read_text())
         data['symbols'].pop()
