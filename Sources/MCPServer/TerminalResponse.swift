@@ -14,7 +14,7 @@ actor TerminalResponse {
     private var used = false
     static func reserve(from parent: RequestBudget, work: UInt64, maximumBytes: Int, copyMultiplier:UInt64 = 1, fixedWork:UInt64 = 0) async throws -> TerminalResponse {
         guard (1...8).contains(copyMultiplier),fixedWork <= 1_000_000 else { throw CoreFailure.invalidPolicy }
-        let ticket = try await parent.reserve(work, library: true)
+        let ticket = try await parent.reserveTerminal(work)
         try await parent.settle(ticket, report: .init(version: 1, workUnits: work, subsystems: ticket.subsystems))
         let caps = Dictionary(uniqueKeysWithValues: RequestBudget.Subsystem.allCases.map { ($0, ticket.subsystems[$0]!) })
         return try .init(account: RequestBudget(workUnits: work, subsystemLimits: caps), maximumBytes: maximumBytes,copyMultiplier:copyMultiplier,fixedWork:fixedWork)
