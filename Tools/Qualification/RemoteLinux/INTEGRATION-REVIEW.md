@@ -197,3 +197,41 @@ graph audit or historical receipt mutation. Output is a separate
 PASS_SCOPED_PENDING_REVIEW only if the entire check succeeds.
 This is PREPARED_NOT_RUN pending the operator execution; the original
 HOLD remains factual. No source/security/platform/merge admission.
+
+## Run 003 — offline reconciliation executed / PASS_SCOPED_PENDING_REVIEW (2026-12-08)
+
+Operator executed the exact reconciler from `2b96a66eb08a54f4ae6f1b11290eeea3586ca057`, Git blob
+`8e0da73d3e3bb3a8fc2a581f83e8efbcb6f730cd`. All 12 synthetic multi-run
+classifier controls passed. Separate read-only result:
+`PASS_SCOPED_PENDING_REVIEW / OFFLINE_RECEIPT_RECLASSIFICATION_ONLY`.
+Original Run 003 summary remains HOLD, SHA-256
+`2ecd14f76c821ecb6677780aafd7b3045e5e403c0f3a5f5e0006984283398c01`.
+All three anchored stage/log pairs verified; original and predecessor
+top-level receipts unchanged. Historical 27-pin audit disposition:
+MATCH_27_GRAPH_WORKSPACE_LOCK_AND_CLEAN_CHECKOUTS.
+
+| Source-reviewed target membership | Functions | Cases | Suites | Aggregate seconds |
+|---|---:|---:|---:|---:|
+| MCPHTTPTests | 8 | 8 | 1 | 33.530 |
+| MCPHTTPClientTests | 4 | 4 | 1 | 0.026 |
+| MCPHTTPAuthorizationTests | 6 | 13 | 0 | 0.018 |
+| Total | 18 | 25 | 2 | — |
+
+All named results were associated with their respective successful
+runner boundaries; no adverse events, extra or missing named results.
+The original single-run aggregate assumption is confirmed as the reason
+for Run 003 HOLD. No additional SDK execution or live graph audit occurred.
+All results refer to exact SDK `20cecb85a0d8e3112e2176a92f8cfaa2366e6eab`, tree `0cdbe7493b7109a34b74b1620e8fe587ccc16301`, unchanged lock,
+native x86_64 Ubuntu 24.04.5 / Swift 6.4.2 Debug. Run 002 and Run 003
+cumulative 23 test functions / 35 cases. The original compile RED and
+capacity HOLD remain historical. The Control Tower reviewed the exact
+reconciler source and operator return, not independently downloaded raw
+Codespace bytes.
+
+Recommendation: ACCEPT_SCOPED for these named feature and regression
+witnesses, pending explicit maintainer ratification. No general Linux
+platform, Release, macOS/sandbox, supplemental route, redirect negative,
+explicit anonymous credential-refusal, security/API, dependency, main or
+RC1 admission. PR #22 remains unchanged. Do not treat this exact-run
+reconciler as a general future classifier; a generic multi-target
+qualification entry point remains separate work.
