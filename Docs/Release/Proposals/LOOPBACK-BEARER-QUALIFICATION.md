@@ -1,6 +1,6 @@
 # W1.2 / S08-T03 — loopback bearer (Issue #28)
 
-Status: NATIVE_X86_64_DEBUG_GREEN / PASS_SCOPED_PENDING_REVIEW. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
+Status: NATIVE_X86_64_DEBUG_FEATURE_AND_REGRESSION_GREEN / PASS_SCOPED_PENDING_REVIEW. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
 no change to draft integration PR #22, dependencies or frozen authority.
 Maintainer requested the consumer-driven local IPC mode before final RC1 qualification.
 
@@ -121,3 +121,56 @@ Release, macOS sandbox and independent consumer qualification, supplemental
 authorization route and redirect-negative witness, explicit anonymous
 credential-refusal and TLS/OAuth regression, security/API review and final
 integrated conformance remain open. No merge or workflow dispatch.
+
+## Run 003 — native Debug regression and offline reconciliation
+
+On the exact same execution source `20cecb85a0d8e3112e2176a92f8cfaa2366e6eab`, tree `0cdbe7493b7109a34b74b1620e8fe587ccc16301`, the
+18 selected baseline functions / 25 cases passed in three target-local
+Swift Testing runs. The test command exited 0, all three stages completed
+and joined, historical pre/post audits MATCH on all 27 pins, and prior
+receipts remained unchanged. The original summary remains HOLD because
+the original classifier expected one aggregate; the separate, exact-run
+reconciler passed after validating all three runner boundaries, named
+membership, stage/log SHA-256 anchors and predecessor inventories.
+Twelve synthetic controls passed. The native execution and the subsequent
+offline reclassification are distinct. See [qualification record](https://github.com/ThorFuchs/Swift-MCP-SDK/commit/8ed6d8d2ef8243f9fcc210e4815f61937a9e3310).
+The operator verified raw files in the Codespace; Control Tower did not
+independently download/re-hash those raw bytes. Historical audit only
+for the offline reconciliation. No new runtime run.
+
+Together Run 002 and Run 003 cover 23 named functions / 35 cases.
+Run 002 summary SHA-256 2c3523f86bf9e9269108a80ac351c84552a157f69e8068d1b94ceeccf3956c62;
+the recovered revocation marker is
+`LOOPBACK_REVOCATION reader=noResponse siblingActive=true`.
+The revoked stream ended without a terminal MCP response in this witness;
+its sibling remained active. Do not promise graceful terminal delivery
+on revocation.
+
+Control Tower review recommendation: ACCEPT_SCOPED for these exact native
+x86_64 Debug feature and baseline witnesses, pending explicit maintainer
+ratification. No general platform/security/release or integration
+admission. Earlier checkpoints in this document remain historical.
+
+## Next bounded consumer-closure increment (planned)
+
+- Keep the execution commit immutable. A revision-pinned development probe
+  on macOS may exercise it in an isolated worktree/consumer, not replace
+  an admitted product dependency or publish an SDK release.
+- On an operator-approved native host, record actual toolchain, architecture,
+  capacity, exact source and resolved checkout graph. Qualify the same
+  feature and baseline test inventories in optimized Release. Record
+  target-local aggregates instead of assuming one runner. Add explicit
+  anonymous credential refusal, supplemental authorization dispatch
+  (allow and deny) and redirect-negative witnesses on a separate test-only
+  successor; do not silently transfer test identity.
+- In the actual signed sandbox consumer, prove off by default, both literal
+  loopback listeners and joined shutdown, per-client consent and token
+  revocation, provider-visible scopes, foreign Host/Origin rejection before
+  authentication, no unauthorized bind/forwarding, and unaffected sibling
+  principal. Use synthetic data/tokens; no real library contents or private
+  signing material in public receipts. Client policy pins the exact endpoint
+  and disables redirects/proxy; document noResponse on the revoked stream.
+- Independent review and maintainer admission precede product integration.
+  Full RC1 conformance and broader security/dependency/platform gates are
+  separate. No workflow activation, heavy execution, merge, or tag
+  authorized by this plan.
