@@ -161,3 +161,39 @@ per-stream run markers and verify all three stage receipt/log pairs;
 then review any necessary exact multi-run reconciliation without
 rerunning tests or altering original receipts. No new scoped admission,
 source, classifier, dependency, workflow or release change.
+
+## Run 003 — observed multi-run boundaries / exact offline reconciler
+
+The operator's subsequent read-only check independently rehashed the three
+stage log pairs within the Codespace and reported the original summary
+SHA-256 `2ecd14f76c821ecb6677780aafd7b3045e5e403c0f3a5f5e0006984283398c01`.
+Regression stdout SHA-256:
+`df659e9f42fbe5c79181c59a8605a550142421cbb63d88851f7a58c43272ba43`;
+stderr:
+`94d2324a2f73a436d091b92c7468fc9355a626c7475370b7c8bc3154cfb62366`.
+The actual regression command completed in 46.01068925899972 s; minimum
+sampled free bytes 14680104960. Across all three stages the lowest sampled
+free bytes were 14679834624; guard never triggered. The graph-before
+and graph-after stdout digests differ and are preserved as distinct
+receipts; historical graph/workspace/lock audits both MATCH.
+
+Actual stdout boundaries (line numbers 1/37, 38/51, 52/75):
+8 functions / 1 suite / 33.530 s; 4 / 1 / 0.026 s;
+6 / 0 / 0.018 s. Three starts, three successful aggregates.
+No corresponding stderr boundaries. This explains the original
+single-run classifier HOLD; no runtime failure reported. Target
+membership must still be verified within each runner, not inferred
+from aggregate counts alone.
+
+New `reconcile_loopback_regression.py` is read-only and exact-run pinned.
+It checks the reported summary/log hash anchors, exact stage commands,
+exits/cleanup/minimum capacity, predecessor inventories and known
+historical hashes; strict per-run membership, case counts, suite counts,
+boundaries and original classification. It rejects adverse outcomes,
+duplicate/missing/unexpected functions or runs and custody drift.
+Twelve synthetic classifier controls are authored, not executed at
+authoring. No Swift, checkout, dependency resolution, new build, live
+graph audit or historical receipt mutation. Output is a separate
+PASS_SCOPED_PENDING_REVIEW only if the entire check succeeds.
+This is PREPARED_NOT_RUN pending the operator execution; the original
+HOLD remains factual. No source/security/platform/merge admission.
