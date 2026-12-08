@@ -159,3 +159,39 @@ reference and no exploit material or private receipts; record delivery
 only after actual submission. The private vulnerability reporting
 endpoint/account interaction is not available in the repository
 connector. No reports submitted as of this checkpoint.
+
+
+## SEC04-A authorized manifest candidate / execution handoff
+
+The four approved manifest substitutions have now been applied in the
+isolated task branch at execution/preflight commit `397e842f5bbce0c9a9ff2b00f974c900121032eb`,
+tree `0fe4b13d072e0834db3f62d089a56dd29630a716`.
+All three active manifest blobs match the earlier prepared plan exactly.
+The six existing lockfiles are deliberately unchanged pending actual
+SwiftPM resolution; this commit is **MANIFESTS_APPLIED / RESOLUTION_NOT_RUN**,
+not a usable qualified package graph. No Swift production source or
+dependency checkout has been edited. The plan retains its historical
+PREPARED_NOT_APPLIED status.
+
+New guarded resolver Tools/Qualification/Security/resolve_sec04.py,
+blob b27b472c4ac013cd1acd9ed74328d90551548825, reuses the unchanged
+Linux ownership and graph helpers from PR #30. Requires a clean
+detached exact candidate, new separate output/scratch/cache, native
+Ubuntu 24.04 x86_64 Swift 6.4.2, 10 GiB resolution-only entry headroom
+and unchanged 4 GiB live guard. Eight synthetic pin-delta controls
+authored; not executed here. The analysis runtime has Swift 6.2.1
+and cannot retrieve the exact Python script over DNS; no native
+qualification or actual self-test result claimed. The resolver
+runs six independent package resolutions, stops on unexpected pin
+or graph/source drift, verifies remote checkout identities and local
+SDK path, retains before/after real locks and stage receipts. No build,
+test, cleanup, upload or dependency admission. First unexpected graph
+shape remains HOLD for review, not a bypass.
+
+The [working vulnerability ledger](SEC04-VULNERABILITY-LEDGER.json)
+implements the new policy for the selected known findings; it is
+not an exhaustive advisory scan or artifact-level VEX publication.
+Private report texts are prepared for manual submission through the
+official upstream security channels. No public issues, report delivery,
+fork, risk acceptance or security clearance. Public-facing SDK
+vulnerability intake must be separately verified before release.
