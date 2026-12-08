@@ -1,6 +1,6 @@
 # W1.2 / S08-T03 — loopback bearer (Issue #28)
 
-Status: HISTORICAL_DEBUG_ACCEPTED_SCOPED / RUN_004_005_NATIVE_DEBUG_RELEASE_GREEN_PENDING_REVIEW / CONSUMER_CLOSURE_ACTIVE. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
+Status: NATIVE_X86_64_DEBUG_RELEASE_ACCEPTED_SCOPED / MACOS_CONSUMER_CLOSURE_ACTIVE. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
 no change to draft integration PR #22, dependencies or frozen authority.
 Maintainer requested the consumer-driven local IPC mode before final RC1 qualification.
 
@@ -323,3 +323,28 @@ dependency advisories, H4, broad platform coverage, API freeze, final
 integrated conformance or RC1 release. No product pin change, merge, CI
 dispatch or tag. No further Linux feature additions required for the
 currently defined matrix unless review identifies a missing witness.
+
+## Maintainer ratification — native Debug/Release matrix (2026-12-08)
+
+The maintainer accepted proceeding from the Control Tower recommendation:
+`ACCEPT_SCOPED` for exactly 26 named functions / 38 cases per configuration
+(52 function executions / 76 case executions), native Linux x86_64,
+Swift 6.4.2, Debug Run 004 and optimized Release Run 005, on SDK
+`afffa4d49336f72a2742b522d6ef98f88b662010`, tree
+`cca4fc56560018d76cad067bfe522b85c10afa61`, lock SHA-256
+`2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16`.
+The historical 35-case admission on 20cecb8 remains separately recorded.
+This closes the selected native x86_64 SDK qualification track only.
+Run 004/005 raw archives remain operator-owned; independent raw custody
+and the separate LNX01 reclaim before/after receipt remain open.
+The operator summaries, reviewed launcher and exact source support the
+scoped decision, not a general security/release guarantee. Preserve
+all previous RED/HOLD records and unchanged safety guards.
+
+Next active track: isolated, actually signed macOS sandbox consumer
+probe with Chat Library. Maintain the existing consumer task handoff;
+no product dependency change, app release, main merge, new signing
+authority, hosted workflow or heavy native run without separate approval.
+An unsigned archive or root SDK test is insufficient for this gate.
+General security/dependency/API, H4, broad platform, source custody
+and integrated conformance remain separate release prerequisites.
