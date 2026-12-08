@@ -18,8 +18,8 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-SDK = "37f26dd362845051b5af10cb545ae3b6c9848830"
-TREE = "a87668c574da4d12e75dc4f4b15f745377fec5cb"
+SDK = "181a2dfaddecfe9e28b87be6681c2e6243123040"
+TREE = "5de647c9ade08705f364925f525ae23f324c8a3c"
 LOCK = "2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16"
 EXPECTED = {
     "rejectsNonLiteralLoopbackBind(_:)": 6,

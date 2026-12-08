@@ -13,13 +13,17 @@ change. The warm historical LNX01 adapters retain their original identities and
 are not general launchers; do not replay them against another candidate.
 
 New first targeted qualification adapter `run_loopback_bearer.py`:
-test exact feature commit `37f26dd362845051b5af10cb545ae3b6c9848830`, tree `a87668c574da4d12e75dc4f4b15f745377fec5cb`, in a separate
+test exact feature commit `181a2dfaddecfe9e28b87be6681c2e6243123040`, tree `5de647c9ade08705f364925f525ae23f324c8a3c`, in a separate
 detached checkout and a fresh run directory. Reuses the exact reviewed
 process ownership and 27-pin graph/workspace audit implementation; no changes
 to its historically pinned blobs. Initial 16 GiB entry/4 GiB live guard,
 serial tests, two jobs, allowlisted environment, no artifact transfer,
 preserve original/private receipts. Explicit preflight and --execute.
-The adapter's synthetic classifier has not yet been executed; a clean named
+The original exact launcher blob fa5e7bf13fc38e447b1a32415ee0578903a8bad9
+passed Python AST syntax and all six synthetic classifier controls in the
+analysis container. The successor changes only SDK/tree pins after the
+fixture's noncopyable-Mutex correction; successor controls require recheck.
+A clean named
 aggregate and exact six parameter cases are required, not just exit zero.
 It executes the five LoopbackProtectedCases functions (ten cases), not the
 whole SDK nor OAuth regression suite. Debug then separately authorized Release.
@@ -28,3 +32,14 @@ needed; no platform or dependency/security/release admission follows.
 
 Neither combined tree nor new launcher has executed. Custody reconciliation,
 independent review and explicit integration approval precede PR #22 changes.
+
+## Integration tree readback
+
+The first integration preparation tree at 80fe00be5e559aaff5d0ea1b6df05b97a6860012 was read back from GitHub:
+738 expected inherited blob/mode entries matched exactly, plus the two
+new qualification files (740 total), no mismatches or unexpected paths.
+Both parent histories remain reachable. No native execution, no hosted
+workflow and no direct update to PR #22. The current launcher is pinned
+to the corrected feature fixture successor, not the superseded unexecuted
+feature tree. The original launcher and first integration commit remain
+addressable.
