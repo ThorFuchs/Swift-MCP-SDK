@@ -1,6 +1,6 @@
 # W1.2 / S08-T03 — loopback bearer (Issue #28)
 
-Status: PREPARED_NOT_RUN / REVIEW_REQUIRED. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
+Status: COMPILE_RED_RETAINED / TEST_ONLY_SUCCESSOR_PREPARED_NOT_RUN / REVIEW_REQUIRED. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
 no change to draft integration PR #22, dependencies or frozen authority.
 Maintainer requested the consumer-driven local IPC mode before final RC1 qualification.
 
@@ -39,3 +39,37 @@ captured across a task group typechecked with Swift 6 language mode.
 This is a language-mechanism probe, not an actual SDK build or native RED.
 The fixture now uses a small Sendable counter reference. No production source
 or test assertions changed. Native Swift 6.4.2 build and execution are NOT_RUN.
+
+## Run 001 — native x86_64 Debug compile RED
+
+Operator-reported exact SDK `181a2dfaddecfe9e28b87be6681c2e6243123040`, tree
+`5de647c9ade08705f364925f525ae23f324c8a3c`, unchanged 27-pin lock
+`2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16`.
+Ubuntu 24.04.5 / Swift 6.4.2 / native x86_64. Resolve and graph-before
+completed exit 0 / JOINED. Final summary HOLD; both 27-pin graph/workspace/
+lock/clean-checkout audits MATCH. Test command exited 1 / completed /
+JOINED after 383.096340682 s; minimum sampled free 17418039296 bytes;
+not a disk-guard failure. SwiftCompile failed in the new
+LoopbackProtectedTests.swift. The visible expansion at line 373 contains
+`Testing.__checkValue(try await client.callTool("read").text == "reader",...)`
+and reports "errors thrown from here are not handled". No test run or named
+pass was observed. All five functions / ten intended cases are NOT_RUN,
+not runtime failures. Reported log hashes:
+stdout `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`;
+stderr `57a030dbba8abff9415a0abbf389408d2c0764e31809f4bc08c685a923517673`.
+Raw files remain operator-owned; Control Tower has not rehashed them.
+
+A reduced analysis-container Swift 6.2.1 compiler control (Swift language
+mode 6, `swiftc -swift-version 6 -typecheck`) reproduced the identical
+macro expansion error with an async-throws actor method inside nested
+async-throws client/listener closures and a loop. A counterpart evaluating
+the same throwing call before the #expect macro typechecked exit 0.
+This is a reduced compiler mechanism witness, not a 6.4.2 SDK build.
+
+The test-only correction evaluates each of the four positive async
+client expressions before its unchanged assertion. The actual calls,
+expected values, error propagation, scopes, witnesses and deadlines are
+unchanged. No production, manifest or lock change. No native successor
+compile or runtime result yet. Reuse completed Run 001 scratch/cache
+exclusively at the same detached source path; retain original top-level
+receipts and all negative logs, and write fresh Run 002 receipts.

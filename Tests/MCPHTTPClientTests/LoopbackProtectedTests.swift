@@ -248,9 +248,12 @@ private func waitForLocalWitness(_ condition: @escaping @Sendable () async -> Bo
                 }
                 let reader = Client(transport: HTTPClientTransport(endpoint: endpoint, client: http,
                     timeout: .seconds(10), authorization: authorizer))
-                #expect(try await reader.discover().supportedVersions.contains("2026-07-28"))
-                #expect(try await reader.listTools().items.map(\.name).sorted() == ["methodDenied", "read"])
-                #expect(try await reader.callTool("read").text == "reader")
+                let discovery = try await reader.discover()
+                #expect(discovery.supportedVersions.contains("2026-07-28"))
+                let tools = try await reader.listTools()
+                #expect(tools.items.map(\.name).sorted() == ["methodDenied", "read"])
+                let result = try await reader.callTool("read")
+                #expect(result.text == "reader")
                 let denied = try await localRequest(http, endpoint, method: "tools/call", name: "write",
                     headers: [("Authorization", "Bearer reader-fixture")])
                 #expect(denied.status == 403 && writes.count == 0)
@@ -370,7 +373,8 @@ private func waitForLocalWitness(_ condition: @escaping @Sendable () async -> Bo
                     for endpoint in [ipv4, ipv6] {
                         let client = Client(transport: HTTPClientTransport(endpoint: endpoint, client: http,
                             timeout: .seconds(10), authorization: PinnedLocalAuthorizer(endpoint: endpoint, token: "reader-fixture")))
-                        #expect(try await client.callTool("read").text == "reader")
+                        let result = try await client.callTool("read")
+                        #expect(result.text == "reader")
                     }
                 }
                 // Shutting down the IPv6 listener must not shut down the IPv4 one.
