@@ -1,6 +1,6 @@
 # W1.2 / S08-T03 — loopback bearer (Issue #28)
 
-Status: NATIVE_X86_64_DEBUG_FEATURE_AND_REGRESSION_GREEN / PASS_SCOPED_PENDING_REVIEW. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
+Status: NATIVE_X86_64_DEBUG_FEATURE_AND_REGRESSION_ACCEPTED_SCOPED / CONSUMER_CLOSURE_ACTIVE. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
 no change to draft integration PR #22, dependencies or frozen authority.
 Maintainer requested the consumer-driven local IPC mode before final RC1 qualification.
 
@@ -174,3 +174,29 @@ admission. Earlier checkpoints in this document remain historical.
   Full RC1 conformance and broader security/dependency/platform gates are
   separate. No workflow activation, heavy execution, merge, or tag
   authorized by this plan.
+
+## Maintainer ratification and Wave W1.2 / S08-T03-LB closure (2026-12-08)
+
+The maintainer explicitly accepted the Control Tower recommendation:
+`ACCEPT_SCOPED` for exactly 23 native Linux x86_64 Debug test functions /
+35 cases from Run 002 and Run 003 on SDK
+`20cecb85a0d8e3112e2176a92f8cfaa2366e6eab`, tree
+`0cdbe7493b7109a34b74b1620e8fe587ccc16301`, lock
+`2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16`.
+The admission is based on source review and operator-executed, digest-anchored
+reconciliation of historical native receipts. Independent raw-file custody
+remains outstanding; no new native run or live audit was made during offline
+reconciliation. Preserve Run 001 compile RED, capacity HOLD and original
+Run 003 classifier HOLD. See exact [tooling receipt](https://github.com/ThorFuchs/Swift-MCP-SDK/commit/8ed6d8d2ef8243f9fcc210e4815f61937a9e3310).
+
+The next bounded wave **Loopback Consumer Closure** is authorized for
+preparation, test-only source work, and isolated consumer-probe handoff.
+Track A: prove remaining supplemental authorization (allow/deny and provider
+effects), explicit anonymous credential refusal, and redirect negative with
+the documented pinned local client policy; then exact native Debug and
+Release on reviewed source. Track B: private consumer probe on macOS, with
+synthetic data, signed sandbox and approved operator capacity. No product
+dependency pin change. Classifications CODEX_READY / REVIEW_REQUIRED /
+OPERATOR_REQUIRED; protected actions remain separate. Existing global
+security/dependency/physical writer/platform/custody and RC1 gates unchanged.
+No merge, tag, workflow activation, heavy execution or release authorization.
