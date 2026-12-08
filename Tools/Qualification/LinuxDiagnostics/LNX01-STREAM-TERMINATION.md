@@ -1,6 +1,6 @@
 # LNX01 — streaming curl stop-phase investigation
 
-Status: `ROOT_CAUSE_WITNESSED_X86_64 / TEST_HARNESS_CORRECTION_PENDING_GREEN`.
+Status: `ROOT_CAUSE_WITNESSED_X86_64 / TEST_HARNESS_CORRECTION_GREEN_SCOPED_PENDING_ADMISSION`.
 No production source, dependency, protocol or release admission change.
 
 ## Original x86_64 runtime witness
@@ -141,3 +141,46 @@ Existing diagnostic markers remain; the new HTTPS_STREAM_EXIT marker records
 the actual termination reason and status. No production code, manifest,
 lock or protocol authority changes. Full test GREEN is NOT_RUN at authoring.
 The other Linux lifecycle findings and any broader closure remain open.
+
+## Run 004 — exact test-harness correction GREEN
+
+Operator-provided terminal return for correction commit `a64f5a093b7cb71b02c1566f5047bb0590121e5e`, tree
+`9222669eb60887d72afa12275835325902b6e567`, with launcher commit
+`6f151e941c2f4eafdcbc1f9f3a867bb8bbdc515c`. Ubuntu 24.04.5 / x86_64 / Swift 6.4.2 / curl 8.5.0;
+Debug, two build jobs, serial filtered test, run 002 scratch/cache reused.
+The 27-pin lock remained unchanged and both graph/workspace/lock/clean
+checkout audits matched. The predecessor top-level receipts were rechecked
+unchanged. All four stages (checkout, graph-before, diagnostic, graph-after)
+exited 0, reason completed, cleanup JOINED. Network isolation was not enabled.
+
+The parent launch-thread SIGTERM mask was still blocked for both clients.
+The actual first curl child mask changed from RED 0xfffffffe3bfbea27 to
+GREEN 0xfffffffe3bfbaa27, XOR exactly 0x4000. The child's SIGTERM was
+unblocked and not ignored. The stop sent SIGTERM, observed exit reason 1 /
+status 15, and joined within 0.002834226 s with stdout EOF, subscriptions=1,
+requests=1, connections=1. The entire original selected test, including the
+remaining principal's failure event and ordered graceful shutdown assertions,
+passed in 40.059 s (one test, one suite, 40.060 s). No deadline or production
+source was changed. The actual swift test command took 81.018413515 s,
+minimum sampled free 18,907,488,256 bytes, exit 0 / completed / JOINED.
+
+Reported diagnostic stdout SHA-256:
+`e468b9eaffdcd75a30b740c2fb53054f0fe88cb56e3cad2926ae31f5f59db359`.
+Reported diagnostic stderr SHA-256:
+`f4f9d09c9399b616034abdea73653a2fa2b751a176ffacf7e97b735d91fe355a`.
+Reported summary: PASS_SCOPED_PENDING_REVIEW, signal_reset_observed=true,
+sigterm_exit_observed=true, stop_joined_observed=true,
+named_test_pass_observed=true, prior_receipts_unchanged=true.
+
+Control Tower review recommendation: ACCEPT_SCOPED for this exact x86_64
+Debug test-harness correction and witnessed runtime test. This is a
+source-reviewed, operator-reported RED/GREEN pair; raw logs remain in the
+operator workspace, not independently rehashed by the Control Tower.
+The measured stop interval is not a production performance benchmark.
+No merge, maintainer admission, ARM64 replay, Release run, general transport
+closure, dependency/security admission or RC1 release follows automatically.
+The remaining historical Linux cases require separate actual execution:
+plain HTTP task notifications, D02 complete-then-close, and parameterized
+bound readiness/shutdown (HTTP and TLS). The overlapping HTTPS lifecycle
+case also uses the changed helper. Preserve the peer-process-exit test as a
+separate signal-sensitive control; its different curl launch path is unchanged.
