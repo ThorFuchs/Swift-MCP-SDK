@@ -117,3 +117,47 @@ If even that floor fails, retain HOLD and inspect storage or authorize a
 separate capacity decision. No automatic cleanup.
 Original attempt and exact launcher remain historically addressable;
 new capacity option is PREPARED_NOT_RUN.
+
+## Run 003 — all named regression witnesses positive / aggregate reconciliation pending
+
+Operator return on 2026-12-08: explicit 12 GiB warm-only entry policy passed
+both checks with 14680920064 free bytes (13.67 GiB) at each reported path;
+4 GiB live guard unchanged. Seven synthetic classifier controls passed.
+Exact launcher `226109e7949a18227515b965778079eb8055d3d7`, blob
+`de8d54d264b278fe40c32f64db46cc6dc334ce86`; exact SDK
+`20cecb85a0d8e3112e2176a92f8cfaa2366e6eab`, tree
+`0cdbe7493b7109a34b74b1620e8fe587ccc16301`, 27-pin lock
+`2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16`.
+Swift 6.4.2 release toolchain / native x86_64 / Debug; network not isolated.
+
+Run 002 historical four stage/log pairs verified by operator-executed
+adapter. Summary SHA-256 `2c3523f86bf9e9269108a80ac351c84552a157f69e8068d1b94ceeccf3956c62`;
+stdout `db984cc3c42147bb05c131a8edd86e95d66a4e9eef7ad3bf3eb499779b338afb`;
+stderr `a30372827037c31d8b4972932a0fa97f2daba8bb7dc1325268777a0f4bd6fe13`.
+Five exact named pass lines confirmed, including six bind cases.
+Observed marker: `LOOPBACK_REVOCATION reader=noResponse siblingActive=true`.
+This witnesses the selected revocation/isolation test; it is not evidence
+that the revoked client received a graceful terminal MCP response.
+
+Run 003 graph-before, regression and graph-after all completed exit 0 /
+JOINED. Both full 27-pin graph/workspace/lock/clean-checkout audits MATCH;
+prior receipts unchanged. Actual test exit 0. All 18 named pass lines
+present (25 intended cases, including eight malformed bearer cases).
+Classifier adverse_test_outcome=false, aggregate=false, one_run=false,
+clean=false, final status HOLD. Cumulative named outcomes: 23 functions /
+35 intended cases across Runs 002 and 003 on the same execution identity.
+No new runtime failure reported. The original 16 GiB capacity HOLD remains
+historical.
+
+The existing classifier requires exactly one start and one 18-test
+aggregate. The selected functions span three SwiftPM test targets
+(MCPHTTPAuthorizationTests: six functions; MCPHTTPTests: eight;
+MCPHTTPClientTests: four). Multiple runner boundaries are a plausible
+explanation, not yet a verified finding. Raw Run 003 stdout/stderr
+start/end markers, actual stage hashes and minimum sampled capacity have
+not yet been returned. Do not waive aggregate validation or infer
+multiple runs from booleans alone. Next: read-only inspect original
+per-stream run markers and verify all three stage receipt/log pairs;
+then review any necessary exact multi-run reconciliation without
+rerunning tests or altering original receipts. No new scoped admission,
+source, classifier, dependency, workflow or release change.
