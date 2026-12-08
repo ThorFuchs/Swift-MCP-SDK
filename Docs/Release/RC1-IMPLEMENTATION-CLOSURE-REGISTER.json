@@ -1,0 +1,3373 @@
+{
+  "formatVersion": 1,
+  "date": "2026-12-08",
+  "status": "IMPLEMENTATION_CLOSURE_PARTIAL_FINAL_QUALIFICATION_NOT_READY",
+  "basis": {
+    "sdkCommit": "cd5ee57592d39f86972c7037f5c443206e9f256b",
+    "sdkTree": "be92625084763c72ac441f68d45e741771af13f7",
+    "roadmapBlob": "3019f98d10034b6051b1464d9d4595b7c35c219c",
+    "sprintPlanBlob": "8698fe4c4def9a2f0d2a4503d2fa5bf739116bb0",
+    "consumerAuditBlob": "859bd7d52ad935936e17a2f210f86f6d9d0a6408",
+    "manifestBlob": "3a4882ab85c982aabe83e50fe8886ebf65ecaf5f",
+    "documentationBranch": "74cd9ab0857fa6ce81981d3b8c90718ba65c3b9d",
+    "coverageBlob": "726ad6f517b287a3bcf2266c99fc54dbc2c84525"
+  },
+  "limitations": [
+    "Issue inventory enumerates GitHub issue/PR metadata, including closed records; not a new semantic review of every historical issue body.",
+    "Source-tree inventory and historical symbol graph are distinct. No current composed-tree symbol extraction, native build or qualification performed in this review.",
+    "Candidate source transfers preserve blobs only, not donor evidence admission. No protected merge, tag, publication or shipping dependency change."
+  ],
+  "counts": {
+    "tasks": 60,
+    "issueRecords": 127,
+    "openRecords": 30,
+    "publicProducts": 20,
+    "consumerGates": 12,
+    "journeys": 10,
+    "historicalPublicGraphEntries": 2559
+  },
+  "tasks": [
+    {
+      "id": "S00-T01",
+      "task": "Add RC1 backward roadmap and gate baseline",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Exact source refs, status snapshot and U00–U08 mapping reviewed",
+      "reviewStatus": "BASELINE_ARTIFACT_PRESENT",
+      "next": "Roadmap retained; this review refreshes its disposition, not its frozen inputs."
+    },
+    {
+      "id": "S00-T02",
+      "task": "Add this sprint plan and dependency order",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Every sprint has entry/exit criteria and a status",
+      "reviewStatus": "BASELINE_ARTIFACT_PRESENT",
+      "next": "60-row sprint plan retained; later source and qualification states mapped below."
+    },
+    {
+      "id": "S00-T03",
+      "task": "Add `Agents-App.md` and root `AGENTS.md` loader",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Codex entry point and safety/approval contract present",
+      "reviewStatus": "BASELINE_ARTIFACT_PRESENT",
+      "next": "Root agent instructions retained; obey decision and evidence boundaries."
+    },
+    {
+      "id": "S00-T04",
+      "task": "Add README navigation links",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Roadmap, sprint plan and agent contract discoverable",
+      "reviewStatus": "DOCUMENTATION_REVIEW",
+      "next": "Check final README and navigation on documentation branch during reconciliation."
+    },
+    {
+      "id": "S00-T05",
+      "task": "Open a docs-only draft PR",
+      "classification": "CODEX_READY / REVIEW_REQUIRED",
+      "exitCriterion": "PR targets main; no U00–U02 PR is merged or rewritten",
+      "reviewStatus": "HISTORICAL_PROCESS_REVIEW",
+      "next": "Preserve original docs-only PR history; no new PR or merge needed for this audit."
+    },
+    {
+      "id": "S01-T01",
+      "task": "Build an evidence-custody inventory for Core and HTTP: gate, exact SHA/tree, archive name, recorded hash/size, source link and custody state",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Complete inventory; missing artifacts explicitly marked",
+      "reviewStatus": "CUSTODY_INVENTORY_REVIEW",
+      "next": "Existing inventory/checkpoints; final independent completeness and custody reconciliation remains."
+    },
+    {
+      "id": "S01-T02",
+      "task": "Re-open and independently hash the actual native archives/raw evidence from the maintainer-selected private storage; retain failed/RED/HOLD receipts",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "Per-archive hash/size and custody ledger; no credentials copied",
+      "reviewStatus": "OPERATOR_EVIDENCE",
+      "next": "Rehash actual archives, distinguish missing artifacts and historical RED/HOLD."
+    },
+    {
+      "id": "S01-T03",
+      "task": "Resolve LFS/submodule/local-only scope, physical volume placement and independent off-volume copy or explicit risk decision",
+      "classification": "OPERATOR_REQUIRED / MAINTAINER_DECISION",
+      "exitCriterion": "U00-B.3 admission receipt",
+      "reviewStatus": "OPERATOR_DECISION",
+      "next": "Off-volume copy, actual scope and remaining risk admission."
+    },
+    {
+      "id": "S01-T04",
+      "task": "Execute native U01 scaffold acceptance on a fresh exact checkout with Apple Swift 6.4.2: manifest dump, Debug/Release build and checker positive/negative controls",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "Exact SHA/tree, raw logs, all exits and clean-source receipt",
+      "reviewStatus": "QUALIFICATION_REPLAY",
+      "next": "Scaffold evidence historical; exact final Apple 6.4.2 build and checker receipts."
+    },
+    {
+      "id": "S01-T05",
+      "task": "Qualify admitted Ubuntu ARM64/x86_64 scaffold lanes and pin the approved runner/toolchain/image policy",
+      "classification": "OPERATOR_REQUIRED / MAINTAINER_DECISION",
+      "exitCriterion": "Native results and approved CI contract",
+      "reviewStatus": "QUALIFICATION_AND_DECISION",
+      "next": "Native Ubuntu ARM64/x86_64 final graph and runner policy."
+    },
+    {
+      "id": "S01-T06",
+      "task": "Review least-privilege runner registration and workflow dispatch for the private SDK repository",
+      "classification": "MAINTAINER_DECISION",
+      "exitCriterion": "Explicit authorization; no implicit hosted spend",
+      "reviewStatus": "OPERATOR_DECISION",
+      "next": "Current SDK visibility is public; review actual runner authorization and trust boundary rather than stale private-repository wording."
+    },
+    {
+      "id": "S02-T01",
+      "task": "Review GraphProbe/FloorProbe source and the actual mobile graph R2 classification; preserve transitive `swift-system` 1.9.0 as observed rather than falsely treating it as a declared mobile direct pin",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Static review and exact direct/transitive policy",
+      "reviewStatus": "STATIC_REVIEW_REFRESH",
+      "next": "Mobile graph classification and transitive pins must be refreshed on actual final graph."
+    },
+    {
+      "id": "S02-T02",
+      "task": "Run PA04 mobile cross-link and required current-Mac floor witnesses",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "Product-specific Debug/Release link and artifact/load-command receipts",
+      "reviewStatus": "QUALIFICATION_REPLAY",
+      "next": "Product-specific modern cross-link evidence not floor runtime proof."
+    },
+    {
+      "id": "S02-T03",
+      "task": "Qualify actual macOS 15 and applicable iOS/iPadOS 18 minimum-runtime behavior; do not substitute modern-SDK cross-link for runtime evidence",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "Device/runtime-specific receipts",
+      "reviewStatus": "QUALIFICATION_OPEN",
+      "next": "Actual macOS 15 / iOS 18 device runtime receipts."
+    },
+    {
+      "id": "S02-T04",
+      "task": "Qualify Ubuntu 24.04 LTS ARM64 and x86_64 native Debug/Release behavior; decide any 26.04 secondary lane",
+      "classification": "OPERATOR_REQUIRED / MAINTAINER_DECISION",
+      "exitCriterion": "Pinned image/toolchain and actual runtime receipts",
+      "reviewStatus": "QUALIFICATION_OPEN",
+      "next": "Both Ubuntu architectures; no inferred admission of secondary 26.04."
+    },
+    {
+      "id": "S02-T05",
+      "task": "Run selective W0 WASI wire/schema feasibility on the exact official Swift.org toolchain/SDK; keep browser work separate",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "Node and WasmKit link/runtime/resource receipts; no blanket Wasm claim",
+      "reviewStatus": "FEASIBILITY_SCOPE_REVIEW",
+      "next": "Selective WASI feasibility gate retained; do not make browser/general Wasm a shipping promise."
+    },
+    {
+      "id": "S02-T06",
+      "task": "Decide one-package versus multiple SwiftPM manifests within the monorepo based on real versioned consumer isolation",
+      "classification": "MAINTAINER_DECISION",
+      "exitCriterion": "Accepted distribution ADR/update",
+      "reviewStatus": "MAINTAINER_DECISION",
+      "next": "One package implemented provisionally; confirm real consumer isolation and distribution ADR."
+    },
+    {
+      "id": "S02-T07",
+      "task": "Admit the exact upstream-only, version-based dependency graph and fresh versioned external consumers",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED + REVIEW_REQUIRED",
+      "exitCriterion": "Manifest/lock/checkout identity receipts and independent consumer result",
+      "reviewStatus": "SHIPPING_GRAPH_OPEN",
+      "next": "SEC04 resolution and dependency/security admission; actual fresh versioned consumer."
+    },
+    {
+      "id": "S03-T01",
+      "task": "Reconcile A2.2b.3c candidate `f40d373efcab14a10b139d84afe080cba208d582` against current Core main; execute real provider/subscription teardown RED/GREEN and remaining abrupt-exit/receiver-failure slice",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED",
+      "exitCriterion": "Named native traces, real fixture exit/join and zero final owner counters",
+      "reviewStatus": "SOURCE_CANDIDATE_PREPARED_NOT_RUN",
+      "next": "Exact aaeb70b donor lifecycle delta conserved in cdcba6e; reconcile shared fixture with #67 and qualify real teardown."
+    },
+    {
+      "id": "S03-T02",
+      "task": "Close A2.2b.4 aggregate queue/memory/resource bounds without weakening existing budgets",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED",
+      "exitCriterion": "RED/GREEN, bounds and stress receipts",
+      "reviewStatus": "IMPLEMENTATION_REVIEW_OPEN",
+      "next": "Aggregate queue/I/O/memory/resource bounds not established by identity retirement alone."
+    },
+    {
+      "id": "S03-T03",
+      "task": "Close A2.2b.5 physical HTTP-client lifecycle counterpart in coordination with HTTP owner",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED",
+      "exitCriterion": "Exact HTTP consumer/cancellation/join evidence",
+      "reviewStatus": "IMPLEMENTATION_REVIEW_OPEN",
+      "next": "HTTP-client counterpart: actual cancel/teardown/join, no resource leak; review for source gaps before qualification."
+    },
+    {
+      "id": "S03-T04",
+      "task": "Run the prepared A2.2c.2d candidate `055fdb82439b51f251b2bb5873cccadbce1fa78d` with launcher SHA-256 `eb75b7e97ba4b9da3e6122c865b8108adc13b704caba07674d9a44ff17c1edc9`; preserve the exact 101-function inventory and authoritative 505-execution plan",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "Exact source/tree, Debug/Release focused legs, full Debug, raw logs and zero unexpected exits",
+      "reviewStatus": "SOURCE_CANDIDATE_PREPARED_NOT_RUN",
+      "next": "Exact 055fdb8 donor MRTR/sampling delta conserved in 2270b42; reconcile Client.swift D1.2 and frozen authority; retain 101/505 plan, verify final named set."
+    },
+    {
+      "id": "S03-T05",
+      "task": "Resolve the frozen TypeScript-versus-generated-JSON-Schema JSONValue authority/compatibility decision and wider impact before API freeze",
+      "classification": "MAINTAINER_DECISION",
+      "exitCriterion": "Explicit decision record; no schema/reference change by inference",
+      "reviewStatus": "MAINTAINER_DECISION",
+      "next": "JSONValue TypeScript/generated-schema authority and compatibility; do not edit frozen references by inference."
+    },
+    {
+      "id": "S03-T06",
+      "task": "Complete A2.2d D2–D6: bounded retained catalog/schema state, extension/resource identity, authorization-context lifetime and combined qualification. Re-fetch PR #65 exact head before work (reviewed snapshot: `fca6a5ff790b3683a7ee23e889286bf0dfb2a6d1`)",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED + REVIEW_REQUIRED",
+      "exitCriterion": "Each finding closed or explicitly accepted as non-goal; PR #65 normal/optimized CI and dedicated external HTTP identity gate pass",
+      "reviewStatus": "IMPLEMENTATION_OPEN",
+      "next": "D1.2 exact transfer 52855e1. D2/D3 aggregate catalog/schema bounds, D4 identities, D5 auth-context lifetime, D6 qualification unresolved."
+    },
+    {
+      "id": "S03-T07",
+      "task": "Requalify A2.3.6 GREEN3c candidate `51f2b871681d57cd1206d54657872ad00a31734d` unchanged on a fresh workspace; preserve prior archive SHA-256 `eab5107f218c746070c10ba5efec079b74484801ccad70023a844565d9f42021`",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "All 13 legs clean, 85 named PASS, command/tee exits zero, integrity PASS",
+      "reviewStatus": "SOURCE_CANDIDATE_PREPARED_NOT_RUN",
+      "next": "Exact 51f2b87 donor candidate conserved in 93fd141; preserve old archive and HOLD; requalify after MRTR composition."
+    },
+    {
+      "id": "S03-T08",
+      "task": "Close Core #30: public API inventory, DocC, README/SemVer, CHANGELOG/NOTICE/SECURITY, dependency licenses/SBOM and fresh external versioned consumer",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED + REVIEW_REQUIRED",
+      "exitCriterion": "Exact Core release candidate and reviewer decision",
+      "reviewStatus": "API_DOCUMENTATION_RELEASE_REVIEW",
+      "next": "Final symbol inventory, CA review, accurate DocC/readme, changelog, security/license/SBOM, versioned consumer."
+    },
+    {
+      "id": "S04-T01",
+      "task": "Reconcile H1.4 candidate `a4e56a2a79ad9ee3829533cac7902dafb7839110` and CI run `46515207746` with the official upstream SwiftNIO release; preserve the local-revert run as diagnostic only",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED + MAINTAINER_DECISION",
+      "exitCriterion": "Official no-patch dependency graph and unmasked FIN/RST/TLS evidence",
+      "reviewStatus": "BACKEND_RECONCILIATION_AND_QUALIFICATION",
+      "next": "Historic H1.4 local revert diagnostic only; final official NIO/Hummingbird graph and FIN/RST/TLS."
+    },
+    {
+      "id": "S04-T02",
+      "task": "Close H3 using diagnostic candidate `3d9d6e94945fae0729cb70c220e32f46cbeec259` as historical evidence only; qualify official `swift-http-server` optimized server fixture link",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED",
+      "exitCriterion": "Debug/Release root and both fixture links on exact official versioned graph",
+      "reviewStatus": "BACKEND_SCOPE_RECONCILIATION",
+      "next": "Old swift-http-server H3 wording needs disposition against integrated Hummingbird backend; historical optimized link does not qualify final graph."
+    },
+    {
+      "id": "S04-T03",
+      "task": "Execute H4 from diagnostic candidate `3376d428eaf579da0b70ba900df3e4b8405ecd5b`; prove native head/static-write suspension and implement one cancellable/joined owner only if RED is confirmed",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED",
+      "exitCriterion": "Actual NIO write held, timeout, exact cancellation/join, no second terminal write and listener recovery",
+      "reviewStatus": "IMPLEMENTATION_REVIEW_OPEN",
+      "next": "HTTP body observer and STDIO poll prepared. Actual response-head and static-response suspension RED/GREEN still required; no speculative unsafe writer refactor."
+    },
+    {
+      "id": "S04-T04",
+      "task": "Execute H5.2/H5.3 exact-set gates from reviewed source snapshot `9c87f45f0122f9112e862dc8b300e4c15b0b790b` on the exact native graph; preserve explicit warning/skip semantics",
+      "classification": "OPERATOR_REQUIRED + REVIEW_REQUIRED",
+      "exitCriterion": "Complete named required/extension receipts and raw referee exits in Debug/Release",
+      "reviewStatus": "QUALIFICATION_REPLAY",
+      "next": "Historical required conformance scoped; optional failures/skips retained. Re-run named required/extension set on final graph."
+    },
+    {
+      "id": "S04-T05",
+      "task": "Execute H5.4 fresh external versioned consumer from reviewed source snapshot `9c87f45f0122f9112e862dc8b300e4c15b0b790b`: all four HTTP products, TLS verification, OAuth/PKCE, Tools, Resources, Prompts, JSON/SSE and joined lifecycle",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED",
+      "exitCriterion": "Actual Swift 6.4.2 external package resolution/build/run and unchanged graph",
+      "reviewStatus": "QUALIFICATION_OPEN",
+      "next": "Fresh immutable/versioned consumer of all four HTTP products, actual TLS/OAuth and joined lifecycle."
+    },
+    {
+      "id": "S04-T06",
+      "task": "Close HTTP #14: immutable compatible Core dependency, compatibility matrix, DocC/symbol graph, README/changelog/security, license/SBOM and final consumer review",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED + REVIEW_REQUIRED",
+      "exitCriterion": "Exact HTTP release candidate and reviewer decision",
+      "reviewStatus": "API_DOCUMENTATION_RELEASE_REVIEW",
+      "next": "Core edge integrated; remaining release compatibility, docs, security and consumer review."
+    },
+    {
+      "id": "S05-T01",
+      "task": "Reconcile all 17 Core source targets, 16 root test targets, 15 public products and two internal targets against U00-A disposition",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Exact path/blob/mode/resource inventory",
+      "reviewStatus": "BASELINE_SOURCE_PRESENT_RECONCILE",
+      "next": "Core target inventory present; reconcile all later donor branches and owner decisions."
+    },
+    {
+      "id": "S05-T02",
+      "task": "Import byte-identical Protocol and shared-format targets/resources/tests",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Source conservation receipt",
+      "reviewStatus": "BASELINE_SOURCE_PRESENT_RECONCILE",
+      "next": "Protocol/shared format baseline present; freeze authority and audit later delta."
+    },
+    {
+      "id": "S05-T03",
+      "task": "Import internal JSON Schema adapter and its frozen fixtures/tests",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Internal target remains non-public; source/test parity",
+      "reviewStatus": "BASELINE_SOURCE_PRESENT_RECONCILE",
+      "next": "Internal adapter present; final non-public boundary and fixture parity review."
+    },
+    {
+      "id": "S05-T04",
+      "task": "Import MCPServer and MCPClient with only reviewed manifest/integration adaptations",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Exact API/source diff and owner approval",
+      "reviewStatus": "BASELINE_SOURCE_PRESENT_RECONCILE",
+      "next": "Server/client present; later corrections on separate branches, including #66-68, MRTR, D1.2."
+    },
+    {
+      "id": "S05-T05",
+      "task": "Import testing, STDIO, lifecycle, observability, Tasks, Skills, Apps and SQLite targets/tests in dependency order",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Product registry and test/fixture conservation",
+      "reviewStatus": "BASELINE_SOURCE_PRESENT_RECONCILE",
+      "next": "Core component imports present; later lifecycle and Tasks/Skills contracts must be composed."
+    },
+    {
+      "id": "S05-T06",
+      "task": "Run combined SDK Core Debug/Release, frozen conformance and fresh public consumer on the exact integrated tree",
+      "classification": "OPERATOR_REQUIRED + REVIEW_REQUIRED",
+      "exitCriterion": "Exact-tree native evidence and API parity review",
+      "reviewStatus": "QUALIFICATION_REPLAY",
+      "next": "Historical scoped receipts do not substitute final integrated tree."
+    },
+    {
+      "id": "S06-T01",
+      "task": "Reconcile all four HTTP products/targets, tests, fixtures, examples, docs and NOTICE against U00-A maps",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Exact source/resource inventory",
+      "reviewStatus": "BASELINE_SOURCE_PRESENT_RECONCILE",
+      "next": "HTTP product inventory present; exact resources/NOTICE and candidate deltas need final reconciliation."
+    },
+    {
+      "id": "S06-T02",
+      "task": "Import HTTP transport, HTTP client, HTTP authorization and client authorization in dependency order",
+      "classification": "CODEX_READY",
+      "exitCriterion": "No duplicate Core engine; dependency direction preserved",
+      "reviewStatus": "BASELINE_SOURCE_PRESENT_RECONCILE",
+      "next": "All four HTTP products declared with source; candidate H4 and auth review remain."
+    },
+    {
+      "id": "S06-T03",
+      "task": "Replace donor branch dependency with the approved in-repository Core edge or admitted immutable package edge",
+      "classification": "CODEX_READY + MAINTAINER_DECISION",
+      "exitCriterion": "No mutable branch dependency; exact resolved graph",
+      "reviewStatus": "BASELINE_SOURCE_PRESENT_RECONCILE",
+      "next": "In-repo Core edge present; shipping dependency graph not admitted."
+    },
+    {
+      "id": "S06-T04",
+      "task": "Run complete HTTP SDK/fixture/referee/external-consumer matrix on the combined tree",
+      "classification": "OPERATOR_REQUIRED + REVIEW_REQUIRED",
+      "exitCriterion": "Exact combined-tree Debug/Release, Linux and applicable platform receipts",
+      "reviewStatus": "QUALIFICATION_REPLAY",
+      "next": "Native HTTP SDK, fixture, referee and consumer final matrix."
+    },
+    {
+      "id": "S07-T01",
+      "task": "Write minimal production contract: trust/principal, origin/session, request IDs, errors, terminal response and lifecycle",
+      "classification": "CODEX_READY + MAINTAINER_DECISION",
+      "exitCriterion": "Accepted contract and threat/ownership review",
+      "reviewStatus": "BASELINE_CONTRACT_PRESENT_REVIEW",
+      "next": "MCPInProcess source/contract scoped; confirm ownership/trust contract on composed candidate."
+    },
+    {
+      "id": "S07-T02",
+      "task": "Add test-first direct-dispatch RED/GREEN without routing through HTTP or subprocess",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Named public-path tests and exact failure/fix evidence",
+      "reviewStatus": "QUALIFICATION_REPLAY",
+      "next": "Existing direct-dispatch witnesses; retain direct and HTTP loopback as separate proof."
+    },
+    {
+      "id": "S07-T03",
+      "task": "Implement bounded backpressure, cancellation, per-session shutdown and joined ownership using existing Core semantics",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Native tests, no cross-origin/global shutdown",
+      "reviewStatus": "BASELINE_IMPLEMENTATION_PRESENT_REVIEW",
+      "next": "Bounded in-process implementation; final review and native regression required."
+    },
+    {
+      "id": "S07-T04",
+      "task": "Add independent consumer and compare behavior with equivalent remote/HTTP operations where applicable",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED",
+      "exitCriterion": "External consumer and semantic parity report",
+      "reviewStatus": "QUALIFICATION_REPLAY",
+      "next": "Independent direct consumer and equivalent remote semantic parity."
+    },
+    {
+      "id": "S08-T01",
+      "task": "Qualify Profile A dedicated server on macOS and Ubuntu ARM64/x86_64",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "Native Debug/Release and runtime/referee receipts",
+      "reviewStatus": "QUALIFICATION_OPEN",
+      "next": "Final dedicated server host matrix."
+    },
+    {
+      "id": "S08-T02",
+      "task": "Qualify Profile B remote client on supported macOS/iOS/Linux combinations",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "HTTPS/OAuth and actual minimum-runtime consumer receipts",
+      "reviewStatus": "QUALIFICATION_OPEN",
+      "next": "Final remote-client host/device matrix; OAuth A1-A5 scope recorded, actual qualification open."
+    },
+    {
+      "id": "S08-T03",
+      "task": "Qualify Profile C direct in-process and real HTTP loopback separately",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED",
+      "exitCriterion": "Distinct trust/correlation/cancellation/backpressure evidence",
+      "reviewStatus": "QUALIFICATION_OPEN",
+      "next": "Loopback Bearer accepted scoped afffa4d; actual signed sandbox/consumer receipt and final direct/HTTP replay."
+    },
+    {
+      "id": "S08-T04",
+      "task": "Qualify Profile D on real iOS/iPadOS devices: foreground session, LAN consent, authorization, background transition, shutdown and recovery",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "Device logs and lifecycle receipts",
+      "reviewStatus": "QUALIFICATION_OPEN",
+      "next": "Actual device foreground lifecycle/consent/recovery."
+    },
+    {
+      "id": "S08-T05",
+      "task": "Verify actual macOS 15 and iOS/iPadOS 18 minimum-runtime behavior; do not infer from modern SDK cross-link",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "Runtime-specific evidence and explicit exclusions",
+      "reviewStatus": "QUALIFICATION_OPEN",
+      "next": "Actual minimum runtime, not link-only."
+    },
+    {
+      "id": "S09-T01",
+      "task": "Recompare final SDK tree against donor snapshots and every accepted delta/branch disposition",
+      "classification": "CODEX_READY",
+      "exitCriterion": "Machine-readable reconciliation, no unclassified path",
+      "reviewStatus": "INTEGRATION_OPEN",
+      "next": "No final composed tree; compare every candidate/preimage/delta/overlap and preserve sources."
+    },
+    {
+      "id": "S09-T02",
+      "task": "Verify ownership handover and no duplicate donor development",
+      "classification": "CODEX_READY + REVIEW_REQUIRED",
+      "exitCriterion": "Module owner map and closure decision",
+      "reviewStatus": "MAINTAINER_REVIEW",
+      "next": "Explicit owner handover, donor maintenance disposition, no duplicate source authority."
+    },
+    {
+      "id": "S09-T03",
+      "task": "Freeze public symbol inventory, DocC, README, examples, SemVer and changelog",
+      "classification": "CODEX_READY + REVIEW_REQUIRED",
+      "exitCriterion": "API compatibility and documentation review",
+      "reviewStatus": "API_DOCUMENTATION_RELEASE_REVIEW",
+      "next": "Refresh precise public symbol graph per platform and compare old graph; CA01-12 and CS3 dispositions, docs/semver."
+    },
+    {
+      "id": "S09-T04",
+      "task": "Complete security, license/NOTICE, third-party inventory and SBOM",
+      "classification": "CODEX_READY + REVIEW_REQUIRED",
+      "exitCriterion": "Supply-chain/security review",
+      "reviewStatus": "SECURITY_ADMISSION_HOLD",
+      "next": "SEC04, upstream BoringSSL/X509 review, graph, licenses/NOTICE/SBOM; separate explicit admission."
+    },
+    {
+      "id": "S09-T05",
+      "task": "Prepare Developer Kit R01–R16 evidence separately from runtime SDK",
+      "classification": "CODEX_READY + OPERATOR_REQUIRED",
+      "exitCriterion": "Independent kit acceptance; no SDK runtime dependency",
+      "reviewStatus": "SEPARATE_WORKSTREAM",
+      "next": "Developer Kit R01-16 independent evidence; optional R17-20 gated; not an invented runtime dependency."
+    },
+    {
+      "id": "S10-T01",
+      "task": "Freeze exact final commit/tree and resolved dependency graph",
+      "classification": "CODEX_READY + REVIEW_REQUIRED",
+      "exitCriterion": "Immutable source/graph manifest",
+      "reviewStatus": "BLOCKED_BY_IMPLEMENTATION_AND_GRAPH",
+      "next": "Freeze only after open source/contract/integration and shipping decisions."
+    },
+    {
+      "id": "S10-T02",
+      "task": "Run complete native Debug/Release, platform, referee, fixture and external consumer matrix on that exact identity",
+      "classification": "OPERATOR_REQUIRED",
+      "exitCriterion": "Full raw evidence and clean integrity checks",
+      "reviewStatus": "FINAL_QUALIFICATION_NOT_READY",
+      "next": "Complete native/platform/required conformance and fresh consumer matrix on one immutable identity."
+    },
+    {
+      "id": "S10-T03",
+      "task": "Independent review of API, protocol, lifecycle, security, license/SBOM and all warnings/skips",
+      "classification": "REVIEW_REQUIRED",
+      "exitCriterion": "Signed/reviewed Go/No-Go matrix",
+      "reviewStatus": "REVIEW_OPEN",
+      "next": "Independent full matrix, safety, API, security and warning/skip admission."
+    },
+    {
+      "id": "S10-T04",
+      "task": "Present RC1 decision to maintainer; do not tag or publish automatically",
+      "classification": "MAINTAINER_DECISION",
+      "exitCriterion": "Explicit maintainer authorization",
+      "reviewStatus": "MAINTAINER_DECISION",
+      "next": "Explicit Go/No-Go; no automatic tag or publication."
+    }
+  ],
+  "issues": [
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 30,
+      "title": "RC1: prepare Linux qualification integration and pinned loopback launcher",
+      "state": "open",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/30",
+      "disposition": "Linux qualification harness / reconciliation"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 29,
+      "title": "[Draft #28] Add host-owned bearer policy for literal loopback HTTP",
+      "state": "open",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/29",
+      "disposition": "loopback candidate"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 28,
+      "title": "[Wave 1 / RC1 · Profile C] Host-owned bearer authorization on plain loopback HTTP",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/28",
+      "disposition": "loopback source; scoped native evidence, consumer/final integration open"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 27,
+      "title": "Docs: introduce the public SDK development preview",
+      "state": "open",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/27",
+      "disposition": "README candidate"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 26,
+      "title": "[Wave 1 / Parallel Workstream] Complete Swift-DocC Developer Portal & API Documentation",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/26",
+      "disposition": "DocC and API freeze"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 25,
+      "title": "[Wave 3] Advanced Authorization — Client Credentials, Enterprise Authorization, DPoP & WIF",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/25",
+      "disposition": "Wave 3 A6; excluded from RC1 scope"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 24,
+      "title": "[Wave 2] Full Tasks Extension — Normative Closure, Unified Client Lifecycle & Native Conformance",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/24",
+      "disposition": "Wave 2 Full Tasks; mandatory RC1 safety still applies"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 23,
+      "title": "[Wave 1 / RC1] Core Closure — Shutdown, Conformance, Deployment & Release Admission",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/23",
+      "disposition": "Wave 1 release gates"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 22,
+      "title": "Qualify graceful HTTP listener shutdown",
+      "state": "open",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/22",
+      "disposition": "integration and exact final tree"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 21,
+      "title": "S01-T02: safely inspect dot-prefixed tar archives",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/21",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 20,
+      "title": "Integrate Core and HTTP sources into a development SDK",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/20",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 19,
+      "title": "S01 preservation and scaffold operator packet on integrated main",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/19",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 18,
+      "title": "RC1 execution DAG and feasibility preparation on integrated main",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/18",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 17,
+      "title": "S01-T02 custody verifier on integrated main",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/17",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 16,
+      "title": "Refine the RC1 execution DAG and prepare S02 FloorProbe receipt checks",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/16",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 15,
+      "title": "Clarify RC1 milestone-based execution boundaries",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/15",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 14,
+      "title": "M01 preservation decision and U01 scaffold run packet",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/14",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 13,
+      "title": "S01-T02 read-only custody verifier and controls",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/13",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 12,
+      "title": "[RC1] Codex standing execution mandate and Control Tower milestones",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12",
+      "disposition": "scope/approval mandate"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 11,
+      "title": "S01-T01 evidence custody inventory and operator handoff",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/11",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 10,
+      "title": "[RC1 / S01-T01] Complete Core and HTTP evidence-custody inventory",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/10",
+      "disposition": "custody / independent evidence"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 9,
+      "title": "docs(rc1): Swift MCP SDK backward roadmap and Codex sprint plan",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/9",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 8,
+      "title": "U02.1 — Independent graph, Apple floor and WASI feasibility probes",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/8",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 7,
+      "title": "U00-E — Native platform floors, upstream-only distribution and selective Wasm",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/7",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 6,
+      "title": "U00-B — Verified donor preservation runner and custody gates",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/6",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 5,
+      "title": "U00-D — Consumer API strategy and abstraction audit",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/5",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 4,
+      "title": "U00-C — Application integration and source-bound Developer Kit architecture",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/4",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 3,
+      "title": "U00-A — Reverse architecture audit and complete donor disposition map",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/3",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 2,
+      "title": "U00/U01 — Unified SDK architecture, donor inventories and initial SwiftPM scaffold",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/pull/2",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-SDK",
+      "number": 1,
+      "title": "[RC1 / Control Tower] Unified SDK migration, platform contract and release admission",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-SDK/issues/1",
+      "disposition": "overall control tower / final decision"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 68,
+      "title": "S10: integers with trailing zeros are written in exponent form (6e4); Codex handshake fails",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/68",
+      "disposition": "Swift-JSON writer/API/version activation pending"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 67,
+      "title": "Oversized tool result throws from Server.handle and ends the stdio transport instead of failing one request",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/67",
+      "disposition": "oversize result recovery and fixture reconciliation"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 66,
+      "title": "ServerConfiguration accepts terminalWork 1_000_000 but every request then fails with -32603 (id null)",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/66",
+      "disposition": "terminal budget correction candidate"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 65,
+      "title": "fix(client): preserve scalar-exact catalog identity (A2.2d D1.2)",
+      "state": "open",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/65",
+      "disposition": "D1.2 exact donor source conservation; final SDK proof open"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 64,
+      "title": "fix(stdio): caller-owned callback delivery and bounded route inboxes (A2.2b.2)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/64",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 63,
+      "title": "fix(stdio): enforce cancellation admission and active exchange cleanup (A2.2b.1)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/63",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 62,
+      "title": "fix(client): validate subscription acknowledgement, filter and correlation (A2.2a)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/62",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 61,
+      "title": "perf(core): reuse unchanged tool schema plans during catalog replacement",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/61",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 60,
+      "title": "release(core): integrate A1 reliability, locked SQLite 1.2.0 and DocC hygiene",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/60",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 59,
+      "title": "fix(core53): preserve stderr drain and report child termination",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/59",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 58,
+      "title": "fix(core53): share bounded immutable client wire plans",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/58",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 57,
+      "title": "fix(client): qualify coherent tool catalog metadata lifecycle (A2.1 / #29)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/57",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 56,
+      "title": "ci: opt in to self-hosted ARM64 Linux on Swift Farm",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/56",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 55,
+      "title": "fix: remove unused supplemental local in InputCoordinator",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/55",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 54,
+      "title": "test(core53): trace stdio startup and reproduce parallel-suite failure",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/54",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 53,
+      "title": "Core tests: two MCPClientTests stdio cases fail under parallel execution on 16-core macOS (pass serially)",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/53",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 52,
+      "title": "ci: decouple Core SDK checks from Research Explorer",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/52",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 51,
+      "title": "Research Explorer RE-04 (#36): opt-in exchange inspector, tested connection recipes, clear activity scope",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/51",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 50,
+      "title": "Extract Research Explorer: gate in-tree removal on standalone Examples CI",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/50",
+      "disposition": "example extraction; no runtime product requirement inferred"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 49,
+      "title": "Research Explorer RE-03 (#35): native 3-pane reader with outline, evidence and provenance",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/49",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 48,
+      "title": "Research Explorer RE-02 (#34): real MCP clients over HTTP and stdio (stacked on #46)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/48",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 47,
+      "title": "Roadmap: record the resolution of R3's core part (#28)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/47",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 46,
+      "title": "Research Explorer RE-08 (#42): replace direct SwiftSoup with Swift-HTML 0.2.0",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/46",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 45,
+      "title": "Research Explorer RE-01 (#33): coherent offline Riverglass collection and first-run journey",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/45",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 44,
+      "title": "Explorer HTTP transport: report the request timeout as its deadline (#28, R3)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/44",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 43,
+      "title": "Core CI reliability (#28): report event writer failures as themselves; stream Explorer test output",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/43",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 42,
+      "title": "[Research Explorer/RE-08] Replace direct SwiftSoup dependency with Swift-HTML; preserve normalization and verify licenses",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/42",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 41,
+      "title": "Research Explorer: rename example app and define release specification (#32)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/41",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 40,
+      "title": "[Research Explorer / Control Tower] Release spec, rename, SDK showcase and delivery waves",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/40",
+      "disposition": "example control tower; distinct acceptance"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 39,
+      "title": "[Research Explorer / optional after 1.0] Durable research library feasibility study with Swift-SQLite",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/39",
+      "disposition": "optional research example scope"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 38,
+      "title": "[Research Explorer / optional after 1.0] Research Notes: Markdown preview and export with Swift-GFM",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/38",
+      "disposition": "optional research example scope"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 37,
+      "title": "[Research Explorer/RE-05] Release packaging, attribution, accessibility and distributable macOS demo",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/37",
+      "disposition": "example/demo scope; not mandatory SDK engine"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 36,
+      "title": "[Research Explorer/RE-04] Developer experience: guided exchange inspector, connection recipes and activity clarity",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/36",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 35,
+      "title": "[Research Explorer/RE-03] Polished native macOS reader, source navigation, citations and provenance",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/35",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 34,
+      "title": "[Research Explorer/RE-02] Real MCP end-to-end showcase: in-app HTTP client and CLI stdio client",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/34",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 33,
+      "title": "[Research Explorer/RE-01] Complete the fictional Riverglass research collection and first-run journey",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/33",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 32,
+      "title": "[Research Explorer/RE-00] Rename the example, app and CLI from Wikipedia Research Explorer to Research Explorer",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/32",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 31,
+      "title": "[1.0 / Control Tower] Release audit, eight focused execution issues and Go/No-Go gates",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/31",
+      "disposition": "historical Core release control tower; reconcile applicable obligations"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 30,
+      "title": "[1.0/P1] Core release contract: DocC, README, SemVer, licenses and fresh consumer smoke test",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/30",
+      "disposition": "public API / release artifacts / final consumer"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 29,
+      "title": "[1.0/P1] Freeze client API and test cache, subscriptions, MRTR and lifecycle edge contracts",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/29",
+      "disposition": "client/consumer contracts A2, D2-D6 and native proof"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 28,
+      "title": "[1.0/P0] Make current-main Core CI reproducibly green; isolate Explorer test stall and timing races",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/issues/28",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 27,
+      "title": "Client API review CS3: typed views, typed input handlers, Equatable errors",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/27",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 26,
+      "title": "Depend on Swift-SQLite 1.0.0",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/26",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 25,
+      "title": "Validate Swift-SQLite 0.9.0 (1.0.0 release candidate)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/25",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 24,
+      "title": "Roadmap: A1–A4 merged, R4 done, new R3 flakes",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/24",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 23,
+      "title": "Accept ADR-0006 and record client authorization progress",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/23",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 22,
+      "title": "Adopt Swift-SQLite 0.2.0",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/22",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 21,
+      "title": "Propose ADR-0006: client authorization and DPoP",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/21",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 20,
+      "title": "Add MCPApps: ui:// views and tool references (SEP-1865)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/20",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 19,
+      "title": "Add Tasks and Skills clients; validate structured and elicitation content with Swift-JSON",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/19",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 18,
+      "title": "Roadmap: status after client and Tasks phase C, slice client authorization",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/18",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 17,
+      "title": "Tasks phase C: TaskStore protocol, conformance kit and durable SQLite store",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/17",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 16,
+      "title": "Add MCPClient and the stdio client transport",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/16",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 15,
+      "title": "Let the deadline test's deadline expire during the call, not before it",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/15",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 14,
+      "title": "Depend on the released Swift-JSON 1.9.0",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/14",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 13,
+      "title": "Fix two timing-dependent Linux tests (descriptor count, request deadline)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/13",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 12,
+      "title": "Docs: update SDK roadmap (status, server 1.0, first stable client)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/12",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 11,
+      "title": "Add MCPSkills: Skills over MCP (SEP-2640)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/11",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 10,
+      "title": "Tasks phase B: notifications/tasks over subscriptions/listen",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/10",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 9,
+      "title": "Docs: SDK roadmap (server parity, 2026-07-28 client)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/9",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 8,
+      "title": "Tasks phase A: flat CreateTaskResult, MRTR composition, result validation",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/8",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 7,
+      "title": "Tasks roadmap and ADR-0004: durable task store",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/7",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 6,
+      "title": "Add MCPTasks: server-side Tasks extension runtime (stage 1)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/6",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 5,
+      "title": "Propose ADR-0003: server-side Tasks extension (MCPTasks)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/5",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 4,
+      "title": "Support macOS 15, iOS 18 and Linux",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/4",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 3,
+      "title": "Run the Wikipedia Research Explorer tests in CI",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/3",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 2,
+      "title": "Add the Wikipedia Research Explorer example",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/2",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server",
+      "number": 1,
+      "title": "Fix cold-start preparation budget and align subscription teardown test",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server/pull/1",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 29,
+      "title": "H1.4 — Conservative macOS 27 SSE cancellation without Early EOF",
+      "state": "open",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/29",
+      "disposition": "H1.4 candidate; official graph and native replay"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 28,
+      "title": "build(h1): adopt official SwiftNIO 2.105.2 and unmask native disconnect tests",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/28",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 27,
+      "title": "test(diagnostic): prove unmasked HTTP early EOF on merged Apple SwiftNIO",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/27",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 26,
+      "title": "ci: select Node 24 explicitly for macOS referee jobs",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/26",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 25,
+      "title": "[1.0/P0] Bound and join response-head and static HTTP writes",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/25",
+      "disposition": "H4 actual response head and static writes; unresolved"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 24,
+      "title": "test(oauth): validate issuer credential isolation by protocol fields",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/24",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 23,
+      "title": "test: make HTTP lifecycle qualification independent of provider speed",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/23",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 22,
+      "title": "[CI/Diagnostic] Isolate MacBook vs Mac Studio and -O HTTP lifecycle/link failures",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/22",
+      "disposition": "diagnostic evidence; retain not admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 21,
+      "title": "build: qualify official swift-http-server 0.5.0 for HTTP RC",
+      "state": "open",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/21",
+      "disposition": "historical backend candidate; reconcile Hummingbird"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 20,
+      "title": "fix: test nonthrowing connection ownership before optimized HTTP consumption",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/20",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 19,
+      "title": "docs: add optional M8ven listing verification badge",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/19",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 18,
+      "title": "Fix #13 post-merge Linux Data portability and release evidence",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/18",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 17,
+      "title": "Qualify optimized HTTP SDK + release referees and probe Linux platform (#13)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/17",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 16,
+      "title": "Fix OAuth refresh persistence and reject ambiguous redirects (#11)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/16",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 15,
+      "title": "Accept only loopback literals in the OAuth development URL policy (#10)",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/15",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 14,
+      "title": "[1.0/P1] Freeze HTTP/Core integration on immutable tags and qualify both public SDK roles",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/14",
+      "disposition": "immutable distribution, docs and consumer"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 13,
+      "title": "[1.0/P0] Qualify optimized HTTP builds, platform floor and exact CI release matrix",
+      "state": "open",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/13",
+      "disposition": "native release qualification"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 12,
+      "title": "[1.0/P0] Unmask macOS HTTP disconnect cancellation tests; upstream SwiftNIO early EOF",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/12",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 11,
+      "title": "[1.0/P1/security] Propagate OAuth token-store refresh failures and harden redirect validation",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/11",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 10,
+      "title": "[1.0/P0/security] Reject non-loopback HTTP hosts in OAuth development URL policy",
+      "state": "closed",
+      "kind": "issue",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/issues/10",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 9,
+      "title": "Client authorization A5: token store and authorization server migration",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/9",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 8,
+      "title": "CI: fetch the private core repository with the read-only token",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/8",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 7,
+      "title": "Client authorization A4: step-up, offline_access and refresh tokens",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/7",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 6,
+      "title": "Client authorization A1–A3: OAuth discovery, client identity and code flow",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/6",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 5,
+      "title": "Client conformance: Skills client scenarios with MCPSkillsClient",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/5",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 4,
+      "title": "Add MCPHTTPClient and the client conformance gate",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/4",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 3,
+      "title": "Announce Connection: close when a request is rejected before its body is read",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/3",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 2,
+      "title": "Skills conformance fixture and a CI gate for implemented extensions",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/2",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    },
+    {
+      "repository": "Swift-MCP-Server-HTTP",
+      "number": 1,
+      "title": "Tasks: Mcp-Name for tasks/* and official Tasks conformance fixtures",
+      "state": "closed",
+      "kind": "pull_request",
+      "url": "https://github.com/ThorFuchs/Swift-MCP-Server-HTTP/pull/1",
+      "disposition": "historical record; closure/merge alone is not final SDK admission"
+    }
+  ],
+  "products": [
+    {
+      "product": "MCPProtocol",
+      "target": "MCPProtocol",
+      "sourceFileCount": 12,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPProtocol/FrozenWireDefinitions.swift",
+          "blob": "c113d86cacccf001d51b8074b1844d084796c19f"
+        },
+        {
+          "path": "Sources/MCPProtocol/FrozenWireDependencies.swift",
+          "blob": "b226ddd0ebbb349f32d7a715123ae4e9e3563bad"
+        },
+        {
+          "path": "Sources/MCPProtocol/HeaderDeclaration.swift",
+          "blob": "2929392f65a8e8c3431f1efe49de4a0cef7bfa17"
+        },
+        {
+          "path": "Sources/MCPProtocol/JSONRPCEnvelope.swift",
+          "blob": "17a4f2a67647c0de6fbb84a179df2c6f2520bdc6"
+        },
+        {
+          "path": "Sources/MCPProtocol/ProtocolError.swift",
+          "blob": "41cfc9e6906b27d9521baa75373dde5b01ed2e1c"
+        },
+        {
+          "path": "Sources/MCPProtocol/RequestID.swift",
+          "blob": "599cc404c9d211fc8539c8f3db9cee47fccc4e7b"
+        },
+        {
+          "path": "Sources/MCPProtocol/ScalarText.swift",
+          "blob": "ffc6d9f7e565de985907efec96b26d818d2fa5d8"
+        },
+        {
+          "path": "Sources/MCPProtocol/TraceMetadataRules.swift",
+          "blob": "467f104f153d4f2f9ca3c7c46919cf89f5e3bc21"
+        },
+        {
+          "path": "Sources/MCPProtocol/WireCodec.swift",
+          "blob": "ca81eb3268f102867eda19e5e2a7d7aec30592d4"
+        },
+        {
+          "path": "Sources/MCPProtocol/WireMethod.swift",
+          "blob": "e8c6c8fc9fdde8573552b42d790041dffc65b3c5"
+        },
+        {
+          "path": "Sources/MCPProtocol/WireMethodDefinitions.swift",
+          "blob": "9ab3bcb2e0ac43ae076e362b826d2bdb914fa964"
+        },
+        {
+          "path": "Sources/MCPProtocol/WireProjection.swift",
+          "blob": "e11d89fe1dddca265be1156f9d0ee259da4bfa5e"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 764,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPServer",
+      "target": "MCPServer",
+      "sourceFileCount": 43,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPServer/AdmissionController.swift",
+          "blob": "bc7c1d9364f2f6264424931cfa2f4c889e0e7f76"
+        },
+        {
+          "path": "Sources/MCPServer/AdmittedOperation.swift",
+          "blob": "3065ce18a7f26c3617d5ca3ea5f01b87a5d0970e"
+        },
+        {
+          "path": "Sources/MCPServer/BufferedWork.swift",
+          "blob": "f56e99376a099848b658ba4a4c7059cb018e2e80"
+        },
+        {
+          "path": "Sources/MCPServer/CacheHints.swift",
+          "blob": "f33ca65d017f6e3e10e3e7752fee3a73834b700b"
+        },
+        {
+          "path": "Sources/MCPServer/CatalogSnapshot.swift",
+          "blob": "a7422b2164546d11efefbc8a251e2f0ad9f148e3"
+        },
+        {
+          "path": "Sources/MCPServer/CompletionProvider.swift",
+          "blob": "a7c11e1185672a85703cacc4e8b7129dfaf2fe5e"
+        },
+        {
+          "path": "Sources/MCPServer/ContinuationConsumption.swift",
+          "blob": "2baa56560490988eca23deb09ec13bf1f3d56e6e"
+        },
+        {
+          "path": "Sources/MCPServer/Dispatcher.swift",
+          "blob": "6702ba7832ec7cc24176ba441131c1cf3bd1244c"
+        },
+        {
+          "path": "Sources/MCPServer/EventChannel.swift",
+          "blob": "320c1be6de2cceddeb4caa0b123f377fee8b496f"
+        },
+        {
+          "path": "Sources/MCPServer/ExtensionRegistry.swift",
+          "blob": "00ececd702d8298c7a572907f885bab4ca02b4b9"
+        },
+        {
+          "path": "Sources/MCPServer/InputCoordinator.swift",
+          "blob": "371e7c78b3944ac88a77eacfaef58f62e0953258"
+        },
+        {
+          "path": "Sources/MCPServer/JSONBudgetBridge.swift",
+          "blob": "67095346daf609204e4cc9f531d6b9c4ce85b293"
+        },
+        {
+          "path": "Sources/MCPServer/Middleware.swift",
+          "blob": "3babfe2ff592f50188894d035eff4c146208f8c4"
+        },
+        {
+          "path": "Sources/MCPServer/MultiRoundProvider.swift",
+          "blob": "19e4fbdb73f6446a123c27c5bbdf5a459d4078a1"
+        },
+        {
+          "path": "Sources/MCPServer/Pagination.swift",
+          "blob": "39bb0ed7b17313fa11fc31f0bc61c3adedbf3da2"
+        },
+        {
+          "path": "Sources/MCPServer/ParameterBinding.swift",
+          "blob": "778594929d042ec8a4e5fcb2200c707be6003076"
+        },
+        {
+          "path": "Sources/MCPServer/ProgressReporter.swift",
+          "blob": "1d949db65e9174d39f410119ec7c0e385784e2a9"
+        },
+        {
+          "path": "Sources/MCPServer/PromptProvider.swift",
+          "blob": "6d3c9ce7036c38b041bf18d075658179cd44584a"
+        },
+        {
+          "path": "Sources/MCPServer/ProtocolLogger.swift",
+          "blob": "b4d108eb9a806130afc023d96db54b5c86c1b866"
+        },
+        {
+          "path": "Sources/MCPServer/ProviderDispatch.swift",
+          "blob": "6281fac3fd7a1c848d7da9daa88804ff88055792"
+        },
+        {
+          "path": "Sources/MCPServer/RequestBudget.swift",
+          "blob": "121511649f4657784138ca57b6507d4e11792a1a"
+        },
+        {
+          "path": "Sources/MCPServer/RequestContext.swift",
+          "blob": "5e7db24c29cd5b7cb87f45338131da8df606faf0"
+        },
+        {
+          "path": "Sources/MCPServer/RequestDiagnostics.swift",
+          "blob": "ed818071867c6e082ce257be3f7d67de91856453"
+        },
+        {
+          "path": "Sources/MCPServer/RequestMethod.swift",
+          "blob": "fd815a110485babc5be90007fda82c3be0cb34a4"
+        },
+        {
+          "path": "Sources/MCPServer/RequestOwnership.swift",
+          "blob": "e45132dc420c3f2ef2c7b93bcf5de93509109646"
+        },
+        {
+          "path": "Sources/MCPServer/RequestStateProtector.swift",
+          "blob": "6ef33b86bbb6852f5f77a78bfb1208ed1d5fda87"
+        },
+        {
+          "path": "Sources/MCPServer/ResourceProfile.swift",
+          "blob": "0fda96ef3328c493c5eaa403d52ee3f36c58c43c"
+        },
+        {
+          "path": "Sources/MCPServer/ResourceProvider.swift",
+          "blob": "72ea6e33a9b5531f43fedeaaa7205656b4ce8d96"
+        },
+        {
+          "path": "Sources/MCPServer/RuntimeJSON.swift",
+          "blob": "0e1b86d0956bc82816dba8c25e908481b92a235b"
+        },
+        {
+          "path": "Sources/MCPServer/SamplingValidation.swift",
+          "blob": "d89534f5282b91aff53fe921b3f50fac8c49d996"
+        },
+        {
+          "path": "Sources/MCPServer/SchemaPreparation.swift",
+          "blob": "9216807a4dec925a7e5cd032ef30e61ed4a5e842"
+        },
+        {
+          "path": "Sources/MCPServer/Server.swift",
+          "blob": "f9cdeace057a9677a97134ff8557740f38f4331a"
+        },
+        {
+          "path": "Sources/MCPServer/ServerConfiguration.swift",
+          "blob": "994a9d6d6641545f36f097cae6ffe2157a2cea81"
+        },
+        {
+          "path": "Sources/MCPServer/StateConsumptionStore.swift",
+          "blob": "87a4c81ce502ab45b1f67cdf4ceb854b87f91235"
+        },
+        {
+          "path": "Sources/MCPServer/SubscriptionHub.swift",
+          "blob": "6f7ed586414e2c069e41c6284c4606e4d55a8e43"
+        },
+        {
+          "path": "Sources/MCPServer/SupplementalDispatch.swift",
+          "blob": "2d27d6b1ad85f36254e192635076ee9c997d7bb2"
+        },
+        {
+          "path": "Sources/MCPServer/TerminalCoordinator.swift",
+          "blob": "13e34f1c06dcaad9b9952c172a24698a261a820a"
+        },
+        {
+          "path": "Sources/MCPServer/TerminalResponse.swift",
+          "blob": "9c9e05ca51365c9f3ebdd907c4d51b93bc211093"
+        },
+        {
+          "path": "Sources/MCPServer/ToolRegistration.swift",
+          "blob": "b5a4d0fa73d8b611fed6ea3385eefaa3ea4389b0"
+        },
+        {
+          "path": "Sources/MCPServer/TypedProviderAdapter.swift",
+          "blob": "333c6da9749f145c2a4eb2867eec505b018adb44"
+        },
+        {
+          "path": "Sources/MCPServer/URITemplate.swift",
+          "blob": "1f837f578a73853bb7dafb8c926e569df879dcbc"
+        },
+        {
+          "path": "Sources/MCPServer/VerifiedPrincipal.swift",
+          "blob": "3fdfd9a66f451e54d2b4baed06280327e3ea70a2"
+        },
+        {
+          "path": "Sources/MCPServer/WirePreparation.swift",
+          "blob": "882338d0eb5d62d41e245c40fd4cb7ac18922672"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 559,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPStdio",
+      "target": "MCPStdio",
+      "sourceFileCount": 5,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPStdio/BoundedWriter.swift",
+          "blob": "1c2a7c2109f5565aa6f53bb7a8e6d8452ac6c76f"
+        },
+        {
+          "path": "Sources/MCPStdio/DescriptorOwnership.swift",
+          "blob": "3da0f8c1965e471abfc6fdd979ff1fca5b0317e1"
+        },
+        {
+          "path": "Sources/MCPStdio/FileDescriptorIO.swift",
+          "blob": "c7773147948f1441206d1b402eec44e9db99d834"
+        },
+        {
+          "path": "Sources/MCPStdio/LineFramer.swift",
+          "blob": "d8b69092ba30fda29cebb5d83d1213660c566b3f"
+        },
+        {
+          "path": "Sources/MCPStdio/StdioTransport.swift",
+          "blob": "912ecfad7ab87ccef00847de340b9fe28d15a17c"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 103,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPServiceLifecycle",
+      "target": "MCPServiceLifecycle",
+      "sourceFileCount": 4,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPServiceLifecycle/DrainCoordinator.swift",
+          "blob": "251686879188c020adf310c01649816eea65e747"
+        },
+        {
+          "path": "Sources/MCPServiceLifecycle/Readiness.swift",
+          "blob": "a5eecc5ae007050f2fdc79e5f2ab7553211332db"
+        },
+        {
+          "path": "Sources/MCPServiceLifecycle/ServerService.swift",
+          "blob": "33adef874a1876f6564eee295fb37554dbf0ccb2"
+        },
+        {
+          "path": "Sources/MCPServiceLifecycle/TransportService.swift",
+          "blob": "c4c7d730a633c5190cc47d61b533058d19519e87"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 80,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPObservability",
+      "target": "MCPObservability",
+      "sourceFileCount": 4,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPObservability/MetricNames.swift",
+          "blob": "f2ea900dd8640c37927ed2a13b85648848b04ede"
+        },
+        {
+          "path": "Sources/MCPObservability/RedactionPolicy.swift",
+          "blob": "16e8859d2b035ca2d838e23358a4f354ddb456fd"
+        },
+        {
+          "path": "Sources/MCPObservability/RequestInstrumentation.swift",
+          "blob": "40b19bc5ffb6096b1e1c976d06401c0a8b776e40"
+        },
+        {
+          "path": "Sources/MCPObservability/ServiceContextKeys.swift",
+          "blob": "8d6e276d9a6e3912f1629ec9c294e823485572d7"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 48,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPServerTesting",
+      "target": "MCPServerTesting",
+      "sourceFileCount": 5,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPServerTesting/EventCollector.swift",
+          "blob": "8e8cda65af7a860e638f0931365cb9b06df7024e"
+        },
+        {
+          "path": "Sources/MCPServerTesting/InProcessHarness.swift",
+          "blob": "a906ce824e78d563ab5eaf966979be78ec05692a"
+        },
+        {
+          "path": "Sources/MCPServerTesting/LoopbackTransport.swift",
+          "blob": "ee058ccc5ee0a89fafb91f9f18b32b4e7cc74c81"
+        },
+        {
+          "path": "Sources/MCPServerTesting/ManualClock.swift",
+          "blob": "97041c300e5f1f4f2d6c5baf536459dae0752c2c"
+        },
+        {
+          "path": "Sources/MCPServerTesting/RecordedExchange.swift",
+          "blob": "2115802cbc91ec428e4a5eb06c4f02659281baac"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 44,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPClient",
+      "target": "MCPClient",
+      "sourceFileCount": 9,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPClient/Client.swift",
+          "blob": "7953099ee15fcf9999af33894a1359498fd59e75"
+        },
+        {
+          "path": "Sources/MCPClient/ClientConfiguration.swift",
+          "blob": "ae4569cfa74bd37feae80c76e1525f1c80521c5c"
+        },
+        {
+          "path": "Sources/MCPClient/ClientError.swift",
+          "blob": "85684f3f20bf78220c7b9484f200801deeb5c89d"
+        },
+        {
+          "path": "Sources/MCPClient/ClientFrozenWirePlanCache.swift",
+          "blob": "80def1d62768ad174c598f751037b0fba1f68eb6"
+        },
+        {
+          "path": "Sources/MCPClient/ClientTransport.swift",
+          "blob": "9ca9412836b87eb599c64336da040a5c3bf22345"
+        },
+        {
+          "path": "Sources/MCPClient/ClientTypes.swift",
+          "blob": "690404480bcc187aac32b26b8e3f0975ce382a7f"
+        },
+        {
+          "path": "Sources/MCPClient/ClientViews.swift",
+          "blob": "00bfb5927a3853c495f56599b4ae47da139e6894"
+        },
+        {
+          "path": "Sources/MCPClient/SubscriptionAdmission.swift",
+          "blob": "030e1f8d53389c253f505ac2b9f9a5ba70cd79e2"
+        },
+        {
+          "path": "Sources/MCPClient/ToolHeaders.swift",
+          "blob": "9fafa04f04e383b763e574215e15f5ef619f163f"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 268,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPClientStdio",
+      "target": "MCPClientStdio",
+      "sourceFileCount": 1,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPClientStdio/StdioClientTransport.swift",
+          "blob": "3c3a195dec42ea6eb03bfbb8ead574b2333d16e8"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 26,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPTasks",
+      "target": "MCPTasks",
+      "sourceFileCount": 4,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPTasks/TaskContext.swift",
+          "blob": "0633061f64212f025d8cae7df83d7cda727f6eef"
+        },
+        {
+          "path": "Sources/MCPTasks/TaskRuntime.swift",
+          "blob": "447b883f4b70932e48673122843b61070e153281"
+        },
+        {
+          "path": "Sources/MCPTasks/TaskSchemas.swift",
+          "blob": "f54bbc92c95780d67f959466f35558ebcfaf605f"
+        },
+        {
+          "path": "Sources/MCPTasks/TaskStore.swift",
+          "blob": "333c23dbe76474f177c0a077233a35a5b2462b28"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 126,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPTasksTesting",
+      "target": "MCPTasksTesting",
+      "sourceFileCount": 1,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPTasksTesting/TaskStoreConformanceKit.swift",
+          "blob": "182f2f7a97a392f3e113add479c016dca9900eb8"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 26,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPTasksSQLite",
+      "target": "MCPTasksSQLite",
+      "sourceFileCount": 1,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPTasksSQLite/SQLiteTaskStore.swift",
+          "blob": "d6080b8e728350a4ae199dc3f0282abd46073913"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [
+        {
+          "path": "Sources/MCPTasksSQLite/SQLiteTaskStore.swift",
+          "historical": "a3a6079f8c138c5b31ef3f9c3c3ed3918a82068a",
+          "baseline": "d6080b8e728350a4ae199dc3f0282abd46073913"
+        }
+      ],
+      "historicalPublicEntries": 13,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPSkills",
+      "target": "MCPSkills",
+      "sourceFileCount": 3,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPSkills/SkillCatalog.swift",
+          "blob": "44edc4a3a837de7c06fdfc5e4341d9ce72e85d2f"
+        },
+        {
+          "path": "Sources/MCPSkills/SkillDefinitionError.swift",
+          "blob": "5ab9fd27f2c6d831900713e18cdd8ea63ae275e3"
+        },
+        {
+          "path": "Sources/MCPSkills/SkillProtocol.swift",
+          "blob": "02a78e15a9808001a75fcd39ec5e0d905d55c374"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 27,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPSkillsClient",
+      "target": "MCPSkillsClient",
+      "sourceFileCount": 1,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPSkillsClient/SkillsClient.swift",
+          "blob": "4fd4cb78d168ccf9bd7070e3370a0c44a42dd82d"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 34,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPTasksClient",
+      "target": "MCPTasksClient",
+      "sourceFileCount": 1,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPTasksClient/TasksClient.swift",
+          "blob": "8ffa70440204dfca5b6b205e9e7f15109a4b1169"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 45,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPApps",
+      "target": "MCPApps",
+      "sourceFileCount": 1,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPApps/MCPApps.swift",
+          "blob": "2eba81cdd815d8c538e33296f21deae7e51f0e9e"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 51,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPHTTP",
+      "target": "MCPHTTP",
+      "sourceFileCount": 12,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPHTTP/AuthorityPolicy.swift",
+          "blob": "9d56a992897cc25563d579fa176fdce476285fb4"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPAccessPolicy.swift",
+          "blob": "ad6468b4edb47604290aada80172c4f5f72c9ab4"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPAdmission.swift",
+          "blob": "5580a8126afe42675a2effac0097bfa5c9055610"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPBearerCredentials.swift",
+          "blob": "1b33570bf6d73c7d5b2421a86568285ee4153538"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPEventLoopOwner.swift",
+          "blob": "65de959017c084ced60436195314ab702adfae62"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPRequestReader.swift",
+          "blob": "125282a95949dde782f79ae3f3bbbc46f228a2d4"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPResponseWriter.swift",
+          "blob": "735328837d15d1461a6e63b2ae8a2f73b6c4a34a"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPServerTLSIdentity.swift",
+          "blob": "ca37ce30d6e9a12fe779800c2a6e135bcf49f646"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPTransport.swift",
+          "blob": "2f4bc1597d30e4123a98af83a5afdd378463c51e"
+        },
+        {
+          "path": "Sources/MCPHTTP/SSEWriter.swift",
+          "blob": "cf1ff15e982007217cfd1ca698cc6517fde75dcc"
+        },
+        {
+          "path": "Sources/MCPHTTP/StandardHeaders.swift",
+          "blob": "1360b7ae9bf1adb641c11d116101db76d4ff936b"
+        },
+        {
+          "path": "Sources/MCPHTTP/ToolHeaderMapping.swift",
+          "blob": "787e04e96f645315ab8d6fcb6cef6202a6432e6c"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [
+        {
+          "path": "Sources/MCPHTTP/HTTPEventLoopOwner.swift",
+          "historical": "9dab536e82e70210e283b92b670405657dfa729f",
+          "baseline": "65de959017c084ced60436195314ab702adfae62"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPTransport.swift",
+          "historical": "0374caa2c9279ca7a80072d367bfd3e5d5b21d0c",
+          "baseline": "2f4bc1597d30e4123a98af83a5afdd378463c51e"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPBearerCredentials.swift",
+          "historical": null,
+          "baseline": "1b33570bf6d73c7d5b2421a86568285ee4153538"
+        }
+      ],
+      "historicalPublicEntries": 130,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPHTTPAuthorization",
+      "target": "MCPHTTPAuthorization",
+      "sourceFileCount": 6,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPHTTPAuthorization/AuthorizationMiddleware.swift",
+          "blob": "09e522bdb149154c64076096066946081cde4701"
+        },
+        {
+          "path": "Sources/MCPHTTPAuthorization/BearerChallenge.swift",
+          "blob": "8f3ac778a97f03c3380cf227684a8f8f4fd5729b"
+        },
+        {
+          "path": "Sources/MCPHTTPAuthorization/HTTPAuthorizationPolicy.swift",
+          "blob": "96e7262707604bd3d78df13c1b6058daa5211072"
+        },
+        {
+          "path": "Sources/MCPHTTPAuthorization/ProtectedResourceMetadata.swift",
+          "blob": "09199add30d6d4cc2116fc34b5bd4280381c89b4"
+        },
+        {
+          "path": "Sources/MCPHTTPAuthorization/ScopePolicy.swift",
+          "blob": "585ed2409d0398a27adac0b70d1e5e2061021f70"
+        },
+        {
+          "path": "Sources/MCPHTTPAuthorization/TokenVerifier.swift",
+          "blob": "43935348d75f6422a6688a4724a425d3d1d8ee2e"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [
+        {
+          "path": "Sources/MCPHTTPAuthorization/AuthorizationMiddleware.swift",
+          "historical": "de31794ff79ae9550a51910c26bc4a07b2b6ceba",
+          "baseline": "09e522bdb149154c64076096066946081cde4701"
+        }
+      ],
+      "historicalPublicEntries": 62,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPHTTPClient",
+      "target": "MCPHTTPClient",
+      "sourceFileCount": 2,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPHTTPClient/HTTPClientAuthorizing.swift",
+          "blob": "7d7b6f54851e720677c469115a1ed9d17359182d"
+        },
+        {
+          "path": "Sources/MCPHTTPClient/HTTPClientTransport.swift",
+          "blob": "e227f81d89c4a640e45e8ff0eb062d17af8dede5"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 23,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPClientAuthorization",
+      "target": "MCPClientAuthorization",
+      "sourceFileCount": 6,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPClientAuthorization/Configuration.swift",
+          "blob": "c57f9b7e12b74a5c04788b635041de7d48598246"
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/Discovery.swift",
+          "blob": "a8e4ca28e5c1dbe23080c8a0356dcf6ddc434ea6"
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/Flow.swift",
+          "blob": "df8ae38ba281c0fc13a0d36b658caf27502856a5"
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/OAuthClient.swift",
+          "blob": "9d985769861872653463d7cf9b98557299540948"
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/Support.swift",
+          "blob": "b7aa516e0fa9a5ec222c781491aea584fbca075b"
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/TokenStore.swift",
+          "blob": "bf4adafae6f0e682a379312f86a569900925ac9a"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 108,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    },
+    {
+      "product": "MCPInProcess",
+      "target": "MCPInProcess",
+      "sourceFileCount": 1,
+      "sourceFiles": [
+        {
+          "path": "Sources/MCPInProcess/InProcessSession.swift",
+          "blob": "c06e816f0405d4acc28ec97b76ceb824155c263b"
+        }
+      ],
+      "sourceChangesSinceHistoricalGraph": [],
+      "historicalPublicEntries": 22,
+      "status": "DECLARED_WITH_SOURCE_FINAL_API_NOT_FROZEN"
+    }
+  ],
+  "internalTargets": [
+    "MCPJSONSchemaAdapter",
+    "MCPSkillsFormat"
+  ],
+  "consumerGates": [
+    {
+      "id": "CA01",
+      "area": "Canonical typed declaration",
+      "owner": "MCPServer",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "Portable Codable tool descriptor with explicit schema, reusable typed domain handler and optional JSONSchemaDSL authored schema; no new macro or automatic schema inference. Test mismatched schemas/types, absence/null, structured/app-error results and bounds.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "BASELINE_API_PRESENT_PROBE_OPEN",
+      "next": "Typed ToolRegistration and explicit schema present; verify exact Codable/DSL schema and negative cases; no macro requirement."
+    },
+    {
+      "id": "CA02",
+      "area": "Typed client value symmetry",
+      "owner": "MCPClient",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "A bounded typed encode/call/decode path over canonical Client; do not erase ToolResult variants, raw data, original schema or validation state. B4 and input encoding feasibility; do not present a raw view constructor as validated.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "PRE_FREEZE_PROBE_AND_SCOPE_DECISION",
+      "next": "Typed views/raw results exist. B4 structured decoding convenience may follow tag; decide actual missing symmetry from bounded consumer probe."
+    },
+    {
+      "id": "CA03",
+      "area": "Bounded catalog and capability API",
+      "owner": "MCPClient",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "B1/B2 plus exact retained metadata and stable IDs: page/item/work budgets, cancellation, opaque cursor including empty, repeated cursor, partial listings, unknown extensions and generation races. No automatic tool execution.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "IMPLEMENTATION_AND_PROBE_OPEN",
+      "next": "D1.2 candidate; D2/D3 limits and catalog lifetime; B1/B2 conveniences are additive, not automatic prerequisites."
+    },
+    {
+      "id": "CA04",
+      "area": "Consistent provider result API",
+      "owner": "MCPServer",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "ToolRegistration.typed creates complete structured result; resource/prompt typed provider currently encodes complete result authored by caller. Consider additive typed content/result factories and definition helpers; retain raw escape hatch and exact validation.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "PRE_FREEZE_PROBE_AND_SCOPE_DECISION",
+      "next": "Typed tools/resources/prompts exist with differing complete-result construction contracts. Probe and dispose optional factories."
+    },
+    {
+      "id": "CA05",
+      "area": "Structured composition and readiness",
+      "owner": "Transport owners / MCPInProcess / MCPServiceLifecycle",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "Prefer scoped helper(s) in existing owner products over umbrella runtime: readiness only after bound/started, joined shutdown/error/cancel, explicit ownership for external HTTPClient and shared Server, one-shot vs new session.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "IMPLEMENTATION_REVIEW_AND_QUALIFICATION",
+      "next": "Current ownership seams exist; H4 head/static and STDIO/client lifecycle candidate composition; actual joined lifecycle witnesses."
+    },
+    {
+      "id": "CA06",
+      "area": "Portable policy / advanced backend seam",
+      "owner": "MCPHTTP / MCPHTTPClient / MCPClientStdio",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "Common path should not require NIO/AsyncHTTPClient/Subprocess imports when no advanced type is named, where possible. Keep advanced injection signatures; explicit TLS, authority, endpoints, keys, process config, quotas. No forced extra imports or fictitious reexports.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "PRE_FREEZE_PROBE_OPEN",
+      "next": "Compile minimal and advanced public imports on final platform-specific graph; no invented re-export."
+    },
+    {
+      "id": "CA07",
+      "area": "Error, retry and state semantics",
+      "owner": "MCPClient / transport / authorization owners",
+      "gate": "PRE_FREEZE_PROBE",
+      "acceptance": "B3/B5: distinguish protocol/application/extension/transport/auth/cancel/limit and unknown execution outcome; never blanket retry tools. UI-observable authorization state if needed; signOut/refresh races and cancellation. No new global state machine.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "IMPLEMENTATION_REVIEW_OPEN",
+      "next": "D5 effective authorization-context lifetime and error contract; B3/B5 additive convenience disposition; no blanket retries."
+    },
+    {
+      "id": "CA08",
+      "area": "MF public schema/value boundary",
+      "owner": "MCPFoundationModels candidate + Swift-JSON owner",
+      "gate": "PRE_FREEZE_FEASIBILITY",
+      "acceptance": "Minimal MF1/MF2 through actual public Tool/Generable APIs, JF candidate not a published dependency, exact original schema authority and reports, no Codable-only requirement, Sendable/actor/cumulative budget feasibility; full delivery separate.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "FEASIBILITY_AND_DECISION_OPEN",
+      "next": "MF1/MF2 actual public schema/value bridge feasibility and identity decision; optional adapter remains separate."
+    },
+    {
+      "id": "CA09",
+      "area": "Apple authorization seam",
+      "owner": "MCPClientAuthorization / optional Apple adapter",
+      "gate": "PRE_FREEZE_FEASIBILITY",
+      "acceptance": "AI1/AI2 public interface, explicit presentation and store namespace, callback/cancel exactly once; AI3 identity boundary and AI4 broker optional. No direct token substitution; actual provider registration/entitlements outside library.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "FEASIBILITY_AND_DECISION_OPEN",
+      "next": "AI1/AI2 interface, ownership, cancellation and store identity feasibility; optional native adapters/broker not mandatory implementation."
+    },
+    {
+      "id": "CA10",
+      "area": "H5 consumer API drift",
+      "owner": "HTTP donor / unified SDK",
+      "gate": "RECONCILE_BEFORE_EXTERNAL_QUALIFICATION",
+      "acceptance": "H5 Exchange.swift accesses objectValue on contents[0] and prompt; current Core returns ResourceContents and PromptResult. Typed types lack objectValue in inspected declarations. Source-level mismatch hypothesis; native compilation on combined graph required. Preserve assertions, update to pattern matching/typed messages and exact raw evidence.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "SOURCE_RECONCILIATION_AND_QUALIFICATION",
+      "next": "Fresh public H5 consumer against typed resource/prompt results; preserve assertions, reconcile older fixture."
+    },
+    {
+      "id": "CA11",
+      "area": "Full surface and platform admission",
+      "owner": "Control Tower",
+      "gate": "MANDATORY_RC1",
+      "acceptance": "All four deployment profiles, 20 products, API/symbol and exact platform closures, actual native runtime/consumer proofs, frozen authority and existing A2/H3/H4/H5 gates. MCPApps host renderer not implied by server support.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "MANDATORY_RELEASE_GATE_OPEN",
+      "next": "20 products declared; four profiles, current public symbol graph, exact platform and consumer proof outstanding."
+    },
+    {
+      "id": "CA12",
+      "area": "Developer Kit / public examples",
+      "owner": "SDK Developer Experience",
+      "gate": "ACCEPTED_INITIAL_KIT_SCOPE",
+      "acceptance": "16 initial core recipes and 4 optional gated recipes per ADR0002. Source-bound versioned consumers, independent recipe/agent/distribution qualification. Review each CA decision against the corresponding recipe, no invented API.",
+      "status": "OPEN_PROPOSED_AUDIT_GATE",
+      "reviewStatus": "SEPARATE_KIT_ACCEPTANCE",
+      "next": "16 initial recipes and four gated optional cases; independent version/distribution receipts."
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J01",
+      "name": "Portable remote HTTP client",
+      "profiles": [
+        "B"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPHTTPClient"
+      ],
+      "source_ids": [
+        "client",
+        "client_views",
+        "http_client",
+        "client_error"
+      ],
+      "current": "Client(transport: HTTPClientTransport(endpoint: ...)); discover/listTools/callTool; arguments JSON and typed result views",
+      "gap": "Bounded all-pages, typed encode/decode, no implicit retry, schema-aware call; public response completeness",
+      "recipe_ids": [
+        "DK-R01",
+        "DK-R03",
+        "DK-R04",
+        "DK-R06",
+        "DK-R08"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J02",
+      "name": "Portable native tool author / server",
+      "profiles": [
+        "A",
+        "C",
+        "D"
+      ],
+      "products": [
+        "MCPServer",
+        "MCPProtocol"
+      ],
+      "source_ids": [
+        "server",
+        "catalog",
+        "cursor",
+        "resource_profile",
+        "tool_registration",
+        "resource_provider",
+        "prompt_provider",
+        "request_context"
+      ],
+      "current": "ToolRegistration.typed with explicit definition JSON, ServerCatalog and Server.make(info:catalog:cursors:)",
+      "gap": "Typed declaration + explicit canonical input/output schema; consistent complete/error/content result factories; finite profile and host key policy; no duplicate schema engine",
+      "recipe_ids": [
+        "DK-R02"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J03",
+      "name": "Dedicated protected server",
+      "profiles": [
+        "A"
+      ],
+      "products": [
+        "MCPServer",
+        "MCPHTTP",
+        "MCPHTTPAuthorization",
+        "MCPServiceLifecycle"
+      ],
+      "source_ids": [
+        "h5_host",
+        "h5_consumer",
+        "server_service",
+        "authority",
+        "verifier"
+      ],
+      "current": "Host configures verifier, issuer/resource/scopes, TLS credentials, authority, listener and caller-owned tasks",
+      "gap": "Scoped composition helper, protected defaults, readiness/join on all exits, external backend types accessible through advanced API",
+      "recipe_ids": [
+        "DK-R08",
+        "DK-R11",
+        "DK-R14"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J04",
+      "name": "Desktop STDIO client/server",
+      "profiles": [
+        "A"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPClientStdio",
+        "MCPServer",
+        "MCPStdio"
+      ],
+      "source_ids": [
+        "stdio_client",
+        "stdio_server",
+        "client_transport",
+        "server_service"
+      ],
+      "current": "Construct child configuration and own run/shutdown; server FD ownership; no detached process manager",
+      "gap": "Structured with-session scope and readiness/cancellation/reap contract; no implicit executable selection; no iOS support",
+      "recipe_ids": [
+        "DK-R07"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J05",
+      "name": "Embedded local provider",
+      "profiles": [
+        "C"
+      ],
+      "products": [
+        "MCPServer",
+        "MCPClient",
+        "MCPInProcess"
+      ],
+      "source_ids": [
+        "loopback",
+        "server",
+        "client_transport"
+      ],
+      "current": "Only test LoopbackTransport exists; actual HTTP loopback uses two separate real transport products",
+      "gap": "Production direct no socket/process, explicit principal and origin, session-owned shutdown; HTTP loopback separate security/run/join evidence",
+      "recipe_ids": [
+        "DK-R09",
+        "DK-R10"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J06",
+      "name": "Mobile remote and foreground host",
+      "profiles": [
+        "B",
+        "D"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPHTTPClient",
+        "MCPServer",
+        "MCPHTTP"
+      ],
+      "source_ids": [
+        "client_config",
+        "http_transport",
+        "http_client",
+        "server_service"
+      ],
+      "current": "Portable engine/transport candidates; host callbacks and caller-owned listener",
+      "gap": "App-owned lifecycle integration, foreground sharing, restart with fresh session, explicit access/consent; no hidden background task",
+      "recipe_ids": [
+        "DK-R05",
+        "DK-R15",
+        "DK-R16"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J07",
+      "name": "Native Apple tools and sampling",
+      "profiles": [
+        "B",
+        "C",
+        "D"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPServer"
+      ],
+      "source_ids": [
+        "jf_prepared",
+        "jf_nested_example",
+        "jf_value",
+        "tool_registration",
+        "client_config",
+        "client_views"
+      ],
+      "current": "Swift-JSON JF spike; generic raw registration and typed callback seams; no admitted adapter",
+      "gap": "MF1/MF2 public exact-or-reject adapters, MF3 consent/model policy; optional MCPFoundationModels, JF5 released bridge first",
+      "recipe_ids": [
+        "DK-R18",
+        "DK-R19",
+        "DK-R20"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J08",
+      "name": "OAuth and native Apple identity",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "products": [
+        "MCPHTTPClient",
+        "MCPClientAuthorization",
+        "MCPHTTPAuthorization"
+      ],
+      "source_ids": [
+        "user_agent",
+        "token_store",
+        "oauth",
+        "verifier",
+        "http_auth_seam"
+      ],
+      "current": "Host-provided agent/store/verifier, OAuth actor owns protocol; no native Apple implementations in donors",
+      "gap": "AI1/2 optional native adapters; federated SIWA cooperating authorization server; AI4 optional direct broker; explicit state and cancellation",
+      "recipe_ids": [
+        "DK-R11",
+        "DK-R17"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J09",
+      "name": "Extensions and rich app content",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "products": [
+        "MCPTasks",
+        "MCPTasksClient",
+        "MCPTasksSQLite",
+        "MCPSkills",
+        "MCPSkillsClient",
+        "MCPApps"
+      ],
+      "source_ids": [
+        "tasks_client",
+        "skills_client",
+        "apps",
+        "apps_doc"
+      ],
+      "current": "TasksClient/SkillsClient wrap same Client; MCPApps server metadata/resource helpers",
+      "gap": "Task state and Skills identity audits; no implicit remote skill execution; host-side Apps renderer outside current inventory; explicit capability gating",
+      "recipe_ids": [
+        "DK-R12",
+        "DK-R13"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    },
+    {
+      "id": "J10",
+      "name": "Independent test and operational consumer",
+      "profiles": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "products": [
+        "MCPServerTesting",
+        "MCPTasksTesting",
+        "MCPObservability"
+      ],
+      "source_ids": [
+        "h5_receipt",
+        "h5_exchange",
+        "client_views",
+        "client_types",
+        "dk_acceptance"
+      ],
+      "current": "H5 external consumer prepared, not native; old resource/prompt access conflicts with typed CS3 source",
+      "gap": "Reconcile candidate public APIs; source-bound positive/negative recipes, real runtime and versioned consumer, logs redacted",
+      "recipe_ids": [
+        "DK-R14"
+      ],
+      "status": "STATIC_AUDIT_NOT_EXECUTED",
+      "note": "Product list is relevant journey components, not a verified minimum import/SwiftPM closure."
+    }
+  ],
+  "publicAPI": {
+    "historicalGraph": {
+      "status": "PARTIAL_SEMANTIC_REVIEW",
+      "source_commit": "bc6c466071b39dcaac882942649c2581d29aacba",
+      "source_tree": "e7b829c11512b7090e9e4f0be3cb0b51e3f3949b",
+      "public_symbol_count": 2559,
+      "direct_comment_count": 513,
+      "effective_comment_count": 790,
+      "semantic_reviewed_count": 2559,
+      "source_reviewed_count": 2275,
+      "graph_origin_reviewed_count": 284,
+      "classifications": {
+        "partial": 777,
+        "missing": 1769,
+        "contradictory": 8,
+        "documented": 5
+      },
+      "modules": {
+        "MCPApps": {
+          "total": 51,
+          "comment_present": 15,
+          "effective_comment_present": 24,
+          "semantic_reviewed": 51,
+          "source_reviewed": 41,
+          "graph_origin_reviewed": 10,
+          "kinds": {
+            "swift.enum": 3,
+            "swift.enum.case": 6,
+            "swift.init": 5,
+            "swift.struct": 4,
+            "swift.property": 19,
+            "swift.method": 4,
+            "swift.type.method": 3,
+            "swift.type.property": 2,
+            "swift.func.op": 5
+          }
+        },
+        "MCPClient": {
+          "total": 268,
+          "comment_present": 152,
+          "effective_comment_present": 186,
+          "semantic_reviewed": 268,
+          "source_reviewed": 232,
+          "graph_origin_reviewed": 36,
+          "kinds": {
+            "swift.struct": 26,
+            "swift.property": 117,
+            "swift.init": 13,
+            "swift.enum": 12,
+            "swift.enum.case": 40,
+            "swift.type.property": 8,
+            "swift.type.method": 2,
+            "swift.method": 23,
+            "swift.typealias": 1,
+            "swift.func.op": 24,
+            "swift.protocol": 1,
+            "swift.class": 1
+          }
+        },
+        "MCPClientAuthorization": {
+          "total": 108,
+          "comment_present": 38,
+          "effective_comment_present": 61,
+          "semantic_reviewed": 108,
+          "source_reviewed": 85,
+          "graph_origin_reviewed": 23,
+          "kinds": {
+            "swift.struct": 6,
+            "swift.property": 34,
+            "swift.init": 9,
+            "swift.protocol": 2,
+            "swift.method": 22,
+            "swift.class": 2,
+            "swift.enum": 3,
+            "swift.enum.case": 22,
+            "swift.func.op": 8
+          }
+        },
+        "MCPClientStdio": {
+          "total": 26,
+          "comment_present": 23,
+          "effective_comment_present": 26,
+          "semantic_reviewed": 26,
+          "source_reviewed": 24,
+          "graph_origin_reviewed": 2,
+          "kinds": {
+            "swift.class": 1,
+            "swift.struct": 1,
+            "swift.property": 11,
+            "swift.init": 2,
+            "swift.method": 3,
+            "swift.enum": 1,
+            "swift.enum.case": 6,
+            "swift.func.op": 1
+          }
+        },
+        "MCPHTTP": {
+          "total": 130,
+          "comment_present": 15,
+          "effective_comment_present": 33,
+          "semantic_reviewed": 130,
+          "source_reviewed": 112,
+          "graph_origin_reviewed": 18,
+          "kinds": {
+            "swift.struct": 11,
+            "swift.method": 20,
+            "swift.property": 35,
+            "swift.type.method": 6,
+            "swift.init": 10,
+            "swift.enum": 10,
+            "swift.enum.case": 29,
+            "swift.class": 1,
+            "swift.protocol": 1,
+            "swift.func.op": 7
+          }
+        },
+        "MCPHTTPAuthorization": {
+          "total": 62,
+          "comment_present": 6,
+          "effective_comment_present": 14,
+          "semantic_reviewed": 62,
+          "source_reviewed": 54,
+          "graph_origin_reviewed": 8,
+          "kinds": {
+            "swift.struct": 7,
+            "swift.method": 14,
+            "swift.property": 15,
+            "swift.init": 8,
+            "swift.protocol": 1,
+            "swift.enum": 3,
+            "swift.enum.case": 10,
+            "swift.func.op": 4
+          }
+        },
+        "MCPHTTPClient": {
+          "total": 23,
+          "comment_present": 11,
+          "effective_comment_present": 15,
+          "semantic_reviewed": 23,
+          "source_reviewed": 20,
+          "graph_origin_reviewed": 3,
+          "kinds": {
+            "swift.struct": 2,
+            "swift.property": 9,
+            "swift.init": 2,
+            "swift.method": 3,
+            "swift.protocol": 1,
+            "swift.enum": 1,
+            "swift.enum.case": 3,
+            "swift.func.op": 2
+          }
+        },
+        "MCPInProcess": {
+          "total": 22,
+          "comment_present": 3,
+          "effective_comment_present": 11,
+          "semantic_reviewed": 22,
+          "source_reviewed": 15,
+          "graph_origin_reviewed": 7,
+          "kinds": {
+            "swift.class": 1,
+            "swift.method": 8,
+            "swift.struct": 1,
+            "swift.init": 2,
+            "swift.enum": 1,
+            "swift.enum.case": 6,
+            "swift.property": 2,
+            "swift.func.op": 1
+          }
+        },
+        "MCPObservability": {
+          "total": 48,
+          "comment_present": 6,
+          "effective_comment_present": 14,
+          "semantic_reviewed": 48,
+          "source_reviewed": 40,
+          "graph_origin_reviewed": 8,
+          "kinds": {
+            "swift.enum": 3,
+            "swift.type.property": 10,
+            "swift.struct": 4,
+            "swift.property": 10,
+            "swift.init": 4,
+            "swift.type.method": 1,
+            "swift.enum.case": 4,
+            "swift.class": 1,
+            "swift.method": 9,
+            "swift.func.op": 2
+          }
+        },
+        "MCPProtocol": {
+          "total": 764,
+          "comment_present": 13,
+          "effective_comment_present": 28,
+          "semantic_reviewed": 764,
+          "source_reviewed": 748,
+          "graph_origin_reviewed": 16,
+          "kinds": {
+            "swift.struct": 8,
+            "swift.property": 27,
+            "swift.func.op": 8,
+            "swift.method": 10,
+            "swift.init": 7,
+            "swift.enum": 171,
+            "swift.enum.case": 204,
+            "swift.type.property": 164,
+            "swift.type.method": 9,
+            "swift.typealias": 155,
+            "swift.protocol": 1
+          }
+        },
+        "MCPServer": {
+          "total": 559,
+          "comment_present": 67,
+          "effective_comment_present": 129,
+          "semantic_reviewed": 559,
+          "source_reviewed": 490,
+          "graph_origin_reviewed": 69,
+          "kinds": {
+            "swift.struct": 48,
+            "swift.init": 48,
+            "swift.property": 186,
+            "swift.enum": 24,
+            "swift.enum.case": 94,
+            "swift.method": 86,
+            "swift.type.method": 14,
+            "swift.typealias": 7,
+            "swift.class": 7,
+            "swift.type.property": 23,
+            "swift.protocol": 3,
+            "swift.func.op": 19
+          }
+        },
+        "MCPServerTesting": {
+          "total": 44,
+          "comment_present": 4,
+          "effective_comment_present": 15,
+          "semantic_reviewed": 44,
+          "source_reviewed": 34,
+          "graph_origin_reviewed": 10,
+          "kinds": {
+            "swift.class": 2,
+            "swift.init": 4,
+            "swift.property": 14,
+            "swift.enum": 3,
+            "swift.enum.case": 5,
+            "swift.method": 10,
+            "swift.struct": 3,
+            "swift.func.op": 3
+          }
+        },
+        "MCPServiceLifecycle": {
+          "total": 80,
+          "comment_present": 8,
+          "effective_comment_present": 26,
+          "semantic_reviewed": 80,
+          "source_reviewed": 64,
+          "graph_origin_reviewed": 16,
+          "kinds": {
+            "swift.struct": 6,
+            "swift.method": 22,
+            "swift.init": 7,
+            "swift.protocol": 1,
+            "swift.enum": 4,
+            "swift.enum.case": 18,
+            "swift.class": 2,
+            "swift.property": 15,
+            "swift.typealias": 1,
+            "swift.func.op": 4
+          }
+        },
+        "MCPSkills": {
+          "total": 27,
+          "comment_present": 13,
+          "effective_comment_present": 16,
+          "semantic_reviewed": 27,
+          "source_reviewed": 25,
+          "graph_origin_reviewed": 2,
+          "kinds": {
+            "swift.struct": 5,
+            "swift.init": 5,
+            "swift.property": 13,
+            "swift.method": 2,
+            "swift.type.method": 1,
+            "swift.func.op": 1
+          }
+        },
+        "MCPSkillsClient": {
+          "total": 34,
+          "comment_present": 23,
+          "effective_comment_present": 26,
+          "semantic_reviewed": 34,
+          "source_reviewed": 31,
+          "graph_origin_reviewed": 3,
+          "kinds": {
+            "swift.struct": 4,
+            "swift.type.method": 1,
+            "swift.type.property": 1,
+            "swift.method": 4,
+            "swift.property": 13,
+            "swift.init": 1,
+            "swift.enum": 1,
+            "swift.enum.case": 7,
+            "swift.func.op": 2
+          }
+        },
+        "MCPStdio": {
+          "total": 103,
+          "comment_present": 9,
+          "effective_comment_present": 24,
+          "semantic_reviewed": 103,
+          "source_reviewed": 87,
+          "graph_origin_reviewed": 16,
+          "kinds": {
+            "swift.struct": 5,
+            "swift.property": 33,
+            "swift.init": 5,
+            "swift.method": 13,
+            "swift.enum": 5,
+            "swift.enum.case": 35,
+            "swift.class": 2,
+            "swift.func.op": 5
+          }
+        },
+        "MCPTasks": {
+          "total": 126,
+          "comment_present": 62,
+          "effective_comment_present": 89,
+          "semantic_reviewed": 126,
+          "source_reviewed": 99,
+          "graph_origin_reviewed": 27,
+          "kinds": {
+            "swift.struct": 6,
+            "swift.property": 37,
+            "swift.init": 11,
+            "swift.enum": 6,
+            "swift.enum.case": 21,
+            "swift.method": 31,
+            "swift.class": 2,
+            "swift.typealias": 1,
+            "swift.protocol": 1,
+            "swift.func.op": 10
+          }
+        },
+        "MCPTasksClient": {
+          "total": 45,
+          "comment_present": 21,
+          "effective_comment_present": 25,
+          "semantic_reviewed": 45,
+          "source_reviewed": 40,
+          "graph_origin_reviewed": 5,
+          "kinds": {
+            "swift.struct": 2,
+            "swift.type.property": 2,
+            "swift.type.method": 1,
+            "swift.property": 16,
+            "swift.method": 8,
+            "swift.init": 3,
+            "swift.enum": 3,
+            "swift.enum.case": 8,
+            "swift.func.op": 2
+          }
+        },
+        "MCPTasksSQLite": {
+          "total": 13,
+          "comment_present": 13,
+          "effective_comment_present": 13,
+          "semantic_reviewed": 13,
+          "source_reviewed": 13,
+          "graph_origin_reviewed": 0,
+          "kinds": {
+            "swift.class": 1,
+            "swift.type.property": 1,
+            "swift.method": 7,
+            "swift.property": 2,
+            "swift.type.method": 2
+          }
+        },
+        "MCPTasksTesting": {
+          "total": 26,
+          "comment_present": 11,
+          "effective_comment_present": 15,
+          "semantic_reviewed": 26,
+          "source_reviewed": 21,
+          "graph_origin_reviewed": 5,
+          "kinds": {
+            "swift.struct": 2,
+            "swift.init": 2,
+            "swift.method": 3,
+            "swift.enum": 2,
+            "swift.enum.case": 11,
+            "swift.property": 3,
+            "swift.func.op": 3
+          }
+        }
+      }
+    },
+    "finalGraph": "NOT_EXTRACTED",
+    "cs3": {
+      "acceptedA": "A1-A11 accepted contract; current public declarations present in reviewed baseline. Verify exact signatures/semantics on composed tree.",
+      "additiveB": "B1-B5 may follow tag under CS3. CA gates require explicit disposition, not automatic implementation of all conveniences."
+    },
+    "qualification": "Dump native symbol graphs for all 20 products on each applicable supported platform/conditional configuration. Record source/tree/toolchain/locks; compare precise identities, declarations, access, availability, relationships and semantic documentation. Review generated/inherited entries independently. Do not equate historical 2559-entry count with final freeze."
+  },
+  "candidates": [
+    {
+      "lane": "integration",
+      "branch": "#22",
+      "commit": "a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9",
+      "status": "Draft; not final"
+    },
+    {
+      "lane": "loopback scoped admission",
+      "branch": "work/rc1-loopback-bearer",
+      "commit": "cd5ee57592d39f86972c7037f5c443206e9f256b",
+      "status": "Historical accepted scoped afffa4d native x86_64 Debug/Release, 76 total; final requalification"
+    },
+    {
+      "lane": "linux harness",
+      "branch": "#30",
+      "commit": "7a2ccabf92237075c9919b88db32dd6bc2839fb3",
+      "status": "Exact Linux candidate; NativeListenerTests overlap H4"
+    },
+    {
+      "lane": "core #66-67",
+      "branch": "work/rc1-core-consumer-contracts",
+      "commit": "7641089687976faa2cd6616f95382789702d10fc",
+      "status": "Correction 44518b64d80f6f082014250471692a96b8448ce1 PREPARED_NOT_RUN; fixture overlap"
+    },
+    {
+      "lane": "core #68",
+      "branch": "Swift-JSON/work/mcp-plain-constructed-integers",
+      "commit": "87c130de643f91a720b54c2928399592bcf39d9f",
+      "status": "Owner-side writer candidate; version/API review and SDK activation open"
+    },
+    {
+      "lane": "OAuth A1-A5",
+      "branch": "work/rc1-oauth-contract-closure",
+      "commit": "7c111b4911562bf5fddaa32481980d321e487fd2",
+      "status": "Narrow scope disposition recorded; implementation b3738c7c6e31fd1691681373309564fa23a4f442 PREPARED_NOT_RUN"
+    },
+    {
+      "lane": "H4",
+      "branch": "work/rc1-h4-writer-observation",
+      "commit": "8769beea929f8d970cd16b2977fe3af3f2bcaf4d",
+      "status": "HTTP body / STDIO actual poll observers prepared; head/static gap"
+    },
+    {
+      "lane": "D1.2 catalog identity",
+      "branch": "work/rc1-client-retained-state",
+      "commit": "52855e136a17d22c91bc7afba4ac3bb470a89108",
+      "status": "Exact donor fca6a5ff790b3683a7ee23e889286bf0dfb2a6d1 code/tests; Client.swift overlap MRTR"
+    },
+    {
+      "lane": "STDIO child lifecycle",
+      "branch": "work/rc1-stdio-child-lifecycle",
+      "commit": "cdcba6ec1fb9a7678f272c0537502e06777e9512",
+      "status": "Exact donor aaeb70b8534501dd08a7e5ebac716cb9e6965a74 seven blobs; fixture overlap Core #67"
+    },
+    {
+      "lane": "MRTR/Sampling",
+      "branch": "work/rc1-mrtr-sampling-conservation",
+      "commit": "2270b42140b3ebff18bec5a960676dcba0081d49",
+      "status": "Exact donor 055fdb82439b51f251b2bb5873cccadbce1fa78d eight blobs; reconcile D1.2 and extension result contract"
+    },
+    {
+      "lane": "Tasks/Skills consumer",
+      "branch": "work/rc1-consumer-contracts-conservation",
+      "commit": "93fd14129b07e64b6ecda301ecd6c761f7e55824",
+      "status": "Exact donor 51f2b871681d57cd1206d54657872ad00a31734d six blobs; historical HOLD; one fixture metadata correction"
+    },
+    {
+      "lane": "TaskOwner value semantics",
+      "branch": "work/rc1-task-owner-identity",
+      "commit": "bbe90d8cb81fdd603535411664072914f03436d3",
+      "status": "Existing documented value contract correction; private store proof pending"
+    },
+    {
+      "lane": "conformance portability",
+      "branch": "work/rc1-conformance-portability",
+      "commit": "41a54b21f5bbf9949ec51197717af1f804ab3e83",
+      "status": "Native runner smoke/replay open"
+    },
+    {
+      "lane": "SEC04 graph",
+      "branch": "work/rc1-security-shipping-graph",
+      "commit": "c9d61626e891be3ef6403c1399b5240b98c75fb6",
+      "status": "Operator resolution underway, no result admitted; security admission HOLD"
+    },
+    {
+      "lane": "public API docs",
+      "branch": "docs/rc1-cutover-core",
+      "commit": "74cd9ab0857fa6ce81981d3b8c90718ba65c3b9d",
+      "status": "Historical graph review; exact final public API graph not extracted"
+    },
+    {
+      "lane": "README",
+      "branch": "#27",
+      "commit": "156c282ec268256825bf34b1ba791297838940c9",
+      "status": "Candidate; reconcile with final claims"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "IC01",
+      "kind": "INTEGRATION",
+      "tasks": [
+        "S03-T01",
+        "S03-T04",
+        "S03-T07",
+        "S09-T01"
+      ],
+      "next": "Compose candidate deltas with explicit preimage checks, retain both sets of assertions, resolve Client.swift, fixture and NativeListenerTests overlaps. No blind merge or donor-wide transplant."
+    },
+    {
+      "id": "IC02",
+      "kind": "SOURCE_AND_CONTRACT",
+      "tasks": [
+        "S03-T02",
+        "S03-T03",
+        "S03-T06"
+      ],
+      "next": "Close aggregate I/O, retained catalog/schema count/byte limits (D2/D3), resource/extension identity (D4), effective authorization-context lifetime (D5). Decide budget policy, atomic admission/no silent schema eviction, in-flight refresh/generation behavior. D6 native combined proof."
+    },
+    {
+      "id": "IC03",
+      "kind": "RED_THEN_SOURCE_IF_NEEDED",
+      "tasks": [
+        "S04-T03"
+      ],
+      "next": "Prove actual suspended HTTP head/static response writes, then fix owned cancellation/join only if confirmed; preserve single terminal emission and recoverability. Body/STDIO probes do not establish this."
+    },
+    {
+      "id": "IC04",
+      "kind": "DEPENDENCY_AND_ACTIVATION",
+      "tasks": [
+        "S03-T08",
+        "S09-T03",
+        "S02-T07"
+      ],
+      "next": "Qualify and admit Swift-JSON opt-in plain integer writer; official version and SDK WireCodec activation for Core #68, no change to default JSON spelling."
+    },
+    {
+      "id": "IC05",
+      "kind": "API_CONTRACT",
+      "tasks": [
+        "S03-T05",
+        "S09-T03"
+      ],
+      "next": "Decide frozen TS/schema JSONValue authority; resolve RequestID public construction/validation contract, error mapping and documented semantics, including actual platform conditionals. No silent breaking change."
+    },
+    {
+      "id": "IC06",
+      "kind": "FEASIBILITY_AND_SCOPE",
+      "tasks": [
+        "S02-T05",
+        "S02-T06",
+        "S09-T03",
+        "S09-T05"
+      ],
+      "next": "CA01-12 explicit dispositions, MF1/MF2 and AI1/AI2 pre-freeze feasibility, consumer import/typed examples, optional convenience and separate kit boundaries. No new required adapter/product by inference."
+    },
+    {
+      "id": "IC07",
+      "kind": "SECURITY_AND_GRAPH",
+      "tasks": [
+        "S02-T07",
+        "S04-T01",
+        "S09-T04"
+      ],
+      "next": "Review SEC04 actual result, upstream native dependency status, security disposition, official resolved graph, licenses/NOTICE/SBOM and versioned consumer. Preserve HOLD."
+    },
+    {
+      "id": "IC08",
+      "kind": "QUALIFICATION",
+      "tasks": [
+        "S08-T01",
+        "S08-T02",
+        "S08-T03",
+        "S08-T04",
+        "S08-T05",
+        "S10-T02"
+      ],
+      "next": "Execute scoped RED/GREEN and then full final tree matrix on actual macOS/Linux/iOS floors, both profiles, required conformance, physical writer and signed consumer. Retain all failed and optional receipts."
+    }
+  ]
+}
