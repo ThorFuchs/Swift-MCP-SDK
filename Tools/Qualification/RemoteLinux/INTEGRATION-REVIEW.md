@@ -314,3 +314,33 @@ any mutable build-data reclamation requires verified ownership,
 reproducibility and explicit approval. The existing pinned launcher
 remains unchanged. No source, dependency, execution, merge or release
 authorization change.
+
+## Run 005 — read-only storage inventory / bounded capacity proposal
+
+Operator inventory reports 14677688320 available bytes on both root and
+/workspaces (same observed capacity), three approximately 4 GiB run
+directories (LNX01 runs 001 and 002; active loopback feature run 001).
+The old LNX01 run 002 scratch/out is approximately 3.3 GiB, scratch
+checkouts 216 MiB and cache 235 MiB. No Swift/clang/llbuild process
+appeared in the operator's process listing; exclusive ownership must
+still be confirmed at execution. The active loopback scratch/out is
+approximately 3.3 GiB and must not be reclaimed.
+
+Proposed exact reclaim target, subject to explicit operator approval:
+`/workspaces/rc1-linux-run-002/scratch/out` only. The LNX01 review
+designates that scratch/cache as mutable working data, not immutable
+historical receipts. This sacrifices old LNX01 compiled binaries and
+incremental compiler output; later LNX01 execution would require
+rebuilding. Preserve all original top-level files, raw logs, source
+worktrees, workspace-state.json, dependency checkouts/repositories/cache,
+LNX01 run 001, and all other run directories. Verify the existing exact
+LNX01 Run 005 offline reconciler before and after the operation and
+check the pinned original regression summary and top-level inventories.
+Recheck actual free bytes and apply the original 16 GiB Release entry
+and 4 GiB live guard. Approximately 3.3 GiB reclaimed would give about
+16.97 GiB, but measured free space, not du estimates, is authoritative.
+No automatic deletion, capacity modification or Release execution.
+The operator must explicitly authorize the exact generated-output
+reclamation after checking ownership, that no irreplaceable evidence
+resides inside the target and that no process uses it; no wider cleanup.
+The preceding capacity HOLD and all native results remain historical.
