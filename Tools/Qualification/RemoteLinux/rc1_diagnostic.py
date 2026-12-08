@@ -18,7 +18,7 @@ import shutil
 import signal
 import subprocess
 import sys
-import time
+from qualification_support import enable_subreaper, execute_owned, workspace_checkouts
 
 SDK = "b4c8c29dcc6e45a0c5964a1a95205f65a7f0aa1e"
 TREE = "e0ec1ceaaa35c5d5c51924c62be00524aa19844e"
@@ -26,6 +26,12 @@ LOCK = "2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16"
 TEST = "nativeHTTPSTaskNotificationsIsolateAuthenticatedPrincipals"
 GIB = 1024 ** 3
 GUARD = 4 * GIB
+_cancelled = False
+
+
+def note_signal(_number, _frame):
+    global _cancelled
+    _cancelled = True
 
 
 def require(condition, message):
@@ -86,18 +92,17 @@ def audit(sdk, scratch, graph_file, env):
         observed[identity] = value
         pending.extend(node["dependencies"])
     require(set(observed) == set(expected), "resolved graph identity set mismatch")
-    entries = [p for p in (scratch / "checkouts").iterdir() if p.is_dir()]
-    checkouts = {p.name.casefold(): p for p in entries}
-    require(len(entries) == len(checkouts) == 27, "checkout inventory mismatch")
+    state = json.loads((scratch / "workspace-state.json").read_text())
+    checkouts = workspace_checkouts(expected, state, scratch / "checkouts")
     for identity, pin in expected.items():
         require(observed[identity] == (normalized(pin["location"]), pin["state"]["version"]),
                 "dependency source/version mismatch: " + identity)
-        checkout = checkouts[identity.casefold()]
+        checkout = checkouts[identity]
         require(git(checkout, "rev-parse", "HEAD", env=env) == pin["state"]["revision"],
                 "checkout revision mismatch: " + identity)
         require(not git(checkout, "status", "--porcelain", "--untracked-files=all", env=env),
                 "dirty dependency checkout: " + identity)
-    return "MATCH_27_IDENTITIES_LOCATIONS_VERSIONS_REVISIONS_CLEAN"
+    return "MATCH_27_GRAPH_WORKSPACE_LOCK_AND_CLEAN_CHECKOUTS"
 
 
 def free(path):
@@ -105,56 +110,25 @@ def free(path):
 
 
 def run_owned(command, name, limit, sdk, out, env):
-    """Sample both root and build filesystems; never terminate unrelated groups."""
+    """Write separate receipts for actual exit, guard and descendant cleanup."""
     log = out / (name + ".stdout")
     err = out / (name + ".stderr")
-    start = time.monotonic()
-    reason = "completed"
-    status = None
-    low = min(free(Path("/")), free(sdk), free(out))
-    require(low >= GUARD, "disk guard before " + name)
     with log.open("wb") as stdout, err.open("wb") as stderr:
-        proc = subprocess.Popen(command, env=env, stdout=stdout, stderr=stderr,
-                                start_new_session=True)
-        try:
-            while proc.poll() is None:
-                low = min(low, free(Path("/")), free(sdk), free(out))
-                if low < GUARD:
-                    reason = "disk_guard"
-                    break
-                if time.monotonic() - start > limit:
-                    reason = "timeout"
-                    break
-                time.sleep(1)
-        except BaseException:
-            reason = "interrupted"
-            raise
-        finally:
-            if reason != "completed":
-                try:
-                    os.killpg(proc.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
-                # Allow owned group a bounded grace period before escalation.
-                try:
-                    proc.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    pass
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-            status = proc.wait()
-            low = min(low, free(Path("/")), free(sdk), free(out))
-            if reason == "completed" and low < GUARD:
-                reason = "disk_guard"
-            receipt = {"stage": name, "command": command, "exit": status,
-                       "reason": reason, "minimum_sampled_free_bytes": low,
-                       "seconds": time.monotonic() - start,
-                       "stdout_sha256": digest(log), "stderr_sha256": digest(err)}
-            (out / (name + ".json")).write_text(json.dumps(receipt, indent=2) + "\n")
-    print(name, "exit", status, "reason", reason)
-    return 75 if reason == "disk_guard" else 124 if reason == "timeout" else status
+        receipt = execute_owned(command, env=env, stdout=stdout, stderr=stderr,
+                                free_bytes=lambda: min(free(Path("/")), free(sdk), free(out)),
+                                minimum=GUARD, timeout=limit,
+                                cancelled=lambda: _cancelled)
+    receipt.update({"stage": name, "command": command,
+                    "stdout_sha256": digest(log), "stderr_sha256": digest(err)})
+    (out / (name + ".json")).write_text(json.dumps(receipt, indent=2) + "\n")
+    print(name, "exit", receipt["exit"], "reason", receipt["reason"],
+          "cleanup", receipt["cleanup"])
+    require(receipt["cleanup"] != "NOT_JOINED", "owned subprocesses did not join")
+    if receipt["reason"] != "completed":
+        return {"disk_guard": 75, "timeout": 124, "interrupted": 130}.get(receipt["reason"], 1)
+    require(receipt["cleanup"] == "JOINED" and receipt["exit"] is not None,
+            "missing completed process receipt")
+    return receipt["exit"]
 
 
 def main():
@@ -162,6 +136,8 @@ def main():
     parser.add_argument("--sdk", required=True, type=Path)
     parser.add_argument("--run-dir", required=True, type=Path)
     parser.add_argument("--arch", required=True, choices=["aarch64", "x86_64"])
+    parser.add_argument("--entry-free-gib", type=int, choices=[10, 16], default=16,
+                        help="Initial build-volume headroom; 10 is the separate hosted proposal floor")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     sdk = args.sdk.resolve(strict=True)
@@ -189,16 +165,21 @@ def main():
     require(min(free(Path("/")), free(sdk), free(out.parent)) >= GUARD,
             "initial 4 GiB guard")
     # Conservative entry gate for a fresh root checkout and build. Not a capacity proof.
-    require(free(out.parent) >= 16 * GIB, "less than 16 GiB build-volume headroom")
+    require(free(out.parent) >= args.entry_free_gib * GIB,
+            "insufficient initial build-volume headroom")
     preflight = {"status": "READY_TO_ATTEMPT_NOT_QUALIFIED",
                  "sdk": SDK, "tree": TREE, "lock": LOCK, "arch": args.arch,
                  "swift": swift, "curl": curl, "build_free_bytes": free(out.parent),
                  "root_free_bytes": free(Path("/")),
+                 "entry_free_gib": args.entry_free_gib,
                  "network_isolated": False,
                  "note": "Verify official toolchain provenance and native host architecture independently."}
     print(json.dumps(preflight, indent=2))
     if not args.execute:
         return 0
+    enable_subreaper()
+    for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(number, note_signal)
     os.umask(0o077)
     out.mkdir(mode=0o700)
     for name in ("home", "tmp", "cache", "scratch"):
@@ -229,10 +210,10 @@ def main():
               (out / "diagnostic.stderr").read_text(errors="replace")
         result["named_test_pass_observed"] = bool(re.search(
             r"\bTest\s+" + TEST + r"\(\)\s+passed\b", log))
-        if status != 75 and min(free(Path("/")), free(sdk), free(out)) >= GUARD:
+        if status not in (75, 124, 130) and not _cancelled and min(free(Path("/")), free(sdk), free(out)) >= GUARD:
             if run_owned(graph_cmd, "graph-after", 300, sdk, out, env) == 0:
                 result["post_audit"] = audit(sdk, scratch, out / "graph-after.stdout", env)
-        if (status == 0 and result["named_test_pass_observed"]
+        if (status == 0 and not _cancelled and result["named_test_pass_observed"]
                 and result["pre_audit"] == result["post_audit"]):
             result["status"] = "PASS_SCOPED_PENDING_REVIEW"
             return 0
