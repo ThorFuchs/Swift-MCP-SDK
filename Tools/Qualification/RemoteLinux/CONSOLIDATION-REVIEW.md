@@ -32,3 +32,21 @@ continuous sampled guard. Real capacity remains to be demonstrated.
 Hosted logs and receipt custody must be reviewed before activation; no workflow
 was installed, triggered, or approved. No SDK production source, dependency
 version, protocol referee, or existing admission changes are included.
+
+## Codespaces support-control execution — 2026-12-08
+
+Operator-provided terminal output records the exact helper and test sources
+retrieved with `git show` at commit `9ce9e21778fbb8febcb069e6f583f8fcfa8674a9`.
+The recorded helper and test blob identities are respectively
+`21ae112630b5e62d041b0c65a3f556742c32d3fb` and
+`a9a38549c9956447f57bb80834e533711f71ee5f`.
+All eleven named tests in `python3 -B -m unittest -v test_qualification_support`
+passed in 0.364 seconds in the observed x86_64 Ubuntu 24.04.5 Codespace.
+Six ownership and five synthetic workspace-state controls passed, including
+the orphan-in-new-session, disk-floor, timeout and nonzero-exit cases.
+The earlier analysis-container kernel limitation remains historical evidence.
+The operator transcript is reported execution evidence; no independent raw-log
+archive or replay was obtained here. This closes the missing support-control
+execution on that environment, subject to scoped review. The SDK diagnostic,
+actual resolved 27-pin graph audit, hosted toolchain provisioning, other
+architectures, security, dependency and RC1 admission remain distinct.
