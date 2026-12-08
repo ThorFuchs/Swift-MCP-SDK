@@ -195,3 +195,16 @@ Private report texts are prepared for manual submission through the
 official upstream security channels. No public issues, report delivery,
 fork, risk acceptance or security clearance. Public-facing SDK
 vulnerability intake must be separately verified before release.
+
+
+## Upstream coordination checkpoint — 2026-12-08
+
+Maintainer reports that the private SwiftNIO SSL submission has been sent.
+Record `PRIVATE_REPORT_SUBMITTED_OPERATOR_REPORTED`; private report identity,
+contents, reply and independent delivery verification are not recorded here.
+Swift Crypto remains a prepared applicability inquiry, not submitted. No
+upstream confirmation or security/risk admission follows. The existing
+SEC04-A isolated resolver is operator-reported in progress; result not yet
+returned. The original exact execution candidate and all active manifests,
+locks and source remain unchanged by this evidence successor. Continue
+independent RC1 implementation and qualification review.
