@@ -235,3 +235,35 @@ explicit anonymous credential-refusal, security/API, dependency, main or
 RC1 admission. PR #22 remains unchanged. Do not treat this exact-run
 reconciler as a general future classifier; a generic multi-target
 qualification entry point remains separate work.
+
+## W1.2 / S08-T03-LB — scoped admission and consumer closure launcher
+
+Maintainer explicitly ratified the exact historical 23 functions / 35
+cases native x86_64 Debug on 2026-12-08. See
+[admission record](https://github.com/ThorFuchs/Swift-MCP-SDK/commit/0688fc730d23edbb513db7abafdd8b70a9b37bc1).
+Historical RED/HOLD records remain unchanged; no independent raw-file
+transfer or fresh live audit in offline reconciliation.
+
+New test-only SDK candidate `afffa4d49336f72a2742b522d6ef98f88b662010`, tree `cca4fc56560018d76cad067bfe522b85c10afa61`:
+three additional functions for actual supplemental method permission
+(default denial, explicit denial, catalog scope denial, positive
+provider effect), anonymous credential refusal before provider effects,
+and a pinned local client refusing an actual HTTP 307 redirect to a
+second loopback port (positive observation control, zero forwarded
+requests or bearer). Original test bodies are unchanged; new imports
+and appended fixtures only. No production, dependency or lock change.
+Native compile/runtime NOT_RUN.
+
+`run_loopback_consumer_closure.py` is PREPARED_NOT_RUN: 26 functions /
+38 cases per configuration, strict target-local membership and aggregate
+counts, independent of runner order. Twelve synthetic classifier controls
+authored, not executed at authoring. Verifies all historical receipts
+using the pinned offline reconciler before any change, same detached
+source and exclusively reused scratch/cache; new Debug receipt path 004,
+Release 005 only after exact new Debug receipt verification. No new
+resolution. Default 16 GiB entry/4 GiB live guard; explicit 12 GiB
+opt-in available only for this test-only warm Debug attempt (not carried
+automatically from the old unchanged-source capacity decision).
+Release retains 16 GiB; capacity may HOLD. Do not delete data or
+automatically start another host. Separate operator decision for heavy
+execution, release, actual signed macOS sandbox consumer and RC1 gates.
