@@ -10,6 +10,8 @@ import MCPHTTPClient
 import MCPProtocol
 import MCPServer
 import NIOCore
+import NIOHTTP1
+import NIOPosix
 
 private final class LocalAccess: HTTPAccessPolicy {
     private struct State {
@@ -384,5 +386,232 @@ private func waitForLocalWitness(_ condition: @escaping @Sendable () async -> Bo
         }
         let activity = await server.activity
         #expect(activity.active == 0 && activity.requests == 0 && activity.subscriptions == 0)
+    }
+}
+
+
+// Consumer-closure witnesses, intentionally separate from LoopbackProtectedCases.
+// No production source, original test assertions, or dependency changes.
+private let closureNamespace = ScalarText("com.example/local-closure")
+private let closureMethod = ScalarText("com.example/local-closure/run")
+private let closureResult = ScalarText("com.example/local-closure/done")
+
+private final class ClosureSupplementalAccess: HTTPAccessPolicy {
+    private let base = LocalAccess()
+    private let allowed: Bool
+    private let observed = Mutex<[String]>([])
+    init(allowed: Bool) { self.allowed = allowed }
+    var methods: [String] { observed.withLock { $0 } }
+    var coreCalls: Int { base.methodCalls }
+    var scopeCalls: Int { base.scopeCalls }
+    func authenticate(headers: HeaderFields) async throws -> VerifiedPrincipal {
+        try await base.authenticate(headers: headers)
+    }
+    func authorize(_ principal: VerifiedPrincipal, method: WireMethod, name: ScalarText?) throws {
+        try base.authorize(principal, method: method, name: name)
+    }
+    func authorizeSupplemental(_ principal: VerifiedPrincipal, method: ScalarText) throws {
+        observed.withLock { $0.append(principal.subject.description + ":" + method.description) }
+        guard allowed && method == closureMethod else {
+            throw HTTPAccessFailure(response: try .init(status: 403))
+        }
+    }
+    func authorize(_ principal: VerifiedPrincipal, requiredScopes: Set<ScalarText>) throws {
+        try base.authorize(principal, requiredScopes: requiredScopes)
+    }
+    func metadata(path: String) -> HTTPStaticResponse? { nil }
+}
+
+private func closureServer(_ effects: LocalWrites) async throws -> Server {
+    let registration = ExtensionRegistration(identifier: closureNamespace,
+        settingsSchema: try localJSON(#"{"type":"object","properties":{"version":{"const":1}},"required":["version"]}"#),
+        requests: [.init(method: closureMethod,
+            parametersSchema: try localJSON(#"{"type":"object","properties":{"count":{"type":"integer"}},"required":["count"],"additionalProperties":false}"#),
+            resultTypes: [closureResult], requiredScopes: [ScalarText("write")]) { _, context in
+                #expect(context.method.core == nil && context.method.extensionNamespace == closureNamespace)
+                #expect(context.principal == LocalAccess.writer)
+                effects.increment()
+                return try localJSON(#"{"resultType":"com.example/local-closure/done","value":2}"#)
+            }],
+        results: [.init(type: closureResult,
+            schema: try localJSON(#"{"type":"object","properties":{"value":{"type":"integer"}},"required":["value"]}"#))])
+    return try await Server.make(info: localJSON(#"{"name":"consumer-closure","version":"1"}"#),
+        catalog: ServerCatalog(extensions: [registration]),
+        cursors: CursorProtector(keys: [.init(identifier: ScalarText("closure"), material: Data(repeating: 7, count: 32))],
+            active: ScalarText("closure"), clock: { 1000 }))
+}
+
+private func withClosureListener(_ server: Server, security: HTTPTransport.Security,
+    body: (URL, HTTPTransport) async throws -> Void) async throws {
+    let listener = try HTTPTransport(server: server, configuration: .init(host: "127.0.0.1", port: 0,
+        authority: AuthorityPolicy(authorities: ["127.0.0.1"], origins: [], portPolicy: .boundListener),
+        security: security, ioMilliseconds: 10_000, drainMilliseconds: 100))
+    let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    try await withThrowingTaskGroup(of: Void.self) { group in
+        group.addTask {
+            defer { ready.continuation.finish() }
+            try await listener.run { ready.continuation.yield($0) }
+        }
+        var iterator = ready.stream.makeAsyncIterator()
+        guard let address = await iterator.next() else {
+            try await group.waitForAll()
+            throw CoreFailure.disconnected
+        }
+        #expect(!address.tls && address.host == "127.0.0.1")
+        do {
+            try await body(try #require(URL(string: "http://127.0.0.1:\(address.port)/mcp")), listener)
+        } catch {
+            await listener.shutdown()
+            group.cancelAll()
+            throw error
+        }
+        await listener.shutdown()
+        try await group.waitForAll()
+        let activity = await listener.activity
+        #expect(activity.connections == 0 && activity.requests == 0)
+    }
+}
+
+private func supplementalRequest(_ http: HTTPClient, _ endpoint: URL, token: String) async throws -> LocalReply {
+    var request = HTTPClientRequest(url: endpoint.absoluteString)
+    request.method = .POST
+    request.headers.add(name: "Content-Type", value: "application/json")
+    request.headers.add(name: "Accept", value: "application/json, text/event-stream")
+    request.headers.add(name: "MCP-Protocol-Version", value: "2026-07-28")
+    request.headers.add(name: "Mcp-Method", value: closureMethod.description)
+    request.headers.add(name: "Authorization", value: "Bearer " + token)
+    request.body = .bytes(ByteBuffer(string: #"{"jsonrpc":"2.0","id":1,"method":"com.example/local-closure/run","params":{"count":1,"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{"extensions":{"com.example/local-closure":{"version":1}}}}}}"#))
+    let response = try await http.execute(request, timeout: .seconds(10))
+    let bytes = try await response.body.collect(upTo: 65_536)
+    return .init(status: Int(response.status.code), challenges: response.headers["WWW-Authenticate"], body: Data(bytes.readableBytesView))
+}
+
+// A synthetic local redirect source and destination, independent of the SDK
+// server. The destination observes every HTTP request, including requests
+// that arrive without credentials. Never open a non-loopback connection.
+private final class ClosureRedirectObservation: Sendable {
+    private let entries = Mutex<[String?]>([])
+    func append(_ authorization: String?) { entries.withLock { $0.append(authorization) } }
+    var all: [String?] { entries.withLock { $0 } }
+}
+
+private func closureRedirectRespond(
+    _ connection: NIOAsyncChannel<HTTPServerRequestPart, HTTPServerResponsePart>,
+    observation: ClosureRedirectObservation, destination: URL?
+) async throws {
+    try await connection.executeThenClose { inbound, outbound in
+        var authorization: String?
+        for try await part in inbound {
+            if case .head(let head) = part { authorization = head.headers.first(name: "Authorization") }
+            guard case .end = part else { continue }
+            observation.append(authorization)
+            var headers = HTTPHeaders([("Connection", "close"), ("Content-Length", "0")])
+            if let destination { headers.add(name: "Location", value: destination.absoluteString) }
+            let status: HTTPResponseStatus = destination == nil ? .ok : .temporaryRedirect
+            try await outbound.write(.head(HTTPResponseHead(version: .http1_1, status: status, headers: headers)))
+            try await outbound.write(.end(nil))
+            return
+        }
+    }
+}
+
+private func withClosureRedirectServer(destination: URL? = nil,
+    body: (URL, ClosureRedirectObservation) async throws -> Void) async throws {
+    let listener = try await ServerBootstrap(group: MultiThreadedEventLoopGroup.singleton)
+        .bind(host: "127.0.0.1", port: 0) { channel in
+            channel.eventLoop.makeCompletedFuture {
+                try channel.pipeline.syncOperations.configureHTTPServerPipeline()
+                return try NIOAsyncChannel<HTTPServerRequestPart, HTTPServerResponsePart>(wrappingChannelSynchronously: channel)
+            }
+        }
+    let port = try #require(listener.channel.localAddress?.port)
+    let observation = ClosureRedirectObservation()
+    try await withThrowingTaskGroup(of: Void.self) { group in
+        group.addTask {
+            try await listener.executeThenClose { connections in
+                for try await connection in connections {
+                    try await closureRedirectRespond(connection, observation: observation, destination: destination)
+                }
+            }
+        }
+        defer { group.cancelAll() }
+        try await body(try #require(URL(string: "http://127.0.0.1:\(port)/mcp")), observation)
+    }
+}
+
+@Suite(.serialized) struct LoopbackConsumerClosureCases {
+    @Test func supplementalAuthorizationRequiresExplicitPermissionAndCatalogScope() async throws {
+        let effects = LocalWrites(), server = try await closureServer(effects)
+        try await withLocalClient { http in
+            // The default protocol implementation must deny even a principal
+            // with sufficient catalog scopes.
+            try await withClosureListener(server, security: .loopbackProtected(LocalAccess())) { endpoint, _ in
+                let denied = try await supplementalRequest(http, endpoint, token: "writer-fixture")
+                #expect(denied.status == 403 && effects.count == 0)
+            }
+            let explicitDeny = ClosureSupplementalAccess(allowed: false)
+            try await withClosureListener(server, security: .loopbackProtected(explicitDeny)) { endpoint, _ in
+                let denied = try await supplementalRequest(http, endpoint, token: "writer-fixture")
+                #expect(denied.status == 403 && effects.count == 0)
+                #expect(explicitDeny.methods == ["writer:com.example/local-closure/run"])
+                #expect(explicitDeny.scopeCalls == 0 && explicitDeny.coreCalls == 0)
+            }
+            let explicitAllow = ClosureSupplementalAccess(allowed: true)
+            try await withClosureListener(server, security: .loopbackProtected(explicitAllow)) { endpoint, _ in
+                // Method permission alone cannot bypass the catalog scope.
+                let denied = try await supplementalRequest(http, endpoint, token: "reader-fixture")
+                #expect(denied.status == 403 && effects.count == 0)
+                let allowed = try await supplementalRequest(http, endpoint, token: "writer-fixture")
+                let decoded = try WireCodec.parse(Array(allowed.body), limits: .balanced).result
+                #expect(allowed.status == 200 && effects.count == 1)
+                #expect(decoded.objectValue?["result"]?.objectValue?["resultType"]?.stringValue == closureResult.description)
+                #expect(explicitAllow.methods == ["reader:com.example/local-closure/run", "writer:com.example/local-closure/run"])
+                #expect(explicitAllow.scopeCalls == 2 && explicitAllow.coreCalls == 0)
+            }
+        }
+        let activity = await server.activity
+        #expect(activity.active == 0 && activity.requests == 0 && activity.subscriptions == 0)
+    }
+
+    @Test func developmentModeRefusesCredentialsBeforeProviderEffects() async throws {
+        let effects = LocalWrites(), server = try await localServer(effects)
+        try await withLocalClient { http in
+            try await withClosureListener(server, security: .loopbackDevelopment(LocalAccess.writer)) { endpoint, _ in
+                let denied = try await localRequest(http, endpoint, method: "tools/call", name: "write",
+                    headers: [("Authorization", "Bearer writer-fixture")])
+                #expect(denied.status == 403 && denied.body.isEmpty && effects.count == 0)
+                let control = try await localRequest(http, endpoint, method: "tools/call", name: "write")
+                #expect(control.status == 200 && effects.count == 1)
+            }
+        }
+        let activity = await server.activity
+        #expect(activity.active == 0 && activity.requests == 0 && activity.subscriptions == 0)
+    }
+
+    @Test func pinnedLocalClientDoesNotFollowRedirectOrForwardBearer() async throws {
+        try await withLocalClient { http in
+            try await withClosureRedirectServer { destination, sink in
+                // Positive observation control: the destination is reachable
+                // and records an ordinary request, not just Bearer requests.
+                let response = try await http.execute(HTTPClientRequest(url: destination.absoluteString), timeout: .seconds(10))
+                _ = try await response.body.collect(upTo: 64)
+                #expect(response.status.code == 200 && sink.all == [nil])
+                try await withClosureRedirectServer(destination: destination) { origin, source in
+                    let transport = HTTPClientTransport(endpoint: origin, client: http,
+                        timeout: .seconds(10), authorization: PinnedLocalAuthorizer(endpoint: origin, token: "redirect-fixture"))
+                    let request = OutgoingRequest(id: try RequestID(.number(JSONNumber(integer: 1))), method: "tools/list",
+                        name: nil, body: Data(#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#.utf8))
+                    let frames = Mutex(0)
+                    do {
+                        try await transport.exchange(request) { _ in frames.withLock { $0 += 1 } }
+                        Issue.record("Redirect was accepted as an MCP response")
+                    } catch let error as HTTPClientTransportError {
+                        #expect(error == .status(307))
+                    }
+                    #expect(source.all == ["Bearer redirect-fixture"])
+                    #expect(sink.all == [nil] && frames.withLock { $0 } == 0)
+                }
+            }
+        }
     }
 }
