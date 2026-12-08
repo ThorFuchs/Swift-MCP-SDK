@@ -64,3 +64,26 @@ requires exclusive use of Run 001 scratch/cache and the detached source,
 16 GiB entry and 4 GiB live guard; no new resolution; new Run 002 receipts.
 Only build working data may change. The original top-level files are
 inventoried before/after. No native test or admission is implied.
+
+## Run 002 native GREEN / focused baseline regression
+
+Operator returned PASS_SCOPED_PENDING_REVIEW on exact SDK
+`20cecb85a0d8e3112e2176a92f8cfaa2366e6eab`; all four stages exit 0/JOINED,
+five named test functions (ten cases), both graph audits MATCH, prior receipts
+unchanged. Build 73.62 s reported; no raw log transfer. Original Run 001
+summary SHA-256 9226c0a52cc186ab0e660824104222ed11c009055c6fffcb0b8a4549ed9adbcc.
+The warm adapter has now executed successfully. Separate admission remains
+pending. See [feature record](https://github.com/ThorFuchs/Swift-MCP-SDK/commit/a6e2fc65c5996a164d1a76ca97f758cd8cbdd3d2).
+
+Next: `run_loopback_bearer_regressions.py`, PREPARED_NOT_RUN, on the same
+detached SDK source and existing scratch/cache, no source changes or
+resolution. Eighteen exact existing functions / 25 cases: six OAuth status
+functions, four native TLS, four native anonymous/authority and four
+client retry functions. All selected source declarations reviewed. The
+adapter rehashes Run 002's four stage/log pairs and checks Run 001 inventory,
+then requires clean named outcomes and pre/post audits. Seven synthetic
+classifier controls are included, not executed at authoring. Entry guard
+16 GiB, live guard 4 GiB; exclusive operator use required. Release,
+macOS sandbox/independent consumer, supplemental and redirect-negative
+witnesses, explicit anonymous credential-refusal and integrated conformance
+remain open. No merge or workflow dispatch.
