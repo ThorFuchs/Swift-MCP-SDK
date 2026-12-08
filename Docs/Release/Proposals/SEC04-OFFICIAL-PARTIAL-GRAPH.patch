@@ -1,0 +1,37 @@
+diff --git a/Package.swift b/Package.swift
+--- a/Package.swift
++++ b/Package.swift
+@@ -34,5 +34,5 @@
+         .package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.37.2"),
+         .package(url: "https://github.com/apple/swift-http-types.git", from: "1.8.0", traits: []),
+-        .package(url: "https://github.com/apple/swift-nio-extras.git", from: "1.34.1"),
++        .package(url: "https://github.com/apple/swift-nio-extras.git", from: "1.35.4"),
+         .package(url: "https://github.com/apple/swift-nio-transport-services.git", from: "1.20.0"),
+         .package(url: "https://github.com/apple/swift-collections.git", exact: "1.6.0"),
+@@ -41,5 +41,5 @@
+         .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
+         // CryptoKit on Apple platforms; the API-compatible swift-crypto elsewhere.
+-        .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
++        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.2.0"),
+         .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.12.1"),
+         .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),
+diff --git a/Tools/Conformance/SwiftFixture/Package.swift b/Tools/Conformance/SwiftFixture/Package.swift
+--- a/Tools/Conformance/SwiftFixture/Package.swift
++++ b/Tools/Conformance/SwiftFixture/Package.swift
+@@ -9,5 +9,5 @@
+         // FixtureRuntime uses CryptoKit on Apple and the compatible Crypto module on Linux.
+         // This is a direct dependency of the fixture target, not an assumed transitive import.
+-        .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
++        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.2.0"),
+         .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),
+         .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.35.0"),
+diff --git a/Examples/StdioServer/Package.swift b/Examples/StdioServer/Package.swift
+--- a/Examples/StdioServer/Package.swift
++++ b/Examples/StdioServer/Package.swift
+@@ -7,5 +7,5 @@
+     platforms: [.macOS(.v15), .iOS(.v18)],
+     dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
+-        .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
++        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.2.0"),
+         .package(url: "https://github.com/apple/swift-system.git", from: "1.8.1"),
+         .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),

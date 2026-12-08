@@ -1,0 +1,178 @@
+{
+  "schema": "swift-mcp-sec04-shipping-graph-plan-v1",
+  "status": "PREPARED_NOT_APPLIED",
+  "date": "2026-12-08",
+  "scope": "W1.3 / S02-T07 / S09-T04",
+  "base": {
+    "commit": "cd5ee57592d39f86972c7037f5c443206e9f256b",
+    "tree": "be92625084763c72ac441f68d45e741771af13f7",
+    "executionCandidate": "afffa4d49336f72a2742b522d6ef98f88b662010",
+    "executionTree": "cca4fc56560018d76cad067bfe522b85c10afa61",
+    "rootLockSHA256": "2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16"
+  },
+  "patch": {
+    "path": "Docs/Release/Proposals/SEC04-OFFICIAL-PARTIAL-GRAPH.patch",
+    "blob": "c65017a5e59ebe419c94905f931e632c6a33415d"
+  },
+  "manifests": [
+    {
+      "path": "Package.swift",
+      "baselineGitBlob": "3a4882ab85c982aabe83e50fe8886ebf65ecaf5f",
+      "proposedGitBlob": "0bc4dfdf08aa29a2072e7ffa287a05c22891423a"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Package.swift",
+      "baselineGitBlob": "d54e2b73acc7572b0c0f77d15bd532bdeb587ad6",
+      "proposedGitBlob": "5975cb6713cfbcc3710a6cdf27d2199ed0e2b7ea"
+    },
+    {
+      "path": "Examples/StdioServer/Package.swift",
+      "baselineGitBlob": "6429feb93709601ee4fdb9b3ee50c46827614b8e",
+      "proposedGitBlob": "b4570bf8d58c94442e51bb67bdc6dc369421e44d"
+    }
+  ],
+  "locks": [
+    {
+      "path": "Package.resolved",
+      "baselineGitBlob": "dbe0bb36688da204c052e64f8f7fa569274f97ed",
+      "pinCount": 27,
+      "intendedPinChanges": [
+        {
+          "identity": "swift-crypto",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "oldVersion": "4.5.2",
+          "oldRevision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+          "expectedVersion": "5.2.0",
+          "expectedRevision": "b0b1963823fe828065ef49c09c8c9489f43cf7be"
+        },
+        {
+          "identity": "swift-nio-extras",
+          "location": "https://github.com/apple/swift-nio-extras.git",
+          "oldVersion": "1.35.2",
+          "oldRevision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
+          "expectedVersion": "1.35.4",
+          "expectedRevision": "4534b6f4cbe78fb0948613f9c141c7f2542e5664"
+        }
+      ],
+      "otherPinChanges": "HOLD_FOR_REVIEW"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Package.resolved",
+      "baselineGitBlob": "fd05393872147745a25a395388e2711028d34a69",
+      "pinCount": 27,
+      "intendedPinChanges": [
+        {
+          "identity": "swift-crypto",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "oldVersion": "4.5.2",
+          "oldRevision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+          "expectedVersion": "5.2.0",
+          "expectedRevision": "b0b1963823fe828065ef49c09c8c9489f43cf7be"
+        },
+        {
+          "identity": "swift-nio-extras",
+          "location": "https://github.com/apple/swift-nio-extras.git",
+          "oldVersion": "1.35.2",
+          "oldRevision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
+          "expectedVersion": "1.35.4",
+          "expectedRevision": "4534b6f4cbe78fb0948613f9c141c7f2542e5664"
+        }
+      ],
+      "otherPinChanges": "HOLD_FOR_REVIEW"
+    },
+    {
+      "path": "Examples/HTTPServer/Package.resolved",
+      "baselineGitBlob": "dbe0bb36688da204c052e64f8f7fa569274f97ed",
+      "pinCount": 27,
+      "intendedPinChanges": [
+        {
+          "identity": "swift-crypto",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "oldVersion": "4.5.2",
+          "oldRevision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+          "expectedVersion": "5.2.0",
+          "expectedRevision": "b0b1963823fe828065ef49c09c8c9489f43cf7be"
+        },
+        {
+          "identity": "swift-nio-extras",
+          "location": "https://github.com/apple/swift-nio-extras.git",
+          "oldVersion": "1.35.2",
+          "oldRevision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
+          "expectedVersion": "1.35.4",
+          "expectedRevision": "4534b6f4cbe78fb0948613f9c141c7f2542e5664"
+        }
+      ],
+      "otherPinChanges": "HOLD_FOR_REVIEW"
+    },
+    {
+      "path": "Examples/InProcessClient/Package.resolved",
+      "baselineGitBlob": "dbe0bb36688da204c052e64f8f7fa569274f97ed",
+      "pinCount": 27,
+      "intendedPinChanges": [
+        {
+          "identity": "swift-crypto",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "oldVersion": "4.5.2",
+          "oldRevision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+          "expectedVersion": "5.2.0",
+          "expectedRevision": "b0b1963823fe828065ef49c09c8c9489f43cf7be"
+        },
+        {
+          "identity": "swift-nio-extras",
+          "location": "https://github.com/apple/swift-nio-extras.git",
+          "oldVersion": "1.35.2",
+          "oldRevision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
+          "expectedVersion": "1.35.4",
+          "expectedRevision": "4534b6f4cbe78fb0948613f9c141c7f2542e5664"
+        }
+      ],
+      "otherPinChanges": "HOLD_FOR_REVIEW"
+    },
+    {
+      "path": "Examples/StdioServer/Package.resolved",
+      "baselineGitBlob": "82de1f545b70c780b4c66aa9ea301d35243f3fdc",
+      "pinCount": 13,
+      "intendedPinChanges": [
+        {
+          "identity": "swift-crypto",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "oldVersion": "4.5.2",
+          "oldRevision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+          "expectedVersion": "5.2.0",
+          "expectedRevision": "b0b1963823fe828065ef49c09c8c9489f43cf7be"
+        }
+      ],
+      "otherPinChanges": "HOLD_FOR_REVIEW"
+    },
+    {
+      "path": "Tools/StdioFixture/Package.resolved",
+      "baselineGitBlob": "d901cc83927af33ca876e57b791539b2c5dc132b",
+      "pinCount": 13,
+      "intendedPinChanges": [
+        {
+          "identity": "swift-crypto",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "oldVersion": "4.5.2",
+          "oldRevision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+          "expectedVersion": "5.2.0",
+          "expectedRevision": "b0b1963823fe828065ef49c09c8c9489f43cf7be"
+        }
+      ],
+      "otherPinChanges": "HOLD_FOR_REVIEW"
+    }
+  ],
+  "historicalStdioDifferences": [
+    "swift-async-algorithms 1.1.7 vs root 1.1.5",
+    "swift-collections 1.7.5 vs root 1.6.0"
+  ],
+  "requiresExplicitMaintainerDecision": true,
+  "scopeLimit": "Official partial graph experiment only; not security clearance",
+  "outstanding": {
+    "BoringSSL": "HOLD",
+    "X509_1_21_2": "REVIEW_REQUIRED",
+    "resolution": "NOT_RUN",
+    "actualCheckoutAudit": "NOT_RUN",
+    "nativeExecution": "NOT_RUN",
+    "shippingAdmission": "HOLD"
+  }
+}
