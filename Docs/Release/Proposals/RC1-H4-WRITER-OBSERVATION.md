@@ -40,3 +40,40 @@ closure. Need independently review actual channel/setup, observation,
 timing, joined cleanup and named outputs. Historical SD-F03 residual
 remains. STDIO physical pipe suspension is independent; do not infer
 it from HTTP. No native compile/test, admission or heavy job started.
+
+
+## STDIO physical output poll witness
+
+Second independent part of H4: internal FileDescriptorIO observation of an
+actual output poll(2), capturing requested timeout, elapsed duration,
+return code and real descriptor events; no payload or FD identities.
+Default nil, no new public API or deadline change. Capture errno before
+diagnostics. Test-owned nonblocking pipe is filled to actual EAGAIN with
+a 4 MiB cap; confirm zero-time POLLOUT absent. The real output worker
+must complete a timed-out poll lasting at least 100ms with both revents
+zero, while the peer has not read. This is stronger than a pre-write
+cooperative seam. Two named cases: drain and resume the same write;
+cancel before any payload write, then drain and verify a later write on
+the same endpoint. Exact payload, ownership cleanup, worker join and
+peer EOF checked. Wake event reported only if observed. Uses existing
+finite worker/idle policy; 5s applies only to this direct test operation.
+No artificial write gate or altered production defaults.
+
+Native compile/run NOT_RUN; execute `StdioPhysicalWriterCases` plus the
+existing real subprocess `stalledOutputIsFiniteAndNeverAppendsSecondFrame`,
+`largeSuccessfulFrameSurvivesRealPipeBackpressure`, broken-pipe and
+cancellation/ownership tests. Direct poll witness does not alone qualify
+the whole STDIO session. Actual macOS and Ubuntu native results required.
+
+## H4 scope correction
+
+The original HTTP donor issue #25 explicitly requires response-head AND
+static-write suspension, cancellation and join. Current body-only observer
+does not cover either. On the inspected Hummingbird path writeHead is
+awaited before HTTPStreamWriter; metadata/rejection HTTPStaticResponse.send
+bypasses mailbox monitoring. Source-level gap, not a confirmed hang.
+Retain these as explicit implementation/reproduction gates. No claim
+that H4 is complete after the HTTP body or STDIO poll witness. A fix must
+own the consuming ResponseWriter, preserve exactly one response and
+cancel/join the actual writer without unsafe move-only captures. Prepare
+and execute real head/static boundary tests separately before admission.

@@ -121,6 +121,16 @@ private final class IOCancellation: Sendable {
     var cancelled: Bool { flag.withLock { $0 } }
     func cancel() { flag.withLock { $0 = true } }
 }
+/// Internal diagnostic for one actual output poll(2) invocation. No payload,
+/// descriptors, or new public API. The public transport never supplies it.
+struct StdioWritePollObservation: Sendable {
+    let milliseconds: Int32
+    let elapsed: Duration
+    let result: Int32
+    let outputEvents: Int16
+    let wakeEvents: Int16
+}
+
 final class FileDescriptorIO: Sendable {
     private struct State { var busy = false, started = false, stopped = false, releaseAttempted = false; var worker: UInt = 0; var interruptions = 0; var issues: [StdioLifecycleIssue] = [] }
     private let state = Mutex(State())
@@ -129,15 +139,18 @@ final class FileDescriptorIO: Sendable {
     private let writing: Bool
 
     private let probe: StdioLifecycleProbe
+    private let observeWritePoll: (@Sendable (StdioWritePollObservation) -> Void)?
     private var label: String { writing ? "output" : "input" }
     // Preserve the existing internal direct-IO consumers' eager behavior.
     // StdioTransport ALWAYS selects false; no public constructor activates IO.
     init(raw: Int32, writing: Bool, activateImmediately: Bool = true,
-        probe: StdioLifecycleProbe = .none) throws {
+        probe: StdioLifecycleProbe = .none,
+        observeWritePoll: (@Sendable (StdioWritePollObservation) -> Void)? = nil) throws {
         try probe.checkpoint(writing ? "prepare.output.wake" : "prepare.input.wake")
         let wake = try Self.makeWakePipe()
         descriptor = raw; wakeRead = wake.readEnd.rawValue; wakeWrite = wake.writeEnd.rawValue
         self.writing = writing; self.probe = probe
+        self.observeWritePoll = observeWritePoll
         queue = IOThread(name: writing ? "org.swift-mcp.stdio.write" : "org.swift-mcp.stdio.read")
         if activateImmediately { try activate() }
     }
@@ -258,8 +271,16 @@ final class FileDescriptorIO: Sendable {
             let milliseconds = min(Int64(1000), max(1, c.seconds * 1000 + c.attoseconds / 1_000_000_000_000_000))
             var descriptors = [pollfd(fd: descriptor, events: Int16(writing ? POLLOUT : POLLIN), revents: 0),
                 pollfd(fd: wakeRead, events: Int16(POLLIN), revents: 0)]
+            let started: ContinuousClock.Instant? = writing && observeWritePoll != nil ? .now : nil
             let n = poll(&descriptors, 2, Int32(milliseconds))
-            if n < 0 { if errno == EINTR { interrupted(); continue }; throw StdioFailure.system(errno) }
+            // Capture errno before the diagnostic callback can execute anything.
+            let pollError = n < 0 ? errno : 0
+            if let started, let observeWritePoll {
+                observeWritePoll(.init(milliseconds:Int32(milliseconds),
+                    elapsed:started.duration(to:.now),result:n,
+                    outputEvents:descriptors[0].revents,wakeEvents:descriptors[1].revents))
+            }
+            if n < 0 { if pollError == EINTR { interrupted(); continue }; throw StdioFailure.system(pollError) }
             if n == 0 { continue }
             if descriptors[1].revents != 0 {
                 var bytes = [UInt8](repeating: 0, count: 64)
