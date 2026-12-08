@@ -1,6 +1,6 @@
 # RC1 OAuth A1–A5 contract disposition
 
-Status: SOURCE_REVIEW / PROPOSED_CONTRACT_DISPOSITION / NATIVE_NOT_RUN.
+Status: SCOPE_RATIFIED / SOURCE_CANDIDATE_PREPARED_NOT_RUN / REVIEW_REQUIRED.
 Independent Wave 1, S08-T02 and S09-T03/T04 task; #23 remains active.
 Base cd5ee57592d39f86972c7037f5c443206e9f256b, tree be92625084763c72ac441f68d45e741771af13f7. No dependency, public product, platform,
 frozen protocol or prior admission change. No A6 implementation.
@@ -58,3 +58,22 @@ No heavy run while SEC04 or another exclusive host lane is active.
 No expected-failure manipulation. Recheck all 25 frozen required auth
 scenarios on the final shipping graph. Scope the result to the exact source.
 All broader lifecycle/redirect/host trust review and final admission open.
+
+
+## Maintainer scope decision — 2026-12-08
+
+The maintainer accepted continuing with the previously proposed narrow
+A1–A5 contract disposition: no additional general metadata cache for
+RC1; no private_key_jwt implementation as a prerequisite to RC1;
+endpoint-keyed active host-owned storage retaining issuer, resource
+and client identity. These clarify the historical ADR aspiration for
+the RC1 SDK and do not rewrite donor provenance or frozen normative
+references. No multi-account storage, host browser/Keychain runtime,
+new A6 feature or public API added.
+
+This is scope ratification only. Actual selected A2 correction at
+b3738c7c6e31fd1691681373309564fa23a4f442, tree a5199aad7229e6720c0baede27ed6b68af864e3e, remains
+PREPARED_NOT_RUN. Broader lifecycle/redirect/credential migration,
+same-client authorization-context and catalog retention (D5), real
+provider, host persistence, native platform and exact final graph
+qualification remain open. No security or API-freeze admission.
