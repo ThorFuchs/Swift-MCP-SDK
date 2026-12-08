@@ -184,3 +184,34 @@ plain HTTP task notifications, D02 complete-then-close, and parameterized
 bound readiness/shutdown (HTTP and TLS). The overlapping HTTPS lifecycle
 case also uses the changed helper. Preserve the peer-process-exit test as a
 separate signal-sensitive control; its different curl launch path is unchanged.
+
+## Run 005 — all five test commands exit zero, one classification HOLD
+
+Operator return on the unchanged exact GREEN SDK a64f5a09 / tree
+9222669e, x86_64 Ubuntu 24.04.5 / Swift 6.4.2 Debug. Both 27-pin audits
+matched and all predecessor receipts were reported unchanged. All five
+test commands exited zero, completed, cleanup JOINED. Plain HTTP task
+notifications, D02 complete-then-close, overlapping HTTPS lifecycle,
+and TLS peer-process exit each have named PASS. Bound readiness/shutdown
+has both parameter join receipts, but the original classifier reported
+neither named PASS nor named FAIL, therefore the original run is HOLD.
+There is no new runtime RED in this return. The original summary and
+all raw logs must remain unchanged.
+
+The exact Swift 6.4.2 [human-readable recorder](https://github.com/swiftlang/swift-testing/blob/swift-6.4.2-RELEASE/Sources/Testing/Events/Recorder/Event.HumanReadableOutputRecorder.swift)
+and [recorder tests](https://github.com/swiftlang/swift-testing/blob/swift-6.4.2-RELEASE/Tests/TestingTests/EventRecorderTests.swift)
+show the aggregate parameterized format inserts "with N test cases"
+between the function title and "passed after". Our previous regex did
+not allow that text. Actual raw Run 005 output is still required.
+
+The new shared classifier requires the exact named clean PASS, for the
+parameterized case exactly two test cases and one join per tls value,
+and the single-test clean run aggregate. The read-only reconciler
+rehashes all seven stage stdout/stderr pairs, checks command/exit/cleanup
+receipts and predecessor inventories, and writes nothing to the original
+run. It uses recorded historical dependency-audit dispositions; it is
+not another SDK build or live graph audit. Fifteen synthetic controls
+passed in the analysis container (twelve log-parser controls, three
+receipt controls including log tamper and predecessor drift). No actual
+Run 005 log reclassification has yet been executed. Preserve HOLD until
+the offline review returns PASS_SCOPED_PENDING_REVIEW.

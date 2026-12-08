@@ -10,7 +10,7 @@ import json
 import os
 from pathlib import Path
 import platform
-import re
+from regression_result import classify
 import signal
 import subprocess
 import sys
@@ -135,16 +135,12 @@ def main():
                         "--filter", name], label, 900)
             rec = read(OUT/(label+".json"))
             output = (OUT/(label+".stdout")).read_text(errors="replace")
-            passed = bool(re.search(r"\bTest\s+" + re.escape(name) + r"\([^)]*\)\s+passed\b", output))
-            failed = bool(re.search(r"\bTest\s+" + re.escape(name) + r"\([^)]*\)\s+failed\b", output))
-            parameter_receipts = True
-            if name == "boundReadinessClosesAcceptedSubscriptionChannelsAndListener":
-                parameter_receipts = all(any(line.startswith("LIFECYCLE_PHASE tls="+tls+" ")
-                    and "service.and.client.joined" in line for line in output.splitlines())
-                    for tls in ("false","true"))
+            observed = classify(name, output)
+            passed, failed = observed["named_pass"], observed["named_fail"]
+            parameter_receipts = observed["parameter_join_receipts"]
             row.update(exit=rc, actual_exit=rec["exit"], reason=rec["reason"], cleanup=rec["cleanup"],
-                       named_pass=passed, named_fail=failed, parameter_join_receipts=parameter_receipts)
-            if rc == 0 and passed and parameter_receipts and rec["reason"] == "completed" and rec["cleanup"] == "JOINED":
+                       **observed)
+            if rc == 0 and passed and not failed and parameter_receipts and observed["clean_run_pass"] and rec["reason"] == "completed" and rec["cleanup"] == "JOINED":
                 row["status"] = "PASS_SCOPED_PENDING_REVIEW"
             elif rc != 0 and failed and rec["reason"] == "completed" and rec["cleanup"] == "JOINED":
                 row["status"] = "RUNTIME_RED"
