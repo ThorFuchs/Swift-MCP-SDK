@@ -267,3 +267,25 @@ automatically from the old unchanged-source capacity decision).
 Release retains 16 GiB; capacity may HOLD. Do not delete data or
 automatically start another host. Separate operator decision for heavy
 execution, release, actual signed macOS sandbox consumer and RC1 gates.
+
+## Run 004 — consumer closure native Debug GREEN
+
+Operator executed the unchanged launcher at `8910251ea7d8bf8791ca4ce170e349f6274d1acc`, blob
+`be065bfefc05a75705de11059ead805bcbcf1fc2`. Native x86_64 Swift 6.4.2
+Debug, SDK `afffa4d49336f72a2742b522d6ef98f88b662010`, tree
+`cca4fc56560018d76cad067bfe522b85c10afa61`, unchanged 27-pin lock.
+All 12 synthetic controls passed; previous regression receipts
+reconciled. Four stages exit 0/JOINED, both live graph audits MATCH,
+prior receipts unchanged. Exact three target aggregates: 8/12/6
+functions, 8/17/13 cases, 1/3/0 suites; 26 functions/38 cases total.
+All three additional security witnesses passed. No offline classifier
+repair required. Explicit warm Debug entry 12 GiB; 14679801856 bytes
+available at preflight and immediately before execution; unchanged
+4 GiB live guard. Raw stage/log digests and minimum sampled capacity
+not yet returned to Control Tower. [Feature evidence](https://github.com/ThorFuchs/Swift-MCP-SDK/commit/ef39b7f30361674e51096afeec9520e9ac126313).
+Review recommendation ACCEPT_SCOPED on this exact new test-only
+candidate, maintainer ratification pending. Prior historical admission
+retained without reclassification. Same-candidate optimized Release
+remains NOT_RUN, unchanged 16 GiB entry requirement; actual current
+capacity must be measured. No new launcher code, SDK source, dependency,
+merge or execution authority change.
