@@ -1,6 +1,6 @@
 # LNX01 — streaming curl stop-phase investigation
 
-Status: `ROOT_CAUSE_WITNESSED_X86_64 / TEST_HARNESS_CORRECTION_GREEN_SCOPED_PENDING_ADMISSION`.
+Status: `ROOT_CAUSE_WITNESSED_X86_64 / TEST_HARNESS_CORRECTION_AND_TARGETED_REGRESSION_ACCEPTED_SCOPED`.
 No production source, dependency, protocol or release admission change.
 
 ## Original x86_64 runtime witness
@@ -215,3 +215,41 @@ passed in the analysis container (twelve log-parser controls, three
 receipt controls including log tamper and predecessor drift). No actual
 Run 005 log reclassification has yet been executed. Preserve HOLD until
 the offline review returns PASS_SCOPED_PENDING_REVIEW.
+
+## Run 005 — offline reconciliation and scoped maintainer admission (2026-12-08)
+
+The operator executed the read-only reconciler extracted from exact commit
+`0a6820fc6ff29ea76ffe6f27765a3796ae2a736e`, verified Git blob
+`3fd303f6620149b17d8d87992cbef3627da48eb6`, against
+`/workspaces/rc1-linux-run-005-regression`. Output:
+`PASS_SCOPED_PENDING_REVIEW / OFFLINE_RECEIPT_RECLASSIFICATION_ONLY`.
+The original summary remains HOLD, SHA-256
+`c4cbd3f7cb7ce2e3f910a93569f5c1469fa5c474e122981815e74b3936ce2fb2`.
+Seven stage stdout/stderr digest pairs verified; recorded historical
+27-pin audits matched; original and predecessor top-level receipts unchanged.
+All five functions have exactly one named PASS and clean run aggregate:
+
+| Function | Named duration (s) | Additional witness |
+|---|---:|---|
+| nativeHTTPTaskStatusNotificationsUseOwnedListenStreams | 39.567 | named clean pass |
+| nativeHTTPSubscriptionShutdownUsesD02CompleteThenClose | 32.907 | named clean pass |
+| boundReadinessClosesAcceptedSubscriptionChannelsAndListener(tls:) | 33.206 | 2 cases, one service/client join per false/true |
+| tlsLifecycleWhileAnotherHTTPSSubscriptionIsOpen | 33.007 | named clean pass |
+| nativeTLSPeerProcessExitCancelsBeforeResponseHead | 38.262 | separate, not SIGTERM-specific |
+
+Maintainer accepted the Control Tower recommendation on 2026-12-08:
+`ACCEPT_SCOPED` for the witnessed immediate LNX01 cause, test-only
+correction and six selected test functions / seven cases across runs
+004–005, on exact SDK a64f5a093b7cb71b02c1566f5047bb0590121e5e,
+tree 9222669eb60887d72afa12275835325902b6e567, unchanged lock,
+Ubuntu 24.04.5 native x86_64 Swift 6.4.2 Debug. Basis: source review,
+operator-reported native execution and operator-executed receipt
+reconciliation; Control Tower did not retrieve/re-hash private raw
+logs independently. No replay or live dependency audit in reconciliation.
+Keep runs 001–003 RED/HOLD and original 005 HOLD; no rewriting.
+The previous pending statements above are historical checkpoints.
+
+This does not transfer to a changed production candidate, ARM64,
+Release, broad Linux/platform, physical writer suspension, dependencies,
+security, API freeze or RC1 release. Prior macOS SD-F03 residual remains.
+Integration delta review and separate admission precede PR #22 changes.
