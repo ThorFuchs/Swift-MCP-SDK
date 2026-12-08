@@ -1,8 +1,14 @@
 # ``MCPProtocol/FrozenWireDefinition/JSONRPCNotification``
 
-The frozen schema describes this definition: A notification which does not expect a response.
+A notification which does not expect a response.
 
 > Note: This schema-derived description remains under semantic review.
+
+The frozen object requires JSON-RPC version and method; parameters are optional.
+
+Frozen schema required members: `jsonrpc`, `method`.
+
+Other declared members are optional in the frozen schema: `params`.
 
 The raw schema does not itself forbid an ID; notification semantics and silence are separate protocol concerns.
 

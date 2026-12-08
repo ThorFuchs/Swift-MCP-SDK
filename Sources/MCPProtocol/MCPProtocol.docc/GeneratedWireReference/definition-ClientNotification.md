@@ -1,8 +1,12 @@
 # ``MCPProtocol/FrozenWireDefinition/ClientNotification``
 
-The frozen schema describes this definition: This notification is sent by the client to indicate that it is cancelling a request it previously issued.
+This notification is sent by the client to indicate that it is cancelling a request it previously issued.
 
 > Note: This schema-derived description remains under semantic review.
+
+The schema fixes the method to `notifications/cancelled` and requires its cancellation parameters.
+
+Frozen schema required members: `jsonrpc`, `method`, `params`.
 
 The protocol generally describes client-to-server cancellation; on stdio the server also sends this notification solely to terminate the stream opened by a subscriptions/listen request.
 

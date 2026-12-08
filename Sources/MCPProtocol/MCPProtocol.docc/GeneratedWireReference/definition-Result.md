@@ -1,8 +1,14 @@
 # ``MCPProtocol/FrozenWireDefinition/Result``
 
-The frozen schema describes this definition: Common result fields.
+Common result fields.
 
 > Note: This schema-derived description remains under semantic review.
+
+The common result shape requires a result-type string and may carry result metadata.
+
+Frozen schema required members: `resultType`.
+
+Other declared members are optional in the frozen schema: `_meta`.
 
 The frozen Result schema requires `resultType`.
 

@@ -1,8 +1,14 @@
 # ``MCPProtocol/FrozenWireDefinition/JSONRPCRequest``
 
-The frozen schema describes this definition: A request that expects a response.
+A request that expects a response.
 
 > Note: This schema-derived description remains under semantic review.
+
+The frozen object requires an ID, JSON-RPC version and method; parameters are optional.
+
+Frozen schema required members: `id`, `jsonrpc`, `method`.
+
+Other declared members are optional in the frozen schema: `params`.
 
 The raw schema does not itself forbid result or error fields; envelope exclusivity is a separate protocol concern.
 

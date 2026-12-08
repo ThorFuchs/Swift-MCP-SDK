@@ -1,8 +1,14 @@
 # ``MCPProtocol/FrozenWireDefinition/Icon``
 
-The frozen schema describes this definition: An optionally-sized icon that can be displayed in a user interface.
+An optionally-sized icon that can be displayed in a user interface.
 
 > Note: This schema-derived description remains under semantic review.
+
+The source URI is required; MIME type, sizes and theme are optional hints.
+
+Frozen schema required members: `src`.
+
+Other declared members are optional in the frozen schema: `mimeType`, `sizes`, `theme`.
 
 The protocol describes trusted-origin checks and SVG precautions for remote or data URIs; schema validation is not a fetch security policy.
 

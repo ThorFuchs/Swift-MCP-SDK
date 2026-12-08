@@ -1,8 +1,14 @@
 # ``MCPProtocol/FrozenWireDefinition/ListResourcesResult``
 
-The frozen schema describes this definition: The result returned by the server for a `resources/list` request.
+The result returned by the server for a `resources/list` request.
 
 > Note: This schema-derived description remains under semantic review.
+
+The result contains resource descriptions, cache hints and an optional next cursor.
+
+Frozen schema required members: `cacheScope`, `resources`, `resultType`, `ttlMs`.
+
+Other declared members are optional in the frozen schema: `_meta`, `nextCursor`.
 
 The SDK overlays the complete result type when preparing this definition. Schema validation alone does not establish application or transport success. The referenced cacheable-result schema uses integer ttlMs while the pinned TypeScript reference says number; that authority difference remains unresolved.
 

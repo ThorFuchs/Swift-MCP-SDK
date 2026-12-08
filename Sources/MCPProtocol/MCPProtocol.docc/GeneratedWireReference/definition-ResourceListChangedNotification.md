@@ -1,8 +1,14 @@
 # ``MCPProtocol/FrozenWireDefinition/ResourceListChangedNotification``
 
-The frozen schema describes this definition: An optional notification from the server to the client, informing it that the list of resources it can read from has changed.
+An optional notification from the server to the client, informing it that the list of resources it can read from has changed.
 
 > Note: This schema-derived description remains under semantic review.
+
+The notification signals a change to the available resource list.
+
+Frozen schema required members: `jsonrpc`, `method`.
+
+Other declared members are optional in the frozen schema: `params`.
 
 Protocol delivery uses the `resourcesListChanged` subscription filter on a subscriptions/listen stream; schema shape alone does not enforce that routing.
 

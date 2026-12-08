@@ -1,8 +1,12 @@
 # ``MCPProtocol/FrozenWireDefinition/ToolAnnotations``
 
-The frozen schema describes this definition: Additional properties describing a `Tool` to clients.
+Additional properties describing a `Tool` to clients.
 
 > Note: This schema-derived description remains under semantic review.
+
+These optional fields are descriptive hints about a tool, including possible side effects and read-only behavior.
+
+Other declared members are optional in the frozen schema: `destructiveHint`, `idempotentHint`, `openWorldHint`, `readOnlyHint`, `title`.
 
 The frozen protocol advises clients not to make tool-use decisions based on annotations from untrusted servers; these fields do not establish authorization or guarantee behavior.
 

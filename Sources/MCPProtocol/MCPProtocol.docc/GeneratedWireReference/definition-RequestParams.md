@@ -1,8 +1,12 @@
 # ``MCPProtocol/FrozenWireDefinition/RequestParams``
 
-The frozen schema describes this definition: Common params for any request.
+Common params for any request.
 
 > Note: This schema-derived description remains under semantic review.
+
+The common parameters require a request metadata object.
+
+Frozen schema required members: `_meta`.
 
 The frozen schema requires `_meta`; its exact metadata rules and SDK overlays remain separate from application authorization.
 

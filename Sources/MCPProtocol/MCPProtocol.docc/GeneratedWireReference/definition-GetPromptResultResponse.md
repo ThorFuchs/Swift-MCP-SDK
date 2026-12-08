@@ -1,8 +1,12 @@
 # ``MCPProtocol/FrozenWireDefinition/GetPromptResultResponse``
 
-The frozen schema describes this definition: A successful response from the server for a `prompts/get` request.
+A successful response from the server for a `prompts/get` request.
 
 > Note: This schema-derived description remains under semantic review.
+
+The JSON-RPC result envelope can contain a completed prompt result or an input-required result.
+
+Frozen schema required members: `id`, `jsonrpc`, `result`.
 
 The result may be the named result or InputRequiredResult; a JSON-RPC response does not itself prove final completion.
 

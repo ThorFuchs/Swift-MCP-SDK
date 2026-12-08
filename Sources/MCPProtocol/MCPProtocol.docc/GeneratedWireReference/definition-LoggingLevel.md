@@ -1,8 +1,10 @@
 # ``MCPProtocol/FrozenWireDefinition/LoggingLevel``
 
-The frozen schema describes this definition: The severity of a log message.
+The severity of a log message.
 
 > Note: This schema-derived description remains under semantic review.
+
+The frozen enumeration supplies the severity used in logging metadata and notifications.
 
 The frozen TypeScript/protocol reference marks this protocol feature deprecated as of 2026-07-28 (SEP-2577); it remains in that specification. This is not a Swift availability annotation or SDK release decision.
 

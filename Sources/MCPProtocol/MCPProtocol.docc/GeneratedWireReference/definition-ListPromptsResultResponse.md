@@ -1,7 +1,11 @@
 # ``MCPProtocol/FrozenWireDefinition/ListPromptsResultResponse``
 
-The frozen schema describes this definition: A successful response from the server for a `prompts/list` request.
+A successful response from the server for a `prompts/list` request.
 
 > Note: This schema-derived description remains under semantic review.
+
+The JSON-RPC result envelope carries an ID and a `ListPromptsResult`.
+
+Frozen schema required members: `id`, `jsonrpc`, `result`.
 
 This selects a frozen schema definition. The SDK can compose applicable normative overlays when preparing a validation root. Schema validation is distinct from transport, authorization and application semantics.

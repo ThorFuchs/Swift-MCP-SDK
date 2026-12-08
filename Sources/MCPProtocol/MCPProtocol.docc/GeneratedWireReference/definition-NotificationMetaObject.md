@@ -1,8 +1,12 @@
 # ``MCPProtocol/FrozenWireDefinition/NotificationMetaObject``
 
-The frozen schema describes this definition: Extends `MetaObject` with additional notification-specific fields.
+Extends `MetaObject` with additional notification-specific fields.
 
 > Note: This schema-derived description remains under semantic review.
+
+Notification metadata may carry the subscription identifier and is subject to the SDK metadata overlay.
+
+Other declared members are optional in the frozen schema: `io.modelcontextprotocol/subscriptionId`.
 
 The SDK applies metadata-key and trace-context constraints while preparing applicable schema roots; these checks do not establish caller identity or authorization.
 

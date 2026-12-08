@@ -1,8 +1,14 @@
 # ``MCPProtocol/FrozenWireDefinition/GetPromptResult``
 
-The frozen schema describes this definition: The result returned by the server for a `prompts/get` request.
+The result returned by the server for a `prompts/get` request.
 
 > Note: This schema-derived description remains under semantic review.
+
+The result contains prompt messages and may include a description.
+
+Frozen schema required members: `messages`, `resultType`.
+
+Other declared members are optional in the frozen schema: `_meta`, `description`.
 
 The SDK overlays the complete result type when preparing this definition. Schema validation alone does not establish application or transport success.
 

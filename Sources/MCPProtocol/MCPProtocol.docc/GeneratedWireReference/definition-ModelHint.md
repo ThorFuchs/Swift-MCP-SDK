@@ -1,8 +1,12 @@
 # ``MCPProtocol/FrozenWireDefinition/ModelHint``
 
-The frozen schema describes this definition: Hints to use for model selection.
+Hints to use for model selection.
 
 > Note: This schema-derived description remains under semantic review.
+
+A hint may include a model name; interpretation of unspecified keys is left to the client.
+
+Other declared members are optional in the frozen schema: `name`.
 
 The frozen TypeScript/protocol reference marks this protocol feature deprecated as of 2026-07-28 (SEP-2577); it remains in that specification. This is not a Swift availability annotation or SDK release decision.
 
