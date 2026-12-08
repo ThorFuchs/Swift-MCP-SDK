@@ -39,4 +39,4 @@ jobs:
         env:
           RC1_EXPECTED_ARCH: ${{ matrix.arch }}
         shell: bash
-        run: bash workflow-src/Docs/Release/Proposals/linux-hosted-run.sh
+        run: python3 workflow-src/Docs/Release/Proposals/linux-hosted-run.py
