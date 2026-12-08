@@ -108,8 +108,16 @@ private final class HTTPStreamingCurl: @unchecked Sendable {
     init(_ address:HTTPTransport.Address, body:Data, token:String) throws {
         precondition(address.tls)
         let stdout = Pipe()
+        #if os(Linux)
+        // Foundation Process can inherit a blocked SIGTERM from a Swift worker.
+        // Reset only the test child's SIGTERM disposition and mask before exec.
+        process.executableURL = URL(fileURLWithPath:"/usr/bin/env")
+        let commandPrefix = ["--default-signal=TERM","/usr/bin/curl"]
+        #else
         process.executableURL = URL(fileURLWithPath:"/usr/bin/curl")
-        process.arguments = ["-sS","--http1.1","--no-buffer","--include","--max-time","30","--noproxy","*",
+        let commandPrefix: [String] = []
+        #endif
+        process.arguments = commandPrefix + ["-sS","--http1.1","--no-buffer","--include","--max-time","30","--noproxy","*",
             "--cacert",try httpResource("test-cert").path,"-X","POST",
             "-H","Host: localhost","-H","Accept: application/json, text/event-stream","-H","Content-Type: application/json",
             "-H","MCP-Protocol-Version: 2026-07-28","-H","Mcp-Method: subscriptions/listen",
@@ -175,6 +183,7 @@ private final class HTTPStreamingCurl: @unchecked Sendable {
         #endif
     }
     func stop() { if process.isRunning { process.terminate() } }
+    var terminationReason:Process.TerminationReason { process.terminationReason }
     var exit:Int32 { process.terminationStatus }
 }
 
@@ -829,6 +838,11 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
                     a.observeStopSignal("afterStop")
                     do {
                         try await waitHTTP({ if !a.finished { return false }; return await core.activity.subscriptions == 1 },milliseconds:15000)
+                        #if os(Linux)
+                        // A natural curl timeout or another exit must not satisfy the stop witness.
+                        print("HTTPS_STREAM_EXIT reason=\(a.terminationReason.rawValue) exit=\(a.exit)")
+                        #expect(a.terminationReason == .uncaughtSignal && a.exit == SIGTERM)
+                        #endif
                         let state = await transport.activity
                         print("HTTPS_STREAM_STOP joined elapsed=\(stopStarted.duration(to:.now)) childRunning=\(a.processRunning) stdoutEOF=\(a.ended) subscriptions=\(await core.activity.subscriptions) requests=\(state.requests) connections=\(state.connections)")
                     } catch {

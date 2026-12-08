@@ -1,6 +1,6 @@
 # LNX01 — streaming curl stop-phase investigation
 
-Status: `RUNTIME_RED_REPRODUCED_X86_64 / SIGNAL_INHERITANCE_HYPOTHESIS`.
+Status: `ROOT_CAUSE_WITNESSED_X86_64 / TEST_HARNESS_CORRECTION_PENDING_GREEN`.
 No production source, dependency, protocol or release admission change.
 
 ## Original x86_64 runtime witness
@@ -105,3 +105,39 @@ failure event and normal shutdown with all original assertions intact.
 
 Do not reclassify the other three Linux test cases or the prior macOS
 shutdown residual on the basis of this harness finding.
+
+## Run 003 — actual mechanism and SDK discriminator
+
+Operator return for SDK `c86ac4fca2fd2484921b38fad56781cd08ca280b`, tree
+`9ce5bc50d4c5f22a3875fd4cab210c3e8ef39cfa`, Swift 6.4.2 on the x86_64
+Ubuntu 24.04.5 Codespace, reusing run 002 scratch. The isolated probe exited
+0 with PASS_SIGNAL_MASK_MECHANISM_ONLY. The blocked sleep control had
+SigBlk=0x4000, remained running after 0.505671291 s, and ShdPnd=0x4000;
+it subsequently joined with normal exit 0. The reset control had SigBlk=0,
+joined in 0.010227354 s with uncaught signal 15.
+
+The actual SDK diagnostic exited 1 / HOLD, with both full 27-pin audits
+matching and prior receipts unchanged. Both launch threads had SIGTERM
+blocked (mask query success). The owned, single-threaded curl for the first
+principal had SigBlk=fffffffe3bfbea27 (SIGTERM bit set), SigCgt=0 and no
+pending SIGTERM before stop. ShdPnd became 0x4000 after terminate() and
+remained 0x4000 at the 15.001828452 s deadline. The child was still sleeping,
+Foundation reported running, stdout EOF had not occurred, and subscriptions,
+requests and connections each remained at two. This witnesses the immediate
+cause of the stop failure in the test harness, not a proof of server health.
+Raw run-003 log digests are not supplied in the operator return; retain and
+verify the original receipts during the next controlled replay.
+
+## Minimal correction candidate
+
+Only the Linux HTTPStreamingCurl test helper's launch is changed: GNU
+`/usr/bin/env --default-signal=TERM /usr/bin/curl` execs the same curl command
+with SIGTERM defaulted and unblocked in the child. macOS launch is unchanged.
+The original stop operation, wait predicates, timeouts, certificate checks,
+principal isolation, SSE assertions, second-principal event and shutdown
+assertions remain unchanged. The Linux stop test now also requires uncaught
+SIGTERM (15), rather than accepting a natural curl timeout as a stop witness.
+Existing diagnostic markers remain; the new HTTPS_STREAM_EXIT marker records
+the actual termination reason and status. No production code, manifest,
+lock or protocol authority changes. Full test GREEN is NOT_RUN at authoring.
+The other Linux lifecycle findings and any broader closure remain open.
