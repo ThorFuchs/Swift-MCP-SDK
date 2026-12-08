@@ -87,3 +87,33 @@ classifier controls are included, not executed at authoring. Entry guard
 macOS sandbox/independent consumer, supplemental and redirect-negative
 witnesses, explicit anonymous credential-refusal and integrated conformance
 remain open. No merge or workflow dispatch.
+
+## Run 003 attempt — entry capacity HOLD / warm-only option prepared
+
+Operator output for tooling commit `04229ab57b9590e65d45942c6b40177c4274074c`, regression adapter
+blob `568000a3092bef373b45e98fcb02108d8dcea05d`:
+`PASS_SYNTHETIC_REGRESSION_CLASSIFIER_ONLY: 7 controls`, followed by
+`HOLD: RuntimeError less than 16 GiB entry headroom`.
+The original script exits at the read-only entry gate before creating
+Run 003, verifying the remaining receipt/graph checks, or starting Swift.
+No regression build or test ran; actual available bytes were not reported.
+Run 002 feature GREEN remains a separate historical result. No new runtime RED.
+
+Capacity-policy proposal: retain the original 16 GiB default and unchanged
+4 GiB live guard. Permit only an explicit operator-selected 12 GiB entry
+floor for this specific same-candidate, already-built Debug regression.
+This is not a general cold-build, Release or hosted threshold. Run 002 had
+17417740288 entry bytes and reported a successful 73.62 s incremental build;
+the new run changes neither source nor configuration and reuses the same
+scratch/cache. 12 GiB leaves 8 GiB above the live guard at admission, but
+is not a capacity proof; an unexpected rebuild can still trigger HOLD.
+The successor records the actual free bytes by path and selected floor
+at preflight and rechecks immediately before execution. It verifies all
+previous source, receipt, graph and named-test requirements unchanged.
+No --skip-build, storage deletion, new resolution, workflow or merge.
+The 12 GiB option is not authorized by merely authoring it; the maintainer/
+operator may explicitly choose it when invoking the pinned adapter.
+If even that floor fails, retain HOLD and inspect storage or authorize a
+separate capacity decision. No automatic cleanup.
+Original attempt and exact launcher remain historically addressable;
+new capacity option is PREPARED_NOT_RUN.

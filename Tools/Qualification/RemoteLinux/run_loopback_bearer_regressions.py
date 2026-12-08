@@ -5,6 +5,8 @@
 Preflight is read-only. --execute requires exclusive use of the existing
 detached source and scratch/cache, with a new receipt directory.
 No checkout switch, new resolution, hosted job, upload or cleanup.
+Default entry floor remains 16 GiB. Operator may explicitly select 12 GiB
+for this exact warm-only attempt; the 4 GiB live guard is unchanged.
 """
 import argparse
 import json
@@ -97,6 +99,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--entry-free-gib", type=int, choices=(12, 16), default=16,
+                        help="16 GiB default; explicit 12 GiB operator opt-in for this exact warm regression only")
     args = parser.parse_args()
     require(not (args.self_test and args.execute), "self-test is isolated")
     self_test()
@@ -126,8 +130,21 @@ def main():
                 for p in (ROOT, SOURCE, RED, GREEN, scratch, cache)), "unexpected path")
     require(not OUT.exists() and not OUT.is_symlink(), "Run 003 must be new")
     require(len({p.stat().st_dev for p in (ROOT, SOURCE, scratch, cache)}) == 1, "build-volume mismatch")
-    require(min(r.free(Path("/")), r.free(SOURCE), r.free(ROOT)) >= 16 * r.GIB,
-            "less than 16 GiB entry headroom")
+    require(r.GIB == 1024 ** 3 and r.GUARD == 4 * r.GIB, "live disk guard changed")
+    entry_floor = args.entry_free_gib * r.GIB
+
+    def capacity():
+        free = {str(path): r.free(path) for path in (Path("/"), SOURCE, ROOT)}
+        return {"free_bytes_by_path": free, "minimum_free_bytes": min(free.values()),
+                "entry_free_gib": args.entry_free_gib, "entry_floor_bytes": entry_floor,
+                "live_guard_bytes": r.GUARD,
+                "entry_policy": ("EXPLICIT_OPERATOR_WARM_ONLY_12_GIB"
+                                 if args.entry_free_gib == 12 else "DEFAULT_16_GIB")}
+
+    entry_capacity = capacity()
+    print(json.dumps({"phase": "capacity-preflight", **entry_capacity}, indent=2))
+    require(entry_capacity["minimum_free_bytes"] >= entry_floor,
+            f"less than {args.entry_free_gib} GiB entry headroom")
     env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "LANG": "C.UTF-8",
            "LC_ALL": "C.UTF-8", "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0",
            "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
@@ -182,10 +199,17 @@ def main():
                "run002_named_pass_lines": [line for line in raw.splitlines()
                     if any(line.startswith("✔ Test " + name + " ") for name in feature.EXPECTED)],
                "network_isolated": False, "build_free_bytes": r.free(ROOT),
+               "capacity_preflight": entry_capacity,
                "expected_functions": len(EXPECTED), "expected_cases": sum(EXPECTED.values())}
     print(json.dumps(receipt, indent=2))
     if not args.execute:
         return 0
+    # Recheck after the potentially lengthy read-only receipt/graph checks.
+    execution_capacity = capacity()
+    print(json.dumps({"phase": "capacity-before-execute", **execution_capacity}, indent=2))
+    require(execution_capacity["minimum_free_bytes"] >= entry_floor,
+            f"less than {args.entry_free_gib} GiB entry headroom before execution")
+    receipt["capacity_before_execute"] = execution_capacity
     r.enable_subreaper()
     for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(number, r.note_signal)
