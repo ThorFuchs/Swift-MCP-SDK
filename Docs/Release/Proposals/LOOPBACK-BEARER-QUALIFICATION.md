@@ -15,8 +15,10 @@ Tests authored in MCPHTTPClientTests: forbidden binds, exact syntax and boundary
 actual HTTP denial/challenge, authority checks before verifier, scope-filtered
 catalog, provider principal, method/scope denial, host revocation, exact endpoint
 authorizer with redirects disabled, actual IPv4/IPv6 same-port dual listener
-and independent joined shutdown. Synthetic fixture tokens only. Tests have not
-been built or run. Subscription revocation, supplemental extension dispatch,
+and independent joined shutdown; an explicit two-principal subscription
+revocation test requires both acknowledged streams, reader closure, surviving
+writer event, rejected revoked request and joined shutdown. Synthetic fixture
+tokens only. Tests have not been built or run. Supplemental extension dispatch,
 client redirect-negative witness, macOS sandbox consumer and full exact-source
 Debug/Release + conformance qualification remain explicit open witnesses.
 Retain existing TLS/anonymous tests and AuthorizationStatusTests.

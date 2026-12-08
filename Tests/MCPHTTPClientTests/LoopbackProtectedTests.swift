@@ -172,6 +172,14 @@ private func localRequest(_ client: HTTPClient, _ endpoint: URL, method: String 
         body: Data(bytes.readableBytesView))
 }
 
+private func waitForLocalWitness(_ condition: @escaping @Sendable () async -> Bool) async throws {
+    let end = ContinuousClock.now.advanced(by: .seconds(5))
+    while !(await condition()) {
+        guard ContinuousClock.now < end else { throw CoreFailure.deadline }
+        try await Task.sleep(for: .milliseconds(5))
+    }
+}
+
 @Suite(.serialized) struct LoopbackProtectedCases {
     @Test(arguments: ["0.0.0.0", "::", "127.0.0.2", "localhost", "192.0.2.1", "::ffff:127.0.0.1"])
     func rejectsNonLiteralLoopbackBind(_ host: String) throws {
@@ -252,6 +260,94 @@ private func localRequest(_ client: HTTPClient, _ endpoint: URL, method: String 
                 #expect(revoked.status == 401 && revoked.challenges == [#"Bearer error="invalid_token""#])
                 let surviving = try await localRequest(http, endpoint, headers: [("Authorization", "Bearer writer-fixture")])
                 #expect(surviving.status == 200)
+            }
+        }
+        let activity = await server.activity
+        #expect(activity.active == 0 && activity.requests == 0 && activity.subscriptions == 0)
+    }
+
+    @Test func revocationEndsOnlyTheOwnedSubscription() async throws {
+        struct Observation {
+            var readerAck = false, writerAck = false
+            var readerEnded = false, writerEnded = false
+            var readerEvents = 0, writerEvents = 0
+            var readerTermination = ""
+        }
+        let observed = Mutex(Observation())
+        let access = LocalAccess(), server = try await localServer(Mutex(0))
+        try await withLocalClient { http in
+            try await withLocalListener(server, access: access) { endpoint, transport in
+                let reader = Client(transport: HTTPClientTransport(endpoint: endpoint, client: http,
+                    timeout: .seconds(15), authorization: PinnedLocalAuthorizer(endpoint: endpoint, token: "reader-fixture")))
+                let writer = Client(transport: HTTPClientTransport(endpoint: endpoint, client: http,
+                    timeout: .seconds(15), authorization: PinnedLocalAuthorizer(endpoint: endpoint, token: "writer-fixture")))
+                try await withThrowingTaskGroup(of: Void.self) { group in
+                    group.addTask {
+                        let outcome: String
+                        do {
+                            try await reader.listen(SubscriptionFilter(toolsListChanged: true)) { event in
+                                switch event {
+                                case .acknowledged: observed.withLock { $0.readerAck = true }
+                                case .toolsChanged: observed.withLock { $0.readerEvents += 1 }
+                                default: break
+                                }
+                            }
+                            outcome = "complete"
+                        } catch let error as ClientError where error == .noResponse {
+                            outcome = "noResponse"
+                        } catch let error as HTTPClientError where error == .remoteConnectionClosed || error == .cancelled {
+                            outcome = "transportClosed"
+                        } catch is CancellationError {
+                            outcome = "cancelled"
+                        } catch {
+                            Issue.record("Unexpected revoked stream outcome: \(type(of: error))")
+                            throw error
+                        }
+                        observed.withLock { $0.readerEnded = true; $0.readerTermination = outcome }
+                    }
+                    group.addTask {
+                        try await writer.listen(SubscriptionFilter(toolsListChanged: true)) { event in
+                            switch event {
+                            case .acknowledged: observed.withLock { $0.writerAck = true }
+                            case .toolsChanged: observed.withLock { $0.writerEvents += 1 }
+                            default: break
+                            }
+                        }
+                        observed.withLock { $0.writerEnded = true }
+                    }
+                    do {
+                        try await waitForLocalWitness {
+                            let state = observed.withLock { $0 }
+                            let subscriptions = await server.activity.subscriptions
+                            return state.readerAck && state.writerAck && subscriptions == 2
+                        }
+                        let before = observed.withLock { $0 }
+                        try #require(!before.readerEnded && !before.writerEnded)
+                        access.revoke("reader-fixture")
+                        await server.revokeSubscriptions(for: LocalAccess.reader)
+                        try await waitForLocalWitness {
+                            let state = observed.withLock { $0 }
+                            let subscriptions = await server.activity.subscriptions
+                            return state.readerEnded && subscriptions == 1
+                        }
+                        let after = observed.withLock { $0 }
+                        #expect(!after.writerEnded)
+                        #expect(["complete", "noResponse", "transportClosed", "cancelled"].contains(after.readerTermination))
+                        print("LOOPBACK_REVOCATION reader=\(after.readerTermination) siblingActive=true")
+                        let revoked = try await localRequest(http, endpoint, headers: [("Authorization", "Bearer reader-fixture")])
+                        #expect(revoked.status == 401)
+                        try await server.publish(.toolsChanged, audience: .principal(LocalAccess.writer))
+                        try await waitForLocalWitness { observed.withLock { $0.writerEvents == 1 } }
+                        #expect(observed.withLock { $0.readerEvents == 0 })
+                        await transport.shutdown()
+                        try await group.waitForAll()
+                        #expect(observed.withLock { $0.writerEnded })
+                    } catch {
+                        await transport.shutdown()
+                        group.cancelAll()
+                        throw error
+                    }
+                }
             }
         }
         let activity = await server.activity
