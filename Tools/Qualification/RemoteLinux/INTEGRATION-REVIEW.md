@@ -344,3 +344,30 @@ The operator must explicitly authorize the exact generated-output
 reclamation after checking ownership, that no irreplaceable evidence
 resides inside the target and that no process uses it; no wider cleanup.
 The preceding capacity HOLD and all native results remain historical.
+
+## Run 005 — optimized Release passed, original capacity HOLD retained
+
+Exact same SDK `afffa4d49336f72a2742b522d6ef98f88b662010`, tree
+`cca4fc56560018d76cad067bfe522b85c10afa61`, unchanged 27-pin lock,
+native x86_64 Swift 6.4.2 optimized Release. Unchanged launcher
+`8910251ea7d8bf8791ca4ce170e349f6274d1acc`, blob `be065bfefc05a75705de11059ead805bcbcf1fc2`.
+12 synthetic controls passed; historical regression and exact Run 004
+Debug prerequisite verified by launcher. 18204672000 bytes available at
+both entry checks, 16 GiB floor and 4 GiB live guard unchanged.
+All three stages exit 0/JOINED, both live audits MATCH, prior receipts
+unchanged (loopback scope). All 26 named functions/38 cases passed in
+three runner groups 8/12/6 functions, 8/17/13 cases. Aggregate seconds
+3.798/4.461/0.007. Together with Run 004: 76 case executions on one exact
+candidate across Debug/Release. All three added security witnesses pass
+in both configurations. No offline classifier repair required.
+Original capacity HOLD remains historical.
+
+Free-space increase relative to the blocked preflight: 3526983680 bytes.
+The actual storage reclamation and LNX01 before/after verification receipt
+were not returned, so their disposition remains unverified. Run 005's
+prior_receipts_unchanged covers its loopback predecessors, not LNX01.
+Run 004/005 raw logs/minimum sampled free bytes/summary digests not yet
+independently obtained. ACCEPT_SCOPED recommended for this exact matrix,
+maintainer ratification pending. Signed macOS consumer, wider security,
+dependency, platform and final integration gates remain open. No launcher
+or SDK source change, merge or release authorization.
