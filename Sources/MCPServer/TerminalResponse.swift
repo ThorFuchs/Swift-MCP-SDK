@@ -9,7 +9,8 @@ import MCPProtocol
 /// failure before delivery, one independently prepaid correlated error encoding.
 /// No account is supplied to a provider, replenished, or used to retry a write.
 actor TerminalResponse {
-    private let account: RequestBudget
+    // Internal accounting observation is used by existing HTTPAccountingTests.
+    let account: RequestBudget
     private let recovery: RequestBudget?
     let maximumBytes: Int
     let copyMultiplier: UInt64, fixedWork: UInt64
@@ -27,7 +28,7 @@ actor TerminalResponse {
         // minimum in the primary reserve. Both children are paid by this
         // single original ticket; no emergency work is added on failure.
         let errorWork = 4096 + fixedWork
-        var fallback: RequestBudget?
+        var fallback: RequestBudget? = nil
         if work >= 4096 + errorWork, caps.values.allSatisfy({ $0 > errorWork }) {
             let errorCaps = Dictionary(uniqueKeysWithValues: RequestBudget.Subsystem.allCases.map { ($0, errorWork) })
             for key in RequestBudget.Subsystem.allCases { caps[key]! -= errorWork }
