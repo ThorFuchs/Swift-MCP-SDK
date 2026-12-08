@@ -1,6 +1,6 @@
 # W1.2 / S08-T03 — loopback bearer (Issue #28)
 
-Status: COMPILE_RED_RETAINED / TEST_ONLY_SUCCESSOR_PREPARED_NOT_RUN / REVIEW_REQUIRED. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
+Status: NATIVE_X86_64_DEBUG_GREEN / PASS_SCOPED_PENDING_REVIEW. Base `a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9`; separate task branch,
 no change to draft integration PR #22, dependencies or frozen authority.
 Maintainer requested the consumer-driven local IPC mode before final RC1 qualification.
 
@@ -73,3 +73,51 @@ unchanged. No production, manifest or lock change. No native successor
 compile or runtime result yet. Reuse completed Run 001 scratch/cache
 exclusively at the same detached source path; retain original top-level
 receipts and all negative logs, and write fresh Run 002 receipts.
+
+## Run 002 — exact native x86_64 Debug GREEN (2026-12-08)
+
+Operator terminal return: `PASS_SCOPED_PENDING_REVIEW` on SDK
+`20cecb85a0d8e3112e2176a92f8cfaa2366e6eab`, tree
+`0cdbe7493b7109a34b74b1620e8fe587ccc16301`, unchanged 27-pin lock
+`2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16`.
+Ubuntu 24.04.5 / native x86_64 / Swift 6.4.2 release toolchain / Debug.
+Network isolation disabled. Exact warm adapter at `2902642fa09ba7f76147938b421d511658a39f3a`,
+blob `32ed7c1b897dd12e861ba2688d7fc4c0e87fac0a`.
+The four Run 001 stage log pairs were checked by the adapter;
+original Run 001 summary SHA-256:
+`9226c0a52cc186ab0e660824104222ed11c009055c6fffcb0b8a4549ed9adbcc`.
+Both historical and new 27-pin graph/workspace/lock/clean-checkout audits MATCH.
+Run 002 checkout, graph-before, test and graph-after all exited 0 /
+completed / JOINED. Actual test exit 0. Classifier six synthetic controls
+passed; aggregate, one_run and clean true; adverse_test_outcome false.
+Five named functions passed (ten intended cases, including six bind parameters):
+
+- rejectsNonLiteralLoopbackBind(_:)
+- bearerParserPreservesExistingSyntaxAndBound()
+- localBearerAuthenticationScopesRevocationAndPublicClient()
+- revocationEndsOnlyTheOwnedSubscription()
+- dualLoopbackListenersSharePortAndJoinIndependently()
+
+The source-reviewed assertions cover the reported local bearer and challenge
+path, principal/scopes/provider effects, token revocation, per-principal
+subscription closure and surviving sibling delivery, two same-port IPv4/IPv6
+listeners and joined cleanup. The actual revoked-stream termination variant
+is not present in the pasted summary. Build complete 73.62 s (reported
+compiler wall time, not runtime duration). Entry free bytes 17417740288.
+Prior top-level receipts unchanged; Run 001 remains historical compile HOLD.
+Scratch/cache reused as mutable working data. No production change between
+Run 001 and 002. Raw Run 002 log hashes, individual named lines and
+revocation marker are not yet provided to Control Tower; native return is
+operator-reported and adapter-verified, not independently rehashed here.
+
+Recommendation: ACCEPT_SCOPED for these exact native x86_64 Debug
+feature witnesses, subject to maintainer review/ratification. Development
+consumers may prepare against the immutable candidate; no production
+consumer/security/release admission follows. Retain all earlier checkpoints
+above as historical. The host policy owns token validity and challenges,
+the host client owns endpoint pinning and no-redirect/no-proxy configuration;
+there is no generic SDK plaintext-bearer forwarding guarantee.
+Release, macOS sandbox and independent consumer qualification, supplemental
+authorization route and redirect-negative witness, explicit anonymous
+credential-refusal and TLS/OAuth regression, security/API review and final
+integrated conformance remain open. No merge or workflow dispatch.
