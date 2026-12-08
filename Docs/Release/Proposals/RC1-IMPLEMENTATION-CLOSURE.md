@@ -104,3 +104,142 @@ do not modify production code just to obtain a different test result.
    implementation work.
 5. Full Tasks Extension and A6 remain queued Waves 2/3, not new RC1
    gates. Existing mandatory behavior/safety defects cannot be waived.
+
+
+## Direct implementation checkpoint — 2026-12-08
+
+The maintainer authorizes direct repository implementation, not a
+delegated Codex handoff. Separate exact unchanged-production native
+reproduction candidate `e489898d1632a4be8e5e5d55e6363d9ae8cab82c`, tree
+`d0391f9ee4735ea0ae185e969e8a5265ae2b2cf2`,
+branch `work/rc1-core-consumer-baseline`. Adds the original four
+Core consumer witnesses (six cases) and identical real STDIO fixture/
+subprocess witness (one case) relative to cd5ee57, plus this original
+inventory. No SDK production or dependency delta. Native baseline
+execution NOT_RUN; do not describe this as an observed RED.
+
+### #66 — candidate correction
+
+Commit a62ebe82e214a3e76035e0e819062f1c05689e3e adds an internal
+terminal-only reservation path. RequestWork and every subsystem
+total remain unchanged. Preserve 10% (100,000 units) of the
+default numeric cap for the request, equivalent to the numeric
+headroom of the previously reported usable 900,000 terminalWork
+configuration. The 1,000,000 configuration and public ordinary
+reserve API remain accepted. This is a conservative partition,
+not a guarantee that every request fits the retained finite limits.
+Four direct partition/control cases added. A standalone Linux
+Swift 6.2.1 / language mode 6 probe compiled the **exact** new
+RequestBudget.swift Git blob 9de296d4de4301149f88711af2607807457762a0
+(with verified git hash-object), executed three work values and
+the insufficient-headroom rejection; all four controls passed.
+Observed numeric remainder 737856 / 100000 / 100000, same aggregate
+request work debited, no outstanding reservation, general reservation
+unchanged. This is NOT a native SDK 6.4.2 build or discovery witness.
+
+### #67 — bounded pre-delivery recovery
+
+Commits 166fee17831467104da1a5195b8ac0edae707c55,
+fc4e1f2ca1b8c3123089b65462b8a48c6b0a5237 and
+`44518b64d80f6f082014250471692a96b8448ce1` implement a candidate refinement of the terminal
+encoding contract. One primary and at most one independently prepaid
+error encoding, only for ordinary result-encoding resource/limit
+exhaustion before terminal election or delivery. Partition from the
+existing terminal ticket: errorWork = 4096 + fixed transport charge,
+only if the primary retains at least 4096 work and all subsystem
+partitions remain positive. No replenishment or increased request/
+transport budgets. Retain the original request ID, consume permission
+before suspension, reject wrong ID, preserve cancellation and
+unrecoverable accounting failures. Only generic correlated internal
+error is eligible, never a retry of an error or failed sink/write.
+Minimum reserve and a fallback that cannot encode remain fail-closed.
+This deliberately refines one-encoding-attempt semantics while
+preserving one terminal election and one write; review the explicit
+design choice and its capacity/regression effects before admission.
+The existing HTTP accounting observation and existing
+terminalSerializationExhaustionAttemptsNoWrite test are preserved.
+Five direct recovery tests plus the real subprocess witness with
+the reported configuration and large synthetic result shape.
+The subprocess verifies correlation, complete success or bounded
+request error, another healthy request and child exit/zero ownership.
+No native compile, RED, GREEN or actual child-survival claim.
+
+### #68 — owner-local Swift-JSON proposal
+
+The existing preserved-style contract explicitly falls back to
+normalized spelling for constructed numbers with no original lexeme.
+Do not globally change that behavior or traverse/normalize all JSON
+again in the SDK. Separate [Swift-JSON proposal](https://github.com/ThorFuchs/Swift-JSON/commit/87c130de643f91a720b54c2928399592bcf39d9f),
+tree da82bfa18a6a5f97256701e0b6a1b48df7c1b216, branch
+work/mcp-plain-constructed-integers, based on reviewed main
+614cf2dc3c07ada749004a09ce883ca3c45faa65. Proposed additive
+JSONWritingOptions.writesPlainConstructedIntegers defaults false;
+preserved writer emits at most 21 decimal digits for a constructed
+integral value via the same metered cursor, without dense allocation.
+Parsed lexemes, legacy defaults, normalized mode, numericText,
+canonical RFC 8785, exact identity and parser remain unchanged.
+Three new focused owner tests (legacy/parsed controls, bounded
+expansion/output limit, typed encoder). Native qualification and
+API review NOT_RUN. No merge, version tag, publication or SDK pin
+change. After approved official version and independent graph
+resolution, intended SDK WireCodec.write change:
+```swift
+var options = JSONWritingOptions(limits: limits, numberStyle: .preserved)
+options.writesPlainConstructedIntegers = true
+return try JSONWriter(options: options).writeWithReport(value)
+```
+Do not apply this while pinned 1.9.0 lacks the API. Review effect
+on all WireCodec consumers and exact parsed request IDs, including
+cache TTL, typed tool output, large integers, bounded output and
+external typed interoperability. The two #68 SDK witnesses are not
+expected GREEN before the dependency and integration decision.
+
+## Exact native handoff
+
+Correction execution candidate `44518b64d80f6f082014250471692a96b8448ce1`, tree
+`73ae05627e89fdd15e953121a4c0e576dad1601b`.
+Exact recursive tree comparison against baseline finds only:
+- Sources/MCPServer/Dispatcher.swift
+- Sources/MCPServer/RequestBudget.swift
+- Sources/MCPServer/TerminalResponse.swift
+- Tests/MCPServerTests/TerminalBudgetPartitionTests.swift
+- Tests/MCPServerTests/TerminalRecoveryTests.swift
+Dispatcher delta is comment-only. Baseline public witnesses and STDIO
+fixture/test blobs are identical in both candidates. All active
+manifests, locks, frozen protocol/referee inputs and other sources
+unchanged. Root lock SHA-256
+2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16.
+No dependency or production integration onto PR #22 yet.
+
+Run baseline first on an approved exclusive native 6.4.2 host.
+Root focused filter:
+```text
+acceptedTerminalWorkCanServeDiscovery|largeValidProviderResultDoesNotPoisonServerSession|discoverTTLUsesInteroperableIntegerLexeme|typedIntegralToolOutputUsesInteroperableIntegerLexemes
+```
+Capture actual named outcomes and exits; compile/harness failures
+are not defect reproduction. Then correction focused filter:
+```text
+acceptedTerminalWorkCanServeDiscovery|largeValidProviderResultDoesNotPoisonServerSession|terminalReserveKeepsIndependentNumericHeadroom|terminalPartitionRejectsInsufficientNumericHeadroomBeforeReservation|TerminalRecoveryCases|terminalSerializationExhaustionAttemptsNoWrite|HTTPResponseCopiesRemainInTheOriginalTerminalReserve
+```
+This selection intends 11 named functions / 15 cases (two public
+Core functions/four cases, two partition functions/four cases, five
+recovery functions/five cases, two retained controls/two cases:
+total 11 functions/15 cases). Verify actual tool
+selection and named outcomes. Execute real
+boundedProviderResultLeavesRealStdioChildUsable separately against
+the respective exact StdioFixture binary (including independently
+resolved/audited fixture graph; existing 13-pin fixture has two
+historical shared-pin differences). Broader RuntimeCases, ownership,
+HTTP, STDIO and protocol regressions follow scoped review in Debug/
+Release. Use the existing guarded qualification infrastructure,
+fresh receipts, before/after graph and raw digests; no heavy overlap
+with in-progress SEC04 or the actual macOS consumer. No arbitrary
+cleanup, graph switch or lowered build guard. Preserve prior
+attempts. Do not equate this preparation or standalone budget
+probe with complete implementation or RC1 admission.
+
+Remaining separate tasks: A1–A5 contract disposition/security review
+(metadata caching, issuer/client storage contract, private_key_jwt
+authentication versus A6), H4 observer and real writer qualification,
+official conformance runner portability, stable graph/security,
+platform matrix, API/docs/ownership/custody and final integration.
