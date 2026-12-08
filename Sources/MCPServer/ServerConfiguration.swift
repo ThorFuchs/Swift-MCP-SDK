@@ -28,19 +28,43 @@ public struct ServerPreparationPolicy: Sendable {
             .evaluation: evaluation, .regexCompilation: regexCompilation, .regexAggregate: regexAggregate])
     }
 }
+/// Finite server admission, message, work and preparation limits.
+///
+/// The initializer checks these bounds together. They are per-server policy,
+/// not a promise that a host transport provides additional backpressure or joins
+/// caller-owned tasks on shutdown.
 public struct ServerConfiguration: Sendable {
+    /// Maximum active admitted requests.
     public let activeRequests: Int
+    /// Maximum requests waiting for admission.
     public let queuedRequests: Int
+    /// Maximum active requests attributed to one principal.
     public let requestsPerPrincipal: Int
+    /// Cumulative request work budget.
     public let requestWork: UInt64
+    /// Work reserved for terminal response handling.
     public let terminalWork: UInt64
+    /// Maximum admitted request-message size in bytes.
     public let messageBytes: Int
+    /// Maximum result size in bytes.
     public let resultBytes: Int
+    /// Maximum combined tool, resource, template and prompt entries.
     public let catalogEntries: Int
+    /// Maximum entries returned in one listing page.
     public let pageEntries: Int
+    /// Request deadline duration in milliseconds.
     public let deadlineMilliseconds: Int64
+    /// Maximum retained buffered-work bytes.
     public let bufferedBytes: Int
+    /// Budget policy for initial and replacement catalog preparation.
     public let preparation: ServerPreparationPolicy
+    /// Creates a finite policy for server requests and catalog preparation.
+    ///
+    /// All limits must satisfy the implementation bounds. The principal limit may
+    /// not exceed active capacity, request work must exceed its terminal reserve,
+    /// and buffered bytes must exceed the result limit.
+    ///
+    /// - Throws: `CoreFailure.invalidPolicy` for inconsistent or out-of-range values.
     public init(activeRequests: Int = 32, queuedRequests: Int = 64, requestsPerPrincipal: Int = 8,
         requestWork: UInt64 = 64_000_000, terminalWork: UInt64 = 262_144,
         messageBytes: Int = 1_048_576, resultBytes: Int = 4_194_304,

@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import JSON
 
-/// Protocol, validation and input-handling failures. Transport errors propagate separately.
+/// Protocol, response-validation and input-handling failures reported by the client.
+///
+/// Transport and other underlying errors can propagate separately. A remote
+/// JSON-RPC error is represented by ``server(code:message:data:)`` except where
+/// the client translates a recognized protocol-version error to
+/// ``unsupportedProtocol(supported:)``.
 public enum ClientError: Error, Sendable, Equatable {
     /// A JSON-RPC error response. `-32021` carries `data.requiredCapabilities`.
     case server(code: Int, message: String, data: JSON?)
@@ -31,10 +36,18 @@ extension ClientError {
         public static let unsupportedProtocolVersion = -32022
     }
 
-    /// The server's error code, for `.server` errors.
+    /// The numeric code of a stored JSON-RPC server error, or nil for another case.
+    ///
+    /// The client may translate an unsupported-version server response into
+    /// ``unsupportedProtocol(supported:)``, which does not expose a server code.
     public var serverCode: Int? { if case .server(let code, _, _) = self { return code }; return nil }
 
-    /// The extensions a `-32021` error names in `data.requiredCapabilities.extensions`.
+    /// Extension names in a missing-capability server error's data.
+    ///
+    /// Returns an empty array for another error, absent or non-object data, or
+    /// a missing or non-object `requiredCapabilities.extensions` member. The
+    /// values associated with extension names are not interpreted here; no
+    /// ordering guarantee is made.
     public var requiredExtensions: [String] {
         guard case .server(Code.missingRequiredCapabilities, _, let data?) = self,
               let extensions = data.objectValue?["requiredCapabilities"]?.objectValue?["extensions"]?.objectValue else { return [] }

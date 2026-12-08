@@ -31,6 +31,17 @@ public struct OutgoingRequest: Sendable {
 /// Cancelling the calling task cancels the exchange (stdio sends `notifications/cancelled`,
 /// HTTP closes the stream). Transports never interpret results.
 public protocol ClientTransport: Sendable {
+    /// Exchanges a request and delivers its encoded response and notifications.
+    ///
+    /// Await each `receive` invocation before delivering the next message so
+    /// the consumer can apply backpressure. Return after the terminal response;
+    /// throw if the exchange ends without one or delivery fails. The transport
+    /// is responsible for responding to cancellation of the calling task.
+    ///
+    /// - Parameters:
+    ///   - request: Encoded request and transport routing metadata.
+    ///   - receive: Async consumer for each message in delivery order.
+    /// - Throws: An exchange or delivery error.
     func exchange(_ request: OutgoingRequest, receive: @escaping @Sendable (Data) async throws -> Void) async throws
     /// Whether this transport mirrors `x-mcp-header` tool parameters into headers. Such
     /// transports (Streamable HTTP) require the client to drop tools whose annotations are

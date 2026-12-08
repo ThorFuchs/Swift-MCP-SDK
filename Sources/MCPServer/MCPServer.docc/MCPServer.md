@@ -25,6 +25,11 @@ separate from these native behaviors.
 
 ## Topics
 
+### Developer guides
+- <doc:BuildingYourFirstServer>
+- <doc:ConnectingNativeClient>
+- <doc:ChoosingATransport>
+
 ### Runtime and catalogs
 - ``Server``
 - ``ServerCatalog``

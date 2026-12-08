@@ -2,18 +2,37 @@
 import JSON
 import MCPProtocol
 
+/// A host-supplied set of providers and discovery settings.
+///
+/// Server construction and replacement prepare a validated snapshot. Entries are
+/// subject to the configured catalog and preparation budgets. Replacement does not
+/// automatically send list-changed notifications.
 public struct ServerCatalog: Sendable {
+    /// Tool definitions and handlers exposed by this catalog.
     public let tools: [ToolRegistration]
+    /// Providers for individually registered resource URIs.
     public let resources: [ResourceProvider]
+    /// Resource templates and host-supplied URI matchers.
     public let templates: [ResourceTemplateProvider]
+    /// Prompt definitions and handlers.
     public let prompts: [PromptProvider]
+    /// Optional provider for prompt or resource-template completion.
     public let completion: CompletionProvider?
+    /// Supplemental extension registrations.
     public let extensions: [ExtensionRegistration]
+    /// Discovery cache hints; the host remains responsible for caching.
     public let cache: CacheHints
     /// Host opt-in advertisement for production subscriptions/listen publication.
     /// Empty preserves a static catalog's discovery metadata. Replacement does
     /// not broadcast automatically; the host still supplies an explicit audience.
     public let listChanged: Set<WireMethod>
+    /// Creates a catalog from provider registrations and discovery options.
+    ///
+    /// `listChanged` may contain only tool, resource, and prompt listing methods;
+    /// other values throw `CoreFailure.invalidPolicy`. Provider definitions and
+    /// schemas are prepared when a server creates or replaces its snapshot.
+    ///
+    /// - Throws: An invalid policy or an error creating the default cache hints.
     public init(tools: [ToolRegistration] = [], resources: [ResourceProvider] = [],
         templates: [ResourceTemplateProvider] = [], prompts: [PromptProvider] = [],
         completion: CompletionProvider? = nil, extensions: [ExtensionRegistration] = [], cache: CacheHints? = nil,

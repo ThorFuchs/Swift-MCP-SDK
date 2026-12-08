@@ -55,6 +55,7 @@ public enum IngressDisposition: Sendable {
 public struct Server: Sendable {
     private let dispatcher: Dispatcher
     private let instrumentation: (any ServerRequestInstrumentation)?
+    /// The finite configuration used to construct this server.
     public let configuration: ServerConfiguration
     /// Frozen wire definitions every server prepares at construction. Shared with tests so a
     /// cold preparation of exactly this set is checked against the default preparation policy.
@@ -68,6 +69,23 @@ public struct Server: Sendable {
             .PromptListChangedNotification, .ResourceUpdatedNotification, .CancelledNotification, .Tool, .Resource, .ResourceTemplate, .Prompt, .ClientCapabilities, .Implementation, .RequestMetaObject, .ResultMetaObject, .Result, .NotificationMetaObject])
         return definitions
     }()
+    /// Prepares the server, its wire validation plans and initial catalog snapshot.
+    ///
+    /// The host owns authentication, transport admission, key material, task
+    /// lifetime, and cooperative provider and sink callbacks. Construction validates
+    /// `info` and the catalog under the preparation budget; it starts no transport.
+    ///
+    /// - Parameters:
+    ///   - info: Server implementation metadata validated against the wire schema.
+    ///   - catalog: Provider registrations and discovery settings.
+    ///   - cursors: Host-supplied cursor protector and key policy.
+    ///   - configuration: Optional finite limits; nil selects defaults.
+    ///   - continuations: Optional request-state protection for multi-round operations.
+    ///   - events: Optional event limits and logging policy.
+    ///   - instrumentation: Optional host request instrumentation.
+    ///   - middleware: Request middleware, limited to 32 entries.
+    /// - Returns: A prepared server.
+    /// - Throws: Validation, policy, budget or preparation errors.
     public static func make(info: JSON, catalog: ServerCatalog, cursors: CursorProtector,
         configuration: ServerConfiguration? = nil, continuations: RequestStateProtector? = nil, events: EventPolicy? = nil,
         instrumentation: (any ServerRequestInstrumentation)? = nil, middleware: [RequestMiddleware] = []) async throws -> Self {
@@ -105,6 +123,12 @@ public struct Server: Sendable {
             try await dispatcher.dispatch(bytes, principal: principal, origin: origin, mirror: mirror, send: send, delivery: .events,observeError:observer)
         }
     }
+    /// Publishes an event to the specified subscription audience.
+    ///
+    /// Publication uses a separately admitted finite work account; subscriber
+    /// encoding uses subscriber accounts. This does not infer a broadcast audience.
+    ///
+    /// - Throws: Admission, cancellation, budget or event-delivery errors.
     public func publish(_ event: SubscriptionEvent, audience: SubscriptionAudience) async throws {
         let permit = try await dispatcher.publisher.acquire()
         do {
@@ -116,6 +140,7 @@ public struct Server: Sendable {
         catch { try await dispatcher.publisher.release(permit); throw error }
         try await dispatcher.publisher.release(permit)
     }
+    /// Closes all subscription streams owned by this server.
     public func closeSubscriptions() async { await dispatcher.subscriptions.closeAll() }
     /// Close only this authenticated transport origin's streams.
     public func closeSubscriptions(for principal: VerifiedPrincipal, origin: ScalarText) async {
@@ -127,6 +152,7 @@ public struct Server: Sendable {
         guard correlation.owner == dispatcher.instance else { return false }
         return await dispatcher.subscriptions.close(correlation.key)
     }
+    /// Revokes subscription streams associated with the given principal.
     public func revokeSubscriptions(for principal: VerifiedPrincipal) async { await dispatcher.subscriptions.revoke(principal) }
     /// Convenience for in-process consumers; notifications return nil.
     public func handle(_ bytes: Data, principal: VerifiedPrincipal, origin: ScalarText,
@@ -173,6 +199,12 @@ public struct Server: Sendable {
                 validateEnvelope: nil, validateScopes: nil, mirror: nil, observeError: observer)
         }
     }
+    /// Prepares and installs a new catalog snapshot.
+    ///
+    /// In-flight requests can retain an earlier snapshot. Preparation and retained
+    /// snapshots are bounded; replacing a catalog does not broadcast a change.
+    ///
+    /// - Throws: Validation, resource-limit or stale-generation errors.
     public func replaceCatalog(_ catalog: ServerCatalog) async throws {
         try await dispatcher.catalogs.replace(catalog, wire: dispatcher.wire, configuration: configuration, budget: configuration.preparation.budget())
         for relay in catalog.extensions.compactMap(\.relay) { relay.attach(dispatcher.subscriptions, work: configuration.requestWork) }

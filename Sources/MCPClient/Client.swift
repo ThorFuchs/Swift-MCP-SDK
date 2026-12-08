@@ -43,14 +43,21 @@ public actor Client {
     /// Unvisited names retain their last validated metadata during a partial listing.
     public private(set) var rejectedTools: [RejectedTool] = []
 
-    /// Creates a client over a supplied transport without starting it or discovering the server.
+    /// Creates a client over a supplied transport without starting or discovering it.
+    ///
+    /// - Parameters:
+    ///   - transport: Host-owned exchange implementation.
+    ///   - configuration: Host capabilities, callbacks and finite parsing policy.
     public init(transport: any ClientTransport, configuration: ClientConfiguration = .init()) {
         self.transport = transport; self.configuration = configuration
     }
 
     // MARK: Discovery
 
-    /// `server/discover`. Fails with `unsupportedProtocol` when the server does not list 2026-07-28.
+    /// Discovers server capabilities and checks the supported protocol revision.
+    ///
+    /// Throws `ClientError.unsupportedProtocol` when the response does not list
+    /// the client revision. Discovery does not create a persistent session.
     public func discover() async throws -> ServerDescription {
         let result = try await perform("server/discover", definition: .DiscoverResult)
         guard let object = result.objectValue else { throw ClientError.invalidResponse("discover result") }
@@ -70,6 +77,10 @@ public actor Client {
     /// retires names not observed in that chain. Failed pages leave metadata intact.
     /// Concurrent superseded pages return their own validated results without changing
     /// call metadata. This is a local policy, not a server snapshot guarantee.
+    ///
+    /// - Parameter cursor: An opaque cursor from a prior page, or nil to start.
+    /// - Returns: A validated page and any continuation cursor.
+    /// - Throws: Cancellation, transport, server or validation errors.
     public func listTools(cursor: String? = nil) async throws -> Page<Tool> {
         try Task.checkCancellation()
         let revision = catalogRevision
@@ -126,6 +137,16 @@ public actor Client {
 
     /// `tools/call`. Input requests are answered by the configured handlers; a result type
     /// an extension defines (for example a task) is returned with that `resultType`.
+    /// The client uses metadata already observed for this name; it does not
+    /// implicitly perform a tool listing before the call.
+    ///
+    /// - Parameters:
+    ///   - name: The tool name.
+    ///   - arguments: Optional JSON arguments; nil omits the member.
+    ///   - onProgress: Optional async progress callback.
+    ///   - onLog: Optional async log callback.
+    /// - Returns: The validated tool result, including any extension result type.
+    /// - Throws: Cancellation, transport, server or result-validation errors.
     public func callTool(_ name: String, arguments: JSON? = nil, onProgress: (@Sendable (Progress) async -> Void)? = nil,
                          onLog: (@Sendable (LogMessage) async -> Void)? = nil) async throws -> ToolResult {
         var params = [JSONMember("name", value: .string(name))]
@@ -148,24 +169,46 @@ public actor Client {
     }
 
     /// Returns a validated resource page; nil starts a listing.
+    ///
+    /// - Parameter cursor: An opaque cursor returned by a previous page.
+    /// - Returns: Resource entries and any next cursor.
+    /// - Throws: Cancellation, transport, server or response-validation errors.
     public func listResources(cursor: String? = nil) async throws -> Page<Resource> {
         try await page("resources/list", key: "resources", cursor: cursor, definition: .ListResourcesResult, Resource.init)
     }
     /// Returns a validated resource-template page, preserving original URI templates.
+    ///
+    /// - Parameter cursor: An opaque cursor returned by a previous page, or nil.
+    /// - Returns: Resource templates and any next cursor.
+    /// - Throws: Cancellation, transport, server or response-validation errors.
     public func listResourceTemplates(cursor: String? = nil) async throws -> Page<ResourceTemplate> {
         try await page("resources/templates/list", key: "resourceTemplates", cursor: cursor, definition: .ListResourceTemplatesResult, ResourceTemplate.init)
     }
-    /// `resources/read`; text entries and decoded binary (`blob`) entries.
+    /// Reads a registered resource URI and returns text or decoded binary entries.
+    ///
+    /// - Parameter uri: The resource URI to request.
+    /// - Returns: The validated response contents.
+    /// - Throws: Transport, server, validation or binary-decoding errors.
     public func readResource(_ uri: String) async throws -> [ResourceContents] {
         let result = try await perform("resources/read", params: [JSONMember("uri", value: .string(uri))], name: uri, definition: .ReadResourceResult)
         return try (result.objectValue?["contents"]?.arrayValue ?? []).map(ResourceContents.init)
     }
 
     /// Returns a validated prompt page; pass the opaque next cursor to continue.
+    ///
+    /// - Parameter cursor: A prior page's cursor, or nil to start.
+    /// - Returns: Prompts and any next cursor.
+    /// - Throws: Cancellation, transport, server or response-validation errors.
     public func listPrompts(cursor: String? = nil) async throws -> Page<Prompt> {
         try await page("prompts/list", key: "prompts", cursor: cursor, definition: .ListPromptsResult, Prompt.init)
     }
-    /// `prompts/get`.
+    /// Gets a prompt using string-valued named arguments.
+    ///
+    /// - Parameters:
+    ///   - name: The advertised prompt name.
+    ///   - arguments: Named string values; an empty dictionary is omitted.
+    /// - Returns: The validated prompt result.
+    /// - Throws: Transport, server or response-validation errors.
     public func getPrompt(_ name: String, arguments: [String: String] = [:]) async throws -> PromptResult {
         var params = [JSONMember("name", value: .string(name))]
         if !arguments.isEmpty {
@@ -196,6 +239,13 @@ public actor Client {
 
     /// Any request, for extension methods such as `tasks/get` or `skills/list`. The result is
     /// checked only as a JSON-RPC result object; the caller validates its shape.
+    ///
+    /// - Parameters:
+    ///   - method: Protocol or extension method name.
+    ///   - params: Additional JSON members for the request parameters.
+    ///   - name: Optional transport routing name or URI.
+    /// - Returns: The result JSON; extension-specific validation is the caller's responsibility.
+    /// - Throws: Cancellation, transport, server or envelope-validation errors.
     public func request(_ method: String, params: [JSONMember] = [], name: String? = nil) async throws -> JSON {
         try await perform(method, params: params, name: name, definition: nil, acceptsExtensionResults: true)
     }
@@ -204,7 +254,13 @@ public actor Client {
 
     /// `subscriptions/listen`. `onEvent` first receives `.acknowledged` with the filters the
     /// server agreed to, then events, until the server ends the subscription (the call
-    /// returns) or the calling task is cancelled.
+    /// returns) or the calling task is cancelled. The callback is awaited as
+    /// events are delivered and can throw to terminate the exchange.
+    ///
+    /// - Parameters:
+    ///   - filter: Notification categories and resource URIs to request.
+    ///   - onEvent: Async consumer of admitted subscription events.
+    /// - Throws: Callback, cancellation, transport, server or validation errors.
     public func listen(_ filter: SubscriptionFilter, onEvent: @escaping @Sendable (ListenEvent) async throws -> Void) async throws {
         _ = try await perform("subscriptions/listen", params: [JSONMember("notifications", value: try filter.json)],
                               definition: .SubscriptionsListenResult, onEvent: onEvent)
@@ -316,9 +372,14 @@ public actor Client {
         return try WireCodec.write(message, limits: configuration.limits).result
     }
 
-    /// Answers MRTR input requests (`{key: {"method": …, "params": …}}`) with the configured
-    /// handlers and returns the validated responses by key, for extensions that carry input
-    /// requests outside `tools/call`, such as `tasks/update`.
+    /// Answers multi-round input requests with configured host handlers.
+    ///
+    /// This also supports extensions that carry input requests outside a tool
+    /// call. Handler results are checked before the keyed response is returned.
+    ///
+    /// - Parameter requests: Input requests keyed by their response identifiers.
+    /// - Returns: A JSON object containing the validated responses by key.
+    /// - Throws: Unsupported-input, handler or validation errors.
     public func answerInputRequests(_ requests: JSONObject) async throws -> JSON { try await answer(requests) }
 
     /// Answers every input request with its handler; results are validated before sending.

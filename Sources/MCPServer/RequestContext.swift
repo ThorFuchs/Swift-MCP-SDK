@@ -13,8 +13,11 @@ final class RequestCancellation: Sendable {
 /// Trace fields validated as request metadata. These are caller-provided
 /// diagnostic data, never identity, authority, metric labels, or automatic logs.
 public struct RequestTraceContext: Sendable {
+    /// The caller-provided trace parent, if present as a string.
     public let traceparent: String?
+    /// The caller-provided trace state, if present as a string.
     public let tracestate: String?
+    /// The caller-provided baggage, if present as a string.
     public let baggage: String?
     static func extract(_ metadata: JSONObject, budget: RequestBudget) async throws -> Self? {
         // Charge the examined keys on the request account before lookup.
@@ -26,17 +29,32 @@ public struct RequestTraceContext: Sendable {
         return .init(traceparent: parent, tracestate: state, baggage: baggage)
     }
 }
+/// Request-scoped information and event operations supplied to server handlers.
+///
+/// The server creates this context after request validation and extension
+/// negotiation. The host supplies the principal and origin; metadata alone
+/// does not authenticate a caller. The budget and deadline apply to this
+/// dispatch, and event operations remain subject to its lifecycle and limits.
 public struct RequestContext: Sendable {
     /// Dispatch admits only this frozen version; no negotiated session exists.
     public var protocolVersion: ScalarText { ScalarText(ProtocolMetadata.version) }
+    /// Identity supplied by the host after its verification step.
     public let principal: VerifiedPrincipal
+    /// Host-supplied origin used with principal and request ID for ownership.
     public let origin: ScalarText
+    /// The admitted request identifier.
     public let id: RequestID
+    /// The admitted core or supplemental method.
     public let method: RequestMethod
+    /// The validated client capabilities accompanying this request.
     public let capabilities: JSONObject
+    /// Extensions negotiated for this request.
     public let extensions: JSONObject
+    /// The catalog snapshot generation used for this dispatch.
     public let generation: UInt64
+    /// The continuous-clock deadline for this request.
     public let deadline: ContinuousClock.Instant
+    /// The finite work account shared by this request.
     public let budget: RequestBudget
     /// Validated request metadata, available only after request validation.
     public let traceContext: RequestTraceContext?
@@ -64,6 +82,10 @@ public struct RequestContext: Sendable {
               extensions[plan.namespace.description] != nil else { throw CoreFailure.missingCapability }
         try await events.notification(plan, parameters: parameters)
     }
+    /// Checks task cancellation, request cancellation and the request deadline.
+    ///
+    /// Throws `CancellationError` for cancellation and `CoreFailure.deadline`
+    /// when the deadline has been reached or the request was cancelled for it.
     public func checkCancellation() throws {
         try Task.checkCancellation()
         if cancellation.reason == .deadline { throw CoreFailure.deadline }
