@@ -43,3 +43,24 @@ workflow and no direct update to PR #22. The current launcher is pinned
 to the corrected feature fixture successor, not the superseded unexecuted
 feature tree. The original launcher and first integration commit remain
 addressable.
+
+## Run 001 compile RED / Run 002 warm adapter
+
+Native operator return on `181a2dfaddecfe9e28b87be6681c2e6243123040` / `5de647c9ade08705f364925f525ae23f324c8a3c`: completed
+HOLD; actual test command exit 1 / JOINED, 383.096340682 s, both full 27-pin
+audits matched, minimum sampled free 17418039296 bytes. No test runtime
+started. The recorded error is a Swift Testing macro compile failure.
+The test-only successor `20cecb85a0d8e3112e2176a92f8cfaa2366e6eab`, tree `0cdbe7493b7109a34b74b1620e8fe587ccc16301`, changes
+only the new test file and its evidence note. Four positive async calls
+are evaluated before identical assertions. The independent Swift 6.2.1
+reduced macro RED/typecheck GREEN is not native SDK qualification.
+
+`run_loopback_bearer_warm.py` is prepared for the exact new source, not run.
+It verifies the historical source/tree, both original reported diagnostic
+log SHA-256 values, four stage receipt/command/log pairs, historical cached
+27-pin graph, detached source and exact successor delta before mutation.
+The historical launcher/classifier blobs remain unchanged. The new adapter
+requires exclusive use of Run 001 scratch/cache and the detached source,
+16 GiB entry and 4 GiB live guard; no new resolution; new Run 002 receipts.
+Only build working data may change. The original top-level files are
+inventoried before/after. No native test or admission is implied.
