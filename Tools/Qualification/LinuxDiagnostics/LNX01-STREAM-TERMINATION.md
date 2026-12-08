@@ -1,6 +1,6 @@
 # LNX01 — streaming curl stop-phase investigation
 
-Status: `RUNTIME_RED_CONFIRMED_X86_64 / SIGNAL_INHERITANCE_HYPOTHESIS`.
+Status: `RUNTIME_RED_REPRODUCED_X86_64 / SIGNAL_INHERITANCE_HYPOTHESIS`.
 No production source, dependency, protocol or release admission change.
 
 ## Original x86_64 runtime witness
@@ -26,10 +26,38 @@ stderr SHA-256
 These are operator-reported receipts; no independent raw-log rehash here.
 The later cancellation diagnostic is retained, not a cause attribution.
 
-Run 002 is not yet reported complete. Its build log and presence of the
-diagnostic stdout/stderr show that the stronger pre-run audit returned
-successfully and the test command began. Do not start another SDK build until
-its final receipt and ownership cleanup are reconciled.
+## Independent x86_64 reproduction (run 002)
+
+Operator-provided final receipt for the same SDK commit/tree/lock, using
+the consolidated launcher at `9c9f1b4f21b8e23306dbca8d5fb002e42d5be849`.
+Both graph/workspace/lock/clean-checkout audits matched all 27 pins.
+Test command exited 1 after 530.136576017 s; reason completed, cleanup
+JOINED, error_type null, minimum sampled free 18,928,369,664 bytes.
+No named test pass observed. Overall HOLD.
+
+```
+HTTPS_STREAM_STOP waitFailed elapsed=15.000279990000001 seconds childRunning=true stdoutEOF=false subscriptions=2 requests=2 connections=2 error=deadline
+```
+
+Reported stdout SHA-256:
+`349efe735963368c91838bd3d3364c44d697269768dee11b86b099b9c382b1b4`.
+Reported stderr SHA-256:
+`69e5b931865fec6a34fddc92f6982be8fa86155defeaf0d291f7a4026f1d2633`.
+This reproduces the same exact stop-phase state across two separately
+built runs. It is not yet a root-cause attribution. The supervisor joined
+owned descendants after the command; that does not prove the test's own
+child termination occurred within its 15-second wait.
+
+The next exact SDK discriminator remains the test-only commit
+`c86ac4fca2fd2484921b38fad56781cd08ca280b`, tree
+`9ce5bc50d4c5f22a3875fd4cab210c3e8ef39cfa`.
+Its package and production inputs are unchanged from the runtime RED.
+The isolated signal probe should run first. Reuse the completed run 002
+scratch/cache at the same source path, with no simultaneous writer and
+with exact prior and new audits. Keep original top-level receipts intact
+and put new logs in a fresh run directory. Reused build intermediates
+are mutable working data, not an immutable historical archive. The new
+warm runner is a prepared execution adapter, not executed qualification.
 
 ## Source-supported mechanism
 
