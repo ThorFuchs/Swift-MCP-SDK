@@ -290,3 +290,64 @@ private actor LifetimeRetryAuthorizer: HTTPClientAuthorizing, HTTPAuthorizationL
         }
     }
 }
+
+
+@Suite struct EffectiveAuthorityLifetimeCases {
+    @Test func bootstrapInvalidatesOldAttemptsWithoutRetiringBindingUntilResponse() throws {
+        let owner = HTTPAuthorizationLifetime()
+        let binding = owner.bind()
+        let concurrent = owner.bind()
+        let anonymous = try binding.attempt()
+        let otherAnonymous = try concurrent.attempt()
+        let change = owner.beginCredentialChange()
+        #expect(throws: CancellationError.self) { try binding.check() }
+        #expect(throws: CancellationError.self) { try anonymous.admitResponse() }
+        owner.finishCredentialChange(change)
+        try binding.check()
+        try concurrent.check()
+        #expect(throws: CancellationError.self) { try anonymous.admitResponse() }
+        #expect(throws: CancellationError.self) { try otherAnonymous.check() }
+        let authenticated = try binding.attempt()
+        try authenticated.admitResponse()
+        let stepUp = owner.beginCredentialChange()
+        let fresh = owner.bind()
+        #expect(throws: CancellationError.self) { try fresh.check() }
+        owner.finishCredentialChange(stepUp)
+        #expect(throws: CancellationError.self) { try binding.check() }
+        #expect(throws: CancellationError.self) { try concurrent.check() }
+        #expect(throws: CancellationError.self) { try authenticated.check() }
+        try fresh.attempt().admitResponse()
+    }
+
+    @Test func staleTransitionCompletionCannotUndoSignOutOrNewTransition() throws {
+        let owner = HTTPAuthorizationLifetime()
+        let first = owner.bind()
+        let oldChange = owner.beginCredentialChange()
+        owner.invalidate()
+        let newChange = owner.beginCredentialChange()
+        let second = owner.bind()
+        owner.finishCredentialChange(oldChange)
+        #expect(throws: CancellationError.self) { try second.check() }
+        owner.finishCredentialChange(newChange)
+        try second.check()
+        #expect(throws: CancellationError.self) { try first.check() }
+    }
+
+    @Test func establishedTransportCannotReplayAfterAuthorizerChangesContext() async throws {
+        try await withChallengeServer { url, received in
+            let authorizer = LifetimeRetryAuthorizer(revokeOnChallenge: false)
+            let transport = HTTPClientTransport(endpoint: url, timeout: .seconds(10), authorization: authorizer)
+            try await transport.exchange(try request()) { _ in }
+            #expect(received.all == [nil, "Bearer weak", "Bearer good"])
+            let change = authorizer.authorizationLifetime.beginCredentialChange()
+            authorizer.authorizationLifetime.finishCredentialChange(change)
+            await #expect(throws: CancellationError.self) {
+                try await transport.exchange(try request()) { _ in Issue.record("old context delivered") }
+            }
+            #expect(received.all == [nil, "Bearer weak", "Bearer good"])
+            let fresh = HTTPClientTransport(endpoint: url, timeout: .seconds(10), authorization: authorizer)
+            try await fresh.exchange(try request()) { _ in }
+            #expect(received.all == [nil, "Bearer weak", "Bearer good", "Bearer good"])
+        }
+    }
+}

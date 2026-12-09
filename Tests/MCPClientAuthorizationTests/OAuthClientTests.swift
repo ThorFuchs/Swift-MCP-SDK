@@ -866,3 +866,52 @@ private actor SuspendedRestoreStore: TokenStore {
         #expect(throws: CancellationError.self) { try transport.checkClientLifetime() }
     }
 }
+
+
+@Suite struct OAuthEffectiveAuthorityCases {
+    @Test func priorAnonymousResponseRetiresBindingWhenLoginEstablishesCredentials() async throws {
+        let owner = oauth(log: Log())
+        let old = owner.authorizationLifetime.bind()
+        try old.attempt().admitResponse()
+        #expect(try await owner.handleChallenge(challenge()))
+        #expect(throws: CancellationError.self) { try old.check() }
+        let new = owner.authorizationLifetime.bind()
+        try new.check()
+        #expect(try await owner.authorizationHeaders(for: endpoint).map(\.value) == ["Bearer token-1"])
+    }
+
+    @Test func establishedScopeStepUpAndIssuerMigrationRetireWhilePreservingNewCredentials() async throws {
+        let log = Log()
+        let owner = oauth(Behavior(refreshToken: "r1"), log: log)
+        let first = owner.authorizationLifetime.bind()
+        #expect(try await owner.handleChallenge(challenge(#"Bearer scope="read""#)))
+        try first.attempt().admitResponse()
+        #expect(try await owner.handleChallenge(insufficient("write", sent: "Bearer token-1")))
+        #expect(throws: CancellationError.self) { try first.check() }
+        let second = owner.authorizationLifetime.bind()
+        try second.attempt().admitResponse()
+        log.authorizationServer = issuer2
+        #expect(try await owner.handleChallenge(challenge(sent: "Bearer token-2")))
+        #expect(throws: CancellationError.self) { try second.check() }
+        try owner.authorizationLifetime.bind().check()
+        #expect(try await owner.authorizationHeaders(for: endpoint).map(\.value) == ["Bearer token-3"])
+        #expect(log.requests(to: "/token").map(\.url) == ["\(issuer)/token", "\(issuer)/token", "\(issuer2)/token"])
+    }
+
+    @Test func stampedInitialHeadersAndRefreshStayBoundToSameGrant() async throws {
+        let owner = oauth(Behavior(refreshToken: "r1", expiresIn: 10), log: Log())
+        let binding = owner.authorizationLifetime.bind()
+        let initial = try await owner.boundAuthorizationHeaders(for: endpoint, binding: binding)
+        #expect(initial.headers.isEmpty)
+        #expect(try await owner.boundHandleChallenge(challenge(), attempt: initial.attempt))
+        #expect(throws: CancellationError.self) { try initial.attempt.admitResponse() }
+        let refreshed = try await owner.boundAuthorizationHeaders(for: endpoint, binding: binding)
+        #expect(refreshed.headers.map(\.value) == ["Bearer token-2"])
+        try refreshed.attempt.admitResponse()
+        try binding.check()
+        let next = try await owner.boundAuthorizationHeaders(for: endpoint, binding: binding)
+        #expect(next.headers.map(\.value) == ["Bearer token-3"])
+        try next.attempt.admitResponse()
+        try refreshed.attempt.check()
+    }
+}
