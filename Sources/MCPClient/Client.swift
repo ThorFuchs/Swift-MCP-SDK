@@ -537,26 +537,66 @@ actor WireValidator {
     private let frozenPlans: ClientFrozenWirePlanCache
     static let compileLimits = ClientFrozenWirePlanCache.compileLimits
 
-    init(frozenPlans: ClientFrozenWirePlanCache = .shared) {
+    // Match the existing frozen-cache logical-byte ceiling. Count separately
+    // bounds dictionary entries; the weight is not a heap/RSS measurement.
+    private let maximumDynamicSchemas: Int
+    private let maximumDynamicRetainedBytes: UInt64
+    private var dynamicRetainedBytes: UInt64 = 0
+
+    init(frozenPlans: ClientFrozenWirePlanCache = .shared,
+         maximumDynamicSchemas: Int = 256,
+         maximumDynamicRetainedBytes: UInt64 = 33_554_432) {
+        precondition((1...256).contains(maximumDynamicSchemas))
+        precondition((1...33_554_432).contains(maximumDynamicRetainedBytes))
         self.frozenPlans = frozenPlans
+        self.maximumDynamicSchemas = maximumDynamicSchemas
+        self.maximumDynamicRetainedBytes = maximumDynamicRetainedBytes
     }
 
-    /// Compiled server-supplied schemas (`outputSchema`, `requestedSchema`), bounded.
+    /// Client-local immutable plans for server-supplied schemas. The raw overload
+    /// of the compiler charges schema admission and compilation in one meter.
     private var schemas: [JSON: CompiledJSONSchema] = [:]
+
+    struct DynamicSchemaSnapshot: Sendable {
+        let count: Int
+        let retainedBytes: UInt64
+    }
+
+    // Internal observation only: no new public configuration or API.
+    var dynamicSchemaSnapshot: DynamicSchemaSnapshot {
+        .init(count: schemas.count, retainedBytes: dynamicRetainedBytes)
+    }
+
+    func retainsDynamicSchema(_ schema: JSON) -> Bool { schemas[schema] != nil }
 
     /// Validates `value` against a server-supplied JSON Schema with Swift-JSON's validator.
     /// A schema that does not compile offline (for example a remote `$ref`) is an error,
-    /// never a skipped check.
+    /// never a skipped check. Cache exhaustion changes retention, not validation.
     func conforms(_ value: JSON, to schema: JSON) throws -> Bool {
+        try Task.checkCancellation()
         let plan: CompiledJSONSchema
         if let cached = schemas[schema] { plan = cached }
         else {
-            do { plan = try SchemaCompilerAdapter.compile(schema, limits: Self.compileLimits).result }
+            let report: JSONOperationReport<CompiledJSONSchema>
+            do { report = try SchemaCompilerAdapter.compile(schema, limits: Self.compileLimits) }
+            catch is CancellationError { throw CancellationError() }
             catch { throw ClientError.invalidResponse("schema cannot be compiled offline: \(error)") }
-            if schemas.count >= 256 { schemas.removeAll() }
-            schemas[schema] = plan
+            try Task.checkCancellation()
+            plan = report.result
+            // The raw compile report includes the admitted schema key and
+            // compiled plan in its peak logical retained bytes, including
+            // preparation scratch. A full cache does not evict warm plans;
+            // this immutable miss is evaluated without retaining it.
+            let weight = report.statistics.peakLogicalRetainedBytes
+            if schemas.count < maximumDynamicSchemas,
+               weight <= maximumDynamicRetainedBytes - dynamicRetainedBytes {
+                schemas[schema] = plan
+                dynamicRetainedBytes += weight
+            }
         }
-        return try SchemaValidatorAdapter.validate(value, against: plan, limits: Self.compileLimits).result.isValid
+        let valid = try SchemaValidatorAdapter.validate(value, against: plan, limits: Self.compileLimits).result.isValid
+        try Task.checkCancellation()
+        return valid
     }
 
     func validate(_ value: JSON, as definition: FrozenWireDefinition) async throws -> Bool {
