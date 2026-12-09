@@ -82,11 +82,13 @@ public actor HTTPTransport {
     private let makeChannelTracker: @Sendable (Int) -> HTTPChannelTracker
     private let observeBoundChannel: @Sendable (any Channel) -> Void
     private let listenerLogger: Logger
+    private let observeBodyWrite: HTTPBodyWriteObserver?
     public init(server: MCPServer.Server, configuration: Configuration) throws {
         guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
         self.server = server; self.configuration = configuration
         self.makeEventLoops = { HTTPEventLoopOwner() }; self.makeChannelTracker = { HTTPChannelTracker(limit:$0) }
         self.observeBoundChannel = { _ in }; self.listenerLogger = Logger(label:"MCPHTTP")
+        self.observeBodyWrite = nil
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
     }
     // Internal injection lets the same listener/TLS implementation be exercised
@@ -95,11 +97,13 @@ public actor HTTPTransport {
          makeEventLoops: @escaping @Sendable () -> HTTPEventLoopOwner,
          observeBoundChannel: @escaping @Sendable (any Channel) -> Void,
          listenerLogger: Logger = Logger(label:"MCPHTTP"),
-         makeChannelTracker: @escaping @Sendable (Int) -> HTTPChannelTracker = { HTTPChannelTracker(limit:$0) }) throws {
+         makeChannelTracker: @escaping @Sendable (Int) -> HTTPChannelTracker = { HTTPChannelTracker(limit:$0) },
+         observeBodyWrite: HTTPBodyWriteObserver? = nil) throws {
         guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
         self.server = server; self.configuration = configuration
         self.makeEventLoops = makeEventLoops; self.makeChannelTracker = makeChannelTracker
         self.observeBoundChannel = observeBoundChannel; self.listenerLogger = listenerLogger
+        self.observeBodyWrite = observeBodyWrite
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
     }
     public struct Activity:Sendable { public let connections:Int, requests:Int; public let writeTimeouts:UInt64 }
@@ -110,7 +114,7 @@ public actor HTTPTransport {
         state = .running
         defer { state = .stopped; signal.finish() }
         let tls: Bool
-        let handler = MCPHTTPRequestHandler(server:server,configuration:configuration,owners:requests)
+        let handler = MCPHTTPRequestHandler(server:server,configuration:configuration,owners:requests,observeBodyWrite:observeBodyWrite)
         let http = HTTP1Channel(responder: { request, writer, channel in
             try await handler.handle(request:request, responseSender:writer, channel:channel)
         }, configuration: .init(additionalChannelHandlers:[RejectRequestTrailers()],
@@ -405,6 +409,7 @@ private struct HTTPConnectionComplete:Error {}
 
 private struct MCPHTTPRequestHandler {
     let server:MCPServer.Server, configuration:HTTPTransport.Configuration, owners:HTTPRequestOwners
+    let observeBodyWrite: HTTPBodyWriteObserver?
     func handle(request:HummingbirdCore.Request, responseSender:consuming HummingbirdCore.ResponseWriter,
                 channel:any Channel) async throws {
         var sender = Optional(responseSender)
@@ -507,7 +512,11 @@ private struct MCPHTTPRequestHandler {
                             head.headerFields[.cacheControl] = "no-store"
                             if streaming && first.status == 200 { head.headerFields[HTTPField.Name("X-Accel-Buffering")!] = "no" }
                             let writer = try await sender.take()!.writeHead(head)
-                            async let output:Void = HTTPStreamWriter.write(writer,first:first,streaming:streaming && first.status == 200,mailbox:mailbox,maximumBytes:server.configuration.resultBytes,ioMilliseconds:configuration.ioMilliseconds,maximumTicks:Int(server.configuration.deadlineMilliseconds / 10 + 2))
+                            let observation: (@Sendable (HTTPBodyWriteObservation) -> Void)?
+                            if let observeBodyWrite {
+                                observation = { event in observeBodyWrite(channel,event) }
+                            } else { observation = nil }
+                            async let output:Void = HTTPStreamWriter.write(writer,first:first,streaming:streaming && first.status == 200,mailbox:mailbox,maximumBytes:server.configuration.resultBytes,ioMilliseconds:configuration.ioMilliseconds,maximumTicks:Int(server.configuration.deadlineMilliseconds / 10 + 2),observeBodyWrite:observation)
                             try await mailbox.waitForCompletion()
                             try await output
                         }

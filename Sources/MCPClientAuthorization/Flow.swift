@@ -55,8 +55,11 @@ struct AuthorizationFlow: Sendable {
 
     func register(_ registration: DynamicRegistration, at endpoint: URL, server: AuthorizationServerMetadata) async throws -> ResolvedClient {
         let supported = server.tokenEndpointAuthMethods ?? []
-        let requested: TokenEndpointAuthentication = supported.isEmpty || supported.contains("none") ? .none
-            : supported.contains(TokenEndpointAuthentication.clientSecretBasic.rawValue) ? .clientSecretBasic : .clientSecretPost
+        let requested: TokenEndpointAuthentication
+        if supported.isEmpty || supported.contains("none") { requested = .none }
+        else if supported.contains(TokenEndpointAuthentication.clientSecretBasic.rawValue) { requested = .clientSecretBasic }
+        else if supported.contains(TokenEndpointAuthentication.clientSecretPost.rawValue) { requested = .clientSecretPost }
+        else { throw OAuthClientError.noClientIdentity(issuer: server.issuer) }
         let body = try Documents.write([
             JSONMember("client_name", value: .string(registration.clientName)),
             JSONMember("redirect_uris", value: .array([.string(configuration.redirectURI.absoluteString)])),
@@ -75,8 +78,18 @@ struct AuthorizationFlow: Sendable {
         let document = try Documents.object(response.body, "client registration response")
         guard let clientID = document.string("client_id"), !clientID.isEmpty else { throw OAuthClientError.invalidDocument("client registration response") }
         let secret = document.string("client_secret")
-        let method = document.string("token_endpoint_auth_method").flatMap(TokenEndpointAuthentication.init(rawValue:))
-            ?? Self.inferredAuthentication(secret: secret, server: server)
+        let method: TokenEndpointAuthentication
+        if let assigned = document["token_endpoint_auth_method"] {
+            guard let raw = assigned.stringValue, let supported = TokenEndpointAuthentication(rawValue: raw) else {
+                throw OAuthClientError.invalidDocument("client registration response")
+            }
+            method = supported
+        } else {
+            method = Self.inferredAuthentication(secret: secret, server: server)
+        }
+        guard method == .none || secret?.isEmpty == false else {
+            throw OAuthClientError.invalidDocument("client registration response")
+        }
         return ResolvedClient(clientID: clientID, clientSecret: method == .none ? nil : secret, authentication: method)
     }
 

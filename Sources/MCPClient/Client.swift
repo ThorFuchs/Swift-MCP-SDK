@@ -32,9 +32,9 @@ public actor Client {
     }
     private struct ToolListing {
         let nextCursor: String
-        let observedNames: Set<String>
+        let observedNames: Set<ScalarText>
     }
-    private var toolMetadata: [String: ToolMetadata] = [:]
+    private var toolMetadata: [ScalarText: ToolMetadata] = [:]
     private var toolListing: ToolListing?
     // Opaque local tickets only: never interpret server cursors as generations.
     private var catalogRevision = UUID()
@@ -78,7 +78,7 @@ public actor Client {
 
         let page = try await page("tools/list", key: "tools", cursor: cursor, definition: .ListToolsResult, Tool.init)
         var kept: [Tool] = []
-        var observations: [String: ToolMetadata] = [:]
+        var observations: [ScalarText: ToolMetadata] = [:]
         for tool in page.items {
             var headers: ToolHeaders?
             var rejection: RejectedTool?
@@ -87,7 +87,7 @@ public actor Client {
                 catch { rejection = RejectedTool(name: tool.name, reason: String(describing: error)) }
             }
             if rejection == nil { kept.append(tool) }
-            observations[tool.name] = ToolMetadata(headers: headers, outputSchema: tool.outputSchema, rejection: rejection)
+            observations[ScalarText(tool.name)] = ToolMetadata(headers: headers, outputSchema: tool.outputSchema, rejection: rejection)
         }
         try Task.checkCancellation()
         // No suspension between admission of a validated page and the commit.
@@ -95,7 +95,7 @@ public actor Client {
         // A concurrent continuation can only commit against the revision it read.
         let mayCommit = head.map { latestListingHead == $0 } ?? (catalogRevision == revision)
         if mayCommit {
-            var observedNames: Set<String>?
+            var observedNames: Set<ScalarText>?
             if head != nil {
                 observedNames = []
             } else if let listing = toolListing, let cursor,
@@ -118,7 +118,11 @@ public actor Client {
             } else {
                 toolListing = nil
             }
-            rejectedTools = toolMetadata.values.compactMap(\.rejection).sorted { $0.name < $1.name }
+            rejectedTools = toolMetadata.values.compactMap(\.rejection).sorted {
+                // Preserve the existing name ordering; distinguish canonical-equivalent names.
+                if $0.name == $1.name { return $0.name.utf8.lexicographicallyPrecedes($1.name.utf8) }
+                return $0.name < $1.name
+            }
             catalogRevision = UUID()
         }
         return Page(items: kept, nextCursor: page.nextCursor, raw: page.raw)
@@ -132,7 +136,7 @@ public actor Client {
         if let arguments { params.append(JSONMember("arguments", value: arguments)) }
         // Pin both halves of the same definition for the entire call, including
         // MRTR and callbacks that may reenter this actor and refresh the catalog.
-        let metadata = toolMetadata[name]
+        let metadata = toolMetadata[ScalarText(name)]
         let headers = transport.mirrorsToolParameters ? metadata?.headers?.headers(for: arguments) ?? [] : []
         let result = try await perform("tools/call", params: params, name: name, definition: .CallToolResult,
                                        acceptsExtensionResults: true, parameterHeaders: headers, onProgress: onProgress, onLog: onLog)
@@ -247,8 +251,13 @@ public actor Client {
             try await transport.exchange(OutgoingRequest(id: .integer(JSONNumber(integer: id)), method: method, name: name, body: body, parameterHeaders: parameterHeaders)) { frame in
                 let message = try WireCodec.parse(Array(frame), limits: limits).result
                 guard let object = message.objectValue else { throw ClientError.invalidResponse("message is not an object") }
+                guard object["jsonrpc"]?.stringValue == "2.0" else { throw ClientError.invalidResponse("invalid JSON-RPC version") }
                 if object["id"] != nil, object["method"] == nil {
                     guard Self.matches(object["id"], id) else { throw ClientError.invalidResponse("response for another request") }
+                    // Presence includes explicit JSON null. A response has exactly one terminal member.
+                    guard (object["result"] != nil) != (object["error"] != nil) else {
+                        throw ClientError.invalidResponse("response must contain exactly one of result or error")
+                    }
                     try final.withLock { value in
                         guard value == nil else { throw ClientError.invalidResponse("second response") }
                         value = message
@@ -256,15 +265,23 @@ public actor Client {
                     return
                 }
                 guard let notification = object["method"]?.stringValue, object["id"] == nil else { throw ClientError.invalidResponse("unexpected message") }
-                if subscription != nil, final.withLock({ $0 != nil }) {
-                    throw ClientError.invalidResponse("notification after subscription response")
+                guard object["result"] == nil, object["error"] == nil else {
+                    throw ClientError.invalidResponse("notification contains response members")
+                }
+                if let params = object["params"], params.objectValue == nil {
+                    throw ClientError.invalidResponse("notification params must be an object")
+                }
+                // input_required is also terminal for this exchange, not for the logical call.
+                if final.withLock({ $0 != nil }) {
+                    throw ClientError.invalidResponse(subscription != nil ? "notification after subscription response" : "notification after response")
                 }
                 try await Self.dispatch(notification, params: object["params"], raw: message, token: token, validator: validator,
                                         onProgress: onProgress, onLog: onLog, onEvent: onEvent, subscription: subscription)
             }
+            try Task.checkCancellation()
             guard let response = final.withLock({ $0 })?.objectValue else { throw ClientError.noResponse }
             if let error = response["error"] {
-                let failure = Self.serverError(error)
+                let failure = try Self.serverError(error)
                 // UnsupportedProtocolVersionError: retry once when the server says it supports
                 // our only version after all; otherwise report what it supports.
                 if case .server(ClientError.Code.unsupportedProtocolVersion, _, let data) = failure {
@@ -280,8 +297,19 @@ public actor Client {
                 result = .object(try JSONObject(members: Array(original) + [JSONMember("resultType", value: .string("complete"))]))
             }
             let object = result.objectValue!
-            switch object["resultType"]?.stringValue ?? "complete" {
+            guard let resultType = object["resultType"]?.stringValue else {
+                throw ClientError.invalidResponse("resultType must be a string")
+            }
+            switch resultType {
             case "input_required":
+                // Only tools/call, resources/read and prompts/get support MRTR among
+                // frozen Core client methods. Leave extension-owned methods unchanged.
+                switch method {
+                case "server/discover", "tools/list", "resources/list", "resources/templates/list",
+                     "prompts/list", "completion/complete", "subscriptions/listen":
+                    throw ClientError.invalidResponse("unexpected input_required for \(method)")
+                default: break
+                }
                 guard try await validator.validate(result, as: .InputRequiredResult) else { throw ClientError.invalidResponse("InputRequiredResult") }
                 round += 1
                 guard round <= configuration.maximumInputRounds else { throw ClientError.tooManyInputRounds }
@@ -319,16 +347,56 @@ public actor Client {
     /// Answers MRTR input requests (`{key: {"method": …, "params": …}}`) with the configured
     /// handlers and returns the validated responses by key, for extensions that carry input
     /// requests outside `tools/call`, such as `tasks/update`.
-    public func answerInputRequests(_ requests: JSONObject) async throws -> JSON { try await answer(requests) }
+    public func answerInputRequests(_ requests: JSONObject) async throws -> JSON { try await answer(requests, validateRequests: true) }
 
-    /// Answers every input request with its handler; results are validated before sending.
-    private func answer(_ requests: JSONObject) async throws -> JSON {
-        var responses: [JSONMember] = []
+    /// Whether a sampling content value is a top-level tool block or block array.
+    /// Deliberately does not recurse into metadata or arbitrary nested JSON.
+    private static func containsSamplingToolContent(_ content: JSON) -> Bool {
+        let blocks = content.arrayValue ?? [content]
+        return blocks.contains { block in
+            guard let type = block.objectValue?["type"]?.stringValue else { return false }
+            return type == "tool_use" || type == "tool_result"
+        }
+    }
+
+    private enum PreparedInput: Sendable {
+        case elicitation(ElicitationRequest, ClientConfiguration.Elicitation)
+        case sampling(SamplingRequest, @Sendable (SamplingRequest) async throws -> SamplingResponse)
+        case roots(@Sendable () async throws -> [Root])
+        case raw(JSON, InputHandler)
+    }
+
+    /// Admit the whole batch before executing any input handler. Host effects cannot
+    /// be rolled back if an already admitted handler or its result later fails.
+    private func answer(_ requests: JSONObject, validateRequests: Bool = false) async throws -> JSON {
+        var prepared: [(key: String, method: String, input: PreparedInput)] = []
         for entry in requests {
-            let method = entry.value.objectValue?["method"]?.stringValue ?? ""
+            guard let object = entry.value.objectValue, let method = object["method"]?.stringValue else {
+                throw ClientError.invalidResponse("input request must be an object with a string method")
+            }
+            if let params = object["params"], params.objectValue == nil {
+                throw ClientError.invalidResponse("input request params must be an object")
+            }
             let none = JSON.object(try JSONObject())
-            let params = entry.value.objectValue?["params"] ?? none
-            let response: JSON, definition: FrozenWireDefinition
+            let params = object["params"] ?? none
+            // The MRTR envelope already validates its entire InputRequests map.
+            // Direct input maps bypass that envelope; validate known request shapes
+            // before preparing their handlers, without closing the raw extension path.
+            if validateRequests {
+                let requestDefinition: FrozenWireDefinition?
+                switch method {
+                case "elicitation/create": requestDefinition = .ElicitRequest
+                case "sampling/createMessage": requestDefinition = .CreateMessageRequest
+                case "roots/list": requestDefinition = .ListRootsRequest
+                default: requestDefinition = nil
+                }
+                if let requestDefinition {
+                    guard try await validator.validate(entry.value, as: requestDefinition) else {
+                        throw ClientError.invalidResponse("input request for \(method)")
+                    }
+                }
+            }
+            let input: PreparedInput
             switch method {
             case "elicitation/create":
                 guard let elicitation = configuration.elicitation else { throw ClientError.unsupportedInput(method: method) }
@@ -337,26 +405,63 @@ public actor Client {
                 case .form: guard elicitation.form else { throw ClientError.unsupportedInput(method: method) }
                 case .url: guard elicitation.url else { throw ClientError.unsupportedInput(method: method) }
                 }
-                response = try await elicitation.handler(request).json; definition = .ElicitResult
-                // Accepted form content must match the requested schema before it is sent.
-                if response.objectValue?["action"]?.stringValue == "accept", let content = response.objectValue?["content"],
-                   let schema = params.objectValue?["requestedSchema"] {
-                    guard try await validator.conforms(content, to: schema) else {
-                        throw ClientError.invalidResponse("elicitation content does not match requestedSchema")
-                    }
-                }
+                input = .elicitation(request, elicitation)
             case "sampling/createMessage":
                 guard let sampling = configuration.sampling else { throw ClientError.unsupportedInput(method: method) }
-                response = try await sampling(try SamplingRequest(params)).json; definition = .CreateMessageResult
+                // ClientConfiguration advertises sampling without the tools capability.
+                guard params.objectValue?["tools"] == nil, params.objectValue?["toolChoice"] == nil else {
+                    throw ClientError.unsupportedInput(method: method)
+                }
+                let request = try SamplingRequest(params)
+                guard !request.messages.contains(where: { Self.containsSamplingToolContent($0.content) }) else {
+                    throw ClientError.unsupportedInput(method: method)
+                }
+                input = .sampling(request, sampling)
             case "roots/list":
                 guard let roots = configuration.roots else { throw ClientError.unsupportedInput(method: method) }
-                response = try await roots().json; definition = .ListRootsResult
+                input = .roots(roots)
             default:
                 guard let handler = configuration.additionalInputHandlers[method] else { throw ClientError.unsupportedInput(method: method) }
+                input = .raw(params, handler)
+            }
+            prepared.append((entry.key.string, method, input))
+        }
+
+        var responses: [JSONMember] = []
+        for entry in prepared {
+            let response: JSON, definition: FrozenWireDefinition
+            switch entry.input {
+            case .elicitation(let request, let elicitation):
+                let reply = try await elicitation.handler(request)
+                try Task.checkCancellation()
+                if case .accept(let content) = reply {
+                    switch request.mode {
+                    case .form(let schema):
+                        guard let content else { throw ClientError.invalidResponse("accepted form without content") }
+                        guard try await validator.conforms(.object(content), to: schema) else {
+                            throw ClientError.invalidResponse("elicitation content does not match requestedSchema")
+                        }
+                    case .url:
+                        guard content == nil else { throw ClientError.invalidResponse("accepted URL with form content") }
+                    }
+                }
+                response = try reply.json; definition = .ElicitResult
+            case .sampling(let request, let sampling):
+                let sampled = try await sampling(request)
+                try Task.checkCancellation()
+                // Basic Sampling does not advertise sampling.tools, so tool blocks
+                // cannot be returned as if this client executed a tool loop.
+                guard !Self.containsSamplingToolContent(sampled.content) else {
+                    throw ClientError.invalidResponse("sampling result contains tool content without sampling.tools capability")
+                }
+                response = try sampled.json; definition = .CreateMessageResult
+            case .roots(let roots):
+                response = try await roots().json; definition = .ListRootsResult
+            case .raw(let params, let handler):
                 response = try await handler(params); definition = .Result
             }
-            guard try await validator.validate(response, as: definition) else { throw ClientError.invalidResponse("handler result for \(method)") }
-            responses.append(JSONMember(entry.key.string, value: response))
+            guard try await validator.validate(response, as: definition) else { throw ClientError.invalidResponse("handler result for \(entry.method)") }
+            responses.append(JSONMember(entry.key, value: response))
         }
         return .object(try JSONObject(members: responses))
     }
@@ -415,10 +520,14 @@ public actor Client {
         return (try? number.integer(as: Int.self)) == id
     }
 
-    private static func serverError(_ error: JSON) -> ClientError {
-        let object = error.objectValue
-        let code = (try? object?["code"]?.numberValue?.integer(as: Int.self)) ?? 0
-        return .server(code: code, message: object?["message"]?.stringValue ?? "", data: object?["data"])
+    private static func serverError(_ error: JSON) throws -> ClientError {
+        guard let object = error.objectValue,
+              let number = object["code"]?.numberValue,
+              let code = try? number.integer(as: Int.self),
+              let message = object["message"]?.stringValue else {
+            throw ClientError.invalidResponse("invalid error object")
+        }
+        return .server(code: code, message: message, data: object["data"])
     }
 }
 

@@ -427,8 +427,9 @@ struct Dispatcher: Sendable {
         }
         try Task.checkCancellation()
         guard !cancellation.cancelled, ContinuousClock.now < deadline, await terminal.claim(outcome) else { throw CancellationError() }
-        // Encoding error cannot trigger another attempt; sink errors are outside
-        // translation. The separately prepaid account includes byte/write work.
+        // No encoding retry follows terminal election or a sink failure. Any
+        // eligible result-encoding limit was handled by the separately prepaid
+        // error reserve above, before election. Byte/write work remains prepaid.
         do { try await send(encoded) }
         catch { throw CoreFailure.disconnected }
     }

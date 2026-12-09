@@ -279,6 +279,38 @@ private enum ChildFailure: Error { case exited(String) }
             c.cleanup()
         }
     }
+    @Test func boundedProviderResultLeavesRealStdioChildUsable() async throws {
+        let c = try Child("consumer-result-limit"); defer { c.cleanup() }
+        try await c.waitDiagnostic("READY")
+        try await c.write(stdioRequest(id:"71"))
+        let first = try parsed(try await c.frames(1)[0])
+        #expect(first.objectValue?["result"] != nil)
+        try await c.write(stdioRequest(id:"72",fields:#", "name":"big""#))
+        let reply = try parsed(try await c.frames(2)[1])
+        let id = try #require(reply.objectValue?["id"]?.numberValue)
+        #expect(try id.integer(as: Int.self, limits: .balanced) == 72)
+        if let error = reply.objectValue?["error"]?.objectValue {
+            let code = try #require(error["code"]?.numberValue)
+            #expect(try code.integer(as: Int.self, limits: .balanced) == -32603)
+            #expect(reply.objectValue?["result"] == nil)
+        } else {
+            let result = try #require(reply.objectValue?["result"]?.objectValue)
+            let payload = String(repeating:"x",count:117_000)
+            #expect(result["structuredContent"]?.objectValue?["payload"]?.stringValue == payload)
+            #expect(result["content"]?.arrayValue?.first?.objectValue?["text"]?.stringValue == payload)
+        }
+        #expect(c.process.isRunning)
+        try await c.write(stdioRequest(id:"73"))
+        let next = try parsed(try await c.frames(3)[2])
+        let nextID = try #require(next.objectValue?["id"]?.numberValue)
+        #expect(try nextID.integer(as: Int.self, limits: .balanced) == 73)
+        #expect(next.objectValue?["result"] != nil && next.objectValue?["error"] == nil)
+        try c.closeInput()
+        let exit = try await c.exit()
+        #expect(exit == 0 && c.stdout.split(separator:10).count == 3)
+        #expect(c.diagnostics.contains("writer=0 active=0 requests=0 buffered=0 events=0"))
+    }
+
     @Test func idleReadDeadlineAndRepeatedSubprocessCleanup() async throws {
         let before = try FileManager.default.contentsOfDirectory(atPath:"/dev/fd").count
         for _ in 0..<8 {
