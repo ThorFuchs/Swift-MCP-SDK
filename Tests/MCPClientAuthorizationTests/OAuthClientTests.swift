@@ -682,3 +682,164 @@ private func insufficient(_ scope: String, sent: String) -> HTTPAuthorizationCha
         #expect(request.headers["authorization"] == nil)
     }
 }
+
+
+// IC02-D5: all credentials and endpoint interactions are synthetic. A
+// rendezvous controls order; the timeout only bounds a missing observation.
+private enum LifetimeFixtureFailure: Error { case rendezvousDeadline }
+private final class LifetimeGate: Sendable {
+    private let entered = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    private let released = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+
+    func pause() async throws {
+        entered.continuation.yield(())
+        entered.continuation.finish()
+        var iterator = released.stream.makeAsyncIterator()
+        guard await iterator.next() != nil else { throw CancellationError() }
+    }
+
+    func waitUntilEntered() async throws {
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask {
+                var iterator = self.entered.stream.makeAsyncIterator()
+                guard await iterator.next() != nil else { throw CancellationError() }
+            }
+            group.addTask {
+                try await Task.sleep(for: .seconds(10))
+                throw LifetimeFixtureFailure.rendezvousDeadline
+            }
+            defer { group.cancelAll() }
+            _ = try await group.next()
+        }
+    }
+
+    func open() {
+        released.continuation.yield(())
+        released.continuation.finish()
+    }
+}
+
+private final class SignOutDuringUserAgent: AuthorizationUserAgent, Sendable {
+    private let owner = Mutex<OAuthClient?>(nil)
+    let log: Log
+    init(log: Log) { self.log = log }
+    func bind(_ client: OAuthClient) { owner.withLock { $0 = client } }
+
+    func authorize(_ request: AuthorizationRequest) async throws -> URL {
+        // Reentrant sign-out must not wait for this same user-agent callback.
+        let client = owner.withLock { value in
+            let current = value
+            value = nil
+            return current
+        }
+        if let client { try await client.signOut() }
+        return try await ApprovingUserAgent(behavior: Behavior(), log: log).authorize(request)
+    }
+}
+
+private actor SuspendedRefreshStore: TokenStore {
+    let gate: LifetimeGate
+    private var saved: StoredAuthorization?
+    private var saves = 0
+    private(set) var operations: [String] = []
+    init(gate: LifetimeGate) { self.gate = gate }
+    func load(endpoint: URL) async throws -> StoredAuthorization? { saved }
+    func save(_ authorization: StoredAuthorization, endpoint: URL) async throws {
+        saves += 1
+        if saves == 2 { try await gate.pause() }
+        saved = authorization
+        operations.append("save")
+    }
+    func delete(endpoint: URL) async throws {
+        saved = nil
+        operations.append("delete")
+    }
+}
+
+private actor SuspendedRestoreStore: TokenStore {
+    let gate: LifetimeGate
+    private var saved: StoredAuthorization?
+    init(gate: LifetimeGate, saved: StoredAuthorization) { self.gate = gate; self.saved = saved }
+    func load(endpoint: URL) async throws -> StoredAuthorization? {
+        let captured = saved
+        if captured != nil { try await gate.pause() }
+        return captured
+    }
+    func save(_ authorization: StoredAuthorization, endpoint: URL) async throws { saved = authorization }
+    func delete(endpoint: URL) async throws { saved = nil }
+}
+
+@Suite(.serialized) struct OAuthSignOutLifetimeCases {
+    @Test func signOutFromUserAgentPreventsCodeExchangeAndLatePublication() async throws {
+        let log = Log()
+        let agent = SignOutDuringUserAgent(log: log)
+        let store = InMemoryTokenStore()
+        let configuration = OAuthClientConfiguration(
+            identity: .init(dynamicRegistration: .init(clientName: "lifetime")), redirectURI: redirect)
+        let client = OAuthClient(endpoint: endpoint, configuration: configuration,
+            userAgent: agent, tokenStore: store, http: FakeServers(behavior: Behavior(), log: log))
+        agent.bind(client)
+
+        await #expect(throws: CancellationError.self) {
+            _ = try await client.handleChallenge(challenge())
+        }
+        #expect(log.requests(to: "/token").isEmpty)
+        #expect(await !client.isAuthorized)
+        #expect(await store.load(endpoint: endpoint) == nil)
+        #expect(try await client.authorizationHeaders(for: endpoint).isEmpty)
+        // Explicit new challenge is allowed after the old callback unwinds.
+        #expect(try await client.handleChallenge(challenge()))
+        #expect(log.requests(to: "/token").count == 1)
+        #expect(await client.isAuthorized)
+        #expect(await store.load(endpoint: endpoint)?.accessToken == "token-1")
+    }
+
+    @Test func signOutInvalidatesRefreshAndDeletesAfterSuspendedSave() async throws {
+        let gate = LifetimeGate()
+        let store = SuspendedRefreshStore(gate: gate)
+        let log = Log()
+        let client = oauth(Behavior(refreshToken: "r1", expiresIn: 10), log: log, store: store)
+        #expect(try await client.handleChallenge(challenge()))
+        let refresh = Task { try await client.authorizationHeaders(for: endpoint) }
+        defer { gate.open(); refresh.cancel() }
+        try await gate.waitUntilEntered()
+        #expect(await client.isAuthorized)
+        let logout = Task { try await client.signOut() }
+        defer { logout.cancel() }
+        // Observe actual in-memory invalidation while the old save is suspended.
+        let deadline = ContinuousClock.now + .seconds(10)
+        while await client.isAuthorized {
+            guard ContinuousClock.now < deadline else { throw LifetimeFixtureFailure.rendezvousDeadline }
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        // A successful sign-out must not have deleted ahead of the old save.
+        #expect(await store.operations == ["save"])
+        gate.open()
+        try await logout.value
+        await #expect(throws: CancellationError.self) { _ = try await refresh.value }
+        #expect(await store.operations == ["save", "save", "delete"])
+        #expect(try await store.load(endpoint: endpoint) == nil)
+        #expect(await !client.isAuthorized)
+        #expect(try await client.authorizationHeaders(for: endpoint).isEmpty)
+    }
+
+    @Test func lateRestoreCannotRepublishCredentialsAfterSignOut() async throws {
+        let gate = LifetimeGate()
+        let stored = StoredAuthorization(issuer: issuer, resource: endpoint.absoluteString,
+            clientID: "fixture-client", clientSecret: nil, authentication: .none,
+            accessToken: "fixture-old", refreshToken: nil, scopes: ["read"], expiresAt: nil)
+        let store = SuspendedRestoreStore(gate: gate, saved: stored)
+        let log = Log()
+        let client = oauth(log: log, store: store)
+        let read = Task { try await client.authorizationHeaders(for: endpoint) }
+        defer { gate.open(); read.cancel() }
+        try await gate.waitUntilEntered()
+        try await client.signOut()
+        gate.open()
+        await #expect(throws: CancellationError.self) { _ = try await read.value }
+        #expect(try await store.load(endpoint: endpoint) == nil)
+        #expect(await !client.isAuthorized)
+        #expect(try await client.authorizationHeaders(for: endpoint).isEmpty)
+        #expect(log.all.isEmpty)
+    }
+}
