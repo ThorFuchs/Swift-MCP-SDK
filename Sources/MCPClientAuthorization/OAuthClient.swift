@@ -14,7 +14,13 @@ import MCPHTTPClient
 /// `Authorization: Bearer`. On `403 insufficient_scope` it re-authorizes with the union of the
 /// scopes it already asked for and the challenged ones, within `maximumStepUps`. With a
 /// `TokenStore`, tokens and the client identity survive restarts. Concurrent challenges share
-/// one flow.
+/// one flow. Once an SDK HTTP transport admits a non-challenge response,
+/// interactive reauthorization, issuer/resource migration or an explicit changed
+/// or previously unknown scope report on refresh retires its old bindings. New
+/// credentials remain available to a fresh transport and Client; old calls are
+/// not automatically replayed. A same-grant refresh trusts OAuth grant semantics,
+/// not a decoded access-token subject. The host must replace the owner on any
+/// additional known effective-authority change.
 public actor OAuthClient: HTTPClientAuthorizing {
     public let endpoint: URL
     public nonisolated let configuration: OAuthClientConfiguration
@@ -49,7 +55,12 @@ public actor OAuthClient: HTTPClientAuthorizing {
     // These tickets are local invalidation only; they do not prove an OAuth
     // subject or an effective authorization scope to the MCP client.
     package nonisolated let authorizationLifetime = HTTPAuthorizationLifetime()
-    private var lifetimeGeneration: UUID { authorizationLifetime.current }
+    // Flow cancellation is distinct from transport authority retirement: a
+    // successful reauthorization may publish credentials for a successor.
+    private var lifetimeGeneration = UUID()
+    // Only token-endpoint reported scopes are known here. Persisted requested
+    // scopes are not evidence of the grants an older token actually received.
+    private var reportedScopes: Set<String>?
     private var signingOut = false
     private var storeMutationActive = false
     private var storeMutationCompletion: CheckedContinuation<Void, Never>?
@@ -103,7 +114,9 @@ public actor OAuthClient: HTTPClientAuthorizing {
     public func signOut() async throws {
         guard !signingOut else { throw CancellationError() }
         signingOut = true
+        lifetimeGeneration = UUID()
         authorizationLifetime.invalidate()
+        reportedScopes = nil
         defer { signingOut = false }
         token = nil; expiry = nil; requestedScopes = []; stepUps = 0; session = nil; restored = true
 
@@ -118,25 +131,60 @@ public actor OAuthClient: HTTPClientAuthorizing {
     public func authorizationHeaders(for endpoint: URL) async throws -> [(name: String, value: String)] {
         guard endpoint == self.endpoint else { return [] }
         let generation = lifetimeGeneration
+        try await prepareHeaders(generation: generation)
+        try requireCurrent(generation)
+        try Task.checkCancellation()
+        return currentHeaders()
+    }
+
+    private func currentHeaders() -> [(name: String, value: String)] {
+        guard let token else { return [] }
+        return [("Authorization", "Bearer " + token.value)]
+    }
+
+    private func prepareHeaders(generation: UUID) async throws {
         try requireCurrent(generation)
         try await restoreIfNeeded(generation: generation)
+        try requireCurrent(generation)
         // A remote refresh rejection may retain the old token, but persistence
         // errors must reach the caller rather than silently desynchronizing storage.
         if let expiry, now() >= expiry - Self.refreshMargin, token?.refreshToken != nil, !authorizing {
             _ = try await exclusively(generation: generation) { try await self.refreshed(generation: generation) }
         }
+    }
+
+    package func boundAuthorizationHeaders(for endpoint: URL, binding: HTTPAuthorizationLifetime.Binding) async throws -> HTTPBoundAuthorizationHeaders {
+        try binding.check()
+        let generation = lifetimeGeneration
+        guard endpoint == self.endpoint else {
+            // A bound OAuth transport must use the endpoint of its authorizer.
+            throw CancellationError()
+        }
+        try await prepareHeaders(generation: generation)
         try requireCurrent(generation)
         try Task.checkCancellation()
-        guard let token else { return [] }
-        return [("Authorization", "Bearer " + token.value)]
+        // Never dispatch anonymously in the gap between migration deletion and
+        // new credentials. Stamp and read the header without actor suspension.
+        guard !authorizing || token != nil else { throw CancellationError() }
+        return .init(headers: currentHeaders(), attempt: try binding.attempt())
+    }
+
+    package func boundHandleChallenge(_ challenge: HTTPAuthorizationChallenge, attempt: HTTPAuthorizationLifetime.Attempt) async throws -> Bool {
+        try await handleChallenge(challenge, attempt: attempt)
     }
 
     public func handleChallenge(_ challenge: HTTPAuthorizationChallenge) async throws -> Bool {
+        try await handleChallenge(challenge, attempt: nil)
+    }
+
+    private func handleChallenge(_ challenge: HTTPAuthorizationChallenge, attempt: HTTPAuthorizationLifetime.Attempt?) async throws -> Bool {
         guard challenge.endpoint == endpoint else { return false }
+        try attempt?.check()
         let generation = lifetimeGeneration
         try requireCurrent(generation)
         try await restoreIfNeeded(generation: generation)
         try requireCurrent(generation)
+        try attempt?.check()
         try Task.checkCancellation()
         let parameters = BearerChallenge.parameters(challenge.wwwAuthenticate) ?? [:]
         switch challenge.status {
@@ -230,6 +278,9 @@ public actor OAuthClient: HTTPClientAuthorizing {
         guard !restored else { return }
         restored = true
         guard let stored = loaded else { return }
+        let transition = authorizationLifetime.beginCredentialChange()
+        defer { authorizationLifetime.finishCredentialChange(transition) }
+        reportedScopes = nil
         let client = ResolvedClient(clientID: stored.clientID, clientSecret: stored.clientSecret, authentication: stored.authentication)
         clients[stored.issuer] = client
         session = Session(issuer: stored.issuer, resource: stored.resource, client: client, server: nil)
@@ -278,8 +329,12 @@ public actor OAuthClient: HTTPClientAuthorizing {
     private func refreshedIfSameServer(_ resource: ProtectedResourceMetadata, generation: UUID) async throws -> Bool {
         try requireCurrent(generation)
         guard let session else { return false }
-        guard session.issuer == resource.authorizationServers[0], session.resource == resource.resource else {
-            // The endpoint moved: the old tokens and their store entry are void.
+        guard session.issuer.utf8.elementsEqual(resource.authorizationServers[0].utf8),
+              session.resource.utf8.elementsEqual(resource.resource.utf8) else {
+            // Retire before deleting the old issuer's persisted credentials.
+            let transition = authorizationLifetime.beginCredentialChange()
+            defer { authorizationLifetime.finishCredentialChange(transition) }
+            reportedScopes = nil
             token = nil; expiry = nil; self.session = nil
             if let tokenStore {
                 try beginStoreMutation(generation)
@@ -313,12 +368,24 @@ public actor OAuthClient: HTTPClientAuthorizing {
         } catch is CancellationError { throw CancellationError() }
         catch { try requireCurrent(generation); return false }
         try requireCurrent(generation)
+        let nextReported = refreshed.scope.map { Set(Self.scopes($0)) }
+        // Refresh of the same grant may continue when the issuer omits scope
+        // (same grant semantics), or explicitly repeats the known scope set.
+        // An explicit new/unknown scope report is a conservative discontinuity.
+        let transition = nextReported != nil && nextReported != reportedScopes
+            ? authorizationLifetime.beginCredentialChange() : nil
+        defer { if let transition { authorizationLifetime.finishCredentialChange(transition) } }
         try await store(refreshed, scopes: requestedScopes, generation: generation)
+        if let nextReported { reportedScopes = nextReported }
         return true
     }
 
     private func authorize(resource: ProtectedResourceMetadata, parameters: [String: String], scopes requested: [String]?, generation: UUID) async throws {
         try requireCurrent(generation)
+        // Interactive authorization cannot prove the same subject/grants.
+        // Keep initial bootstrap possible, but retire already-sealed bindings.
+        let transition = authorizationLifetime.beginCredentialChange()
+        defer { authorizationLifetime.finishCredentialChange(transition) }
         let server = try await discovery.authorizationServer(resource.authorizationServers[0])
         try requireCurrent(generation)
         let flow = AuthorizationFlow(http: http, configuration: configuration)
@@ -346,7 +413,8 @@ public actor OAuthClient: HTTPClientAuthorizing {
                                               checkCurrent: { try await self.requireCurrent(generation) })
         try requireCurrent(generation)
         try await store(issued, scopes: scopes, generation: generation)
+        reportedScopes = issued.scope.map { Set(Self.scopes($0)) }
     }
 }
 
-extension OAuthClient: HTTPAuthorizationLifetimeReporting {}
+extension OAuthClient: HTTPAuthorizationStamped {}

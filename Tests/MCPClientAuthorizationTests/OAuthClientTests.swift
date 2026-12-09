@@ -38,6 +38,8 @@ struct Behavior: Sendable {
     var serverScopes: [String]? = nil
     var refreshToken: String? = nil
     var refreshFails = false
+    var reportedCodeScope: String? = nil
+    var reportedRefreshScope: String? = nil
     var expiresIn = 3600
     /// Overrides the published token endpoint of the first authorization server.
     var tokenEndpoint: String? = nil
@@ -113,7 +115,9 @@ private struct FakeServers: AuthorizationHTTP {
             // Access tokens are numbered by token request; only the code grant issues a refresh token.
             let refresh = grant == "authorization_code" ? behavior.refreshToken.map { #","refresh_token":"\#($0)""# } ?? "" : ""
             let number = log.requests(to: "/token").count
-            return json(200, #"{"access_token":"token-\#(number)","token_type":"\#(behavior.tokenType)","expires_in":\#(behavior.expiresIn)\#(refresh)}"#)
+            let scope = (grant == "refresh_token" ? behavior.reportedRefreshScope : behavior.reportedCodeScope)
+                .map { #","scope":"\#($0)""# } ?? ""
+            return json(200, #"{"access_token":"token-\#(number)","token_type":"\#(behavior.tokenType)","expires_in":\#(behavior.expiresIn)\#(refresh)\#(scope)}"#)
         default:
             return json(404, #"{"error":"not_found"}"#)
         }
@@ -913,5 +917,43 @@ private actor SuspendedRestoreStore: TokenStore {
         #expect(next.headers.map(\.value) == ["Bearer token-3"])
         try next.attempt.admitResponse()
         try refreshed.attempt.check()
+    }
+}
+
+
+@Suite struct OAuthReportedScopeLifetimeCases {
+    @Test(arguments: [true, false])
+    func refreshOnlyRetainsBindingForUnchangedKnownOrOmittedGrant(_ same: Bool) async throws {
+        let owner = oauth(Behavior(refreshToken: "r1", reportedCodeScope: "read write",
+                                   reportedRefreshScope: same ? "write read" : "read", expiresIn: 10), log: Log())
+        let old = owner.authorizationLifetime.bind()
+        #expect(try await owner.handleChallenge(challenge()))
+        try old.attempt().admitResponse()
+        if same {
+            let next = try await owner.boundAuthorizationHeaders(for: endpoint, binding: old)
+            #expect(next.headers.map(\.value) == ["Bearer token-2"])
+            try old.check()
+        } else {
+            await #expect(throws: CancellationError.self) {
+                _ = try await owner.boundAuthorizationHeaders(for: endpoint, binding: old)
+            }
+            #expect(throws: CancellationError.self) { try old.check() }
+            let fresh = owner.authorizationLifetime.bind()
+            // The refreshed credential is present for the successor. A further
+            // refresh repeating its known grant does not retire that successor.
+            let next = try await owner.boundAuthorizationHeaders(for: endpoint, binding: fresh)
+            #expect(next.headers.map(\.value) == ["Bearer token-3"])
+        }
+    }
+
+    @Test func explicitRefreshScopeWithNoPreviousReportIsNotAssumedEqualToRequestedScope() async throws {
+        let owner = oauth(Behavior(refreshToken: "r1", reportedRefreshScope: "read", expiresIn: 10), log: Log())
+        let old = owner.authorizationLifetime.bind()
+        #expect(try await owner.handleChallenge(challenge(#"Bearer scope="read""#)))
+        try old.attempt().admitResponse()
+        await #expect(throws: CancellationError.self) {
+            _ = try await owner.boundAuthorizationHeaders(for: endpoint, binding: old)
+        }
+        try owner.authorizationLifetime.bind().check()
     }
 }
