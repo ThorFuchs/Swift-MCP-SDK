@@ -96,7 +96,10 @@ struct AuthorizationFlow: Sendable {
     // MARK: A3: authorization code with PKCE
 
     func authorize(server: AuthorizationServerMetadata, client: ResolvedClient, resource: String, scope: String?,
-                   userAgent: any AuthorizationUserAgent) async throws -> AccessToken {
+                   userAgent: any AuthorizationUserAgent,
+                   checkCurrent: @Sendable () async throws -> Void = {}) async throws -> AccessToken {
+        try await checkCurrent()
+        try Task.checkCancellation()
         let pkce = PKCE.make()
         let state = Base64URL.random()
         var parameters: [(String, String)] = [
@@ -108,6 +111,10 @@ struct AuthorizationFlow: Sendable {
         if let scope, !scope.isEmpty { parameters.append(("scope", scope)) }
         let url = try Self.appending(parameters, to: server.authorizationEndpoint)
         let redirect = try await userAgent.authorize(AuthorizationRequest(url: url, redirectURI: configuration.redirectURI, issuer: server.issuer))
+        // A host can sign out while its user agent is suspended. Reject the
+        // returned authorization before entering the token exchange.
+        try await checkCurrent()
+        try Task.checkCancellation()
         let code = try Self.code(from: redirect, expected: configuration.redirectURI, state: state, server: server)
         return try await exchange(code: code, verifier: pkce.verifier, server: server, client: client, resource: resource)
     }
