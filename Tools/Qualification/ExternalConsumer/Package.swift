@@ -52,6 +52,12 @@ let package = Package(
         .product(name: "MCPHTTPAuthorization", package: "swift-mcp-sdk"),
         .product(name: "MCPHTTPClient", package: "swift-mcp-sdk"),
         .product(name: "MCPClientAuthorization", package: "swift-mcp-sdk"),
+    ]), .executableTarget(name: "RC1TypedConsumer", dependencies: [
+        .product(name: "JSON", package: "swift-json"),
+        .product(name: "MCPProtocol", package: "swift-mcp-sdk"),
+        .product(name: "MCPServer", package: "swift-mcp-sdk"),
+        .product(name: "MCPClient", package: "swift-mcp-sdk"),
+        .product(name: "MCPInProcess", package: "swift-mcp-sdk"),
     ]), .executableTarget(name: "RC1MinimalHTTPConsumer", dependencies: [
         .product(name: "MCPClient", package: "swift-mcp-sdk"),
         .product(name: "MCPHTTPClient", package: "swift-mcp-sdk"),
