@@ -106,6 +106,10 @@ private actor AdmissionProbeTransport: ClientTransport {
                 _ = try await client.request("example/blocked")
             }
             #expect(await transport.exchanges == 1)
+            await #expect(throws: ClientError.invalidResponse("client exchange admission limit exceeded")) {
+                _ = try await client.answerInputRequests(try JSONObject())
+            }
+            #expect(budget.snapshot.exchanges == 1)
             gate.open()
             let result = try await call.value
             #expect(result.objectValue?["resultType"] == .string("complete"))
