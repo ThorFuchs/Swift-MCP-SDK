@@ -1,0 +1,1840 @@
+{
+  "formatVersion": 1,
+  "date": "2026-12-09",
+  "status": "INTEGRATED_SOURCE_PREPARED_NOT_RUN",
+  "task": "IC01 / S03-T01-T07, S04-T03, S09-T01 (source composition only)",
+  "executionClasses": [
+    "CODEX_READY",
+    "REVIEW_REQUIRED",
+    "OPERATOR_REQUIRED"
+  ],
+  "repository": "ThorFuchs/Swift-MCP-SDK",
+  "branch": "work/rc1-ic01-integrated-implementation",
+  "base": {
+    "commit": "0a39d9dcb506ddac73b5f8141548ae5a5922ccfb",
+    "tree": "c48c014833c1bb29c90dfbc7ecec654b1c3ed3b2"
+  },
+  "sourceCandidate": {
+    "commit": "d082a404d728d5cb955bb46287b96868a09873d7",
+    "tree": "9df36fa429dbbdc6e33ec7ff8465f30f88afc256"
+  },
+  "commonAncestor": {
+    "commit": "cd5ee57592d39f86972c7037f5c443206e9f256b",
+    "tree": "be92625084763c72ac441f68d45e741771af13f7"
+  },
+  "toolingAncestor": {
+    "commit": "a4ebc93a53e6491ec6587d7f6352d5bee04cbbb9",
+    "tree": "771f10480c15491c38087f878095b52792904f65"
+  },
+  "lanes": [
+    {
+      "id": "core-consumer",
+      "commit": "7641089687976faa2cd6616f95382789702d10fc",
+      "tree": "e635c54a0e5cc8fd52d92fcdec83e9024e167f6e",
+      "preimageTree": "be92625084763c72ac441f68d45e741771af13f7",
+      "changedPaths": 9
+    },
+    {
+      "id": "catalog",
+      "commit": "52855e136a17d22c91bc7afba4ac3bb470a89108",
+      "tree": "ff05ca3595548e1e7d30b27465e6b783ac5fc92f",
+      "preimageTree": "be92625084763c72ac441f68d45e741771af13f7",
+      "changedPaths": 5
+    },
+    {
+      "id": "stdio-child",
+      "commit": "cdcba6ec1fb9a7678f272c0537502e06777e9512",
+      "tree": "0699e6f07fc8246f19e1cc11c9b6475c9645cd50",
+      "preimageTree": "be92625084763c72ac441f68d45e741771af13f7",
+      "changedPaths": 7
+    },
+    {
+      "id": "mrtr",
+      "commit": "2270b42140b3ebff18bec5a960676dcba0081d49",
+      "tree": "861421d6b657b6b340167d066a8fee405feddce6",
+      "preimageTree": "be92625084763c72ac441f68d45e741771af13f7",
+      "changedPaths": 8
+    },
+    {
+      "id": "tasks-skills",
+      "commit": "93fd14129b07e64b6ecda301ecd6c761f7e55824",
+      "tree": "479732dbc57f67ac35c8dd4c75152abd89ecafcc",
+      "preimageTree": "be92625084763c72ac441f68d45e741771af13f7",
+      "changedPaths": 6
+    },
+    {
+      "id": "task-owner",
+      "commit": "bbe90d8cb81fdd603535411664072914f03436d3",
+      "tree": "55cec1074058e20326efee28a6610afbf0dd9d50",
+      "preimageTree": "be92625084763c72ac441f68d45e741771af13f7",
+      "changedPaths": 3
+    },
+    {
+      "id": "h4",
+      "commit": "8769beea929f8d970cd16b2977fe3af3f2bcaf4d",
+      "tree": "f5566ef144ab1b06ffc7e359880e5cdd02090f90",
+      "preimageTree": "be92625084763c72ac441f68d45e741771af13f7",
+      "changedPaths": 6
+    },
+    {
+      "id": "oauth",
+      "commit": "7c111b4911562bf5fddaa32481980d321e487fd2",
+      "tree": "bb011b99e33e1ae64c7f6d495ad15d0cfa41a323",
+      "preimageTree": "be92625084763c72ac441f68d45e741771af13f7",
+      "changedPaths": 3
+    },
+    {
+      "id": "conformance",
+      "commit": "41a54b21f5bbf9949ec51197717af1f804ab3e83",
+      "tree": "bd711d041af824f472e0f7b4c8f529ccf070a220",
+      "preimageTree": "771f10480c15491c38087f878095b52792904f65",
+      "changedPaths": 34
+    }
+  ],
+  "counts": {
+    "lanes": 9,
+    "pathAssignments": 81,
+    "changedPaths": 78,
+    "exactBlobAndMode": 73,
+    "exactRemovals": 2,
+    "reconciled": 3,
+    "unchangedBaseEntries": 701,
+    "productionSourcePaths": 13,
+    "testPaths": 26
+  },
+  "manifest": [
+    {
+      "path": "Package.swift",
+      "sha": "3a4882ab85c982aabe83e50fe8886ebf65ecaf5f",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "Package.resolved",
+      "sha": "dbe0bb36688da204c052e64f8f7fa569274f97ed",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "records": [
+    {
+      "path": ".devcontainer/devcontainer.json",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "b638f2a4b002176eedafa03547f382c5631d5bcc",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "b638f2a4b002176eedafa03547f382c5631d5bcc",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": ".devcontainer/Dockerfile",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "609d8017f0b0f4a670acff0ffc71ccc0c6790d1f",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "609d8017f0b0f4a670acff0ffc71ccc0c6790d1f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Docs/Release/Proposals/linux-hosted-audit.py",
+      "preimage": {
+        "sha": "62c0c0bb47d6a07077d67b0f112eaf51671b5470",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": null
+        }
+      ],
+      "postimage": null,
+      "disposition": "EXACT_SOURCE_REMOVAL"
+    },
+    {
+      "path": "Docs/Release/Proposals/LINUX-HOSTED-QUALIFICATION.md",
+      "preimage": {
+        "sha": "74c0d1f611281623aba14152667949fe96ae52f9",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "223cab04114bfc9f1dfaf277a979f8b4c2e63e07",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "223cab04114bfc9f1dfaf277a979f8b4c2e63e07",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Docs/Release/Proposals/linux-hosted-qualification.yml.example",
+      "preimage": {
+        "sha": "2e09142055e3f31885b83808d99d6c87c179d4cc",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "b0b70a1661a0e1204803a8977156761b50eeaa5e",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "b0b70a1661a0e1204803a8977156761b50eeaa5e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Docs/Release/Proposals/linux-hosted-run.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "0f0ab6abec6e1cbea3dd33516ac577b1951ec565",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "0f0ab6abec6e1cbea3dd33516ac577b1951ec565",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Docs/Release/Proposals/linux-hosted-run.sh",
+      "preimage": {
+        "sha": "241c2424c4aac82c4b172e75c8d7a50c4fd99ac4",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": null
+        }
+      ],
+      "postimage": null,
+      "disposition": "EXACT_SOURCE_REMOVAL"
+    },
+    {
+      "path": "Docs/Release/Proposals/RC1-CLIENT-RETAINED-STATE-CLOSURE.md",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "catalog",
+          "source": {
+            "sha": "6c5aeb99010f6c591c60d383de4dba623f49e7a0",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "6c5aeb99010f6c591c60d383de4dba623f49e7a0",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Docs/Release/Proposals/RC1-H4-WRITER-OBSERVATION.md",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "h4",
+          "source": {
+            "sha": "8e18f8f04eb07fd3ad7b061b2a77f02872744b38",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "8e18f8f04eb07fd3ad7b061b2a77f02872744b38",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Docs/Release/Proposals/RC1-IMPLEMENTATION-CLOSURE.md",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "core-consumer",
+          "source": {
+            "sha": "d486a65338aaee5a893ec252d4772abff123065e",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "d486a65338aaee5a893ec252d4772abff123065e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Docs/Release/Proposals/RC1-OAUTH-CONTRACT-CLOSURE.md",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "oauth",
+          "source": {
+            "sha": "cf3fb444ac572d17da7b183594eaa128394055f2",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "cf3fb444ac572d17da7b183594eaa128394055f2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Docs/Release/Proposals/RC1-TASK-OWNER-VALUE-CONTRACT.md",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "task-owner",
+          "source": {
+            "sha": "53467cda389ee39008fde557fa87b4cc9d4c798a",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "53467cda389ee39008fde557fa87b4cc9d4c798a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Scripts/conformance.sh",
+      "preimage": {
+        "sha": "cbbb37333b5ffd4ce55a73210db382cda6c41097",
+        "mode": "100755",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "49de81bf43f01373c99ed5db980d060986e891fd",
+            "mode": "100755",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "49de81bf43f01373c99ed5db980d060986e891fd",
+        "mode": "100755",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPClient/Client.swift",
+      "preimage": {
+        "sha": "7953099ee15fcf9999af33894a1359498fd59e75",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "catalog",
+          "source": {
+            "sha": "31950a0ea36047bc9165bd300219076bd418d757",
+            "mode": "100644",
+            "type": "blob"
+          }
+        },
+        {
+          "lane": "mrtr",
+          "source": {
+            "sha": "7cfbf03f888623c133f4798dd7e7eedf9952b2b6",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "35433e2c2b3904135d39e0e774c097ad2322b89d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "RECONCILED",
+      "method": "Reconstruct both complete donor files from exact common preimage and checked unified hunks; apply disjoint hunks in base order. Scalar catalog metadata and MRTR/envelope/handler changes retained."
+    },
+    {
+      "path": "Sources/MCPClient/ClientTypes.swift",
+      "preimage": {
+        "sha": "690404480bcc187aac32b26b8e3f0975ce382a7f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "mrtr",
+          "source": {
+            "sha": "82ebf34ff5467880c7ee1bebaa77208b87e404c8",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "82ebf34ff5467880c7ee1bebaa77208b87e404c8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPClientAuthorization/Flow.swift",
+      "preimage": {
+        "sha": "df8ae38ba281c0fc13a0d36b658caf27502856a5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "oauth",
+          "source": {
+            "sha": "d2cfa2223ef472e62a79280522af59b8cadd94f9",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "d2cfa2223ef472e62a79280522af59b8cadd94f9",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPClientStdio/StdioClientTransport.swift",
+      "preimage": {
+        "sha": "3c3a195dec42ea6eb03bfbb8ead574b2333d16e8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "stdio-child",
+          "source": {
+            "sha": "6efe79d158be63d630b8453abef55872d63c76d5",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "6efe79d158be63d630b8453abef55872d63c76d5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPHTTP/HTTPResponseWriter.swift",
+      "preimage": {
+        "sha": "735328837d15d1461a6e63b2ae8a2f73b6c4a34a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "h4",
+          "source": {
+            "sha": "05b899179aa215cba26664367a235d3d3fee96cf",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "05b899179aa215cba26664367a235d3d3fee96cf",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPHTTP/HTTPTransport.swift",
+      "preimage": {
+        "sha": "2f4bc1597d30e4123a98af83a5afdd378463c51e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "h4",
+          "source": {
+            "sha": "5ba2c25e6ddb72d21118d02731ba3b3360d5ea1d",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "5ba2c25e6ddb72d21118d02731ba3b3360d5ea1d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPServer/Dispatcher.swift",
+      "preimage": {
+        "sha": "6702ba7832ec7cc24176ba441131c1cf3bd1244c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "core-consumer",
+          "source": {
+            "sha": "c6b591007b09652ec6d2220f47621aac46c9d964",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "c6b591007b09652ec6d2220f47621aac46c9d964",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPServer/RequestBudget.swift",
+      "preimage": {
+        "sha": "121511649f4657784138ca57b6507d4e11792a1a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "core-consumer",
+          "source": {
+            "sha": "9de296d4de4301149f88711af2607807457762a0",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "9de296d4de4301149f88711af2607807457762a0",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPServer/TerminalResponse.swift",
+      "preimage": {
+        "sha": "9c9e05ca51365c9f3ebdd907c4d51b93bc211093",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "core-consumer",
+          "source": {
+            "sha": "fc28c05c41b74d6db193d7710d8af6f64cd66e66",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "fc28c05c41b74d6db193d7710d8af6f64cd66e66",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPSkillsClient/SkillsClient.swift",
+      "preimage": {
+        "sha": "4fd4cb78d168ccf9bd7070e3370a0c44a42dd82d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "tasks-skills",
+          "source": {
+            "sha": "b4287f579cb263a978bdb250b80ba81fb64641e7",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "b4287f579cb263a978bdb250b80ba81fb64641e7",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPStdio/FileDescriptorIO.swift",
+      "preimage": {
+        "sha": "c7773147948f1441206d1b402eec44e9db99d834",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "h4",
+          "source": {
+            "sha": "1a32eac174fbbcc4592e4eb2cffa8f074dd34475",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "1a32eac174fbbcc4592e4eb2cffa8f074dd34475",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPTasks/TaskStore.swift",
+      "preimage": {
+        "sha": "333c23dbe76474f177c0a077233a35a5b2462b28",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "task-owner",
+          "source": {
+            "sha": "7e6cc6d99ff8a2d5d3ecc6d3e69126b0cf3aa9d5",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "7e6cc6d99ff8a2d5d3ecc6d3e69126b0cf3aa9d5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Sources/MCPTasksClient/TasksClient.swift",
+      "preimage": {
+        "sha": "8ffa70440204dfca5b6b205e9e7f15109a4b1169",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "tasks-skills",
+          "source": {
+            "sha": "55eca96ee20cba9ba283517652bca26a3af0d2ce",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "55eca96ee20cba9ba283517652bca26a3af0d2ce",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientAuthorizationTests/OAuthClientTests.swift",
+      "preimage": {
+        "sha": "a039ee400451388e943683e87862310ab0445ce0",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "oauth",
+          "source": {
+            "sha": "ccf03742c8c80bab1e9fc8d816dbfe16bff90ac6",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "ccf03742c8c80bab1e9fc8d816dbfe16bff90ac6",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests/StdioAbruptTeardownTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "stdio-child",
+          "source": {
+            "sha": "6e65627a509c672a0f766b6ee63467047c152d0f",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "6e65627a509c672a0f766b6ee63467047c152d0f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests/StdioEOFCorrelationTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "stdio-child",
+          "source": {
+            "sha": "e3f048e2aec3715ce34b6b9360fa43e143d8861e",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "e3f048e2aec3715ce34b6b9360fa43e143d8861e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests/StdioExactIdentityTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "stdio-child",
+          "source": {
+            "sha": "9f198976b383f8fcce4eba61c851ab52fc6cea22",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "9f198976b383f8fcce4eba61c851ab52fc6cea22",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests/StdioRealTeardownTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "stdio-child",
+          "source": {
+            "sha": "135ca7e820445392ccc86f63b9917b67cd766adf",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "135ca7e820445392ccc86f63b9917b67cd766adf",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientStdioLifecycleTests/StdioRetirementTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "stdio-child",
+          "source": {
+            "sha": "629d09e28c11828a0a57fcd89b7236e69853e17a",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "629d09e28c11828a0a57fcd89b7236e69853e17a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientBatchAdmissionTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "mrtr",
+          "source": {
+            "sha": "21c24c210175e79eebebd92bbd9ccff6c67482b5",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "21c24c210175e79eebebd92bbd9ccff6c67482b5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientCancellationContractTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "mrtr",
+          "source": {
+            "sha": "d15e1aad89451842d5483a6761a0a4b6a12858c9",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "d15e1aad89451842d5483a6761a0a4b6a12858c9",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientCatalogIdentityBoundaryTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "catalog",
+          "source": {
+            "sha": "5bafda58b192bf1be0b444503807e58c4b8675aa",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "5bafda58b192bf1be0b444503807e58c4b8675aa",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientEnvelopeContractTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "mrtr",
+          "source": {
+            "sha": "58fb0e6706dc51c700304c935acb9da8b8c2720b",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "58fb0e6706dc51c700304c935acb9da8b8c2720b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientMRTRContractTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "mrtr",
+          "source": {
+            "sha": "1b62d295e3065090dc8eed79092f46ab757599ca",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "1b62d295e3065090dc8eed79092f46ab757599ca",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientRetainedStateTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "catalog",
+          "source": {
+            "sha": "563b031ca29605edbec6dda856eed9a2e5b172ca",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "563b031ca29605edbec6dda856eed9a2e5b172ca",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientSamplingContractTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "mrtr",
+          "source": {
+            "sha": "b010e889a28cb9fe186fe258d50c41075dd544ec",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "b010e889a28cb9fe186fe258d50c41075dd544ec",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientTests/ClientSamplingPowerWaveControlTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "mrtr",
+          "source": {
+            "sha": "2e5009a57b03955af34b47ea930af2e1415ec4f1",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "2e5009a57b03955af34b47ea930af2e1415ec4f1",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientTests/PublicConsumerContractTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "tasks-skills",
+          "source": {
+            "sha": "bf5f7ecd34743a4de54c08abe493f884fe0a6f7d",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "bf5f7ecd34743a4de54c08abe493f884fe0a6f7d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPClientWireCacheTests/ClientDynamicSchemaRetentionTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "catalog",
+          "source": {
+            "sha": "ee65e96b368b5d9e911297b6d4f85e42070fb10e",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "ee65e96b368b5d9e911297b6d4f85e42070fb10e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+      "preimage": {
+        "sha": "cf804b16be89f12deba5500683e0a03c17f7b739",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "h4",
+          "source": {
+            "sha": "44b1532dcd105135efa7c6a5c28b7f00bf88c7d7",
+            "mode": "100644",
+            "type": "blob"
+          }
+        },
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "7d09e69c2a6698aa2b3b0628ea90da76c42a5ccc",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "2131a2cb2c2e3cfd57e7100cd553bf96b313eb61",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "RECONCILED",
+      "method": "Reconstruct both complete donor files and apply disjoint hunks. Preserve actual body-write observation tests and Linux curl signal/stop assertions."
+    },
+    {
+      "path": "Tests/MCPServerTests/RuntimeTests.swift",
+      "preimage": {
+        "sha": "1febd43a65969f7af0f625ee53d3b3a5953ba7c5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "core-consumer",
+          "source": {
+            "sha": "869e6e117776b750a648b90180bb949401b48625",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "869e6e117776b750a648b90180bb949401b48625",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPServerTests/TerminalBudgetPartitionTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "core-consumer",
+          "source": {
+            "sha": "8fb6288242ed9e4c4514b0214ea381d196df50fb",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "8fb6288242ed9e4c4514b0214ea381d196df50fb",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPServerTests/TerminalRecoveryTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "core-consumer",
+          "source": {
+            "sha": "9ba58ecbfd9a34a717860f4e9e2ca49b6a120ede",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "9ba58ecbfd9a34a717860f4e9e2ca49b6a120ede",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPSkillsClientTests/PublicSkillsConsumerContractTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "tasks-skills",
+          "source": {
+            "sha": "838f7f1cfac99cf136370b349285ca98d90e7ec9",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "838f7f1cfac99cf136370b349285ca98d90e7ec9",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPSkillsClientTests/SkillsClientTests.swift",
+      "preimage": {
+        "sha": "a9854b7d0b461535354611e919cb1e3cd678d23a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "tasks-skills",
+          "source": {
+            "sha": "335d09a12a38a57a5908d746d87616ae7c5acf04",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "335d09a12a38a57a5908d746d87616ae7c5acf04",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPStdioTests/SubprocessTests.swift",
+      "preimage": {
+        "sha": "a86da5fd8240572d6509d4c77609cdf4a8baa0ff",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "core-consumer",
+          "source": {
+            "sha": "9286701d1330c060a565e485213a383ae15c1429",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "9286701d1330c060a565e485213a383ae15c1429",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPStdioTests/TransportOwnershipTests.swift",
+      "preimage": {
+        "sha": "80d7836fdbe9262d2c59546fb09c3212108e1a64",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "h4",
+          "source": {
+            "sha": "ee7a2ebb48df335fdff03521c7c7044eccf0fac6",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "ee7a2ebb48df335fdff03521c7c7044eccf0fac6",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPTasksClientTests/PublicTasksConsumerContractTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "tasks-skills",
+          "source": {
+            "sha": "421b849a294e7d4875c68d0ff7b5ab6388ed91ed",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "421b849a294e7d4875c68d0ff7b5ab6388ed91ed",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tests/MCPTasksTests/TaskOwnerValueContractTests.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "task-owner",
+          "source": {
+            "sha": "64980ee9d5621a8f2bd9e50a135532b1a8ff7de8",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "64980ee9d5621a8f2bd9e50a135532b1a8ff7de8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Conformance/host.mjs",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "5341bf497e618b9175833d36fe5ca4c748c67a73",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "5341bf497e618b9175833d36fe5ca4c748c67a73",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Conformance/host.test.mjs",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "9ff15bf0df383f23edcd42c5a7aebde4e6f702d5",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "9ff15bf0df383f23edcd42c5a7aebde4e6f702d5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Conformance/linux-supervisor.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "a0a0474b386c4a7aa9c88aad4a09e733fbf495bf",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "a0a0474b386c4a7aa9c88aad4a09e733fbf495bf",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Conformance/README.md",
+      "preimage": {
+        "sha": "220b98619cfffec73b0b5515e37bf6203b0ec90c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "6b956a0e6d423abdfd55113d9c058c81afa60f4e",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "6b956a0e6d423abdfd55113d9c058c81afa60f4e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Conformance/results.mjs",
+      "preimage": {
+        "sha": "cd98dd48ff91ce67293018f832d8e28c226d7c14",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "51d1d6091f8d368d4c9d43eb7fe3c33e73af23ce",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "51d1d6091f8d368d4c9d43eb7fe3c33e73af23ce",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Conformance/results.test.mjs",
+      "preimage": {
+        "sha": "174d3ebfbc95b6aa7a6d794160dbfd6edf571d80",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "652326ca337142b45cfbde21890fa7a357f715e8",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "652326ca337142b45cfbde21890fa7a357f715e8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Conformance/run.mjs",
+      "preimage": {
+        "sha": "b8e4bad9340dcf452e20c8b13f58613cc77fc1c9",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "03ab6488789284d00dc7a0ca4372751e6f6623f7",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "03ab6488789284d00dc7a0ca4372751e6f6623f7",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/LinuxDiagnostics/LNX01-STREAM-TERMINATION.md",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "4b2d8ed8207930b4ece82d5686522d0631e560c2",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "4b2d8ed8207930b4ece82d5686522d0631e560c2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/LinuxDiagnostics/process_signal_probe.swift",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "c6fbb760fc83b70a7dd509d76945465a3e8de23f",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "c6fbb760fc83b70a7dd509d76945465a3e8de23f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/LinuxDiagnostics/regression_result.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "3fd303f6620149b17d8d87992cbef3627da48eb6",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "3fd303f6620149b17d8d87992cbef3627da48eb6",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/LinuxDiagnostics/run_warm_green_diagnostic.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "c0e975d6ecc19d8b781b96dc13f2ff8c75599854",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "c0e975d6ecc19d8b781b96dc13f2ff8c75599854",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/LinuxDiagnostics/run_warm_regression.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "b887d8203b395ea5010bfa85faf2cfe1c08319d0",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "b887d8203b395ea5010bfa85faf2cfe1c08319d0",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/LinuxDiagnostics/run_warm_signal_diagnostic.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "863b5adc8e323f4a276d977eff6f3ca03592ae77",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "863b5adc8e323f4a276d977eff6f3ca03592ae77",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/LinuxDiagnostics/test_regression_result.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "32bcbd5beb430255f54473e7336e81be5428b66f",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "32bcbd5beb430255f54473e7336e81be5428b66f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/CONSOLIDATION-REVIEW.md",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "86c33e685524518f18f79794a4b12d66514621d1",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "86c33e685524518f18f79794a4b12d66514621d1",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/INTEGRATION-REVIEW.md",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "4e93d7a3279534750cffd4f91e14db8954c9bf1d",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "4e93d7a3279534750cffd4f91e14db8954c9bf1d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/qualification_support.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "21ae112630b5e62d041b0c65a3f556742c32d3fb",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "21ae112630b5e62d041b0c65a3f556742c32d3fb",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/rc1_diagnostic.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "ea792924b1c690c382795470fc9c9f7f7efdded3",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "ea792924b1c690c382795470fc9c9f7f7efdded3",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/README.md",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "1701bd2b811f13155216df608fa4f89761e7192b",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "1701bd2b811f13155216df608fa4f89761e7192b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/reconcile_loopback_regression.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "8e0da73d3e3bb3a8fc2a581f83e8efbcb6f730cd",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "8e0da73d3e3bb3a8fc2a581f83e8efbcb6f730cd",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/run_loopback_bearer_regressions.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "de8d54d264b278fe40c32f64db46cc6dc334ce86",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "de8d54d264b278fe40c32f64db46cc6dc334ce86",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/run_loopback_bearer_warm.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "32ed7c1b897dd12e861ba2688d7fc4c0e87fac0a",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "32ed7c1b897dd12e861ba2688d7fc4c0e87fac0a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/run_loopback_bearer.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "57a98194622108e94c50ca6fad4e0f5252e1ba80",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "57a98194622108e94c50ca6fad4e0f5252e1ba80",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/run_loopback_consumer_closure.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "be065bfefc05a75705de11059ead805bcbcf1fc2",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "be065bfefc05a75705de11059ead805bcbcf1fc2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/Qualification/RemoteLinux/test_qualification_support.py",
+      "preimage": null,
+      "sources": [
+        {
+          "lane": "conformance",
+          "source": {
+            "sha": "a9a38549c9956447f57bb80834e533711f71ee5f",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "a9a38549c9956447f57bb80834e533711f71ee5f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "EXACT_SOURCE_BLOB_AND_MODE"
+    },
+    {
+      "path": "Tools/StdioFixture/Sources/StdioFixture/main.swift",
+      "preimage": {
+        "sha": "c66349913580ab3506d18782c7e67d3cfe669745",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "sources": [
+        {
+          "lane": "core-consumer",
+          "source": {
+            "sha": "a5360fa1fa724db356951ce3c00e3ab255cf0809",
+            "mode": "100644",
+            "type": "blob"
+          }
+        },
+        {
+          "lane": "stdio-child",
+          "source": {
+            "sha": "903070fd3d4ed322424f0f5a9d592219e6dc1a0c",
+            "mode": "100644",
+            "type": "blob"
+          }
+        }
+      ],
+      "postimage": {
+        "sha": "93df40c62485578a24046c330d0299bded676454",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "disposition": "RECONCILED",
+      "method": "Reconstruct both complete donor files; use STDIO child fixture as base and add exact consumer-result-limit payload and configuration blocks, replacing only server configuration expression. Preserve conditional observed/abrupt tools, provider activity and termination diagnostics."
+    }
+  ],
+  "checks": {
+    "preimages": "MATCH",
+    "fullCandidateDelta": "MATCH",
+    "unchangedBaseEntries": "MATCH",
+    "nonoverlappingPostimages": "MATCH",
+    "reconciledBlobReadback": "MATCH",
+    "reconciledDonorReconstruction": "MATCH",
+    "manifestAndLock": "MATCH",
+    "activeWorkflowChange": "NONE",
+    "native": "NOT_RUN",
+    "historicalEvidence": "SOURCE_BOUND_NOT_TRANSFERRED"
+  },
+  "upstream": {
+    "repository": "ThorFuchs/Swift-JSON",
+    "pullRequest": 106,
+    "head": "87c130de643f91a720b54c2928399592bcf39d9f",
+    "status": "DRAFT_PREPARED_NOT_RUN",
+    "sdkActivation": "NOT_RUN"
+  },
+  "residuals": [
+    "IC02 aggregate I/O, D2/D3 budgets, D4 identity, D5 effective authority lifetime, D6 combined proof",
+    "IC03 actual suspended HTTP head/static response evidence, owner-local fix only if RED",
+    "IC04 upstream API/native qualification, official version and SDK WireCodec activation",
+    "IC05 frozen JSONValue authority and RequestID public contract",
+    "IC06 CA01–12 and pre-freeze feasibility; IC07 security, graph and native release gates"
+  ],
+  "limitations": [
+    "Git object and source/delta verification via GitHub API; no local checkout or Swift compiler execution.",
+    "Separate donor source branches remain intact; exact prior native results and RED/HOLD records remain historical.",
+    "Fixture reconciliation is source-level only; actual independent compilation and behavior proof outstanding.",
+    "No merge, tag, release, dependency change, workflow dispatch or RC1 admission."
+  ]
+}
