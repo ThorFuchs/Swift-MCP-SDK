@@ -214,3 +214,79 @@ private actor AdmissionRetryAuthorizer: HTTPClientAuthorizing {
         }
     }
 }
+
+
+private actor LifetimeRetryAuthorizer: HTTPClientAuthorizing, HTTPAuthorizationLifetimeReporting {
+    nonisolated let authorizationLifetime = HTTPAuthorizationLifetime()
+    private var current: String?
+    private let revokeOnChallenge: Bool
+    init(revokeOnChallenge: Bool) { self.revokeOnChallenge = revokeOnChallenge }
+    func authorizationHeaders(for endpoint: URL) -> [(name: String, value: String)] {
+        current.map { [("Authorization", $0)] } ?? []
+    }
+    func handleChallenge(_ challenge: HTTPAuthorizationChallenge) -> Bool {
+        if revokeOnChallenge {
+            current = "Bearer good"
+            authorizationLifetime.invalidate()
+        } else {
+            current = challenge.status == 401 ? "Bearer weak" : "Bearer good"
+        }
+        return true
+    }
+}
+
+@Suite struct HTTPAuthorizationRetirementCases {
+    @Test func retirementInsideChallengePreventsRetryOnOldTransportAndCopies() async throws {
+        try await withChallengeServer { url, received in
+            let authorizer = LifetimeRetryAuthorizer(revokeOnChallenge: true)
+            let budget = ClientIOAdmission.httpDefault()
+            let old = HTTPClientTransport(endpoint: url, timeout: .seconds(10), authorization: authorizer, admission: budget)
+            let copy = old
+            await #expect(throws: CancellationError.self) {
+                try await old.exchange(try request()) { _ in Issue.record("retired response delivered") }
+            }
+            #expect(received.all == [nil])
+            #expect(budget.snapshot == .init(exchanges: 0))
+            await #expect(throws: CancellationError.self) {
+                try await copy.exchange(try request()) { _ in Issue.record("retired copy delivered") }
+            }
+            #expect(received.all == [nil])
+            let fresh = HTTPClientTransport(endpoint: url, timeout: .seconds(10), authorization: authorizer, admission: budget)
+            let replies = Received()
+            try await fresh.exchange(try request()) { replies.append(String(decoding: $0, as: UTF8.self)) }
+            #expect(received.all == [nil, "Bearer good"])
+            #expect(replies.all == [#"{"jsonrpc":"2.0","id":1,"result":{}}"#])
+            #expect(budget.snapshot == .init(exchanges: 0))
+        }
+    }
+
+    @Test func unchangedLocalLifetimePreservesInitialChallengeAndStepUp() async throws {
+        try await withChallengeServer { url, received in
+            let authorizer = LifetimeRetryAuthorizer(revokeOnChallenge: false)
+            let transport = HTTPClientTransport(endpoint: url, timeout: .seconds(10), authorization: authorizer)
+            let replies = Received()
+            try await transport.exchange(try request()) { replies.append(String(decoding: $0, as: UTF8.self)) }
+            #expect(received.all == [nil, "Bearer weak", "Bearer good"])
+            #expect(replies.all == [#"{"jsonrpc":"2.0","id":1,"result":{}}"#])
+            try transport.checkClientLifetime()
+        }
+    }
+
+    @Test func retirementDuringReceiverDoesNotReportExchangeSuccess() async throws {
+        try await withChallengeServer { url, received in
+            let authorizer = LifetimeRetryAuthorizer(revokeOnChallenge: false)
+            let budget = ClientIOAdmission.httpDefault()
+            let transport = HTTPClientTransport(endpoint: url, timeout: .seconds(10), authorization: authorizer, admission: budget)
+            let delivered = Mutex(0)
+            await #expect(throws: CancellationError.self) {
+                try await transport.exchange(try request()) { _ in
+                    delivered.withLock { $0 += 1 }
+                    authorizer.authorizationLifetime.invalidate()
+                }
+            }
+            #expect(delivered.withLock { $0 } == 1)
+            #expect(received.all == [nil, "Bearer weak", "Bearer good"])
+            #expect(budget.snapshot == .init(exchanges: 0))
+        }
+    }
+}

@@ -843,3 +843,26 @@ private actor SuspendedRestoreStore: TokenStore {
         #expect(log.all.isEmpty)
     }
 }
+
+
+@Suite struct OAuthTransportRetirementCases {
+    @Test func signOutRetiresTransportBindingButNotInitialLoginOrOrdinaryRefresh() async throws {
+        let log = Log()
+        let owner = oauth(Behavior(refreshToken: "r1", expiresIn: 10), log: log)
+        let transport = HTTPClientTransport(endpoint: endpoint, authorization: owner)
+        let copy = transport
+        try transport.checkClientLifetime()
+        #expect(try await owner.handleChallenge(challenge()))
+        try transport.checkClientLifetime()
+        #expect(try await owner.authorizationHeaders(for: endpoint).map(\.value) == ["Bearer token-2"])
+        try copy.checkClientLifetime()
+        try await owner.signOut()
+        #expect(throws: CancellationError.self) { try transport.checkClientLifetime() }
+        #expect(throws: CancellationError.self) { try copy.checkClientLifetime() }
+        let successor = HTTPClientTransport(endpoint: endpoint, authorization: owner)
+        try successor.checkClientLifetime()
+        #expect(try await owner.handleChallenge(challenge()))
+        try successor.checkClientLifetime()
+        #expect(throws: CancellationError.self) { try transport.checkClientLifetime() }
+    }
+}
