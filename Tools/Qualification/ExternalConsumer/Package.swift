@@ -3,12 +3,13 @@
 import PackageDescription
 
 // Copy this package outside the SDK checkout before resolving and executing it.
-// This is an immutable development candidate, not a released version.
+// Template only: prepare.py replaces the zero revision with an explicit clean
+// checkout identity. Never resolve this unprepared template.
 let package = Package(
     name: "RC1ExternalConsumer",
     platforms: [.macOS(.v15)],
     dependencies: [
-        .package(url: "https://github.com/ThorFuchs/Swift-MCP-SDK.git", revision: "07317eece78f15de8556014744905e3261329338"),
+        .package(url: "https://github.com/ThorFuchs/Swift-MCP-SDK.git", revision: "0000000000000000000000000000000000000000"),
         .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", exact: "1.9.0"),
         // Host-owned HTTPClient uses the already locked SDK dependency; no root pin changes.
         .package(url: "https://github.com/swift-server/async-http-client.git", exact: "1.35.0"),
@@ -51,6 +52,9 @@ let package = Package(
         .product(name: "MCPHTTPAuthorization", package: "swift-mcp-sdk"),
         .product(name: "MCPHTTPClient", package: "swift-mcp-sdk"),
         .product(name: "MCPClientAuthorization", package: "swift-mcp-sdk"),
+    ]), .executableTarget(name: "RC1MinimalHTTPConsumer", dependencies: [
+        .product(name: "MCPClient", package: "swift-mcp-sdk"),
+        .product(name: "MCPHTTPClient", package: "swift-mcp-sdk"),
     ])],
     swiftLanguageModes: [.v6]
 )
