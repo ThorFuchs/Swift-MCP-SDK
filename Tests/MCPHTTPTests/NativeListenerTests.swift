@@ -37,13 +37,18 @@ private func withHTTP(_ server:Server,security:HTTPTransport.Security = .loopbac
     maximumBody:Int = 1_048_576,connections:Int = 8,
     makeEventLoops:(@Sendable () -> HTTPEventLoopOwner)? = nil,
     observeBoundChannel:@escaping @Sendable (any NIOCore.Channel) -> Void = { _ in },
+    makeChannelTracker:(@Sendable (Int) -> HTTPChannelTracker)? = nil,
+    observeBodyWrite:HTTPBodyWriteObserver? = nil,
     body:@escaping @Sendable (HTTPTransport.Address,HTTPTransport) async throws -> Void) async throws {
     let configuration = try HTTPTransport.Configuration(
         admission:HTTPAdmission(maximumBodyBytes:maximumBody),authority:AuthorityPolicy(authorities:["localhost"],origins:["https://allowed.example"]),
         security:security,responseMode:mode,connections:connections,ioMilliseconds:io,drainMilliseconds:drain)
     let transport: HTTPTransport
-    if let makeEventLoops { transport = try HTTPTransport(server:server,configuration:configuration,makeEventLoops:makeEventLoops,observeBoundChannel:observeBoundChannel) }
-    else { transport = try HTTPTransport(server:server,configuration:configuration) }
+    if makeEventLoops != nil || makeChannelTracker != nil || observeBodyWrite != nil {
+        transport = try HTTPTransport(server:server,configuration:configuration,
+            makeEventLoops:makeEventLoops ?? { HTTPEventLoopOwner() },observeBoundChannel:observeBoundChannel,
+            makeChannelTracker:makeChannelTracker ?? { HTTPChannelTracker(limit:$0) },observeBodyWrite:observeBodyWrite)
+    } else { transport = try HTTPTransport(server:server,configuration:configuration) }
     let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
     async let run:Void = runHTTP(transport,ready:ready.continuation)
     var iterator = ready.stream.makeAsyncIterator()
@@ -108,15 +113,32 @@ private final class HTTPStreamingCurl: @unchecked Sendable {
     init(_ address:HTTPTransport.Address, body:Data, token:String) throws {
         precondition(address.tls)
         let stdout = Pipe()
+        #if os(Linux)
+        // Foundation Process can inherit a blocked SIGTERM from a Swift worker.
+        // Reset only the test child's SIGTERM disposition and mask before exec.
+        process.executableURL = URL(fileURLWithPath:"/usr/bin/env")
+        let commandPrefix = ["--default-signal=TERM","/usr/bin/curl"]
+        #else
         process.executableURL = URL(fileURLWithPath:"/usr/bin/curl")
-        process.arguments = ["-sS","--http1.1","--no-buffer","--include","--max-time","30","--noproxy","*",
+        let commandPrefix: [String] = []
+        #endif
+        process.arguments = commandPrefix + ["-sS","--http1.1","--no-buffer","--include","--max-time","30","--noproxy","*",
             "--cacert",try httpResource("test-cert").path,"-X","POST",
             "-H","Host: localhost","-H","Accept: application/json, text/event-stream","-H","Content-Type: application/json",
             "-H","MCP-Protocol-Version: 2026-07-28","-H","Mcp-Method: subscriptions/listen",
             "-H","Authorization: Bearer \(token)","--data-binary",String(decoding:body,as:UTF8.self),
             "https://127.0.0.1:\(address.port)/mcp"]
         process.standardOutput = stdout; process.standardError = stderr
+        #if os(Linux)
+        // Query the actual launching thread; a nil set does not modify its mask.
+        var launchMask = sigset_t()
+        let maskResult = pthread_sigmask(SIG_SETMASK, nil, &launchMask)
+        let launchTermBlocked = maskResult == 0 ? sigismember(&launchMask, SIGTERM) : -1
+        #endif
         try process.run()
+        #if os(Linux)
+        print("HTTPS_STREAM_LAUNCH pid=\(process.processIdentifier) launchThreadSIGTERMBlocked=\(launchTermBlocked) maskQuery=\(maskResult)")
+        #endif
         let reader = stdout.fileHandleForReading
         let thread = Thread { [self] in
             while true {
@@ -139,7 +161,34 @@ private final class HTTPStreamingCurl: @unchecked Sendable {
     var ended:Bool { output.withLock { $0.ended } }
     var processRunning:Bool { process.isRunning }
     var finished:Bool { ended && !process.isRunning }
+    // Read only selected kernel state of this test's own child. Never emit its
+    // arguments, environment, request content or bearer token.
+    func observeStopSignal(_ phase:String) {
+        #if os(Linux)
+        let pid = process.processIdentifier
+        guard process.isRunning,
+              let status = try? String(contentsOfFile:"/proc/\(pid)/status",encoding:.utf8) else {
+            print("HTTPS_STREAM_SIGNAL phase=\(phase) pid=\(pid) childRunning=\(process.isRunning) procStatus=unavailable")
+            return
+        }
+        let allowed:Set<String> = ["Name","State","PPid","Threads","SigBlk","SigPnd","ShdPnd","SigIgn","SigCgt"]
+        var fields:[String:String] = [:]
+        for line in status.split(separator:"\n") {
+            let pair = line.split(separator:":",maxSplits:1)
+            if pair.count == 2, allowed.contains(String(pair[0])) {
+                fields[String(pair[0])] = pair[1].trimmingCharacters(in:.whitespaces)
+            }
+        }
+        guard fields["PPid"] == String(getpid()), fields["Name"] == "curl" else {
+            print("HTTPS_STREAM_SIGNAL phase=\(phase) pid=\(pid) procStatus=notOwnedCurl")
+            return
+        }
+        let observed = fields.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator:" ")
+        print("HTTPS_STREAM_SIGNAL phase=\(phase) pid=\(pid) childRunning=\(process.isRunning) \(observed)")
+        #endif
+    }
     func stop() { if process.isRunning { process.terminate() } }
+    var terminationReason:Process.TerminationReason { process.terminationReason }
     var exit:Int32 { process.terminationStatus }
 }
 
@@ -312,11 +361,126 @@ private func waitHTTP(_ condition:@escaping @Sendable () async -> Bool,milliseco
     }
 }
 
+
+#if DEBUG
+/// Bounded diagnostic collector: actual accepted channel, writability change
+/// and exact body write invocation. No test callback awaits, stalls or writes.
+private final class H4WriteProbe: Sendable {
+    struct Pending: Sendable {
+        let channel: any NIOCore.Channel
+        let event: HTTPBodyWriteObservation
+        var sample: ContinuousClock.Instant?
+        var transition: ContinuousClock.Instant?
+    }
+    struct Witness: Sendable {
+        let id: UUID
+        let bytes: Int
+        let elapsed: Duration
+    }
+    struct State {
+        var accepted: [ObjectIdentifier] = []
+        var nonWritableSince: [ObjectIdentifier: ContinuousClock.Instant] = [:]
+        var pending: [UUID: Pending] = [:]
+        var witness: Witness?
+        var readingControlReturned = false
+        var invalid = false
+    }
+    private let state = Mutex(State())
+
+    func accepted(_ channel: any NIOCore.Channel) {
+        state.withLock { s in
+            guard s.accepted.count < 8, !s.accepted.contains(ObjectIdentifier(channel)) else { s.invalid = true; return }
+            s.accepted.append(ObjectIdentifier(channel))
+        }
+        // LimitedHTTPChannel.setup invokes the tracker before the HTTP
+        // pipeline is installed, on the child's event loop. Fail closed if
+        // that assumption differs on an actual backend.
+        guard channel.eventLoop.inEventLoop else { state.withLock { $0.invalid = true }; return }
+        do { try channel.pipeline.syncOperations.addHandler(H4WritabilityObserver(probe:self)) }
+        catch { state.withLock { $0.invalid = true } }
+    }
+
+    func writability(_ channel: any NIOCore.Channel) {
+        state.withLock { s in
+            let key = ObjectIdentifier(channel)
+            guard s.accepted.contains(key) else { s.invalid = true; return }
+            if channel.isWritable { s.nonWritableSince.removeValue(forKey:key) }
+            else if s.nonWritableSince[key] == nil { s.nonWritableSince[key] = .now }
+        }
+    }
+
+    func write(_ channel: any NIOCore.Channel, _ event: HTTPBodyWriteObservation) {
+        state.withLock { s in
+            let key = ObjectIdentifier(channel)
+            guard s.accepted.contains(key) else { s.invalid = true; return }
+            switch event.phase {
+            case .entered:
+                guard s.pending.count < 8, s.pending[event.id] == nil else { s.invalid = true; return }
+                s.pending[event.id] = .init(channel:channel,event:event,sample:nil,transition:nil)
+            case .returned, .threw:
+                guard let pending = s.pending.removeValue(forKey:event.id),
+                      ObjectIdentifier(pending.channel) == key,
+                      pending.event.bytes == event.bytes, event.at >= pending.event.at else { s.invalid = true; return }
+                if event.phase == .returned && key != s.accepted.first && event.bytes > 0 {
+                    s.readingControlReturned = true
+                }
+            }
+        }
+    }
+
+    /// Two observations on one invocation and uninterrupted non-writable
+    /// epoch. The test deliberately does not read the peer during sampling.
+    func sample() {
+        state.withLock { s in
+            guard let first = s.accepted.first, !s.invalid else { return }
+            let now = ContinuousClock.now
+            for id in Array(s.pending.keys) {
+                guard var pending = s.pending[id], ObjectIdentifier(pending.channel) == first else { continue }
+                if pending.channel.isActive, !pending.channel.isWritable,
+                   let transition = s.nonWritableSince[first], pending.event.bytes > 0,
+                   now >= pending.event.at, now >= transition {
+                    if pending.transition == transition, let earlier = pending.sample {
+                        let elapsed = earlier.duration(to:now)
+                        if elapsed >= .milliseconds(20), s.witness == nil {
+                            s.witness = .init(id:id,bytes:pending.event.bytes,elapsed:elapsed)
+                        }
+                    } else { pending.transition = transition; pending.sample = now }
+                } else { pending.transition = nil; pending.sample = nil }
+                s.pending[id] = pending
+            }
+        }
+    }
+    var witness: Witness? { state.withLock { $0.invalid ? nil : $0.witness } }
+    var cleanAndReadingControl: Bool {
+        state.withLock { !$0.invalid && $0.pending.isEmpty && $0.readingControlReturned }
+    }
+}
+
+private final class H4WritabilityObserver: ChannelInboundHandler, Sendable {
+    typealias InboundIn = NIOAny
+    let probe: H4WriteProbe
+    init(probe:H4WriteProbe) { self.probe = probe }
+    func channelWritabilityChanged(context:ChannelHandlerContext) {
+        probe.writability(context.channel)
+        context.fireChannelWritabilityChanged()
+    }
+    func channelRead(context:ChannelHandlerContext,data:NIOAny) { context.fireChannelRead(data) }
+}
+#endif
+
 private enum StalledHTTPProviderLifetime: String, Sendable, Equatable {
     case finite, untilCancellation
 }
 
-private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) async throws {
+private struct StalledWriterObservation: Sendable {
+    let tracker: @Sendable (Int) -> HTTPChannelTracker
+    let writer: HTTPBodyWriteObserver
+    let sample: @Sendable () -> Void
+    let afterStall: @Sendable () -> Void
+    let afterRecovery: @Sendable () -> Void
+}
+
+private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, observation: StalledWriterObservation? = nil) async throws {
     let entered = HTTPCallCounter(),returned = HTTPCallCounter(),cancelled = HTTPCallCounter()
     let disconnected = HTTPCallCounter(),unexpected = HTTPCallCounter()
     let attempted = HTTPCallCounter(),admitted = HTTPCallCounter(),filtered = HTTPCallCounter()
@@ -363,7 +527,8 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
         }
     }
     let core = try await httpCore(tools:[tool],events:EventPolicy(queuedBytes:2_097_152,principalBytes:4_194_304,logIntervalMilliseconds:1,logRedactor:{$0}))
-    try await withHTTP(core,mode:.sse,io:1000,connections:1) { address,transport in
+    try await withHTTP(core,mode:.sse,io:1000,connections:1,
+                       makeChannelTracker:observation?.tracker,observeBodyWrite:observation?.writer) { address,transport in
         let socket = try HTTPTestSocket(address,receiveWindow:1024); defer { socket.closeSocket() }
         socket.constrainReceiveWindow()
         let request = String(decoding:rpcHTTP(method:"tools/call",params:#""name":"wait","arguments":{},"#),as:UTF8.self)
@@ -373,12 +538,14 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
         // Prove timeout cleanup before shutdown or reading from the stalled peer
         // can release pressure. In particular, no retained event or socket owner.
         try await waitHTTP({
+            observation?.sample()
             let coreState = await core.activity,transportState = await transport.activity
             return coreState.active == 0 && coreState.queued == 0 && coreState.requests == 0 && coreState.leases == 0 &&
                 coreState.bufferedBytes == 0 && coreState.eventBytes == 0 && coreState.subscriptions == 0 &&
                 coreState.inspections == 0 && coreState.queuedInspections == 0 &&
                 transportState.requests == 0 && transportState.connections == 0
         },milliseconds:10_000)
+        observation?.afterStall()
         let partial = try await socket.receive()
         let timedOut = await transport.activity.writeTimeouts
         print("STALLED_WRITER lifetime=\(lifetime.rawValue) timeout=\(timedOut) returned=\(returned.count) cancelled=\(cancelled.count) disconnected=\(disconnected.count) unexpected=\(unexpected.count) attempted=\(attempted.count) admitted=\(admitted.count) filtered=\(filtered.count) received=\(partial.count)")
@@ -400,6 +567,7 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
         let recovered = try await curlHTTP(address,data:rpcHTTP())
         #expect(recovered.exit == 0 && recovered.status == 200)
         #expect(await transport.activity.writeTimeouts == 1)
+        observation?.afterRecovery()
     }
 }
 
@@ -789,13 +957,21 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
                     #expect(completeTask["taskId"]?.stringValue == aID && completeTask["status"]?.stringValue == "completed")
                     #expect(completeTask["result"]?.objectValue?["content"]?.arrayValue?.first?.objectValue?["text"]?.stringValue == "first complete")
                     let stopStarted = ContinuousClock.now
+                    a.observeStopSignal("beforeStop")
                     a.stop()
+                    a.observeStopSignal("afterStop")
                     do {
                         try await waitHTTP({ if !a.finished { return false }; return await core.activity.subscriptions == 1 },milliseconds:15000)
+                        #if os(Linux)
+                        // A natural curl timeout or another exit must not satisfy the stop witness.
+                        print("HTTPS_STREAM_EXIT reason=\(a.terminationReason.rawValue) exit=\(a.exit)")
+                        #expect(a.terminationReason == .uncaughtSignal && a.exit == SIGTERM)
+                        #endif
                         let state = await transport.activity
                         print("HTTPS_STREAM_STOP joined elapsed=\(stopStarted.duration(to:.now)) childRunning=\(a.processRunning) stdoutEOF=\(a.ended) subscriptions=\(await core.activity.subscriptions) requests=\(state.requests) connections=\(state.connections)")
                     } catch {
                         let state = await transport.activity
+                        a.observeStopSignal("waitFailed")
                         print("HTTPS_STREAM_STOP waitFailed elapsed=\(stopStarted.duration(to:.now)) childRunning=\(a.processRunning) stdoutEOF=\(a.ended) subscriptions=\(await core.activity.subscriptions) requests=\(state.requests) connections=\(state.connections) error=\(error)")
                         throw error
                     }
@@ -1465,6 +1641,27 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime) 
     @Test func nativeHTTPStalledWriterCancelsLiveProviderAndRecovers() async throws {
         try await exerciseStalledHTTPWriter(.untilCancellation)
     }
+
+    #if DEBUG
+    @Test func nativeHTTPH4CorrelatesNonWritableChannelAndPendingBodyWrite() async throws {
+        let probe = H4WriteProbe()
+        // Disconnected observer cannot manufacture positive evidence.
+        let empty = H4WriteProbe(); empty.sample()
+        #expect(empty.witness == nil && !empty.cleanAndReadingControl)
+        let observation = StalledWriterObservation(
+            tracker:{ limit in HTTPChannelTracker(limit:limit,afterInsert:{ probe.accepted($0) }) },
+            writer:{ channel,event in probe.write(channel,event) },
+            sample:{ probe.sample() },
+            afterStall:{
+                if let witness = probe.witness {
+                    print("H4_BODY_WRITE_OVERLAP bytes=\(witness.bytes) duration=\(witness.elapsed)")
+                    #expect(witness.elapsed >= .milliseconds(20))
+                } else { Issue.record("No correlated non-writable interval on a pending body write") }
+            },
+            afterRecovery:{ #expect(probe.cleanAndReadingControl) })
+        try await exerciseStalledHTTPWriter(.untilCancellation,observation:observation)
+    }
+    #endif
 
     @Test func nativeHTTPConnectionCeilingRejectsOvershootAndRecovers() async throws {
         try await withHTTP(httpCore(),io:5000,connections:1) { address,transport in

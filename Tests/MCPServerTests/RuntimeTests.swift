@@ -376,3 +376,98 @@ private let toolResult = #"{"resultType":"complete","content":[{"type":"text","t
     now.withLock { $0 = 1100 }
     await #expect(throws: CoreFailure.invalidCursor) { _ = try await boxA.open(token, context: ctx, budget: account()) }
 }
+
+
+// RC1 consumer findings from the published Core issues #66–#68.
+// These are new requirement/reproduction witnesses, not a change to the
+// existing terminalSerializationExhaustionAttemptsNoWrite contract.
+// Do not treat a successful compile as a reproduced failure or a fix.
+@Suite(.serialized) struct RC1ConsumerContractCases {
+    @Test(arguments: [UInt64(262_144), 900_000, 1_000_000])
+    func acceptedTerminalWorkCanServeDiscovery(_ work: UInt64) async throws {
+        let config: ServerConfiguration
+        do {
+            config = try ServerConfiguration(terminalWork: work)
+        } catch let failure as CoreFailure {
+            // The reported upper boundary may be explicitly rejected;
+            // both previously usable positive controls must remain usable.
+            #expect(work == 1_000_000 && failure == .invalidPolicy)
+            return
+        }
+        let server = try await make(ServerCatalog(), configuration: config)
+        let reply = try await response(server, request("server/discover", id: "73"))
+        #expect(reply.objectValue?["result"] != nil && reply.objectValue?["error"] == nil)
+        let id = try #require(reply.objectValue?["id"]?.numberValue)
+        let value = try id.integer(as: Int.self, limits: .balanced)
+        #expect(value == 73)
+        await clean(server)
+    }
+
+    @Test func largeValidProviderResultDoesNotPoisonServerSession() async throws {
+        // Shape and bounds from reported Core issue #67. The source-built
+        // result is valid JSON and below resultBytes; no budget is enlarged.
+        let payload = String(repeating: "x", count: 117_000)
+        let large = ToolRegistration(definition: try json(#"{"name":"large","inputSchema":{"type":"object"}}"#)) { _, _ in
+            try json(#"{"resultType":"complete","content":[{"type":"text","text":"\#(payload)"}],"structuredContent":{"payload":"\#(payload)"}}"#)
+        }
+        let server = try await make(ServerCatalog(tools: [large]),
+            configuration: ServerConfiguration(activeRequests: 4, queuedRequests: 16,
+                requestsPerPrincipal: 4, terminalWork: 900_000, messageBytes: 65_536,
+                resultBytes: 524_288, catalogEntries: 64, pageEntries: 32,
+                deadlineMilliseconds: 60_000, bufferedBytes: 33_554_432))
+
+        let control = try await response(server, request("server/discover", id: "71"))
+        try #require(control.objectValue?["result"] != nil)
+        do {
+            let reply = try await response(server, request("tools/call", fields: #", "name":"large""#, id: "72"))
+            let id = try #require(reply.objectValue?["id"]?.numberValue)
+            let value = try id.integer(as: Int.self, limits: .balanced)
+            #expect(value == 72)
+            if let error = code(reply) {
+                #expect(error == -32603 && reply.objectValue?["result"] == nil)
+            } else {
+                // A valid success under all actual limits is not a failure
+                // reproduction. Verify complete result, not a truncated reply.
+                let result = try #require(reply.objectValue?["result"]?.objectValue)
+                #expect(result["structuredContent"]?.objectValue?["payload"]?.stringValue == payload)
+                #expect(result["content"]?.arrayValue?.first?.objectValue?["text"]?.stringValue == payload)
+            }
+        } catch {
+            Issue.record("Provider result escaped the request-local response boundary: \(error)")
+        }
+        await clean(server)
+        let next = try await response(server, request("server/discover", id: "74"))
+        #expect(next.objectValue?["result"] != nil && next.objectValue?["error"] == nil)
+        await clean(server)
+        // This is a Core witness. Actual STDIO child survival is a separate
+        // native subprocess witness; it must not be inferred from this test.
+    }
+
+    @Test func discoverTTLUsesInteroperableIntegerLexeme() async throws {
+        let server = try await make(ServerCatalog(cache: CacheHints(ttlMilliseconds: 60_000, scope: .private)))
+        let reply = try await response(server, request("server/discover"))
+        let number = try #require(reply.objectValue?["result"]?.objectValue?["ttlMs"]?.numberValue)
+        let value = try number.integer(as: Int.self, limits: .balanced)
+        #expect(value == 60_000)
+        #expect(number.originalLexeme == "60000")
+        await clean(server)
+    }
+
+    @Test func typedIntegralToolOutputUsesInteroperableIntegerLexemes() async throws {
+        struct Arguments: Decodable, Sendable {}
+        struct Output: Encodable, Sendable { let ten, count, ttl: Int }
+        let tool = ToolRegistration.typed(
+            definition: try json(#"{"name":"integers","inputSchema":{"type":"object"},"outputSchema":{"type":"object","required":["ten","count","ttl"],"properties":{"ten":{"type":"integer"},"count":{"type":"integer"},"ttl":{"type":"integer"}}}}"#),
+            input: Arguments.self) { _, _ in Output(ten: 10, count: 6080, ttl: 60_000) }
+        let server = try await make(ServerCatalog(tools: [tool]))
+        let reply = try await response(server, request("tools/call", fields: #", "name":"integers","arguments":{}"#))
+        let output = try #require(reply.objectValue?["result"]?.objectValue?["structuredContent"]?.objectValue)
+        for (key, value) in [("ten", 10), ("count", 6080), ("ttl", 60_000)] {
+            let number = try #require(output[key]?.numberValue)
+            let actual = try number.integer(as: Int.self, limits: .balanced)
+            #expect(actual == value)
+            #expect(number.originalLexeme == String(value))
+        }
+        await clean(server)
+    }
+}

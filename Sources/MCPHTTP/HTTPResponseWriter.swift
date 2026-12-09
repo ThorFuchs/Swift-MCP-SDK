@@ -102,9 +102,23 @@ extension HTTPStaticResponse {
     }
 }
 
+/// Internal observation only. The public transport initializer has no observer.
+/// Correlate an actual frame writer call, never a mailbox enqueue or heartbeat.
+struct HTTPBodyWriteObservation: Sendable {
+    enum Phase: Sendable, Equatable { case entered, returned, threw }
+    let id: UUID
+    let bytes: Int
+    let phase: Phase
+    let at: ContinuousClock.Instant
+    func ending(_ phase: Phase) -> Self {
+        .init(id:id,bytes:bytes,phase:phase,at:.now)
+    }
+}
+typealias HTTPBodyWriteObserver = @Sendable (any Channel, HTTPBodyWriteObservation) -> Void
+
 /// The structured writer task exclusively owns the response body writer.
 enum HTTPStreamWriter {
-    static func write<W: ResponseBodyWriter>(_ initialWriter: consuming W, first:HTTPResponseMailbox.Frame,streaming:Bool,mailbox:HTTPResponseMailbox,maximumBytes:Int,ioMilliseconds:Int64,maximumTicks:Int) async throws {
+    static func write<W: ResponseBodyWriter>(_ initialWriter: consuming W, first:HTTPResponseMailbox.Frame,streaming:Bool,mailbox:HTTPResponseMailbox,maximumBytes:Int,ioMilliseconds:Int64,maximumTicks:Int,observeBodyWrite:(@Sendable (HTTPBodyWriteObservation) -> Void)? = nil) async throws {
         var writer = initialWriter
         var current:HTTPResponseMailbox.Frame? = first
         var ticks = maximumTicks
@@ -115,7 +129,19 @@ enum HTTPStreamWriter {
                 try Task.checkCancellation()
                 let bytes = ByteBuffer(bytes: streaming ? try SSEFrame.message(Array(frame.bytes),maximumBytes:maximumBytes+8) : Array(frame.bytes))
                 await mailbox.beginWrite()
-                try await writer.write(bytes)
+                if let observeBodyWrite {
+                    let event = HTTPBodyWriteObservation(id:UUID(),bytes:bytes.readableBytes,phase:.entered,at:.now)
+                    observeBodyWrite(event)
+                    do {
+                        try await writer.write(bytes)
+                        observeBodyWrite(event.ending(.returned))
+                    } catch {
+                        observeBodyWrite(event.ending(.threw))
+                        throw error
+                    }
+                } else {
+                    try await writer.write(bytes)
+                }
                 await mailbox.acknowledge()
                 if streaming {
                     waiting: while true {

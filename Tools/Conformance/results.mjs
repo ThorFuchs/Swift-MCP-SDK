@@ -21,3 +21,23 @@ export function classifyChecks(checks, commandPassed = true) {
 export function diagnosticsNeedHold(results, expectedCount) {
   return results.length !== expectedCount || results.some(r => !['SUCCESS','WARNING'].includes(r.status));
 }
+
+
+// Scenario observations are independent of command/ownership/whole-run status.
+// A partial/missing leg cannot imply a required or optional pass.
+export function assessLeg(summary,requiredCount,optionalCount) {
+  if(!summary)return {required:'NOT_RUN',optional:'NOT_RUN'};
+  const rows=summary.results;
+  if(!Array.isArray(rows) || new Set(rows.map(r=>r.name)).size!==rows.length ||
+     rows.some(r=>!['REQUIRED','NOT_SCORED'].includes(r.classification))) {
+    return {required:'HARNESS_ERROR',optional:'HARNESS_ERROR'};
+  }
+  const classify=(kind,count,negative)=>{
+    const selected=rows.filter(r=>r.classification===kind);
+    if(selected.length!==count)return 'HARNESS_ERROR';
+    if(selected.some(r=>!['SUCCESS','WARNING'].includes(r.status)))return negative;
+    return selected.some(r=>r.status==='WARNING')?'PASS_WITH_WARNINGS':'PASS';
+  };
+  return {required:classify('REQUIRED',requiredCount,'FAILURE'),
+          optional:classify('NOT_SCORED',optionalCount,'HOLD')};
+}

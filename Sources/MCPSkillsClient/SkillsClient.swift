@@ -24,10 +24,23 @@ public struct SkillEntry: Sendable {
 
     init(_ value: JSON) throws {
         guard let object = value.objectValue, let uri = object["uri"]?.stringValue, uri.hasPrefix("skill://"),
-              let frontmatter = object["frontmatter"], frontmatter.objectValue != nil,
+              let frontmatter = object["frontmatter"], let fields = frontmatter.objectValue,
+              fields["name"]?.stringValue != nil, fields["description"]?.stringValue != nil,
               let resources = object["resources"]?.arrayValue else { throw ClientError.invalidResponse("skill entry") }
+        let manifest = try resources.map(SkillFileEntry.init)
+        // File identities are exact decoded strings. Do not collapse distinct
+        // Unicode spellings or pick one of several declarations for a URI.
+        var identities = Set<JSONKey>()
+        for file in manifest {
+            guard identities.insert(JSONKey(file.uri)).inserted else {
+                throw ClientError.invalidResponse("duplicate skill manifest URI")
+            }
+        }
+        guard identities.contains(JSONKey(uri)) else {
+            throw ClientError.invalidResponse("skill manifest missing exact SKILL.md URI")
+        }
         self.uri = uri; self.frontmatter = frontmatter; raw = value
-        files = try resources.map(SkillFileEntry.init)
+        files = manifest
     }
 }
 
@@ -40,7 +53,8 @@ public struct SkillFileEntry: Sendable, Equatable {
     public let size: Int
 
     init(_ value: JSON) throws {
-        guard let object = value.objectValue, let uri = object["uri"]?.stringValue, let digest = object["digest"]?.stringValue,
+        guard let object = value.objectValue, let uri = object["uri"]?.stringValue, !uri.isEmpty,
+              let digest = object["digest"]?.stringValue,
               let size = try? object["size"]?.numberValue?.integer(as: Int.self), size >= 0 else {
             throw ClientError.invalidResponse("skill resource entry")
         }
@@ -90,19 +104,47 @@ public struct SkillsClient: Sendable {
         server.extensionSettings(extensionIdentifier) != nil
     }
 
-    /// `skills/list`: one page of entries.
+    /// `skills/list`: one page of entries with validated cache metadata and an opaque cursor.
     public func list(cursor: String? = nil) async throws -> Page<SkillEntry> {
         let params = cursor.map { [JSONMember("cursor", value: .string($0))] } ?? []
         let result = try await client.request("skills/list", params: params)
-        guard let skills = result.objectValue?["skills"]?.arrayValue else { throw ClientError.invalidResponse("skills/list result") }
-        return Page(items: try skills.map(SkillEntry.init), nextCursor: result.objectValue?["nextCursor"]?.stringValue, raw: result)
+        let object = try Self.completeEnvelope(result, method: "skills/list")
+        guard let skills = object["skills"]?.arrayValue else { throw ClientError.invalidResponse("skills/list result") }
+        let nextCursor: String?
+        if let value = object["nextCursor"] {
+            guard let cursor = value.stringValue else { throw ClientError.invalidResponse("skills/list nextCursor") }
+            nextCursor = cursor
+        } else { nextCursor = nil }
+        return Page(items: try skills.map(SkillEntry.init), nextCursor: nextCursor, raw: result)
     }
 
-    /// `skills/get`: the entry of one skill by its `SKILL.md` URI.
+    /// `skills/get`: the entry of one skill by its exact `SKILL.md` URI.
+    /// Rejects a mismatched URI or invalid completion/cache metadata.
     public func get(_ uri: String) async throws -> SkillEntry {
         let result = try await client.request("skills/get", params: [JSONMember("uri", value: .string(uri))])
-        guard let skill = result.objectValue?["skill"] else { throw ClientError.invalidResponse("skills/get result") }
-        return try SkillEntry(skill)
+        let object = try Self.completeEnvelope(result, method: "skills/get")
+        guard object["nextCursor"] == nil else { throw ClientError.invalidResponse("skills/get nextCursor") }
+        guard let skill = object["skill"] else { throw ClientError.invalidResponse("skills/get result") }
+        let entry = try SkillEntry(skill)
+        guard entry.uri.utf8.elementsEqual(uri.utf8) else {
+            throw ClientError.invalidResponse("skill URI does not match request")
+        }
+        return entry
+    }
+
+    // Client.request validates the generic result object, not extension envelopes.
+    // Keep its legacy resultType normalization; reject other discriminators here.
+    private static func completeEnvelope(_ result: JSON, method: String) throws -> JSONObject {
+        guard let object = result.objectValue, object["resultType"]?.stringValue == "complete" else {
+            throw ClientError.invalidResponse("\(method) resultType")
+        }
+        // A cache hint is a mathematical nonnegative integer, not a Swift Int
+        // or a floating-point duration. Preserve its exact admitted JSON value.
+        guard let ttl = object["ttlMs"]?.numberValue, ttl.isInteger, !ttl.isNegative,
+              let scope = object["cacheScope"]?.stringValue, scope == "public" || scope == "private" else {
+            throw ClientError.invalidResponse("\(method) cache metadata")
+        }
+        return object
     }
 
     /// Fetches and verifies `SKILL.md`. Throws `SkillVerificationError` on any mismatch.
@@ -128,9 +170,13 @@ public struct SkillsClient: Sendable {
     // MARK: Verification
 
     private func fetch(_ uri: String, of entry: SkillEntry) async throws -> [UInt8] {
-        guard let expected = entry.files.first(where: { $0.uri == uri }) else { throw SkillVerificationError.notListed(uri: uri) }
+        guard let expected = entry.files.first(where: { $0.uri.utf8.elementsEqual(uri.utf8) }) else {
+            throw SkillVerificationError.notListed(uri: uri)
+        }
         let contents = try await client.readResource(uri)
-        guard let content = contents.first(where: { $0.uri == uri }) else { throw SkillVerificationError.missingContent(uri: uri) }
+        let matching = contents.filter { $0.uri.utf8.elementsEqual(uri.utf8) }
+        guard matching.count <= 1 else { throw ClientError.invalidResponse("ambiguous skill resource contents") }
+        guard let content = matching.first else { throw SkillVerificationError.missingContent(uri: uri) }
         let bytes = content.bytes
         try Self.verify(bytes, against: expected)
         return bytes
@@ -151,9 +197,26 @@ public struct SkillsClient: Sendable {
     /// The first top-level field where the parsed frontmatter and the entry's differ, or nil.
     static func mismatch(_ parsed: FrontmatterValue, _ declared: JSON) -> String? {
         guard case .mapping(let fields) = parsed, let object = declared.objectValue else { return "(root)" }
-        let parsedKeys = Set(fields.map(\.key)), declaredKeys = Set(object.members.map(\.key.string))
-        for key in parsedKeys.symmetricDifference(declaredKeys).sorted() { return key }
-        for (key, value) in fields where !matches(value, object[key]!) { return key }
+        return mappingMismatch(fields, object)
+    }
+
+    // Compare exact decoded keys at every mapping level, using the same
+    // identity as JSONObject lookup. Swift String equality would merge
+    // canonically equivalent but byte-distinct keys.
+    private static func mappingMismatch(_ fields: [(key: String, value: FrontmatterValue)], _ object: JSONObject) -> String? {
+        var parsedKeys = Set<JSONKey>()
+        for (key, _) in fields {
+            guard parsedKeys.insert(JSONKey(key)).inserted else { return key }
+        }
+        let declaredKeys = Set(object.members.map(\.key))
+        if let key = parsedKeys.symmetricDifference(declaredKeys).min(by: {
+            $0.string.utf8.lexicographicallyPrecedes($1.string.utf8)
+        }) {
+            return key.string
+        }
+        for (key, value) in fields {
+            guard let declared = object[JSONKey(key)], matches(value, declared) else { return key }
+        }
         return nil
     }
 
@@ -163,11 +226,14 @@ public struct SkillsClient: Sendable {
         case (.boolean(let a), .boolean(let b)): return a == b
         case (.null, .null): return true
         case (.integer(let a), .number(let b)): return (try? b.integer(as: Int64.self)) == a
-        case (.double(let a), .number(let b)): return (try? b.doubleValue()) == a
+        case (.double(let a), .number(let b)):
+            // Match the existing YAML Double -> native JSON encoder projection.
+            // Never round the received exact decimal to binary64 for equality.
+            guard let projected = try? JSONNumber.fromFiniteDouble(a) else { return false }
+            return projected == b
         case (.sequence(let a), .array(let b)): return a.count == b.count && zip(a, b).allSatisfy { matches($0, $1) }
         case (.mapping(let fields), .object(let object)):
-            guard fields.count == object.count, Set(fields.map(\.key)) == Set(object.members.map(\.key.string)) else { return false }
-            return fields.allSatisfy { key, value in object[key].map { matches(value, $0) } ?? false }
+            return mappingMismatch(fields, object) == nil
         default: return false
         }
     }
