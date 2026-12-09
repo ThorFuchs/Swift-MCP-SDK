@@ -65,6 +65,9 @@ private final class Agent: AuthorizationUserAgent, Sendable {
 }
 private final class CancellationProbe: Sendable {
     private let state = Mutex((entered: false, cancelled: false))
+    private let writes = Mutex(0)
+    func recordWrite() { writes.withLock { $0 += 1 } }
+    var writeCount: Int { writes.withLock { $0 } }
     func markEntered() { state.withLock { $0.entered = true } }
     func markCancelled() { state.withLock { $0.cancelled = true } }
     var entered: Bool { state.withLock { $0.entered } }
@@ -79,7 +82,8 @@ private func waitUntil(_ condition: @escaping @Sendable () async -> Bool) async 
 }
 private func makeServer(probe: CancellationProbe) async throws -> Server {
     let write=ToolRegistration(definition:try json(#"{"name":"write","inputSchema":{"type":"object"}}"#)) { _,_ in
-        try json(#"{"resultType":"complete","content":[{"type":"text","text":"accepted"}]}"#)
+        probe.recordWrite()
+        return try json(#"{"resultType":"complete","content":[{"type":"text","text":"accepted"}]}"#)
     }
     let admin=ToolRegistration(definition:try json(#"{"name":"admin","inputSchema":{"type":"object"}}"#)) { _,_ in
         try json(#"{"resultType":"complete","content":[{"type":"text","text":"unexpected"}]}"#)
@@ -154,21 +158,37 @@ private func runWitness() async throws {
             try require(try await client.discover().supportedVersions.contains("2026-07-28"),"authorized discovery")
             guard let initial=await store.load(endpoint:endpoint) else { throw WitnessFailure.unexpected("initial store") }
             try require(initial.issuer==first && initial.resource==resource && initial.clientID=="synthetic-one" && Set(initial.scopes)==Set(["read"]),"initial identity")
-            try require(try await client.callTool("write").text == "accepted","scope step-up")
-            try require(agent.count==2,"one step-up")
-            let pending = Task { try await client.callTool("cancel_wait") }
+            // P02: once discovery establishes the authority, step-up may
+            // obtain new credentials but may not replay the old application call.
+            do {
+                _ = try await client.callTool("write")
+                throw WitnessFailure.unexpected("established authority replayed write")
+            } catch is CancellationError {}
+            try require(agent.count==2 && probe.writeCount==0,"step-up obtained credentials without provider execution")
+            do {
+                _ = try await client.discover()
+                throw WitnessFailure.unexpected("retired client was reusable")
+            } catch is CancellationError {}
+            // This synthetic write has a witnessed zero provider count. The
+            // host explicitly elects a new call, not a generic retry policy.
+            let steppedUp=Client(transport:HTTPClientTransport(endpoint:endpoint,client:trusted,authorization:oauth))
+            try require(try await steppedUp.discover().supportedVersions.contains("2026-07-28"),"fresh authority discovery")
+            try require(try await steppedUp.callTool("write").text == "accepted","explicit scope step-up recovery")
+            try require(agent.count==2 && probe.writeCount==1,"one step-up and one explicit execution")
+            let pending = Task { try await steppedUp.callTool("cancel_wait") }
             do {
                 try await waitUntil { probe.entered }
                 pending.cancel()
                 if case .success = await pending.result { throw WitnessFailure.unexpected("cancelled call succeeded") }
                 try await waitUntil { probe.cancelled }
                 try await waitUntil { let state = await core.activity; return state.active == 0 && state.requests == 0 }
-                try require(try await client.callTool("write").text == "accepted", "post-cancellation recovery")
+                try require(try await steppedUp.callTool("write").text == "accepted", "post-cancellation recovery")
+                try require(probe.writeCount==2,"one recovery execution")
             } catch {
                 pending.cancel(); _ = await pending.result
                 throw error
             }
-            do { _ = try await client.callTool("admin");throw WitnessFailure.unexpected("excess scope accepted") }
+            do { _ = try await steppedUp.callTool("admin");throw WitnessFailure.unexpected("excess scope accepted") }
             catch HTTPClientTransportError.status(let status) { try require(status==403 && agent.count==2,"bounded step-up") }
             guard var saved=await store.load(endpoint:endpoint) else { throw WitnessFailure.unexpected("step-up store") }
             try require(Set(saved.scopes)==Set(["read","write"]) && saved.refreshToken != nil,"stored scopes")
@@ -176,6 +196,7 @@ private func runWitness() async throws {
             let restored=OAuthClient(endpoint:endpoint,configuration:config,userAgent:agent,tokenStore:store,client:trusted)
             let resumed=Client(transport:HTTPClientTransport(endpoint:endpoint,client:trusted,authorization:restored))
             try require(try await resumed.callTool("write").text == "accepted","refresh")
+            try require(probe.writeCount==3,"one restored-grant execution")
             guard let refreshed=await store.load(endpoint:endpoint) else { throw WitnessFailure.unexpected("refresh store") }
             try require(refreshed.accessToken == "synthetic-one-refresh" && refreshed.issuer==first,"refresh persistence")
         }
@@ -191,6 +212,7 @@ private func runWitness() async throws {
         print("HTTPS_OAUTH tls=verified invalidTrust=rejected discovery=ok pkce=verified bearer=ok isolation=ok")
         print("HTTPS_OAUTH scopeStepUp=bounded refresh=ok store=host-owned issuerMigration=ok shutdown=joined")
         print("HTTPS_CANCELLATION provider=cancelled requestOwners=zero recovery=ok shutdown=joined")
+        print("HTTPS_AUTHORITY establishedStepUp=retired automaticReplay=0 freshClient=ok writeExecutions=3")
         print("HTTPS_OAUTH clientEventLoop=\(String(reflecting:type(of:trusted.eventLoopGroup)))")
     } catch {
         let original=error
