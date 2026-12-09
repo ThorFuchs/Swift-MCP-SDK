@@ -1,35 +1,34 @@
 #!/usr/bin/env python3
-"""Copy the pinned development consumer outside the SDK and seed, not prove, its lock."""
+"""Copy exact tracked fixture bytes outside the selected SDK checkout; seed, not prove, its lock."""
 import argparse
-import hashlib
 import json
-import shutil
 import tempfile
 from pathlib import Path
+from candidate_identity import SDK_URL, candidate_files, require
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--root-lock',type=Path,required=True)
-parser.add_argument('--parent',type=Path,default=Path('/private/tmp'))
+parser.add_argument('--sdk-revision', required=True)
+parser.add_argument('--root-lock', type=Path, required=True)
+parser.add_argument('--parent', type=Path, default=Path(tempfile.gettempdir()))
 args = parser.parse_args()
-if not __debug__: raise SystemExit('do not disable verification assertions')
 template = Path(__file__).resolve().parent
+sdk = template.parents[2]
 root_lock = args.root_lock.resolve()
-lock_bytes = root_lock.read_bytes(); assert hashlib.sha256(lock_bytes).hexdigest() == '2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16'
+require(root_lock == sdk / 'Package.resolved', 'Select the SDK checkout root lock')
+lock_bytes = root_lock.read_bytes()
+files, receipt = candidate_files(sdk, args.sdk_revision, lock_bytes)
+parent = args.parent.resolve()
+require(parent.is_dir() and not parent.is_relative_to(sdk), 'Consumer must be outside SDK checkout')
+dest = Path(tempfile.mkdtemp(prefix='swift-mcp-rc1-consumer-', dir=parent))
+for name, data in files.items():
+    path = dest / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+(dest / 'ExpectedRootPins.json').write_bytes(lock_bytes)
+(dest / 'ExpectedCandidate.json').write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n')
 lock = json.loads(lock_bytes)
-assert lock['version'] == 3 and len(lock['pins']) == 27
-assert all(p['identity'] != 'swift-mcp-sdk' for p in lock['pins'])
-parent = args.parent.resolve(); assert parent.is_dir() and not parent.is_relative_to(template.parents[2])
-dest = Path(tempfile.mkdtemp(prefix='swift-mcp-rc1-consumer-',dir=parent))
-for name in ('Package.swift','Sources','audit-resolution.py','verify-raw-stdio.py','verify-https-oauth.py'):
-    source=template/name
-    if source.is_dir(): shutil.copytree(source,dest/name)
-    else: shutil.copy2(source,dest/name)
-(dest/'ExpectedRootPins.json').write_bytes(lock_bytes)
-lock['pins'].append({'identity':'swift-mcp-sdk','kind':'remoteSourceControl',
-    'location':'https://github.com/ThorFuchs/Swift-MCP-SDK.git',
-    'state':{'revision':'07317eece78f15de8556014744905e3261329338'}})
-lock['pins'].sort(key=lambda p:p['identity'])
-(dest/'Package.resolved').write_text(json.dumps(lock,indent=2,sort_keys=True)+'\n')
-print(json.dumps({'consumer_directory':str(dest),'root_lock_sha256':hashlib.sha256(lock_bytes).hexdigest(),
-    'sdk_revision':'07317eece78f15de8556014744905e3261329338',
-    'status':'SEEDED_NOT_RESOLVED'},indent=2,sort_keys=True))
+lock['pins'].append({'identity': 'swift-mcp-sdk', 'kind': 'remoteSourceControl',
+                     'location': SDK_URL, 'state': {'revision': receipt['sdk_revision']}})
+lock['pins'].sort(key=lambda p: p['identity'])
+(dest / 'Package.resolved').write_text(json.dumps(lock, indent=2, sort_keys=True) + '\n')
+print(json.dumps({'consumer_directory': str(dest), **receipt, 'status': 'SEEDED_NOT_RESOLVED'}, indent=2, sort_keys=True))

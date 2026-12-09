@@ -1,0 +1,960 @@
+{
+  "formatVersion": 1,
+  "date": "2026-12-09",
+  "status": "P04_SOURCE_CANDIDATE_REVIEW_REQUIRED",
+  "basis": {
+    "sdkCommit": "14769f6fec7c48445d50e9346445ec1dd7e5937b",
+    "sdkTree": "4a27e61ce32aca4190067ea00e9f449d43fe59cc",
+    "register": {
+      "path": "Docs/Release/RC1-IMPLEMENTATION-CLOSURE-REGISTER.json",
+      "blob": "ba4ae1bda8f863eb3ce1b27bbe04acc098853b02"
+    },
+    "kit": {
+      "path": "Docs/Migration/Audit/ApplicationIntegration/developer-kit-plan.json",
+      "blob": "5174a25b068a885c64a15d9a4b532273fa1aa17a"
+    },
+    "historicalH5": {
+      "repository": "ThorFuchs/Swift-MCP-Server-HTTP",
+      "commit": "9c87f45f0122f9112e862dc8b300e4c15b0b790b",
+      "path": "Tools/ExternalConsumer/Sources/HTTPExternalConsumer/Exchange.swift",
+      "blob": "2fd3ed18e8d666b8041d84a3dea9ba0f2175a107"
+    }
+  },
+  "gates": [
+    {
+      "id": "CA01",
+      "area": "Canonical typed declaration",
+      "originalGate": "PRE_FREEZE_PROBE",
+      "acceptance": "Portable Codable tool descriptor with explicit schema, reusable typed domain handler and optional JSONSchemaDSL authored schema; no new macro or automatic schema inference. Test mismatched schemas/types, absence/null, structured/app-error results and bounds.",
+      "status": "PREPARED_NOT_RUN",
+      "decision": "Use explicit authored schemas and existing typed registration. No inference/macro or duplicate DSL. Typed Codable witness authored; optional DSL authoring comparison remains open.",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1TypedConsumer/Consumer.swift",
+          "blob": "b6a0066416be73d05f3d8ea92765a28689db124a"
+        },
+        {
+          "path": "Sources/MCPServer/ToolRegistration.swift",
+          "blob": "b5a4d0fa73d8b611fed6ea3385eefaa3ea4389b0"
+        },
+        {
+          "path": "Tests/MCPServerTests/S07SchemaAcceptanceTests.swift",
+          "blob": "ec24eedd336b2f141837da6dcb772d785c3f005f"
+        }
+      ],
+      "residual": "Build/run typed consumer and schema/type/presence/output negatives on final graph; verify optional DSL construction against same schema.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA02",
+      "area": "Typed client value symmetry",
+      "originalGate": "PRE_FREEZE_PROBE",
+      "acceptance": "A bounded typed encode/call/decode path over canonical Client; do not erase ToolResult variants, raw data, original schema or validation state. B4 and input encoding feasibility; do not present a raw view constructor as validated.",
+      "status": "PREPARED_NOT_RUN",
+      "decision": "Use upstream bounded encoder/decoder and actual canonical call; decode only complete non-error structured results against known catalog schema. Retain raw result; no validation claim from raw constructor. B4 convenience deferred.",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1TypedConsumer/Consumer.swift",
+          "blob": "b6a0066416be73d05f3d8ea92765a28689db124a"
+        },
+        {
+          "path": "Sources/MCPClient/ClientViews.swift",
+          "blob": "00bfb5927a3853c495f56599b4ae47da139e6894"
+        },
+        {
+          "path": "Sources/MCPClient/Client.swift",
+          "blob": "ec0ff5710f456ea9ab50d4b73eb2ccba87d63218"
+        },
+        {
+          "path": "Tests/MCPClientTests/PublicConsumerContractTests.swift",
+          "blob": "bf5f7ecd34743a4de54c08abe493f884fe0a6f7d"
+        }
+      ],
+      "residual": "Native actual roundtrip, exact integer and schema checks; prove extension variants not flattened; IC04 integer writer activation.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA03",
+      "area": "Bounded catalog and capability API",
+      "originalGate": "PRE_FREEZE_PROBE",
+      "acceptance": "B1/B2 plus exact retained metadata and stable IDs: page/item/work budgets, cancellation, opaque cursor including empty, repeated cursor, partial listings, unknown extensions and generation races. No automatic tool execution.",
+      "status": "PASS_SCOPED_HARNESS_NATIVE_NOT_RUN",
+      "decision": "Explicit page loop in consumer; no snapshot or auto-execution. Host budget counts pages, observed items, logical bytes and reserved work envelopes; exact cursor bytes. B1/B2 conveniences deferred.",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1TypedConsumer/Consumer.swift",
+          "blob": "b6a0066416be73d05f3d8ea92765a28689db124a"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1TypedConsumer/CatalogWalkBudget.swift",
+          "blob": "e047ed734b492b5924a191a0f52e78d1bacf8206"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Tests/CatalogWalkBudgetHarness.swift",
+          "blob": "f2349a9f9ccff39ea1ed8b0a137c6c422b5c3da9"
+        },
+        {
+          "path": "Tests/MCPClientTests/ToolCatalogInvariantTests.swift",
+          "blob": "048d664828330b7ecaa67e3cefc9687f05a72ba0"
+        },
+        {
+          "path": "Tests/MCPClientTests/ClientCatalogBudgetTests.swift",
+          "blob": "f6c2c4b18d1e899b91cf79961ec22cc8430f025b"
+        },
+        {
+          "path": "Tests/MCPClientTests/ClientCatalogIdentityBoundaryTests.swift",
+          "blob": "5bafda58b192bf1be0b444503807e58c4b8675aa"
+        }
+      ],
+      "residual": "Run actual multi-page consumer and all retained-state tests, cancellation and combined D6; no process-memory/work proof from host reservation.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA04",
+      "area": "Consistent provider result API",
+      "originalGate": "PRE_FREEZE_PROBE",
+      "acceptance": "ToolRegistration.typed creates complete structured result; resource/prompt typed provider currently encodes complete result authored by caller. Consider additive typed content/result factories and definition helpers; retain raw escape hatch and exact validation.",
+      "status": "PREPARED_NOT_RUN",
+      "decision": "Keep ToolRegistration.typed structured wrapper and ResourceProvider/PromptProvider.typed complete-result contracts; explicit host-authored envelopes, raw escape hatch. No new factories before evidence.",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1TypedConsumer/Consumer.swift",
+          "blob": "b6a0066416be73d05f3d8ea92765a28689db124a"
+        },
+        {
+          "path": "Sources/MCPServer/ToolRegistration.swift",
+          "blob": "b5a4d0fa73d8b611fed6ea3385eefaa3ea4389b0"
+        },
+        {
+          "path": "Sources/MCPServer/ResourceProvider.swift",
+          "blob": "72ea6e33a9b5531f43fedeaaa7205656b4ce8d96"
+        },
+        {
+          "path": "Sources/MCPServer/PromptProvider.swift",
+          "blob": "6d3c9ce7036c38b041bf18d075658179cd44584a"
+        },
+        {
+          "path": "Sources/MCPServer/TypedProviderAdapter.swift",
+          "blob": "333c6da9749f145c2a4eb2867eec505b018adb44"
+        }
+      ],
+      "residual": "Native positive/negative provider output and budget qualification; no new result-constructor requirement.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA05",
+      "area": "Structured composition and readiness",
+      "originalGate": "PRE_FREEZE_PROBE",
+      "acceptance": "Prefer scoped helper(s) in existing owner products over umbrella runtime: readiness only after bound/started, joined shutdown/error/cancel, explicit ownership for external HTTPClient and shared Server, one-shot vs new session.",
+      "status": "PREPARED_NOT_RUN_OPERATOR_REQUIRED",
+      "decision": "Use existing transport/session owners, explicit readiness and joined shutdown. No umbrella runtime or automatic external-client shutdown. Preserve historical witnesses.",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1ExternalConsumer/main.swift",
+          "blob": "b46088c0ba9e751f3d46387ff41f65f418213753"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1TypedConsumer/Consumer.swift",
+          "blob": "b6a0066416be73d05f3d8ea92765a28689db124a"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1StdioConsumer/main.swift",
+          "blob": "5b1bf936ba6c74a621deb8cdb3934f1755caa7a3"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1HTTPSConsumer/main.swift",
+          "blob": "865763714400016734e5baedc32ef8d9c71e6175"
+        },
+        {
+          "path": "Sources/MCPServiceLifecycle/ServerService.swift",
+          "blob": "33adef874a1876f6564eee295fb37554dbf0ccb2"
+        },
+        {
+          "path": "Sources/MCPInProcess/InProcessSession.swift",
+          "blob": "c06e816f0405d4acc28ec97b76ceb824155c263b"
+        },
+        {
+          "path": "Tests/MCPServiceLifecycleTests/OwnershipTests.swift",
+          "blob": "080b99b9ff8f851b1f15f264079464e76051e1f0"
+        }
+      ],
+      "residual": "Exact native lifecycle, readiness/error/cancellation and real physical HTTP head/static-write observation IC03; actual platform hosts.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA06",
+      "area": "Portable policy / advanced backend seam",
+      "originalGate": "PRE_FREEZE_PROBE",
+      "acceptance": "Common path should not require NIO/AsyncHTTPClient/Subprocess imports when no advanced type is named, where possible. Keep advanced injection signatures; explicit TLS, authority, endpoints, keys, process config, quotas. No forced extra imports or fictitious reexports.",
+      "status": "PREPARED_NOT_RUN",
+      "decision": "Minimal HTTP public-import executable uses only Foundation/MCPClient/MCPHTTPClient; advanced HTTPS consumer explicitly imports its owned HTTP client. No fictitious reexports; STDIO desktop only.",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1MinimalHTTPConsumer/main.swift",
+          "blob": "40364490de04c8fddbf4e0eb54f639369f87c03a"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1HTTPSConsumer/main.swift",
+          "blob": "865763714400016734e5baedc32ef8d9c71e6175"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1StdioConsumer/main.swift",
+          "blob": "5b1bf936ba6c74a621deb8cdb3934f1755caa7a3"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Package.swift",
+          "blob": "ab3deda834365f9aca4aba0a9a8e3f2a864a3646"
+        },
+        {
+          "path": "Tools/PlatformFeasibility/plan.json",
+          "blob": "290afbca3a2b0baa442d716867ae284c59035635"
+        }
+      ],
+      "residual": "Compile/link both minimal and advanced imports on actual graph; independent minimal-product closure and physical mobile/minimum-OS checks remain.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA07",
+      "area": "Error, retry and state semantics",
+      "originalGate": "PRE_FREEZE_PROBE",
+      "acceptance": "B3/B5: distinguish protocol/application/extension/transport/auth/cancel/limit and unknown execution outcome; never blanket retry tools. UI-observable authorization state if needed; signOut/refresh races and cancellation. No new global state machine.",
+      "status": "PREPARED_NOT_RUN",
+      "decision": "P02/P03 error/lifetime contract implemented in source. Distinguish cancellation and retired context from confirmed nonexecution; explicit new client and caller-approved synthetic step-up recovery. No blanket retry. B3/B5 convenience deferred.",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1HTTPSConsumer/main.swift",
+          "blob": "865763714400016734e5baedc32ef8d9c71e6175"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1TypedConsumer/Consumer.swift",
+          "blob": "b6a0066416be73d05f3d8ea92765a28689db124a"
+        },
+        {
+          "path": "Sources/MCPClient/ClientError.swift",
+          "blob": "0b3dc6388b3cfed705e55eec7e3e6880f800d2ff"
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/OAuthClient.swift",
+          "blob": "586cfed991e9610e25ebaec39da3fb9b7a50d46d"
+        },
+        {
+          "path": "Tests/MCPClientAuthorizationTests/OAuthClientTests.swift",
+          "blob": "b6e29854808b00fc01e0eec10f63e816eba49755"
+        },
+        {
+          "path": "Tests/MCPHTTPClientTests/AuthorizationRetryTests.swift",
+          "blob": "fa6e3cfcf4706d3b213f709376174eaa6405df97"
+        }
+      ],
+      "residual": "Native H5, actual scope/migration/refresh, unknown outcome and host callback tests; independent review of fixed local error reasons.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA08",
+      "area": "MF public schema/value boundary",
+      "originalGate": "PRE_FREEZE_FEASIBILITY",
+      "acceptance": "Minimal MF1/MF2 through actual public Tool/Generable APIs, JF candidate not a published dependency, exact original schema authority and reports, no Codable-only requirement, Sendable/actor/cumulative budget feasibility; full delivery separate.",
+      "status": "OPERATOR_REQUIRED_FEASIBILITY_OPEN",
+      "decision": "MF1/MF2 public feasibility remains required before freeze; full optional product not admitted. Preserve authored schema/value authority and cumulative accounting. No unreleased JF dependency.",
+      "sourceAnchors": [
+        {
+          "path": "Sources/MCPClient/Client.swift",
+          "blob": "ec0ff5710f456ea9ab50d4b73eb2ccba87d63218"
+        },
+        {
+          "path": "Sources/MCPServer/ToolRegistration.swift",
+          "blob": "b5a4d0fa73d8b611fed6ea3385eefaa3ea4389b0"
+        },
+        {
+          "path": "Sources/MCPServer/RequestContext.swift",
+          "blob": "5e7db24c29cd5b7cb87f45338131da8df606faf0"
+        },
+        {
+          "path": "Sources/MCPServer/RequestBudget.swift",
+          "blob": "9de296d4de4301149f88711af2607807457762a0"
+        },
+        {
+          "path": "Docs/Architecture/ADR-0002-application-integration-and-developer-experience.md",
+          "blob": "a72750c2e3285f56040601c7eed9ffcc1fe7fad1"
+        }
+      ],
+      "residual": "Actual Apple Tool/Generable compile/link/runtime no-model probes with separately admitted bridge; exact-or-reject, identity, actor, cancel/budget; separate live-model authorization.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA09",
+      "area": "Apple authorization seam",
+      "originalGate": "PRE_FREEZE_FEASIBILITY",
+      "acceptance": "AI1/AI2 public interface, explicit presentation and store namespace, callback/cancel exactly once; AI3 identity boundary and AI4 broker optional. No direct token substitution; actual provider registration/entitlements outside library.",
+      "status": "OPERATOR_REQUIRED_FEASIBILITY_OPEN",
+      "decision": "Existing public agent/store seams; keep OAuth state/PKCE and resource verifier authority in owners. Federated identity preferred; Apple identity token is not resource access token. No adapter/entitlement changes.",
+      "sourceAnchors": [
+        {
+          "path": "Sources/MCPClientAuthorization/Configuration.swift",
+          "blob": "c57f9b7e12b74a5c04788b635041de7d48598246"
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/TokenStore.swift",
+          "blob": "9fa1c94889f4c3e48b5b1d02d809899a53ec663b"
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/OAuthClient.swift",
+          "blob": "586cfed991e9610e25ebaec39da3fb9b7a50d46d"
+        },
+        {
+          "path": "Sources/MCPHTTPAuthorization/TokenVerifier.swift",
+          "blob": "43935348d75f6422a6688a4724a425d3d1d8ee2e"
+        }
+      ],
+      "residual": "Actual AuthenticationServices/Security AI1/AI2 probes, presentation, exactly-once completion/cancel, explicit namespace and store races. No hidden real credential use.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA10",
+      "area": "H5 consumer API drift",
+      "originalGate": "RECONCILE_BEFORE_EXTERNAL_QUALIFICATION",
+      "acceptance": "H5 Exchange.swift accesses objectValue on contents[0] and prompt; current Core returns ResourceContents and PromptResult. Typed types lack objectValue in inspected declarations. Source-level mismatch hypothesis; native compilation on combined graph required. Preserve assertions, update to pattern matching/typed messages and exact raw evidence.",
+      "status": "PREPARED_NOT_RUN",
+      "decision": "Historical H5 donor Exchange.swift had raw objectValue on typed resource/prompt. Integrated consumer already uses typed views; extend protected HTTPS fixture for JSON/SSE with original semantic checks, new P02 retirement, and independent receipt markers. Do not copy donor qualification.",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1ExternalConsumer/main.swift",
+          "blob": "b46088c0ba9e751f3d46387ff41f65f418213753"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1HTTPSConsumer/main.swift",
+          "blob": "865763714400016734e5baedc32ef8d9c71e6175"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/verify-https-oauth.py",
+          "blob": "4ad62c021a611b65ab6cf01799d99385302c3544"
+        }
+      ],
+      "residual": "Native protected consumer in both modes, preserved issuer/PKCE/TLS/error/mirroring/progress/ownership controls; confirm exact H5 receipt and remaining mandatory strict referee.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA11",
+      "area": "Full surface and platform admission",
+      "originalGate": "MANDATORY_RC1",
+      "acceptance": "All four deployment profiles, 20 products, API/symbol and exact platform closures, actual native runtime/consumer proofs, frozen authority and existing A2/H3/H4/H5 gates. MCPApps host renderer not implied by server support.",
+      "status": "MANDATORY_RELEASE_GATE_OPEN",
+      "decision": "Twenty library products remain. No current symbol graph or platform admission inferred from source inventory. Separate SDK release freeze.",
+      "sourceAnchors": [
+        {
+          "path": "Package.swift",
+          "blob": "3a4882ab85c982aabe83e50fe8886ebf65ecaf5f"
+        },
+        {
+          "path": "Package.resolved",
+          "blob": "dbe0bb36688da204c052e64f8f7fa569274f97ed"
+        },
+        {
+          "path": "Docs/Release/PRODUCT-READINESS.md",
+          "blob": "a55eab924b5b505745ee16b706f5ba897b46efcb"
+        },
+        {
+          "path": "Tools/PlatformFeasibility/plan.json",
+          "blob": "290afbca3a2b0baa442d716867ae284c59035635"
+        }
+      ],
+      "residual": "IC03/IC04/IC07/IC08, all four deployment profiles, compiler API graphs, native Debug/Release, actual minimum/device runtime and independent version consumer.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "CA12",
+      "area": "Developer Kit / public examples",
+      "originalGate": "ACCEPTED_INITIAL_KIT_SCOPE",
+      "acceptance": "16 initial core recipes and 4 optional gated recipes per ADR0002. Source-bound versioned consumers, independent recipe/agent/distribution qualification. Review each CA decision against the corresponding recipe, no invented API.",
+      "status": "SEPARATE_KIT_ACCEPTANCE_OPEN",
+      "decision": "Map all 16 initial and four optional recipes; fixture source anchors are not kit publication or runtime dependency. No install or live agent action.",
+      "sourceAnchors": [
+        {
+          "path": "Docs/Migration/Audit/ApplicationIntegration/developer-kit-plan.json",
+          "blob": "5174a25b068a885c64a15d9a4b532273fa1aa17a"
+        },
+        {
+          "path": "Docs/Architecture/ADR-0002-application-integration-and-developer-experience.md",
+          "blob": "a72750c2e3285f56040601c7eed9ffcc1fe7fad1"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/README.md",
+          "blob": "c26914f00c6b71b5a865d03150fa527ad2461725"
+        }
+      ],
+      "residual": "Actual version-bound recipes and independent discovery/install/use/packaging evidence; separate kit admission and publication.",
+      "native": "NOT_RUN"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J01",
+      "name": "Portable remote HTTP client",
+      "profiles": [
+        "B"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPHTTPClient"
+      ],
+      "recipeIds": [
+        "DK-R01",
+        "DK-R03",
+        "DK-R04",
+        "DK-R06",
+        "DK-R08"
+      ],
+      "status": "PREPARED_NOT_RUN",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1MinimalHTTPConsumer/main.swift",
+          "blob": "40364490de04c8fddbf4e0eb54f639369f87c03a"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1ExternalConsumer/main.swift",
+          "blob": "b46088c0ba9e751f3d46387ff41f65f418213753"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1TypedConsumer/Consumer.swift",
+          "blob": "b6a0066416be73d05f3d8ea92765a28689db124a"
+        }
+      ],
+      "residual": "Native remote HTTP and minimal imports; bounded pages, raw result and host-approved selection; no automatic call.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "J02",
+      "name": "Portable native tool author / server",
+      "profiles": [
+        "A",
+        "C",
+        "D"
+      ],
+      "products": [
+        "MCPServer",
+        "MCPProtocol"
+      ],
+      "recipeIds": [
+        "DK-R02"
+      ],
+      "status": "PREPARED_NOT_RUN",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1TypedConsumer/Consumer.swift",
+          "blob": "b6a0066416be73d05f3d8ea92765a28689db124a"
+        },
+        {
+          "path": "Sources/MCPServer/ToolRegistration.swift",
+          "blob": "b5a4d0fa73d8b611fed6ea3385eefaa3ea4389b0"
+        }
+      ],
+      "residual": "Explicit schema/Codable provider, typed resource/prompt; actual native and DSL comparison pending.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "J03",
+      "name": "Dedicated protected server",
+      "profiles": [
+        "A"
+      ],
+      "products": [
+        "MCPServer",
+        "MCPHTTP",
+        "MCPHTTPAuthorization",
+        "MCPServiceLifecycle"
+      ],
+      "recipeIds": [
+        "DK-R08",
+        "DK-R11",
+        "DK-R14"
+      ],
+      "status": "PREPARED_NOT_RUN_OPERATOR_REQUIRED",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1HTTPSConsumer/main.swift",
+          "blob": "865763714400016734e5baedc32ef8d9c71e6175"
+        },
+        {
+          "path": "Sources/MCPServiceLifecycle/ServerService.swift",
+          "blob": "33adef874a1876f6564eee295fb37554dbf0ccb2"
+        }
+      ],
+      "residual": "Protected TLS, JSON/SSE, verified principal, explicit lifecycle; native physical close/shutdown evidence pending.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "J04",
+      "name": "Desktop STDIO client/server",
+      "profiles": [
+        "A"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPClientStdio",
+        "MCPServer",
+        "MCPStdio"
+      ],
+      "recipeIds": [
+        "DK-R07"
+      ],
+      "status": "PREPARED_NOT_RUN_OPERATOR_REQUIRED",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1StdioConsumer/main.swift",
+          "blob": "5b1bf936ba6c74a621deb8cdb3934f1755caa7a3"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/verify-raw-stdio.py",
+          "blob": "0196c48a6045ad9cd982feac55a820b5c646ae60"
+        }
+      ],
+      "residual": "Existing desktop STDIO fixture and raw framing verifier; rerun exact source on native desktop/Linux.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "J05",
+      "name": "Embedded local provider",
+      "profiles": [
+        "C"
+      ],
+      "products": [
+        "MCPServer",
+        "MCPClient",
+        "MCPInProcess"
+      ],
+      "recipeIds": [
+        "DK-R09",
+        "DK-R10"
+      ],
+      "status": "PREPARED_NOT_RUN",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1ExternalConsumer/main.swift",
+          "blob": "b46088c0ba9e751f3d46387ff41f65f418213753"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1TypedConsumer/Consumer.swift",
+          "blob": "b6a0066416be73d05f3d8ea92765a28689db124a"
+        },
+        {
+          "path": "Sources/MCPInProcess/InProcessSession.swift",
+          "blob": "c06e816f0405d4acc28ec97b76ceb824155c263b"
+        }
+      ],
+      "residual": "Production direct and real HTTP loopback remain distinct; actual joined native sessions.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "J06",
+      "name": "Mobile remote and foreground host",
+      "profiles": [
+        "B",
+        "D"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPHTTPClient",
+        "MCPServer",
+        "MCPHTTP"
+      ],
+      "recipeIds": [
+        "DK-R05",
+        "DK-R15",
+        "DK-R16"
+      ],
+      "status": "OPERATOR_REQUIRED",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1MinimalHTTPConsumer/main.swift",
+          "blob": "40364490de04c8fddbf4e0eb54f639369f87c03a"
+        },
+        {
+          "path": "Tools/PlatformFeasibility/plan.json",
+          "blob": "290afbca3a2b0baa442d716867ae284c59035635"
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPTransport.swift",
+          "blob": "5ba2c25e6ddb72d21118d02731ba3b3360d5ea1d"
+        }
+      ],
+      "residual": "Portable source seams only; actual remote/mobile foreground device/minimum OS and app lifecycle, no background daemon.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "J07",
+      "name": "Native Apple tools and sampling",
+      "profiles": [
+        "B",
+        "C",
+        "D"
+      ],
+      "products": [
+        "MCPClient",
+        "MCPServer"
+      ],
+      "recipeIds": [
+        "DK-R18",
+        "DK-R19",
+        "DK-R20"
+      ],
+      "status": "FEASIBILITY_OPEN_OPERATOR_REQUIRED",
+      "sourceAnchors": [
+        {
+          "path": "Sources/MCPClient/ClientConfiguration.swift",
+          "blob": "ae4569cfa74bd37feae80c76e1525f1c80521c5c"
+        },
+        {
+          "path": "Sources/MCPServer/ToolRegistration.swift",
+          "blob": "b5a4d0fa73d8b611fed6ea3385eefaa3ea4389b0"
+        },
+        {
+          "path": "Docs/Architecture/ADR-0002-application-integration-and-developer-experience.md",
+          "blob": "a72750c2e3285f56040601c7eed9ffcc1fe7fad1"
+        }
+      ],
+      "residual": "MF1/MF2 mandatory minimal Apple probes; MF3 full sampling adapter optional; no model/credential action.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "J08",
+      "name": "OAuth and native Apple identity",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "products": [
+        "MCPHTTPClient",
+        "MCPClientAuthorization",
+        "MCPHTTPAuthorization"
+      ],
+      "recipeIds": [
+        "DK-R11",
+        "DK-R17"
+      ],
+      "status": "PREPARED_NOT_RUN_FEASIBILITY_OPEN",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1HTTPSConsumer/main.swift",
+          "blob": "865763714400016734e5baedc32ef8d9c71e6175"
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/Configuration.swift",
+          "blob": "c57f9b7e12b74a5c04788b635041de7d48598246"
+        },
+        {
+          "path": "Sources/MCPClientAuthorization/TokenStore.swift",
+          "blob": "9fa1c94889f4c3e48b5b1d02d809899a53ec663b"
+        }
+      ],
+      "residual": "OAuth A1–A5 synthetic host; AI1/AI2 real Apple interfaces pending.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "J09",
+      "name": "Extensions and rich app content",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "products": [
+        "MCPTasks",
+        "MCPTasksClient",
+        "MCPTasksSQLite",
+        "MCPSkills",
+        "MCPSkillsClient",
+        "MCPApps"
+      ],
+      "recipeIds": [
+        "DK-R12",
+        "DK-R13"
+      ],
+      "status": "PREPARED_NOT_RUN",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1ExtensionConsumer/main.swift",
+          "blob": "8fda097fe5afbfca66b2e1de7bc95e3d9d8ad5f1"
+        },
+        {
+          "path": "Tests/MCPSkillsClientTests/PublicSkillsConsumerContractTests.swift",
+          "blob": "838f7f1cfac99cf136370b349285ca98d90e7ec9"
+        },
+        {
+          "path": "Tests/MCPTasksClientTests/PublicTasksConsumerContractTests.swift",
+          "blob": "3c2c8d67597da9c540c44883da70ea8c37a3e417"
+        },
+        {
+          "path": "Tests/MCPAppsTests/MCPAppsTests.swift",
+          "blob": "97f332c4b16c3ded9a1bf0a08d5c0d17ce452d8a"
+        }
+      ],
+      "residual": "Existing Tasks/Skills and Apps server tests; extension/runtime scope and no Apps renderer; current native runs required.",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "J10",
+      "name": "Independent test and operational consumer",
+      "profiles": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "products": [
+        "MCPServerTesting",
+        "MCPTasksTesting",
+        "MCPObservability"
+      ],
+      "recipeIds": [
+        "DK-R14"
+      ],
+      "status": "PREPARED_NOT_RUN",
+      "sourceAnchors": [
+        {
+          "path": "Tools/Qualification/ExternalConsumer/Sources/RC1ExternalConsumer/main.swift",
+          "blob": "b46088c0ba9e751f3d46387ff41f65f418213753"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/prepare.py",
+          "blob": "a8448fcbbfb6953f1806b39b3bb7bb57115f4bfa"
+        },
+        {
+          "path": "Tools/Qualification/ExternalConsumer/audit-resolution.py",
+          "blob": "8d95708d761a06b70e017ab5385b7852bbfdce35"
+        },
+        {
+          "path": "Tests/MCPObservabilityTests/InstrumentationTests.swift",
+          "blob": "0d54a71c82307765e43eb3f17f483392fad49b6f"
+        },
+        {
+          "path": "Sources/MCPServerTesting/InProcessHarness.swift",
+          "blob": "a906ce824e78d563ab5eaf966979be78ec05692a"
+        }
+      ],
+      "residual": "Independent revision/source preparation, actual native and final version consumer, redacted operational/test evidence pending.",
+      "native": "NOT_RUN"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "DK-R01",
+      "name": "new-package",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J01"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R02",
+      "name": "typed-server",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J02"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R03",
+      "name": "client-discover-call",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J01"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R04",
+      "name": "resources-prompts-completion",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J01"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R05",
+      "name": "mrtr-host",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J06"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R06",
+      "name": "listen-recovery",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J01"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R07",
+      "name": "stdio-roundtrip",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J04"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R08",
+      "name": "http-remote",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J01",
+        "J03"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R09",
+      "name": "direct-in-process",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J05"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R10",
+      "name": "http-loopback",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J05"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R11",
+      "name": "oauth-host",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J03",
+        "J08"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R12",
+      "name": "tasks-durable",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J09"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R13",
+      "name": "skills-apps",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J09"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R14",
+      "name": "testing-contract",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J03",
+        "J10"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R15",
+      "name": "mobile-remote",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J06"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R16",
+      "name": "mobile-foreground",
+      "scope": "INITIAL_KIT",
+      "journeys": [
+        "J06"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R17",
+      "name": "native-authentication",
+      "scope": "OPTIONAL_ADAPTER_GATED",
+      "journeys": [
+        "J08"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R18",
+      "name": "mcp-to-model-tool",
+      "scope": "OPTIONAL_ADAPTER_GATED",
+      "journeys": [
+        "J07"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R19",
+      "name": "model-tool-to-mcp",
+      "scope": "OPTIONAL_ADAPTER_GATED",
+      "journeys": [
+        "J07"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "DK-R20",
+      "name": "model-sampling",
+      "scope": "OPTIONAL_ADAPTER_GATED",
+      "journeys": [
+        "J07"
+      ],
+      "status": "NOT_ADMITTED",
+      "native": "NOT_RUN"
+    }
+  ],
+  "conveniences": {
+    "B1": "DEFER_PUBLIC_HELPER_HOST_LOOP_PREPARED",
+    "B2": "DEFER_TYPED_ANNOTATIONS_RAW_PRESERVED",
+    "B3": "DEFER_RETRY_CLASSIFICATION_NO_AUTOMATIC_REPLAY",
+    "B4": "DEFER_PUBLIC_HELPER_BOUNDED_TYPED_ROUNDTRIP_PREPARED",
+    "B5": "DEFER_STATE_STREAM_EXISTING_AUTHORITY_OWNER"
+  },
+  "evidence": {
+    "isolatedSwiftChecks": 52,
+    "syntheticGitChecks": 21,
+    "native": "NOT_RUN",
+    "actualSwiftPMResolution": "NOT_RUN",
+    "appleFeasibility": "NOT_RUN",
+    "publicSymbolGraph": "NOT_EXTRACTED",
+    "release": "HOLD"
+  },
+  "limits": "Source anchors are exact blob identities, not native validation; no product, dependency, frozen reference, merge or publication admission. A host walk is not a global memory/work or cross-page snapshot bound."
+}

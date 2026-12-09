@@ -65,6 +65,12 @@ private final class Agent: AuthorizationUserAgent, Sendable {
 }
 private final class CancellationProbe: Sendable {
     private let state = Mutex((entered: false, cancelled: false))
+    private let writes = Mutex(0)
+    private let echoes = Mutex(0)
+    func recordEcho() { echoes.withLock { $0 += 1 } }
+    var echoCount: Int { echoes.withLock { $0 } }
+    func recordWrite() { writes.withLock { $0 += 1 } }
+    var writeCount: Int { writes.withLock { $0 } }
     func markEntered() { state.withLock { $0.entered = true } }
     func markCancelled() { state.withLock { $0.cancelled = true } }
     var entered: Bool { state.withLock { $0.entered } }
@@ -78,8 +84,26 @@ private func waitUntil(_ condition: @escaping @Sendable () async -> Bool) async 
     }
 }
 private func makeServer(probe: CancellationProbe) async throws -> Server {
+    let echo = ToolRegistration(definition: try json(#"{"name":"echo","inputSchema":{"type":"object","properties":{"region":{"type":"string","x-mcp-header":"Region"}},"required":["region"]}}"#)) { input, context in
+        guard case .value(let args) = input,
+              args.objectValue?["region"]?.stringValue == "Zürich",
+              context.principal.subject == ScalarText("synthetic-principal"),
+              context.principal.scopes.contains(ScalarText("read")) else {
+            throw WitnessFailure.unexpected("echo input or principal")
+        }
+        probe.recordEcho()
+        _ = try await context.progress(JSONNumber(integer: 1), total: JSONNumber(integer: 1))
+        return try json(#"{"resultType":"complete","content":[{"type":"text","text":"Zürich"}]}"#)
+    }
+    let greeting = ResourceProvider(definition: try json(#"{"name":"greeting","uri":"demo://greeting"}"#)) { _, _ in
+        try json(#"{"resultType":"complete","contents":[{"uri":"demo://greeting","text":"Hello"}]}"#)
+    }
+    let prompt = PromptProvider(definition: try json(#"{"name":"greet"}"#)) { _, _ in
+        try json(#"{"resultType":"complete","messages":[{"role":"user","content":{"type":"text","text":"Hello"}}]}"#)
+    }
     let write=ToolRegistration(definition:try json(#"{"name":"write","inputSchema":{"type":"object"}}"#)) { _,_ in
-        try json(#"{"resultType":"complete","content":[{"type":"text","text":"accepted"}]}"#)
+        probe.recordWrite()
+        return try json(#"{"resultType":"complete","content":[{"type":"text","text":"accepted"}]}"#)
     }
     let admin=ToolRegistration(definition:try json(#"{"name":"admin","inputSchema":{"type":"object"}}"#)) { _,_ in
         try json(#"{"resultType":"complete","content":[{"type":"text","text":"unexpected"}]}"#)
@@ -91,11 +115,11 @@ private func makeServer(probe: CancellationProbe) async throws -> Server {
         return try json(#"{"resultType":"complete","content":[]}"#)
     }
     return try await Server.make(info:json(#"{"name":"https-oauth-consumer","version":"development"}"#),
-        catalog:ServerCatalog(tools:[write,admin,wait]),
+        catalog:ServerCatalog(tools:[write,admin,wait,echo],resources:[greeting],prompts:[prompt]),
         cursors:CursorProtector(keys:[.init(identifier:ScalarText("consumer"),material:Data(repeating:1,count:32))],active:ScalarText("consumer"),clock:{1000}))
 }
 private func withServer(core:Server,port:Int,issuer:String,resource:String,cert:Data,key:Data,
-                        operation:@escaping @Sendable () async throws -> Void) async throws {
+                        mode: HTTPTransport.ResponseMode = .json, operation:@escaping @Sendable () async throws -> Void) async throws {
     let verifier=SyntheticVerifier(issuer:issuer,resource:resource)
     let scopes=ScopePolicy(baseline:[ScalarText("read")],targets:[.init(method:.callTool,name:ScalarText("write")): [ScalarText("write")],.init(method:.callTool,name:ScalarText("admin")): [ScalarText("admin")]])
     let middleware=try AuthorizationMiddleware(verifier:verifier,resource:ScalarText(resource),issuers:[ScalarText(issuer)],policy:scopes,now:{1000})
@@ -104,7 +128,7 @@ private func withServer(core:Server,port:Int,issuer:String,resource:String,cert:
     let identity=try HTTPServerTLSIdentity(pemCertificateChain:cert,pemPrivateKey:key)
     let listener=try HTTPTransport(server:core,configuration:.init(host:"127.0.0.1",port:port,
         authority:AuthorityPolicy(authorities:["localhost"],origins:[],portPolicy:.boundListener),
-        security:.protectedResource(policy,identity),drainMilliseconds:1000))
+        security:.protectedResource(policy,identity),responseMode:mode,drainMilliseconds:1000))
     let ready=AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
     let run=Task { defer { ready.continuation.finish() }; try await listener.run { ready.continuation.yield($0) } }
     do {
@@ -121,6 +145,36 @@ private func withServer(core:Server,port:Int,issuer:String,resource:String,cert:
         do { try await run.value } catch is CancellationError {} catch { FileHandle.standardError.write(Data("HTTPS_CLEANUP_FAILURE\n".utf8)) }
         throw original
     }
+}
+// Reconciles the old H5 Exchange.swift assertions with current CS3 views.
+// TLS metadata is inspected through the already host-owned client, not a
+// new SDK networking stack.
+private func h5Metadata(_ http: HTTPClient, resource: String, issuer: String) async throws {
+    let url = resource.replacingOccurrences(of: "/mcp", with: "/.well-known/oauth-protected-resource/mcp")
+    let response = try await http.execute(HTTPClientRequest(url: url), timeout: .seconds(5))
+    try require(response.status.code == 200, "metadata status")
+    let body = try await response.body.collect(upTo: 65_536)
+    let document = try WireCodec.parse(Array(body.readableBytesView), limits: .balanced).result
+    try require(document.objectValue?["resource"]?.stringValue == resource, "metadata resource")
+    try require(document.objectValue?["authorization_servers"]?.arrayValue?.first?.stringValue == issuer, "metadata issuer")
+}
+private func h5Exchange(_ client: Client, probe: CancellationProbe, expectedProgress: Int, expectedEchoes: Int) async throws {
+    let page = try await client.listTools()
+    try require(page.nextCursor == nil && Set(page.items.map(\.name)) == Set(["admin","cancel_wait","echo","write"]), "H5 tools list")
+    let progress = Mutex(0)
+    let result = try await client.callTool("echo", arguments: json(#"{"region":"Zürich"}"#),
+        onProgress: { _ in progress.withLock { $0 += 1 } })
+    try require(result.resultType == "complete" && !result.isError && result.text == "Zürich"
+                && probe.echoCount == expectedEchoes, "H5 mirrored tool and verified principal")
+    try require(progress.withLock { $0 } == expectedProgress, "H5 mode-specific progress")
+    try require(try await client.listResources().items.map(\.uri) == ["demo://greeting"], "H5 resources list")
+    let contents = try await client.readResource("demo://greeting")
+    try require(contents == [.text(uri: "demo://greeting", mimeType: nil, text: "Hello")], "H5 typed resource read")
+    try require(try await client.listPrompts().items.map(\.name) == ["greet"], "H5 prompts list")
+    let prompt = try await client.getPrompt("greet")
+    try require(prompt.messages.count == 1 && prompt.messages[0].role == .user
+                && prompt.messages[0].content.text == "Hello"
+                && prompt.raw.objectValue?["messages"]?.arrayValue?.count == 1, "H5 typed prompt and raw envelope")
 }
 private func runWitness() async throws {
     let certPath=try variable("RC1_TLS_CERT"),keyPath=try variable("RC1_TLS_KEY")
@@ -144,6 +198,11 @@ private func runWitness() async throws {
                 let classification=(String(reflecting:type(of:error))+" "+String(describing:error)).lowercased()
                 try require(classification.contains("tls") || classification.contains("certificate") || classification.contains("trust"),"invalid trust error classification")
             }
+            try await h5Metadata(trusted, resource: resource, issuer: first)
+            let bare = Client(transport: HTTPClientTransport(endpoint: endpoint, client: trusted))
+            do { _ = try await bare.callTool("echo", arguments: json(#"{"region":"Zürich"}"#)); throw WitnessFailure.unexpected("anonymous echo accepted") }
+            catch HTTPClientTransportError.status(let status) { try require(status == 401, "anonymous denial") }
+            try require(probe.echoCount == 0, "denial no provider effects")
             for bad in ["synthetic-foreign-issuer","synthetic-foreign-resource"] {
                 let denied=Client(transport:HTTPClientTransport(endpoint:endpoint,client:trusted,headers:{ [(name:"Authorization",value:"Bearer "+bad)] }))
                 do { _ = try await denied.discover();throw WitnessFailure.unexpected("invalid token accepted") }
@@ -154,21 +213,38 @@ private func runWitness() async throws {
             try require(try await client.discover().supportedVersions.contains("2026-07-28"),"authorized discovery")
             guard let initial=await store.load(endpoint:endpoint) else { throw WitnessFailure.unexpected("initial store") }
             try require(initial.issuer==first && initial.resource==resource && initial.clientID=="synthetic-one" && Set(initial.scopes)==Set(["read"]),"initial identity")
-            try require(try await client.callTool("write").text == "accepted","scope step-up")
-            try require(agent.count==2,"one step-up")
-            let pending = Task { try await client.callTool("cancel_wait") }
+            try await h5Exchange(client, probe: probe, expectedProgress: 0, expectedEchoes: 1)
+            // P02: once discovery establishes the authority, step-up may
+            // obtain new credentials but may not replay the old application call.
+            do {
+                _ = try await client.callTool("write")
+                throw WitnessFailure.unexpected("established authority replayed write")
+            } catch is CancellationError {}
+            try require(agent.count==2 && probe.writeCount==0,"step-up obtained credentials without provider execution")
+            do {
+                _ = try await client.discover()
+                throw WitnessFailure.unexpected("retired client was reusable")
+            } catch is CancellationError {}
+            // This synthetic write has a witnessed zero provider count. The
+            // host explicitly elects a new call, not a generic retry policy.
+            let steppedUp=Client(transport:HTTPClientTransport(endpoint:endpoint,client:trusted,authorization:oauth))
+            try require(try await steppedUp.discover().supportedVersions.contains("2026-07-28"),"fresh authority discovery")
+            try require(try await steppedUp.callTool("write").text == "accepted","explicit scope step-up recovery")
+            try require(agent.count==2 && probe.writeCount==1,"one step-up and one explicit execution")
+            let pending = Task { try await steppedUp.callTool("cancel_wait") }
             do {
                 try await waitUntil { probe.entered }
                 pending.cancel()
                 if case .success = await pending.result { throw WitnessFailure.unexpected("cancelled call succeeded") }
                 try await waitUntil { probe.cancelled }
                 try await waitUntil { let state = await core.activity; return state.active == 0 && state.requests == 0 }
-                try require(try await client.callTool("write").text == "accepted", "post-cancellation recovery")
+                try require(try await steppedUp.callTool("write").text == "accepted", "post-cancellation recovery")
+                try require(probe.writeCount==2,"one recovery execution")
             } catch {
                 pending.cancel(); _ = await pending.result
                 throw error
             }
-            do { _ = try await client.callTool("admin");throw WitnessFailure.unexpected("excess scope accepted") }
+            do { _ = try await steppedUp.callTool("admin");throw WitnessFailure.unexpected("excess scope accepted") }
             catch HTTPClientTransportError.status(let status) { try require(status==403 && agent.count==2,"bounded step-up") }
             guard var saved=await store.load(endpoint:endpoint) else { throw WitnessFailure.unexpected("step-up store") }
             try require(Set(saved.scopes)==Set(["read","write"]) && saved.refreshToken != nil,"stored scopes")
@@ -176,21 +252,34 @@ private func runWitness() async throws {
             let restored=OAuthClient(endpoint:endpoint,configuration:config,userAgent:agent,tokenStore:store,client:trusted)
             let resumed=Client(transport:HTTPClientTransport(endpoint:endpoint,client:trusted,authorization:restored))
             try require(try await resumed.callTool("write").text == "accepted","refresh")
+            try require(probe.writeCount==3,"one restored-grant execution")
             guard let refreshed=await store.load(endpoint:endpoint) else { throw WitnessFailure.unexpected("refresh store") }
             try require(refreshed.accessToken == "synthetic-one-refresh" && refreshed.issuer==first,"refresh persistence")
         }
-        try await withServer(core:core,port:port,issuer:second,resource:resource,cert:cert,key:key) {
+        try await withServer(core:core,port:port,issuer:second,resource:resource,cert:cert,key:key,mode:.sse) {
+            try await h5Metadata(trusted, resource: resource, issuer: second)
             let migrated=OAuthClient(endpoint:endpoint,configuration:config,userAgent:agent,tokenStore:store,client:trusted)
             let client=Client(transport:HTTPClientTransport(endpoint:endpoint,client:trusted,authorization:migrated))
             try require(try await client.discover().supportedVersions.contains("2026-07-28"),"migration discovery")
             guard let saved=await store.load(endpoint:endpoint) else { throw WitnessFailure.unexpected("migration store") }
             try require(saved.issuer==second && saved.resource==resource && saved.clientID=="synthetic-two" && saved.accessToken=="synthetic-two-read", "issuer migration")
             try require(agent.count==3,"migration authorization count")
+            try await h5Exchange(client, probe: probe, expectedProgress: 1, expectedEchoes: 2)
+            try await migrated.signOut()
+            let remaining = await store.load(endpoint: endpoint)
+            let signedOut = !(await migrated.isAuthorized)
+            let headers = try await migrated.authorizationHeaders(for: endpoint)
+            try require(remaining == nil && signedOut && headers.isEmpty, "H5 sign-out")
+            do { _ = try await client.discover(); throw WitnessFailure.unexpected("signed-out client reusable") }
+            catch is CancellationError {}
+            try require(agent.count==3 && probe.echoCount==2 && probe.writeCount==3,"no implicit grant or provider effects")
         }
         try await trusted.shutdown().get();try await untrusted.shutdown().get()
         print("HTTPS_OAUTH tls=verified invalidTrust=rejected discovery=ok pkce=verified bearer=ok isolation=ok")
         print("HTTPS_OAUTH scopeStepUp=bounded refresh=ok store=host-owned issuerMigration=ok shutdown=joined")
         print("HTTPS_CANCELLATION provider=cancelled requestOwners=zero recovery=ok shutdown=joined")
+        print("HTTPS_AUTHORITY establishedStepUp=retired automaticReplay=0 freshClient=ok writeExecutions=3")
+        print("HTTPS_H5 modes=json,sse metadata=exact mirrors=ok progress=0,1 resources=typed prompts=typed signOut=retired")
         print("HTTPS_OAUTH clientEventLoop=\(String(reflecting:type(of:trusted.eventLoopGroup)))")
     } catch {
         let original=error
