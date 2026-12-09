@@ -418,3 +418,30 @@ private final class MRTROverlap: Sendable {
         #expect(transport.records.count == 2)
     }
 }
+
+
+@Suite(.serialized) struct ClientExtensionMethodIdentityCases {
+    @Test func directInputHandlerRequiresExactRegisteredMethodSpelling() async throws {
+        let registered = "example/caf\u{00e9}"
+        let other = "example/cafe\u{0301}"
+        #expect(registered == other && ScalarText(registered) != ScalarText(other))
+        let transport = MRTRScript([])
+        let calls = Mutex(0)
+        let response = try mrtrJSON(#"{"resultType":"complete","kept":true}"#)
+        let client = Client(transport: transport, configuration: .init(additionalInputHandlers: [
+            registered: { _ in calls.withLock { $0 += 1 }; return response }
+        ]))
+        let foreign = try mrtrObject(mrtrMap("foreign", #"{"method":"\#(other)","params":{}}"#))
+        do {
+            _ = try await client.answerInputRequests(foreign)
+            Issue.record("canonically equivalent foreign method invoked a host handler")
+        } catch ClientError.unsupportedInput(let method) {
+            #expect(ScalarText(method) == ScalarText(other))
+        } catch { Issue.record("unexpected error: \(error)") }
+        #expect(calls.withLock { $0 } == 0)
+        let exact = try mrtrObject(mrtrMap("exact", #"{"method":"\#(registered)","params":{}}"#))
+        let result = try await client.answerInputRequests(exact)
+        #expect(result.objectValue?["exact"] == response)
+        #expect(calls.withLock { $0 } == 1 && transport.records.isEmpty)
+    }
+}

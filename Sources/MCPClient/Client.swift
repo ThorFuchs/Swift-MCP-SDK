@@ -29,6 +29,7 @@ public actor Client {
         let headers: ToolHeaders?
         let outputSchema: JSON?
         let rejection: RejectedTool?
+        let retainedBytes: UInt64
     }
     private struct ToolListing {
         let nextCursor: String
@@ -36,6 +37,28 @@ public actor Client {
     }
     private var toolMetadata: [ScalarText: ToolMetadata] = [:]
     private var toolListing: ToolListing?
+    // Separate inclusive budgets for committed metadata and in-flight pins.
+    // These are logical accounting weights, not allocation or RSS measurements.
+    private let maximumCatalogEntries: Int
+    private let maximumCatalogRetainedBytes: UInt64
+    private var catalogRetainedBytes: UInt64 = 0
+    private var pinnedCatalogEntries = 0
+    private var pinnedCatalogBytes: UInt64 = 0
+
+    struct CatalogRetentionSnapshot: Sendable, Equatable {
+        let entries: Int
+        let observedNames: Int
+        let retainedBytes: UInt64
+        let pinnedEntries: Int
+        let pinnedBytes: UInt64
+    }
+
+    var catalogRetentionSnapshot: CatalogRetentionSnapshot {
+        .init(entries: toolMetadata.count, observedNames: toolListing?.observedNames.count ?? 0,
+              retainedBytes: catalogRetainedBytes, pinnedEntries: pinnedCatalogEntries,
+              pinnedBytes: pinnedCatalogBytes)
+    }
+
     // Opaque local tickets only: never interpret server cursors as generations.
     private var catalogRevision = UUID()
     private var latestListingHead: UUID?
@@ -46,6 +69,98 @@ public actor Client {
     /// Creates a client over a supplied transport without starting it or discovering the server.
     public init(transport: any ClientTransport, configuration: ClientConfiguration = .init()) {
         self.transport = transport; self.configuration = configuration
+        maximumCatalogEntries = 10_000
+        maximumCatalogRetainedBytes = 33_554_432
+    }
+
+    // Internal policy injection for deterministic boundary witnesses.
+    init(transport: any ClientTransport, configuration: ClientConfiguration = .init(),
+         maximumCatalogEntries: Int, maximumCatalogRetainedBytes: UInt64 = 33_554_432) {
+        precondition((1...10_000).contains(maximumCatalogEntries))
+        precondition((1...33_554_432).contains(maximumCatalogRetainedBytes))
+        self.transport = transport; self.configuration = configuration
+        self.maximumCatalogEntries = maximumCatalogEntries
+        self.maximumCatalogRetainedBytes = maximumCatalogRetainedBytes
+    }
+
+    private func chargeCatalog(_ amount: UInt64, to used: inout UInt64) throws {
+        guard amount <= maximumCatalogRetainedBytes - used else {
+            throw ClientError.invalidResponse("tool catalog retention limit exceeded")
+        }
+        used += amount
+    }
+
+    // Count each independently retained representation conservatively, even
+    // when its underlying Swift storage may be shared. Schema admission uses
+    // the existing bounded Swift-JSON read ledger, not encoding or compilation.
+    private func metadataWeight(name: String, headers: ToolHeaders?, schema: JSON?,
+                                rejection: RejectedTool?) throws -> UInt64 {
+        var used: UInt64 = 0
+        try chargeCatalog(64, to: &used)
+        try chargeCatalog(UInt64(name.utf8.count), to: &used)
+        if let headers {
+            for declaration in headers.declarations {
+                try Task.checkCancellation()
+                try chargeCatalog(64, to: &used)
+                try chargeCatalog(UInt64(declaration.name.utf8.count), to: &used)
+                for component in declaration.path {
+                    try Task.checkCancellation()
+                    try chargeCatalog(32, to: &used)
+                    try chargeCatalog(UInt64(component.utf8.count), to: &used)
+                }
+            }
+        }
+        if let schema {
+            let report = try schema.readWithReport(limits: configuration.limits) { _ in () }
+            try chargeCatalog(report.statistics.peakLogicalRetainedBytes, to: &used)
+        }
+        if let rejection {
+            // Metadata and the separately retained public diagnostics array.
+            for _ in 0..<2 {
+                try chargeCatalog(64, to: &used)
+                try chargeCatalog(UInt64(rejection.name.utf8.count), to: &used)
+                try chargeCatalog(UInt64(rejection.reason.utf8.count), to: &used)
+            }
+        }
+        return used
+    }
+
+    private func catalogWeight(_ metadata: [ScalarText: ToolMetadata], listing: ToolListing?) throws -> UInt64 {
+        guard metadata.count <= maximumCatalogEntries,
+              (listing?.observedNames.count ?? 0) <= maximumCatalogEntries else {
+            throw ClientError.invalidResponse("tool catalog retention limit exceeded")
+        }
+        var used: UInt64 = 0
+        for value in metadata.values {
+            try Task.checkCancellation()
+            try chargeCatalog(value.retainedBytes, to: &used)
+        }
+        if let listing {
+            try chargeCatalog(64, to: &used)
+            try chargeCatalog(UInt64(listing.nextCursor.utf8.count), to: &used)
+            for name in listing.observedNames {
+                try Task.checkCancellation()
+                try chargeCatalog(32, to: &used)
+                try chargeCatalog(UInt64(name.description.utf8.count), to: &used)
+            }
+        }
+        return used
+    }
+
+    private func pinMetadata(_ metadata: ToolMetadata?) throws {
+        guard let metadata else { return }
+        guard pinnedCatalogEntries < maximumCatalogEntries,
+              metadata.retainedBytes <= maximumCatalogRetainedBytes - pinnedCatalogBytes else {
+            throw ClientError.invalidResponse("tool catalog in-flight retention limit exceeded")
+        }
+        pinnedCatalogEntries += 1
+        pinnedCatalogBytes += metadata.retainedBytes
+    }
+
+    private func unpinMetadata(_ metadata: ToolMetadata?) {
+        guard let metadata else { return }
+        pinnedCatalogEntries -= 1
+        pinnedCatalogBytes -= metadata.retainedBytes
     }
 
     // MARK: Discovery
@@ -69,7 +184,10 @@ public actor Client {
     /// Successful pages update observed metadata; a completed listing started at nil
     /// retires names not observed in that chain. Failed pages leave metadata intact.
     /// Concurrent superseded pages return their own validated results without changing
-    /// call metadata. This is a local policy, not a server snapshot guarantee.
+    /// call metadata. The committed catalog (including listing and rejection state)
+    /// is bounded by 10,000 names and 32 MiB of charged logical bytes. A local
+    /// capacity failure throws without publishing any part of the attempted page.
+    /// This is a local policy, not a server snapshot or process-memory guarantee.
     public func listTools(cursor: String? = nil) async throws -> Page<Tool> {
         try Task.checkCancellation()
         let revision = catalogRevision
@@ -77,9 +195,13 @@ public actor Client {
         if let head { latestListingHead = head }
 
         let page = try await page("tools/list", key: "tools", cursor: cursor, definition: .ListToolsResult, Tool.init)
+        // No suspension between observation, admission and commit. Stale
+        // responses still return their validated page, but cannot publish state.
+        let mayCommit = head.map { latestListingHead == $0 } ?? (catalogRevision == revision)
         var kept: [Tool] = []
         var observations: [ScalarText: ToolMetadata] = [:]
         for tool in page.items {
+            try Task.checkCancellation()
             var headers: ToolHeaders?
             var rejection: RejectedTool?
             if transport.mirrorsToolParameters {
@@ -87,13 +209,19 @@ public actor Client {
                 catch { rejection = RejectedTool(name: tool.name, reason: String(describing: error)) }
             }
             if rejection == nil { kept.append(tool) }
-            observations[ScalarText(tool.name)] = ToolMetadata(headers: headers, outputSchema: tool.outputSchema, rejection: rejection)
+            if mayCommit {
+                let key = ScalarText(tool.name)
+                guard observations[key] != nil || observations.count < maximumCatalogEntries else {
+                    throw ClientError.invalidResponse("tool catalog retention limit exceeded")
+                }
+                let weight = try metadataWeight(name: tool.name, headers: headers, schema: tool.outputSchema, rejection: rejection)
+                observations[key] = ToolMetadata(headers: headers, outputSchema: tool.outputSchema,
+                                                 rejection: rejection, retainedBytes: weight)
+            }
         }
         try Task.checkCancellation()
-        // No suspension between admission of a validated page and the commit.
         // A later-started head supersedes earlier heads, even if it fails.
         // A concurrent continuation can only commit against the revision it read.
-        let mayCommit = head.map { latestListingHead == $0 } ?? (catalogRevision == revision)
         if mayCommit {
             var observedNames: Set<ScalarText>?
             if head != nil {
@@ -102,27 +230,37 @@ public actor Client {
                       ScalarText(cursor) == ScalarText(listing.nextCursor) {
                 observedNames = listing.observedNames
             }
-            // An independent cursor page can update its own names, but cannot
-            // establish completeness of any chain. Do not retire unseen tools.
+            // Stage the proposed post-state before touching any committed value.
+            // A complete refresh may retire old entries before capacity admission.
+            // Independent or partial pages cannot retire unseen definitions.
+            var candidate = toolMetadata
             for (name, metadata) in observations {
-                toolMetadata[name] = metadata
+                try Task.checkCancellation()
+                candidate[name] = metadata
                 observedNames?.insert(name)
             }
+            let listing: ToolListing?
             if let observedNames {
                 if let next = page.nextCursor {
-                    toolListing = ToolListing(nextCursor: next, observedNames: observedNames)
+                    listing = ToolListing(nextCursor: next, observedNames: observedNames)
                 } else {
-                    toolMetadata = toolMetadata.filter { observedNames.contains($0.key) }
-                    toolListing = nil
+                    candidate = candidate.filter { observedNames.contains($0.key) }
+                    listing = nil
                 }
             } else {
-                toolListing = nil
+                listing = nil
             }
-            rejectedTools = toolMetadata.values.compactMap(\.rejection).sorted {
+            let weight = try catalogWeight(candidate, listing: listing)
+            let rejections = candidate.values.compactMap(\.rejection).sorted {
                 // Preserve the existing name ordering; distinguish canonical-equivalent names.
                 if $0.name == $1.name { return $0.name.utf8.lexicographicallyPrecedes($1.name.utf8) }
                 return $0.name < $1.name
             }
+            try Task.checkCancellation()
+            toolMetadata = candidate
+            toolListing = listing
+            rejectedTools = rejections
+            catalogRetainedBytes = weight
             catalogRevision = UUID()
         }
         return Page(items: kept, nextCursor: page.nextCursor, raw: page.raw)
@@ -137,6 +275,8 @@ public actor Client {
         // Pin both halves of the same definition for the entire call, including
         // MRTR and callbacks that may reenter this actor and refresh the catalog.
         let metadata = toolMetadata[ScalarText(name)]
+        try pinMetadata(metadata)
+        defer { unpinMetadata(metadata) }
         let headers = transport.mirrorsToolParameters ? metadata?.headers?.headers(for: arguments) ?? [] : []
         let result = try await perform("tools/call", params: params, name: name, definition: .CallToolResult,
                                        acceptsExtensionResults: true, parameterHeaders: headers, onProgress: onProgress, onLog: onLog)
@@ -421,8 +561,14 @@ public actor Client {
                 guard let roots = configuration.roots else { throw ClientError.unsupportedInput(method: method) }
                 input = .roots(roots)
             default:
-                guard let handler = configuration.additionalInputHandlers[method] else { throw ClientError.unsupportedInput(method: method) }
-                input = .raw(params, handler)
+                // The public host dictionary is String-keyed, but a peer
+                // method is an exact protocol identity, not canonical equivalence.
+                let handlers = configuration.additionalInputHandlers
+                guard let index = handlers.index(forKey: method),
+                      handlers[index].key.utf8.elementsEqual(method.utf8) else {
+                    throw ClientError.unsupportedInput(method: method)
+                }
+                input = .raw(params, handlers[index].value)
             }
             prepared.append((entry.key.string, method, input))
         }
