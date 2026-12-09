@@ -164,3 +164,105 @@ private actor AdmissionProbeTransport: ClientTransport {
         }
     }
 }
+
+
+// Deliberately delivers a late peer reply even after local retirement.
+// This fixture does not enforce the boundary on behalf of the Client.
+private actor RetiredClientProbeTransport: ClientTransport, ClientLifetimeChecking {
+    nonisolated private let retired = Mutex(false)
+    nonisolated let mirrorsToolParameters = true
+    private let gate: AdmissionRendezvous?
+    private let mrtr: Bool
+    private(set) var exchanges = 0
+
+    init(gate: AdmissionRendezvous? = nil, mrtr: Bool = false) {
+        self.gate = gate; self.mrtr = mrtr
+    }
+    nonisolated func retire() { retired.withLock { $0 = true } }
+    nonisolated func checkClientLifetime() throws {
+        if retired.withLock({ $0 }) { throw CancellationError() }
+    }
+
+    func exchange(_ request: OutgoingRequest, receive: @escaping @Sendable (Data) async throws -> Void) async throws {
+        exchanges += 1
+        let first = exchanges == 1
+        if !first, let gate { try await gate.park() }
+        let id = String(decoding: try WireCodec.write(request.id.value, limits: .balanced).result, as: UTF8.self)
+        let result: String
+        if request.method == "tools/list" {
+            let name = first ? "original" : "late"
+            result = #"{"resultType":"complete","ttlMs":0,"cacheScope":"private","tools":[{"name":"\#(name)","inputSchema":{"type":"object"}}]}"#
+        } else if mrtr && first {
+            result = #"{"resultType":"input_required","requestState":"old-state","inputRequests":{"first":{"method":"example/first"},"second":{"method":"example/second"}}}"#
+        } else {
+            result = #"{"resultType":"complete"}"#
+        }
+        try await receive(Data(#"{"jsonrpc":"2.0","id":\#(id),"result":\#(result)}"#.utf8))
+    }
+}
+
+@Suite(.serialized) struct ClientRetirementCases {
+    @Test func lateCatalogCannotPublishAndRetiredClientCannotDispatch() async throws {
+        let gate = AdmissionRendezvous()
+        let transport = RetiredClientProbeTransport(gate: gate)
+        let client = Client(transport: transport)
+        #expect(try await client.listTools().items.map(\.name) == ["original"])
+        let before = await client.catalogRetentionSnapshot
+        #expect(before.entries == 1)
+        let listing = Task { try await client.listTools() }
+        do {
+            try await gate.wait()
+            transport.retire()
+            gate.open()
+            await #expect(throws: CancellationError.self) { _ = try await listing.value }
+            #expect(await client.catalogRetentionSnapshot == before)
+            await #expect(throws: CancellationError.self) {
+                _ = try await client.callTool("original")
+            }
+            await #expect(throws: CancellationError.self) {
+                _ = try await Client(transport: transport).request("example/refused")
+            }
+            #expect(await transport.exchanges == 2)
+            let fresh = Client(transport: RetiredClientProbeTransport())
+            #expect(try await fresh.listTools().items.map(\.name) == ["original"])
+        } catch {
+            gate.open(); listing.cancel(); _ = await listing.result
+            throw error
+        }
+    }
+
+    @Test func retirementDuringMRTRStopsLaterHandlersAndReplay() async throws {
+        let gate = AdmissionRendezvous()
+        let transport = RetiredClientProbeTransport(mrtr: true)
+        let calls = Mutex<[String]>([])
+        let budget = ClientIOAdmission.coreDefault()
+        let client = Client(transport: transport, configuration: .init(additionalInputHandlers: [
+            "example/first": { _ in
+                calls.withLock { $0.append("first") }
+                try await gate.park()
+                return try JSONParser().parse(#"{"resultType":"complete"}"#)
+            },
+            "example/second": { _ in
+                calls.withLock { $0.append("second") }
+                return try JSONParser().parse(#"{"resultType":"complete"}"#)
+            }
+        ]), maximumCatalogEntries: 10_000, exchangeAdmission: budget)
+        let call = Task { try await client.request("example/probe") }
+        do {
+            try await gate.wait()
+            transport.retire()
+            gate.open()
+            await #expect(throws: CancellationError.self) { _ = try await call.value }
+            #expect(calls.withLock { $0 } == ["first"])
+            #expect(await transport.exchanges == 1)
+            #expect(budget.snapshot == .init(exchanges: 0))
+            await #expect(throws: CancellationError.self) {
+                _ = try await client.answerInputRequests(try JSONObject())
+            }
+            #expect(calls.withLock { $0 } == ["first"])
+        } catch {
+            gate.open(); call.cancel(); _ = await call.result
+            throw error
+        }
+    }
+}

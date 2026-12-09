@@ -42,3 +42,10 @@ extension ClientTransport {
     /// Default for transports without HTTP parameter-header mirroring.
     public var mirrorsToolParameters: Bool { false }
 }
+
+// Package-owned transports can report an explicit lifetime retirement without
+// changing the public protocol or requiring an opaque custom host to conform.
+// A positive check is not a proof of effective authorization equivalence.
+package protocol ClientLifetimeChecking: Sendable {
+    func checkClientLifetime() throws
+}

@@ -158,3 +158,30 @@ private let honest = "---\nname: pdf\ndescription: Fill PDF forms\n---\n\nBody.\
         #expect(String(decoding: try await honestSkills.file("skill://pdf/FORMS.md", of: loaded), as: UTF8.self) == "forms\n")
     }
 }
+
+
+@Suite struct SkillEntryOriginCases {
+    @Test func identicalForeignManifestCannotAuthorizeLoadOrSupportingFileFetch() async throws {
+        let source = TamperingTransport(listed: honest, served: honest)
+        let foreign = TamperingTransport(listed: honest, served: honest)
+        let client = Client(transport: source)
+        let original = SkillsClient(client: client)
+        let sameOwner = SkillsClient(client: client)
+        let other = SkillsClient(client: Client(transport: foreign))
+        let entry = try #require(try await original.list().items.first)
+        let otherEntry = try #require(try await other.list().items.first)
+        #expect(entry.raw == otherEntry.raw)
+        let loaded = try await sameOwner.load(entry)
+        #expect(loaded.markdown == honest)
+        await #expect(throws: ClientError.invalidResponse("skill entry belongs to another client")) {
+            _ = try await other.load(entry)
+        }
+        await #expect(throws: ClientError.invalidResponse("skill entry belongs to another client")) {
+            _ = try await other.file("skill://pdf/FORMS.md", of: loaded)
+        }
+        #expect(foreign.reads.all.isEmpty)
+        #expect(String(decoding: try await original.file("skill://pdf/FORMS.md", of: loaded), as: UTF8.self) == "forms\n")
+        #expect(try await other.load(otherEntry).markdown == honest)
+        #expect(foreign.reads.all == ["skill://pdf/SKILL.md"])
+    }
+}

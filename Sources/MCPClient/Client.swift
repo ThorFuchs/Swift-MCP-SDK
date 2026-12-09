@@ -18,13 +18,18 @@ import Synchronization
 /// Concurrent logical operations reserve finite local wire capacity until they
 /// return, including input rounds, host callbacks and result validation. Capacity
 /// refusal is reported as a local ClientError.invalidResponse before dispatch.
+/// A Client over a retired SDK-owned authorization lifetime must be replaced.
+/// Hosts remain responsible for keeping custom transports bound to a single
+/// effective authorization context, not merely to a stable endpoint.
 public actor Client {
     /// Frozen protocol revision emitted in every request.
     public static let protocolVersion = "2026-07-28"
 
     /// Host-supplied capability declarations, handlers and parsing limits.
     public nonisolated let configuration: ClientConfiguration
-    private let transport: any ClientTransport
+    private nonisolated let transport: any ClientTransport
+    // Non-retaining wrapper-entry origin, not authenticated identity or a cache key.
+    package nonisolated let originIdentity = UUID()
     private let validator = WireValidator()
     private let exchangeAdmission: ClientIOAdmission
     private var nextID = 1
@@ -90,8 +95,15 @@ public actor Client {
         self.exchangeAdmission = exchangeAdmission
     }
 
-    private func admitExchange() throws -> ClientIOAdmission.Charge {
+    // Check admission, delivery and publication boundaries. Already admitted
+    // external transport work and host callbacks cannot be revoked retroactively.
+    package nonisolated func checkLifetime() throws {
         try Task.checkCancellation()
+        try (transport as? any ClientLifetimeChecking)?.checkClientLifetime()
+    }
+
+    private func admitExchange() throws -> ClientIOAdmission.Charge {
+        try checkLifetime()
         let limits = configuration.limits
         try limits.validate()
         guard let charge = ClientIOAdmission.Charge.wire(input: limits[.inputBytes],
@@ -189,6 +201,7 @@ public actor Client {
         let reservation = try admitExchange()
         defer { exchangeAdmission.release(reservation) }
         let result = try await perform("server/discover", definition: .DiscoverResult)
+        try checkLifetime()
         guard let object = result.objectValue else { throw ClientError.invalidResponse("discover result") }
         let versions = object["supportedVersions"]?.arrayValue?.compactMap(\.stringValue) ?? []
         guard versions.contains(Self.protocolVersion) else { throw ClientError.unsupportedProtocol(supported: versions) }
@@ -218,6 +231,7 @@ public actor Client {
         if let head { latestListingHead = head }
 
         let page = try await page("tools/list", key: "tools", cursor: cursor, definition: .ListToolsResult, Tool.init)
+        try checkLifetime()
         // No suspension between observation, admission and commit. Stale
         // responses still return their validated page, but cannot publish state.
         let mayCommit = head.map { latestListingHead == $0 } ?? (catalogRevision == revision)
@@ -279,13 +293,14 @@ public actor Client {
                 if $0.name == $1.name { return $0.name.utf8.lexicographicallyPrecedes($1.name.utf8) }
                 return $0.name < $1.name
             }
-            try Task.checkCancellation()
+            try checkLifetime()
             toolMetadata = candidate
             toolListing = listing
             rejectedTools = rejections
             catalogRetainedBytes = weight
             catalogRevision = UUID()
         }
+        try checkLifetime()
         return Page(items: kept, nextCursor: page.nextCursor, raw: page.raw)
     }
 
@@ -305,6 +320,7 @@ public actor Client {
         let headers = transport.mirrorsToolParameters ? metadata?.headers?.headers(for: arguments) ?? [] : []
         let result = try await perform("tools/call", params: params, name: name, definition: .CallToolResult,
                                        acceptsExtensionResults: true, parameterHeaders: headers, onProgress: onProgress, onLog: onLog)
+        try checkLifetime()
         let tool = ToolResult(result)
         // A successful result of a tool with an outputSchema must carry conforming structuredContent.
         if configuration.validatesStructuredContent, tool.resultType == "complete", !tool.isError, let schema = metadata?.outputSchema {
@@ -313,6 +329,7 @@ public actor Client {
                 throw ClientError.invalidResponse("structuredContent of \(name) does not match its outputSchema")
             }
         }
+        try checkLifetime()
         return tool
     }
 
@@ -333,6 +350,7 @@ public actor Client {
         let reservation = try admitExchange()
         defer { exchangeAdmission.release(reservation) }
         let result = try await perform("resources/read", params: [JSONMember("uri", value: .string(uri))], name: uri, definition: .ReadResourceResult)
+        try checkLifetime()
         return try (result.objectValue?["contents"]?.arrayValue ?? []).map(ResourceContents.init)
     }
 
@@ -351,7 +369,9 @@ public actor Client {
             let members = arguments.sorted { $0.key < $1.key }.map { JSONMember($0.key, value: .string($0.value)) }
             params.append(JSONMember("arguments", value: .object(try JSONObject(members: members))))
         }
-        return try PromptResult(try await perform("prompts/get", params: params, name: name, definition: .GetPromptResult))
+        let result = try await perform("prompts/get", params: params, name: name, definition: .GetPromptResult)
+        try checkLifetime()
+        return try PromptResult(result)
     }
 
     /// `completion/complete` for an argument of a prompt or resource template.
@@ -372,7 +392,9 @@ public actor Client {
             let arguments = previousArguments.sorted { $0.key < $1.key }.map { JSONMember($0.key, value: .string($0.value)) }
             params.append(JSONMember("context", value: .object(try JSONObject(members: [JSONMember("arguments", value: .object(try JSONObject(members: arguments)))]))))
         }
-        return Completion(try await perform("completion/complete", params: params, definition: .CompleteResult))
+        let result = try await perform("completion/complete", params: params, definition: .CompleteResult)
+        try checkLifetime()
+        return Completion(result)
     }
 
     /// Any request, for extension methods such as `tasks/get` or `skills/list`. The result is
@@ -380,7 +402,9 @@ public actor Client {
     public func request(_ method: String, params: [JSONMember] = [], name: String? = nil) async throws -> JSON {
         let reservation = try admitExchange()
         defer { exchangeAdmission.release(reservation) }
-        return try await perform(method, params: params, name: name, definition: nil, acceptsExtensionResults: true)
+        let result = try await perform(method, params: params, name: name, definition: nil, acceptsExtensionResults: true)
+        try checkLifetime()
+        return result
     }
 
     // MARK: Subscriptions
@@ -393,6 +417,7 @@ public actor Client {
         defer { exchangeAdmission.release(reservation) }
         _ = try await perform("subscriptions/listen", params: [JSONMember("notifications", value: try filter.json)],
                               definition: .SubscriptionsListenResult, onEvent: onEvent)
+        try checkLifetime()
     }
 
     // MARK: Request engine
@@ -401,7 +426,9 @@ public actor Client {
                             _ make: (JSON) throws -> Item) async throws -> Page<Item> {
         let params = cursor.map { [JSONMember("cursor", value: .string($0))] } ?? []
         let result = try await perform(method, params: params, definition: definition)
+        try checkLifetime()
         let items = try (result.objectValue?[key]?.arrayValue ?? []).map(make)
+        try checkLifetime()
         return Page(items: items, nextCursor: result.objectValue?["nextCursor"]?.stringValue, raw: result)
     }
 
@@ -416,7 +443,7 @@ public actor Client {
         var continuation: [JSONMember] = []
         var round = 0, versionRetried = false
         while true {
-            try Task.checkCancellation()
+            try checkLifetime()
             let id = identifier()
             let token = onProgress == nil ? nil : "progress-\(id)"
             let body = try request(id: id, method: method, params: params + continuation, progressToken: token, logs: onLog != nil)
@@ -429,7 +456,9 @@ public actor Client {
                 subscription = SubscriptionAdmission(id: id, requested: requested)
             } else { subscription = nil }
             let validator = self.validator, limits = configuration.limits
+            try checkLifetime()
             try await transport.exchange(OutgoingRequest(id: .integer(JSONNumber(integer: id)), method: method, name: name, body: body, parameterHeaders: parameterHeaders)) { frame in
+                try self.checkLifetime()
                 let message = try WireCodec.parse(Array(frame), limits: limits).result
                 guard let object = message.objectValue else { throw ClientError.invalidResponse("message is not an object") }
                 guard object["jsonrpc"]?.stringValue == "2.0" else { throw ClientError.invalidResponse("invalid JSON-RPC version") }
@@ -439,6 +468,7 @@ public actor Client {
                     guard (object["result"] != nil) != (object["error"] != nil) else {
                         throw ClientError.invalidResponse("response must contain exactly one of result or error")
                     }
+                    try self.checkLifetime()
                     try final.withLock { value in
                         guard value == nil else { throw ClientError.invalidResponse("second response") }
                         value = message
@@ -457,9 +487,11 @@ public actor Client {
                     throw ClientError.invalidResponse(subscription != nil ? "notification after subscription response" : "notification after response")
                 }
                 try await Self.dispatch(notification, params: object["params"], raw: message, token: token, validator: validator,
-                                        onProgress: onProgress, onLog: onLog, onEvent: onEvent, subscription: subscription)
+                                        onProgress: onProgress, onLog: onLog, onEvent: onEvent, subscription: subscription,
+                                        checkLifetime: { try self.checkLifetime() })
+                try self.checkLifetime()
             }
-            try Task.checkCancellation()
+            try checkLifetime()
             guard let response = final.withLock({ $0 })?.objectValue else { throw ClientError.noResponse }
             if let error = response["error"] {
                 let failure = try Self.serverError(error)
@@ -492,21 +524,25 @@ public actor Client {
                 default: break
                 }
                 guard try await validator.validate(result, as: .InputRequiredResult) else { throw ClientError.invalidResponse("InputRequiredResult") }
+                try checkLifetime()
                 round += 1
                 guard round <= configuration.maximumInputRounds else { throw ClientError.tooManyInputRounds }
                 continuation = []
                 if let requests = object["inputRequests"]?.objectValue, !requests.isEmpty {
                     continuation.append(JSONMember("inputResponses", value: try await answer(requests)))
                 }
+                try checkLifetime()
                 if let state = object["requestState"] { continuation.append(JSONMember("requestState", value: state)) }
             case "complete":
                 if let definition { guard try await validator.validate(result, as: definition) else { throw ClientError.invalidResponse("\(method) result") } }
+                try checkLifetime()
                 try subscription?.complete(object)
                 return result
             default:
                 guard acceptsExtensionResults, try await validator.validate(result, as: .Result) else {
                     throw ClientError.invalidResponse("unexpected resultType for \(method)")
                 }
+                try checkLifetime()
                 return result
             }
         }
@@ -531,7 +567,9 @@ public actor Client {
     public func answerInputRequests(_ requests: JSONObject) async throws -> JSON {
         let reservation = try admitExchange()
         defer { exchangeAdmission.release(reservation) }
-        return try await answer(requests, validateRequests: true)
+        let result = try await answer(requests, validateRequests: true)
+        try checkLifetime()
+        return result
     }
 
     /// Whether a sampling content value is a top-level tool block or block array.
@@ -554,8 +592,10 @@ public actor Client {
     /// Admit the whole batch before executing any input handler. Host effects cannot
     /// be rolled back if an already admitted handler or its result later fails.
     private func answer(_ requests: JSONObject, validateRequests: Bool = false) async throws -> JSON {
+        try checkLifetime()
         var prepared: [(key: String, method: String, input: PreparedInput)] = []
         for entry in requests {
+            try checkLifetime()
             guard let object = entry.value.objectValue, let method = object["method"]?.stringValue else {
                 throw ClientError.invalidResponse("input request must be an object with a string method")
             }
@@ -620,11 +660,12 @@ public actor Client {
 
         var responses: [JSONMember] = []
         for entry in prepared {
+            try checkLifetime()
             let response: JSON, definition: FrozenWireDefinition
             switch entry.input {
             case .elicitation(let request, let elicitation):
                 let reply = try await elicitation.handler(request)
-                try Task.checkCancellation()
+                try checkLifetime()
                 if case .accept(let content) = reply {
                     switch request.mode {
                     case .form(let schema):
@@ -639,7 +680,7 @@ public actor Client {
                 response = try reply.json; definition = .ElicitResult
             case .sampling(let request, let sampling):
                 let sampled = try await sampling(request)
-                try Task.checkCancellation()
+                try checkLifetime()
                 // Basic Sampling does not advertise sampling.tools, so tool blocks
                 // cannot be returned as if this client executed a tool loop.
                 guard !Self.containsSamplingToolContent(sampled.content) else {
@@ -651,18 +692,24 @@ public actor Client {
             case .raw(let params, let handler):
                 response = try await handler(params); definition = .Result
             }
+            try checkLifetime()
             guard try await validator.validate(response, as: definition) else { throw ClientError.invalidResponse("handler result for \(entry.method)") }
+            try checkLifetime()
             responses.append(JSONMember(entry.key, value: response))
         }
+        try checkLifetime()
         return .object(try JSONObject(members: responses))
     }
 
     private static func dispatch(_ method: String, params: JSON?, raw: JSON, token: String?, validator: WireValidator,
                                  onProgress: (@Sendable (Progress) async -> Void)?, onLog: (@Sendable (LogMessage) async -> Void)?,
-                                 onEvent: (@Sendable (ListenEvent) async throws -> Void)?, subscription: SubscriptionAdmission?) async throws {
+                                 onEvent: (@Sendable (ListenEvent) async throws -> Void)?, subscription: SubscriptionAdmission?,
+                                 checkLifetime: @Sendable () throws -> Void) async throws {
+        try checkLifetime()
         let object = params?.objectValue
         func check(_ definition: FrozenWireDefinition) async throws {
             guard try await validator.validate(raw, as: definition) else { throw ClientError.invalidResponse(method) }
+            try checkLifetime()
         }
         switch method {
         case "notifications/progress":
