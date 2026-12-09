@@ -215,3 +215,103 @@ private extension ServerSentEvents {
         return []
     }
 }
+
+
+private enum HTTPAdmissionProbeFailure: Error { case deadline, receiver }
+private final class HTTPAdmissionRendezvous: Sendable {
+    private let entered = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    private let released = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    func park() async throws {
+        entered.continuation.yield(())
+        entered.continuation.finish()
+        var iterator = released.stream.makeAsyncIterator()
+        guard await iterator.next() != nil else { throw CancellationError() }
+        try Task.checkCancellation()
+    }
+    func wait() async throws {
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask {
+                var iterator = self.entered.stream.makeAsyncIterator()
+                guard await iterator.next() != nil else { throw CancellationError() }
+            }
+            group.addTask {
+                try await Task.sleep(for: .seconds(10))
+                throw HTTPAdmissionProbeFailure.deadline
+            }
+            defer { group.cancelAll() }
+            _ = try await group.next()
+        }
+    }
+    func open() { released.continuation.yield(()); released.continuation.finish() }
+}
+
+@Suite(.serialized) struct HTTPAggregateAdmissionCases {
+    @Test(arguments: [HTTPTransport.ResponseMode.json, .sse])
+    func copiedTransportsShareCapacityBeforeHeadersAndRecoverAfterCancellation(_ mode: HTTPTransport.ResponseMode) async throws {
+        let server = try await makeServer()
+        try await withHTTP(server, mode: mode) { endpoint in
+            let gate = HTTPAdmissionRendezvous()
+            let headers = Mutex(0)
+            let budget = ClientIOAdmission(maximumExchanges: 1, maximumBytes: 536_870_912, maximumWork: 0)
+            let transport = HTTPClientTransport(endpoint: endpoint, admission: budget, headers: {
+                let first = headers.withLock { value in value += 1; return value == 1 }
+                if first { try await gate.park() }
+                return []
+            })
+            let copy = transport
+            let first = Client(transport: transport)
+            let second = Client(transport: copy)
+            let call = Task { try await first.discover() }
+            do {
+                try await gate.wait()
+                #expect(budget.snapshot.exchanges == 1)
+                await #expect(throws: ClientError.invalidResponse("HTTP exchange admission limit exceeded")) {
+                    _ = try await second.discover()
+                }
+                #expect(headers.withLock { $0 } == 1)
+                call.cancel(); gate.open()
+                await #expect(throws: CancellationError.self) { _ = try await call.value }
+                #expect(budget.snapshot == .init(exchanges: 0))
+                #expect(try await second.discover().supportedVersions.contains("2026-07-28"))
+                #expect(headers.withLock { $0 } == 2)
+                #expect(budget.snapshot == .init(exchanges: 0))
+            } catch {
+                gate.open(); call.cancel(); _ = await call.result
+                throw error
+            }
+        }
+    }
+
+    @Test func aggregateByteRefusalPrecedesHostAndNetwork() async throws {
+        let budget = ClientIOAdmission(maximumExchanges: 4, maximumBytes: 1, maximumWork: 0)
+        let headers = Mutex(0)
+        let endpoint = try #require(URL(string: "http://127.0.0.1:1/mcp"))
+        let transport = HTTPClientTransport(endpoint: endpoint, admission: budget, headers: {
+            headers.withLock { $0 += 1 }; return []
+        })
+        await #expect(throws: ClientError.invalidResponse("HTTP exchange admission limit exceeded")) {
+            _ = try await Client(transport: transport).discover()
+        }
+        #expect(headers.withLock { $0 } == 0)
+        #expect(budget.snapshot == .init(exchanges: 0))
+    }
+
+    @Test func receiverFailureRefundsCapacityAndAllowsNextExchange() async throws {
+        let server = try await makeServer()
+        try await withHTTP(server, mode: .json) { endpoint in
+            let budget = ClientIOAdmission(maximumExchanges: 1, maximumBytes: 536_870_912, maximumWork: 0)
+            let transport = HTTPClientTransport(endpoint: endpoint, admission: budget)
+            let body = Data(#"{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#.utf8)
+            let request = OutgoingRequest(id: .integer(JSONNumber(integer: 1)), method: "server/discover", name: nil, body: body)
+            await #expect(throws: HTTPAdmissionProbeFailure.receiver) {
+                try await transport.exchange(request) { _ in
+                    #expect(budget.snapshot.exchanges == 1)
+                    throw HTTPAdmissionProbeFailure.receiver
+                }
+            }
+            #expect(budget.snapshot == .init(exchanges: 0))
+            #expect(try await Client(transport: transport).discover().supportedVersions.contains("2026-07-28"))
+            #expect(budget.snapshot == .init(exchanges: 0))
+        }
+    }
+}
