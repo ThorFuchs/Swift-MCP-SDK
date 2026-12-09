@@ -43,3 +43,44 @@ private func plan(_ name: FrozenWireDefinition) throws -> WireDefinitionPlan {
     #expect(try caps.validate(JSONParser().parse(#"{"extensions":{"com.example/feature":{}}}"#), limits: .balanced).result)
     #expect(try !caps.validate(JSONParser().parse(#"{"extensions":{"unprefixed":{}}}"#), limits: .balanced).result)
 }
+
+
+@Suite struct RequestIDConstructionBoundaryCases {
+    @Test func uncheckedFractionalCaseCannotBecomeAnErrorResponseID() throws {
+        let raw = try JSONParser().parse("1.5")
+        let number = try #require(raw.numberValue)
+        #expect(throws: WireFailure.invalidRequest) { _ = try RequestID(raw) }
+        let direct = RequestID.integer(number)
+        // The raw enum projection is deliberately not a throwing initializer.
+        #expect(direct.value == raw)
+        #expect(throws: WireFailure.invalidRequest) {
+            _ = try ErrorEnvelope.make(code: .invalidRequest, id: direct, limits: .balanced)
+        }
+        let capsPlan = try plan(.ClientCapabilities)
+        let caps = try #require(capsPlan.project(JSONParser().parse("{}"),
+            as: MCPWire.ClientCapabilities.self, limits: .balanced).result)
+        let errors: [ModernProtocolError] = [
+            .standard(.invalidRequest), .resourceNotFound(uri: ScalarText("file:///missing")),
+            .unsupportedVersion(requested: ScalarText("unknown")), .missingCapability(required: caps)
+        ]
+        for error in errors {
+            #expect(throws: WireFailure.invalidRequest) {
+                _ = try ErrorEnvelope.make(error, id: direct, limits: .balanced)
+            }
+        }
+    }
+
+    @Test func mathematicalIntegerAndCallerAdmittedStringStayExact() throws {
+        let integer = try JSONParser().parse("9007199254740993.0")
+        let id = try RequestID(integer)
+        let value = try ErrorEnvelope.make(code: .invalidRequest, id: id, limits: .balanced).result
+        #expect(value.objectValue?["id"] == integer)
+        let text = String(repeating: "x", count: 4097)
+        #expect(throws: WireFailure.limit) { _ = try RequestID(.string(text)) }
+        let explicitlyAdmitted = try RequestID(.string(text), maximumUTF8Bytes: 4097)
+        let extended = try ErrorEnvelope.make(code: .invalidRequest, id: explicitlyAdmitted, limits: .balanced).result
+        #expect(extended.objectValue?["id"] == .string(text))
+        let unknown = try ErrorEnvelope.make(code: .invalidRequest, id: nil, limits: .balanced).result
+        #expect(unknown.objectValue?["id"] == .null)
+    }
+}
