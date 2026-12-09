@@ -561,8 +561,14 @@ public actor Client {
                 guard let roots = configuration.roots else { throw ClientError.unsupportedInput(method: method) }
                 input = .roots(roots)
             default:
-                guard let handler = configuration.additionalInputHandlers[method] else { throw ClientError.unsupportedInput(method: method) }
-                input = .raw(params, handler)
+                // The public host dictionary is String-keyed, but a peer
+                // method is an exact protocol identity, not canonical equivalence.
+                let handlers = configuration.additionalInputHandlers
+                guard let index = handlers.index(forKey: method),
+                      handlers[index].key.utf8.elementsEqual(method.utf8) else {
+                    throw ClientError.unsupportedInput(method: method)
+                }
+                input = .raw(params, handlers[index].value)
             }
             prepared.append((entry.key.string, method, input))
         }

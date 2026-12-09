@@ -544,3 +544,37 @@ private func taskClosureGet(_ result: String) -> TaskConsumerScript {
         #expect(script.count == 1)
     }
 }
+
+
+@Suite(.serialized) struct TaskInputKeyIdentityCases {
+    @Test func waitAnswersDistinctScalarKeysAcrossPollsAndSkipsOnlyExactRepeats() async throws {
+        #expect("\u{00e9}" == "e\u{0301}")
+        #expect(JSONKey("\u{00e9}") != JSONKey("e\u{0301}"))
+        let first = snapshot("t1", status: "input_required", extra:
+            #","inputRequests":{"\u00e9":{"method":"roots/list"}}"#)
+        let both = snapshot("t1", status: "input_required", extra:
+            #","inputRequests":{"\u00e9":{"method":"roots/list"},"e\u0301":{"method":"roots/list"}}"#)
+        let final = snapshot("t1", status: "completed", extra: "," + taskConsumerResult)
+        let script = TaskConsumerScript([
+            .init("tasks/update", name: "t1",
+                  params: #"{"taskId":"t1","inputResponses":{"\u00e9":{"roots":[{"uri":"file:///identity","name":"identity"}]}}}"#,
+                  frames: [taskReply(#"{"resultType":"complete"}"#)]),
+            .init("tasks/get", name: "t1", params: #"{"taskId":"t1"}"#, frames: [taskReply(both)]),
+            .init("tasks/update", name: "t1",
+                  params: #"{"taskId":"t1","inputResponses":{"e\u0301":{"roots":[{"uri":"file:///identity","name":"identity"}]}}}"#,
+                  frames: [taskReply(#"{"resultType":"complete"}"#)]),
+            .init("tasks/get", name: "t1", params: #"{"taskId":"t1"}"#, frames: [taskReply(both)]),
+            .init("tasks/get", name: "t1", params: #"{"taskId":"t1"}"#, frames: [taskReply(final)])
+        ])
+        let calls = Mutex(0)
+        let (key, value) = TasksClient.declaration
+        let client = Client(transport: script, configuration: .init(roots: {
+            calls.withLock { $0 += 1 }
+            return [Root(uri: "file:///identity", name: "identity")]
+        }, extensions: [key: value]))
+        let tasks = TasksClient(client: client, pollingBounds: .zero ... .zero)
+        let terminal = try await tasks.wait(for: TaskSnapshot(taskConsumerJSON(first)))
+        #expect(terminal.status == .completed && terminal.result?.text == "finished")
+        #expect(calls.withLock { $0 } == 2 && script.count == 5)
+    }
+}

@@ -189,6 +189,8 @@ public struct SubscriptionFilter: Sendable, Equatable {
     /// Resources to receive `notifications/resources/updated` for.
     public var resourceSubscriptions: [String]
     /// Extension members of the filter, for example `taskIds` of the Tasks extension.
+    /// Reserved core filter members must use their typed properties; a reserved
+    /// key in this dictionary is rejected locally even when that property is omitted.
     public var extensions: [String: JSON]
 
     /// Constructs an opt-in notification filter.
@@ -205,7 +207,16 @@ public struct SubscriptionFilter: Sendable, Equatable {
             if promptsListChanged { members.append(JSONMember("promptsListChanged", value: .boolean(true))) }
             if resourcesListChanged { members.append(JSONMember("resourcesListChanged", value: .boolean(true))) }
             if !resourceSubscriptions.isEmpty { members.append(JSONMember("resourceSubscriptions", value: .array(resourceSubscriptions.map(JSON.string)))) }
-            for (key, value) in extensions.sorted(by: { $0.key < $1.key }) { members.append(JSONMember(key, value: value)) }
+            for (key, value) in extensions.sorted(by: { $0.key < $1.key }) {
+                // A second source for a core flag would bypass typed opt-in
+                // when its property is false/empty, or produce a duplicate key.
+                switch key {
+                case "toolsListChanged", "promptsListChanged", "resourcesListChanged", "resourceSubscriptions":
+                    throw JSONFailure(.configuration, code: .invalidOperation)
+                default:
+                    members.append(JSONMember(key, value: value))
+                }
+            }
             return .object(try JSONObject(members: members))
         }
     }
