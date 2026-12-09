@@ -13,6 +13,7 @@ private struct BudgetStep: Sendable {
     var cursor: String? = nil
     let result: String
     var progress: Bool = false
+    var cancel: Bool = false
 }
 
 private actor BudgetTransport: ClientTransport {
@@ -32,6 +33,10 @@ private actor BudgetTransport: ClientTransport {
         steps.removeFirst()
         if request.method == "tools/call" {
             callHeaders.append(request.parameterHeaders.map { "\($0.name): \($0.value)" }.sorted())
+        }
+        if step.cancel {
+            withUnsafeCurrentTask { $0?.cancel() }
+            try Task.checkCancellation()
         }
         if step.progress {
             guard let token = params?["_meta"]?.objectValue?["progressToken"]?.stringValue else {
@@ -164,6 +169,34 @@ private func budgetArguments() throws -> JSON {
         #expect(released.entries == 1 && released.pinnedEntries == 0 && released.pinnedBytes == 0)
         #expect(try await client.callTool("fresh", arguments: args).text == "ok")
         #expect(await transport.callHeaders == [["Mcp-Param-Old: west"], ["Mcp-Param-Fresh: west"]])
+        #expect(await transport.remaining == 0)
+    }
+
+    @Test func validationFailureAndCancellationBothReleasePin() async throws {
+        var cancelled = budgetCall("old", value: "1")
+        cancelled.cancel = true
+        let transport = BudgetTransport([
+            budgetList([budgetTool("old")]),
+            budgetCall("old", value: #""wrong""#),
+            cancelled, budgetCall("old", value: "1")
+        ])
+        let client = Client(transport: transport, maximumCatalogEntries: 1)
+        _ = try await client.listTools()
+        await #expect(throws: ClientError.invalidResponse("structuredContent of old does not match its outputSchema")) {
+            _ = try await client.callTool("old")
+        }
+        let afterFailure = await client.catalogRetentionSnapshot
+        #expect(afterFailure.pinnedEntries == 0 && afterFailure.pinnedBytes == 0)
+        // The controlled transport cancels only this child task, not the test.
+        let call = Task { try await client.callTool("old") }
+        do {
+            _ = try await call.value
+            Issue.record("cancelled transport returned success")
+        } catch is CancellationError {
+        } catch { Issue.record("unexpected cancellation result: \(error)") }
+        let afterCancellation = await client.catalogRetentionSnapshot
+        #expect(afterCancellation == afterFailure)
+        #expect(try await client.callTool("old").text == "ok")
         #expect(await transport.remaining == 0)
     }
 }
