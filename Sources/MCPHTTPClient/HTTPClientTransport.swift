@@ -42,6 +42,8 @@ public struct HTTPClientTransport: ClientTransport {
     public var mirrorsToolParameters: Bool { true }
 
     public func exchange(_ request: OutgoingRequest, receive: @escaping @Sendable (Data) async throws -> Void) async throws {
+        try Task.checkCancellation()
+        guard maximumMessageBytes > 0 else { throw HTTPClientTransportError.messageTooLarge }
         // One retry per authorization step: after a 401 and after a 403 (step-up).
         var retried: Set<Int> = []
         while true {
@@ -83,9 +85,15 @@ public struct HTTPClientTransport: ClientTransport {
         if type.hasPrefix("text/event-stream") {
             var parser = ServerSentEvents(maximumBytes: maximumMessageBytes)
             for try await chunk in response.body {
-                for event in try parser.feed(Array(buffer: chunk)) { try await receive(event) }
+                // Consume directly from the received chunk. Await each event
+                // before parsing the next; never accumulate a batch of events.
+                try await parser.deliver(chunk.readableBytesView, receive: receive)
             }
-            for event in try parser.finish() { try await receive(event) }
+            try Task.checkCancellation()
+            if let event = try parser.finishEvent() {
+                try await receive(event)
+                try Task.checkCancellation()
+            }
             return
         }
         if type.hasPrefix("application/json") {
@@ -96,57 +104,5 @@ public struct HTTPClientTransport: ClientTransport {
         }
         guard (200..<300).contains(Int(response.status.code)) else { throw HTTPClientTransportError.status(Int(response.status.code)) }
         throw HTTPClientTransportError.contentType(type)
-    }
-}
-
-/// Incremental `text/event-stream` parser: each event's `data` lines joined by `\n`.
-/// Comments (`:`), `event`, `id` and `retry` fields are ignored; events are bounded.
-struct ServerSentEvents {
-    let maximumBytes: Int
-    private var line: [UInt8] = []
-    private var data: [UInt8] = []
-    private var hasData = false
-    private var lastWasCR = false
-
-    init(maximumBytes: Int) { self.maximumBytes = maximumBytes }
-
-    mutating func feed(_ bytes: [UInt8]) throws -> [Data] {
-        var events: [Data] = []
-        for byte in bytes {
-            if byte == 0x0A, lastWasCR { lastWasCR = false; continue }
-            lastWasCR = byte == 0x0D
-            if byte == 0x0A || byte == 0x0D {
-                if let event = try endLine() { events.append(event) }
-            } else {
-                line.append(byte)
-                guard line.count <= maximumBytes else { throw HTTPClientTransportError.messageTooLarge }
-            }
-        }
-        return events
-    }
-
-    mutating func finish() throws -> [Data] {
-        var events: [Data] = []
-        if !line.isEmpty, let event = try endLine() { events.append(event) }
-        if hasData { events.append(Data(data)); data = []; hasData = false }
-        return events
-    }
-
-    private mutating func endLine() throws -> Data? {
-        defer { line = [] }
-        if line.isEmpty {
-            guard hasData else { return nil }
-            let event = Data(data); data = []; hasData = false
-            return event
-        }
-        if line.first == UInt8(ascii: ":") { return nil }
-        let colon = line.firstIndex(of: UInt8(ascii: ":")) ?? line.endIndex
-        guard line[..<colon].elementsEqual("data".utf8) else { return nil }
-        var value = line[min(colon + 1, line.endIndex)...]
-        if value.first == UInt8(ascii: " ") { value = value.dropFirst() }
-        if hasData { data.append(0x0A) }
-        data.append(contentsOf: value); hasData = true
-        guard data.count <= maximumBytes else { throw HTTPClientTransportError.messageTooLarge }
-        return nil
     }
 }
