@@ -123,7 +123,7 @@ private func budgetArguments() throws -> JSON {
         let measure = Client(transport: BudgetTransport([budgetList([first])]))
         _ = try await measure.listTools()
         let measured = await measure.catalogRetentionSnapshot
-        #require(measured.retainedBytes > 0)
+        try #require(measured.retainedBytes > 0)
         let transport = BudgetTransport([
             budgetList([first]), budgetList([first], next: String(repeating: "x", count: 100)),
             budgetList([]), budgetList([first])

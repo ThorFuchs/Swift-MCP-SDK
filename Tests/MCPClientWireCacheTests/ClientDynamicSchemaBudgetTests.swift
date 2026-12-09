@@ -34,7 +34,7 @@ import Testing
         let measuring = WireValidator(frozenPlans: ClientFrozenWirePlanCache())
         #expect(try await measuring.conforms(number, to: integer))
         let measured = await measuring.dynamicSchemaSnapshot
-        #require(measured.count == 1 && measured.retainedBytes > 0)
+        try #require(measured.count == 1 && measured.retainedBytes > 0)
         let validator = WireValidator(frozenPlans: ClientFrozenWirePlanCache(),
                                       maximumDynamicRetainedBytes: measured.retainedBytes)
         #expect(try await validator.conforms(number, to: integer))
