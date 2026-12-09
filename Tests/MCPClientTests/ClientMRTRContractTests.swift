@@ -461,7 +461,7 @@ private final class MRTROverlap: Sendable {
         let client = Client(transport: transport, configuration: configuration)
         #expect(try await client.callTool("probe").text == "done")
         #expect(seen.withLock { $0 } == 1)
-        #require(transport.records.count == 2)
+        try #require(transport.records.count == 2)
         for row in transport.records {
             #expect(mrtrCapabilities(row)?["extensions"]?.objectValue?["com.example/feature"] == opaque)
         }

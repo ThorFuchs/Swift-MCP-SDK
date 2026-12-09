@@ -176,7 +176,7 @@ private actor AdmissionRetryAuthorizer: HTTPClientAuthorizing {
             #expect(received.all == [nil, "Bearer weak", "Bearer good"])
             let entries = await authorizer.beforeHeaders
             let challenges = await authorizer.duringChallenge
-            #require(entries.count == 3 && challenges.count == 2)
+            try #require(entries.count == 3 && challenges.count == 2)
             #expect(entries.allSatisfy { $0.exchanges == 1 && $0.bytes > base.bytes && $0.work == 0 })
             #expect(entries[0] == entries[1] && entries[1] == entries[2])
             #expect(challenges[0] == entries[0])
@@ -184,7 +184,7 @@ private actor AdmissionRetryAuthorizer: HTTPClientAuthorizing {
                                                                      valueBytes: UInt64("Bearer weak".utf8.count)))
             #expect(challenges[1].bytes == entries[1].bytes + added.bytes)
             let final = delivered.withLock { $0 }
-            #require(final.count == 1)
+            try #require(final.count == 1)
             #expect(final[0] == challenges[1]) // weak/good have the same encoded length.
             #expect(budget.snapshot == .init(exchanges: 0))
         }
