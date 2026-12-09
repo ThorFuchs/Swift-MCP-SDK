@@ -48,7 +48,8 @@ public actor OAuthClient: HTTPClientAuthorizing {
     // Revocation is an actor-owned lifetime, not a raw access-token identity.
     // These tickets are local invalidation only; they do not prove an OAuth
     // subject or an effective authorization scope to the MCP client.
-    private var lifetimeGeneration = UUID()
+    package nonisolated let authorizationLifetime = HTTPAuthorizationLifetime()
+    private var lifetimeGeneration: UUID { authorizationLifetime.current }
     private var signingOut = false
     private var storeMutationActive = false
     private var storeMutationCompletion: CheckedContinuation<Void, Never>?
@@ -97,10 +98,12 @@ public actor OAuthClient: HTTPClientAuthorizing {
     /// an already-started store mutation, not for the user-agent callback. Store failures
     /// propagate; this is local sign-out, not authorization-server token revocation.
     /// Concurrent sign-out attempts and attempts overlapping deletion are cancelled locally.
+    /// Existing SDK HTTP transports and their Clients are retired; construct a
+    /// new transport and Client for a new authorization lifetime.
     public func signOut() async throws {
         guard !signingOut else { throw CancellationError() }
         signingOut = true
-        lifetimeGeneration = UUID()
+        authorizationLifetime.invalidate()
         defer { signingOut = false }
         token = nil; expiry = nil; requestedScopes = []; stepUps = 0; session = nil; restored = true
 
@@ -345,3 +348,5 @@ public actor OAuthClient: HTTPClientAuthorizing {
         try await store(issued, scopes: scopes, generation: generation)
     }
 }
+
+extension OAuthClient: HTTPAuthorizationLifetimeReporting {}

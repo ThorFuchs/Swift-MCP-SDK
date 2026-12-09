@@ -18,11 +18,14 @@ public struct SkillEntry: Sendable {
     /// Every file of the skill with its expected digest and size, `SKILL.md` included.
     public let files: [SkillFileEntry]
     public let raw: JSON
+    // Non-retaining originating Client identity. Not derived from wire content.
+    fileprivate let origin: UUID
 
     public var name: String? { frontmatter.objectValue?["name"]?.stringValue }
     public var description: String? { frontmatter.objectValue?["description"]?.stringValue }
 
-    init(_ value: JSON) throws {
+    init(_ value: JSON, origin: UUID) throws {
+        self.origin = origin
         guard let object = value.objectValue, let uri = object["uri"]?.stringValue, uri.hasPrefix("skill://"),
               let frontmatter = object["frontmatter"], let fields = frontmatter.objectValue,
               fields["name"]?.stringValue != nil, fields["description"]?.stringValue != nil,
@@ -93,6 +96,9 @@ public enum SkillVerificationError: Error, Sendable, Equatable {
 /// `SKILL.md`; `file` fetches one supporting file when the host needs it. Every fetched
 /// file is checked against its entry's size and SHA-256 digest, and `SKILL.md`'s
 /// frontmatter is compared field by field with the entry's, before anything is returned.
+/// Entries and loaded skills may be used only through their originating Client.
+/// To use a different Client, list or get the entry again on that Client, even
+/// when the wire manifest or cache hint is identical.
 public struct SkillsClient: Sendable {
     public static let extensionIdentifier = "io.modelcontextprotocol/skills"
     public let client: Client
@@ -108,6 +114,7 @@ public struct SkillsClient: Sendable {
     public func list(cursor: String? = nil) async throws -> Page<SkillEntry> {
         let params = cursor.map { [JSONMember("cursor", value: .string($0))] } ?? []
         let result = try await client.request("skills/list", params: params)
+        try client.checkLifetime()
         let object = try Self.completeEnvelope(result, method: "skills/list")
         guard let skills = object["skills"]?.arrayValue else { throw ClientError.invalidResponse("skills/list result") }
         let nextCursor: String?
@@ -115,20 +122,24 @@ public struct SkillsClient: Sendable {
             guard let cursor = value.stringValue else { throw ClientError.invalidResponse("skills/list nextCursor") }
             nextCursor = cursor
         } else { nextCursor = nil }
-        return Page(items: try skills.map(SkillEntry.init), nextCursor: nextCursor, raw: result)
+        let entries = try skills.map { try SkillEntry($0, origin: client.originIdentity) }
+        try client.checkLifetime()
+        return Page(items: entries, nextCursor: nextCursor, raw: result)
     }
 
     /// `skills/get`: the entry of one skill by its exact `SKILL.md` URI.
     /// Rejects a mismatched URI or invalid completion/cache metadata.
     public func get(_ uri: String) async throws -> SkillEntry {
         let result = try await client.request("skills/get", params: [JSONMember("uri", value: .string(uri))])
+        try client.checkLifetime()
         let object = try Self.completeEnvelope(result, method: "skills/get")
         guard object["nextCursor"] == nil else { throw ClientError.invalidResponse("skills/get nextCursor") }
         guard let skill = object["skill"] else { throw ClientError.invalidResponse("skills/get result") }
-        let entry = try SkillEntry(skill)
+        let entry = try SkillEntry(skill, origin: client.originIdentity)
         guard entry.uri.utf8.elementsEqual(uri.utf8) else {
             throw ClientError.invalidResponse("skill URI does not match request")
         }
+        try client.checkLifetime()
         return entry
     }
 
@@ -159,6 +170,7 @@ public struct SkillsClient: Sendable {
         if let field = Self.mismatch(parsed, entry.frontmatter) {
             throw SkillVerificationError.frontmatterMismatch(uri: entry.uri, field: field)
         }
+        try client.checkLifetime()
         return LoadedSkill(entry: entry, markdown: markdown)
     }
 
@@ -170,15 +182,21 @@ public struct SkillsClient: Sendable {
     // MARK: Verification
 
     private func fetch(_ uri: String, of entry: SkillEntry) async throws -> [UInt8] {
+        try client.checkLifetime()
+        guard entry.origin == client.originIdentity else {
+            throw ClientError.invalidResponse("skill entry belongs to another client")
+        }
         guard let expected = entry.files.first(where: { $0.uri.utf8.elementsEqual(uri.utf8) }) else {
             throw SkillVerificationError.notListed(uri: uri)
         }
         let contents = try await client.readResource(uri)
+        try client.checkLifetime()
         let matching = contents.filter { $0.uri.utf8.elementsEqual(uri.utf8) }
         guard matching.count <= 1 else { throw ClientError.invalidResponse("ambiguous skill resource contents") }
         guard let content = matching.first else { throw SkillVerificationError.missingContent(uri: uri) }
         let bytes = content.bytes
         try Self.verify(bytes, against: expected)
+        try client.checkLifetime()
         return bytes
     }
 
