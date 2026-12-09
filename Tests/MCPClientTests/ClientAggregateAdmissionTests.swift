@@ -266,3 +266,21 @@ private actor RetiredClientProbeTransport: ClientTransport, ClientLifetimeChecki
         }
     }
 }
+
+
+@Suite struct ClientIdentifierExhaustionCases {
+    @Test func lastMachineIntegerIsUsedOnceAndFurtherCallsRefuseWithoutDispatch() async throws {
+        let transport = AdmissionProbeTransport()
+        let budget = ClientIOAdmission.coreDefault()
+        let client = Client(transport: transport, maximumCatalogEntries: 10_000,
+                            exchangeAdmission: budget, initialRequestID: Int.max)
+        #expect(try await client.request("example/last").objectValue?["resultType"] == .string("complete"))
+        for _ in 0..<2 {
+            await #expect(throws: ClientError.invalidResponse("client request identifier exhausted")) {
+                _ = try await client.request("example/never")
+            }
+        }
+        #expect(await transport.exchanges == 1)
+        #expect(budget.snapshot == .init(exchanges: 0))
+    }
+}

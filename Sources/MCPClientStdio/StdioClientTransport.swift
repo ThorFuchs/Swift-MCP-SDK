@@ -306,6 +306,7 @@ public final class StdioClientTransport: ClientTransport, Sendable {
     /// bounds, not process memory or upstream I/O-buffer bounds.
     public func exchange(_ request: OutgoingRequest, receive: @escaping @Sendable (Data) async throws -> Void) async throws {
         try Task.checkCancellation()
+        try request.requireWireID()
         let identity = UUID()
         // Reserve room for the newline without overflowing an arbitrary caller
         // Data.count. The body itself is host-owned; reject before copying it.
@@ -572,6 +573,7 @@ public final class StdioClientTransport: ClientTransport, Sendable {
     }
 
     private static func cancellation(_ id: RequestID) throws -> [UInt8] {
+        try id.requireWireKind()
         let params = JSON.object(try JSONObject(members: [JSONMember("requestId", value: id.value)]))
         let message = JSON.object(try JSONObject(members: [JSONMember("jsonrpc", value: .string("2.0")),
             JSONMember("method", value: .string("notifications/cancelled")), JSONMember("params", value: params)]))

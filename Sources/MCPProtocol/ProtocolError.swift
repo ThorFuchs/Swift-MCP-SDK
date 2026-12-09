@@ -12,9 +12,7 @@ public enum ErrorEnvelope {
     // caller-selected string limits; the encoder still applies its JSONLimits.
     private static func admittedID(_ id: RequestID?) throws -> JSON {
         guard let id else { return .null }
-        if case .integer(let number) = id, !number.isInteger {
-            throw WireFailure.invalidRequest
-        }
+        try id.requireWireKind()
         return id.value
     }
 

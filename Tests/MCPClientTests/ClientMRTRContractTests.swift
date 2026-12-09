@@ -445,3 +445,38 @@ private final class MRTROverlap: Sendable {
         #expect(calls.withLock { $0 } == 1 && transport.records.isEmpty)
     }
 }
+
+
+@Suite struct JSONValueConsumerContractCases {
+    @Test func samplingMetadataAndExtensionCapabilitiesKeepNullAndFractionalValues() async throws {
+        let opaque = try mrtrJSON(#"{"values":[null,1.25,{"exact":9007199254740993.125}]}"#)
+        let input = #"{"method":"sampling/createMessage","params":{"messages":[],"maxTokens":8,"metadata":{"values":[null,1.25,{"exact":9007199254740993.125}]}}}"#
+        let transport = MRTRScript([mrtrInput(mrtrMap("s", input), state: #""opaque""#), mrtrDone()])
+        let seen = Mutex(0)
+        let configuration = ClientConfiguration(sampling: { request in
+            #expect(request.raw.objectValue?["metadata"] == opaque)
+            seen.withLock { $0 += 1 }
+            return try .text("answer", model: "fixture")
+        }, extensions: ["com.example/feature": opaque])
+        let client = Client(transport: transport, configuration: configuration)
+        #expect(try await client.callTool("probe").text == "done")
+        #expect(seen.withLock { $0 } == 1)
+        #require(transport.records.count == 2)
+        for row in transport.records {
+            #expect(mrtrCapabilities(row)?["extensions"]?.objectValue?["com.example/feature"] == opaque)
+        }
+    }
+
+    @Test func serverErrorCodeMustBeRepresentableIntegerWhileOpaqueDataIsPreserved() async throws {
+        let invalid = MRTRScript([#"{"jsonrpc":"2.0","id":$ID,"error":{"code":-32602.5,"message":"bad"}}"#])
+        await #expect(throws: ClientError.invalidResponse("invalid error object")) {
+            _ = try await Client(transport: invalid).callTool("probe")
+        }
+        let valid = MRTRScript([#"{"jsonrpc":"2.0","id":$ID,"error":{"code":-32602,"message":"bad","data":{"nested":[null,1.25]}}}"#])
+        let expected = try mrtrJSON(#"{"nested":[null,1.25]}"#)
+        await #expect(throws: ClientError.server(code: -32602, message: "bad", data: expected)) {
+            _ = try await Client(transport: valid).callTool("probe")
+        }
+        #expect(invalid.records.count == 1 && valid.records.count == 1)
+    }
+}

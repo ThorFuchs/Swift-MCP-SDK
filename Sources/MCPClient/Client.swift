@@ -32,7 +32,7 @@ public actor Client {
     package nonisolated let originIdentity = UUID()
     private let validator = WireValidator()
     private let exchangeAdmission: ClientIOAdmission
-    private var nextID = 1
+    private var nextID: Int? = 1
     // Routing and validation always come from the same observed definition.
     private struct ToolMetadata {
         let headers: ToolHeaders?
@@ -86,13 +86,15 @@ public actor Client {
     // Internal policy injection for deterministic boundary witnesses.
     init(transport: any ClientTransport, configuration: ClientConfiguration = .init(),
          maximumCatalogEntries: Int, maximumCatalogRetainedBytes: UInt64 = 33_554_432,
-         exchangeAdmission: ClientIOAdmission = .coreDefault()) {
+         exchangeAdmission: ClientIOAdmission = .coreDefault(), initialRequestID: Int = 1) {
         precondition((1...10_000).contains(maximumCatalogEntries))
         precondition((1...33_554_432).contains(maximumCatalogRetainedBytes))
         self.transport = transport; self.configuration = configuration
         self.maximumCatalogEntries = maximumCatalogEntries
         self.maximumCatalogRetainedBytes = maximumCatalogRetainedBytes
         self.exchangeAdmission = exchangeAdmission
+        precondition(initialRequestID > 0)
+        nextID = initialRequestID
     }
 
     // Check admission, delivery and publication boundaries. Already admitted
@@ -432,7 +434,13 @@ public actor Client {
         return Page(items: items, nextCursor: result.objectValue?["nextCursor"]?.stringValue, raw: result)
     }
 
-    private func identifier() -> Int { defer { nextID += 1 }; return nextID }
+    // Preserve monotonic, non-reused identities, including the last value.
+    // Exhaustion is local refusal, not arithmetic overflow or silent reuse.
+    private func identifier() throws -> Int {
+        guard let id = nextID else { throw ClientError.invalidResponse("client request identifier exhausted") }
+        nextID = id == Int.max ? nil : id + 1
+        return id
+    }
 
     /// Sends one request, answers input rounds, and returns the validated final result.
     private func perform(_ method: String, params: [JSONMember] = [], name: String? = nil, definition: FrozenWireDefinition?,
@@ -444,7 +452,7 @@ public actor Client {
         var round = 0, versionRetried = false
         while true {
             try checkLifetime()
-            let id = identifier()
+            let id = try identifier()
             let token = onProgress == nil ? nil : "progress-\(id)"
             let body = try request(id: id, method: method, params: params + continuation, progressToken: token, logs: onLog != nil)
             let final = Mutex<JSON?>(nil)

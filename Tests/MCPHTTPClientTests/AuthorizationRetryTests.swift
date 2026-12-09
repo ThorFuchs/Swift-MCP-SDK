@@ -393,3 +393,27 @@ private actor EstablishedStepUpProbe: HTTPClientAuthorizing, HTTPAuthorizationLi
         }
     }
 }
+
+
+@Suite struct HTTPRequestIDBoundaryCases {
+    @Test func fractionalMetadataIDRefusesBeforeHeadersOrNetwork() async throws {
+        try await withChallengeServer { url, received in
+            let headers = Mutex(0)
+            let transport = HTTPClientTransport(endpoint: url, timeout: .seconds(10), headers: {
+                headers.withLock { $0 += 1 }
+                return [("Authorization", "Bearer good")]
+            })
+            let canonical = try request()
+            let fraction = try #require(JSONParser().parse("1.25").numberValue)
+            let bad = OutgoingRequest(id: .integer(fraction), method: canonical.method, name: canonical.name, body: canonical.body)
+            await #expect(throws: WireFailure.invalidRequest) {
+                try await transport.exchange(bad) { _ in Issue.record("invalid ID delivered") }
+            }
+            #expect(received.all.isEmpty)
+            #expect(headers.withLock { $0 } == 0)
+            try await transport.exchange(canonical) { _ in }
+            #expect(received.all == ["Bearer good"])
+            #expect(headers.withLock { $0 } == 1)
+        }
+    }
+}
