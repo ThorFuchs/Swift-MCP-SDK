@@ -20,9 +20,12 @@ public enum HTTPClientTransportError: Error, Sendable, Equatable {
 /// stream (cancelling the calling task) is the cancellation signal.
 /// One transport and its value copies share finite exchange/byte reservations.
 /// Refused exchanges throw a local ClientError.invalidResponse before dispatch.
-/// If a built-in authorizer is explicitly signed out, discard this transport
-/// and its copies and construct a new transport and Client. Local retirement
-/// cannot undo requests or callbacks already admitted to external owners.
+/// If a built-in authorizer retires an established context or is signed out,
+/// discard this transport and its copies and construct a new transport and Client.
+/// Bootstrap may answer challenges before the first non-challenge response.
+/// Local retirement cannot undo requests or callbacks already admitted to external
+/// owners. Hosts using custom headers or authorizers must keep the same effective
+/// context for this lifetime, replacing the transport and Client on change.
 public struct HTTPClientTransport: ClientTransport {
     public let endpoint: URL
     public let maximumMessageBytes: Int
@@ -37,7 +40,8 @@ public struct HTTPClientTransport: ClientTransport {
     ///   - client: the AsyncHTTPClient to use; the caller owns its lifetime (`.shared` by default).
     ///   - timeout: deadline of one exchange, including listen streams.
     ///   - authorization: supplies credentials and handles `401`/`403` challenges; a request
-    ///     is retried at most once per status after the handler obtained new credentials.
+    ///     is retried at most once per status after the handler obtained new credentials,
+    ///     provided the bound authority has not retired.
     ///   - headers: extra headers per request.
     public init(endpoint: URL, client: HTTPClient = .shared, maximumMessageBytes: Int = 16 * 1024 * 1024,
                 timeout: TimeAmount = .hours(1), authorization: (any HTTPClientAuthorizing)? = nil,
@@ -103,36 +107,66 @@ public struct HTTPClientTransport: ClientTransport {
             try checkActiveExchange()
             for header in extraHeaders { try addHeader(header.name, header.value) }
             var sentAuthorization: String?
+            let attempt: HTTPAuthorizationLifetime.Attempt?
             if let authorization {
-                let authorizedHeaders = try await authorization.authorizationHeaders(for: endpoint)
+                let authorizedHeaders: [(name: String, value: String)]
+                if let stamped = authorization as? any HTTPAuthorizationStamped, let lifetime {
+                    let bound = try await stamped.boundAuthorizationHeaders(for: endpoint, binding: lifetime)
+                    authorizedHeaders = bound.headers
+                    attempt = bound.attempt
+                } else {
+                    authorizedHeaders = try await authorization.authorizationHeaders(for: endpoint)
+                    // Only package reporting fixtures use this fallback. The
+                    // built-in OAuth owner stamps headers atomically.
+                    attempt = try lifetime?.attempt()
+                }
                 try checkActiveExchange()
+                try attempt?.check()
                 for header in authorizedHeaders {
                     try addHeader(header.name, header.value, replacing: true)
                     if header.name.lowercased() == "authorization" { sentAuthorization = header.value }
                 }
+            } else {
+                attempt = nil
             }
             try checkActiveExchange()
+            try attempt?.check()
             http.body = .bytes(ByteBuffer(bytes: request.body))
 
             try checkActiveExchange()
+            try attempt?.check()
             let response = try await client.execute(http, timeout: timeout)
             try checkActiveExchange()
+            try attempt?.check()
             let status = Int(response.status.code)
             if let authorization, status == 401 || status == 403 {
                 // The body is buffered, so the request can be sent again unchanged.
                 _ = try? await response.body.collect(upTo: 64 * 1024)
                 try checkActiveExchange()
+                try attempt?.check()
                 let challenge = HTTPAuthorizationChallenge(endpoint: endpoint, status: status,
                     wwwAuthenticate: response.headers["WWW-Authenticate"], sentAuthorization: sentAuthorization)
-                if !retried.contains(status), try await authorization.handleChallenge(challenge) {
+                if !retried.contains(status) {
+                    let retry: Bool
+                    if let stamped = authorization as? any HTTPAuthorizationStamped, let attempt {
+                        retry = try await stamped.boundHandleChallenge(challenge, attempt: attempt)
+                    } else {
+                        retry = try await authorization.handleChallenge(challenge)
+                    }
+                    // A bootstrap credential change may advance the attempt
+                    // epoch, but a sealed authority cannot advance its binding.
                     try checkActiveExchange()
-                    retried.insert(status); continue
+                    if retry { retried.insert(status); continue }
                 }
                 try checkActiveExchange()
                 throw HTTPClientTransportError.status(status)
             }
+            // Establish the lifetime atomically before handing any non-challenge
+            // response to Core (including an anonymous or SSE response).
+            try attempt?.admitResponse()
             try await deliver(response, receive: receive)
             try checkActiveExchange()
+            try attempt?.check()
             return
         }
     }
