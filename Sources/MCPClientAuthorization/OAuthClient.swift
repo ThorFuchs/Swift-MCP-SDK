@@ -197,7 +197,7 @@ public actor OAuthClient: HTTPClientAuthorizing {
                 try Task.checkCancellation()
                 return hasNewerToken(than: challenge)
             }
-            return try await exclusively(generation: generation) {
+            return try await exclusively(generation: generation, attempt: attempt) {
                 let resource = try await self.protectedResource(hint: parameters["resource_metadata"], generation: generation)
                 if try await self.refreshedIfSameServer(resource, generation: generation) { return true }
                 try await self.authorize(resource: resource, parameters: parameters, scopes: nil, generation: generation)
@@ -216,7 +216,7 @@ public actor OAuthClient: HTTPClientAuthorizing {
             // A step-up only helps when the challenge asks for something not yet requested.
             let challenged = Self.scopes(parameters["scope"])
             guard !challenged.isEmpty, !Set(challenged).isSubset(of: Set(requestedScopes)), stepUps < configuration.maximumStepUps else { return false }
-            return try await exclusively(generation: generation) {
+            return try await exclusively(generation: generation, attempt: attempt) {
                 try await self.countStepUp(generation: generation)
                 let resource = try await self.protectedResource(hint: parameters["resource_metadata"], generation: generation)
                 try await self.authorize(resource: resource, parameters: parameters, scopes: await self.union(challenged), generation: generation)
@@ -229,9 +229,11 @@ public actor OAuthClient: HTTPClientAuthorizing {
 
     // MARK: Single flight
 
-    private func exclusively<T: Sendable>(generation: UUID, _ body: @Sendable () async throws -> T) async throws -> T {
+    private func exclusively<T: Sendable>(generation: UUID, attempt: HTTPAuthorizationLifetime.Attempt? = nil,
+                                           _ body: @Sendable () async throws -> T) async throws -> T {
         try requireCurrent(generation)
-        precondition(authorizingGeneration == nil)
+        try attempt?.check()
+        guard authorizingGeneration == nil else { throw CancellationError() }
         authorizingGeneration = generation
         defer {
             authorizingGeneration = nil

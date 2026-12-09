@@ -351,3 +351,45 @@ private actor LifetimeRetryAuthorizer: HTTPClientAuthorizing, HTTPAuthorizationL
         }
     }
 }
+
+
+private actor EstablishedStepUpProbe: HTTPClientAuthorizing, HTTPAuthorizationLifetimeReporting {
+    nonisolated let authorizationLifetime = HTTPAuthorizationLifetime()
+    private var token = "Bearer good"
+    private(set) var changes = 0
+
+    func demandStepUp() { token = "Bearer weak" }
+    func authorizationHeaders(for endpoint: URL) -> [(name: String, value: String)] {
+        [("Authorization", token)]
+    }
+    func handleChallenge(_ challenge: HTTPAuthorizationChallenge) -> Bool {
+        guard challenge.status == 403 else { return false }
+        let transition = authorizationLifetime.beginCredentialChange()
+        token = "Bearer good"
+        changes += 1
+        authorizationLifetime.finishCredentialChange(transition)
+        return true
+    }
+}
+
+@Suite struct EstablishedStepUpWireCases {
+    @Test func establishedChallengeObtainsCredentialsButDoesNotReplayApplicationRequest() async throws {
+        try await withChallengeServer { url, received in
+            let authorizer = EstablishedStepUpProbe()
+            let budget = ClientIOAdmission.httpDefault()
+            let old = HTTPClientTransport(endpoint: url, timeout: .seconds(10), authorization: authorizer, admission: budget)
+            try await old.exchange(try request()) { _ in }
+            await authorizer.demandStepUp()
+            await #expect(throws: CancellationError.self) {
+                try await old.exchange(try request()) { _ in Issue.record("stale context delivered") }
+            }
+            #expect(received.all == ["Bearer good", "Bearer weak"])
+            #expect(await authorizer.changes == 1)
+            #expect(budget.snapshot == .init(exchanges: 0))
+            let fresh = HTTPClientTransport(endpoint: url, timeout: .seconds(10), authorization: authorizer, admission: budget)
+            try await fresh.exchange(try request()) { _ in }
+            #expect(received.all == ["Bearer good", "Bearer weak", "Bearer good"])
+            #expect(budget.snapshot == .init(exchanges: 0))
+        }
+    }
+}
