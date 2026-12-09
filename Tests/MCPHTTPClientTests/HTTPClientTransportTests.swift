@@ -298,7 +298,7 @@ private final class HTTPAdmissionRendezvous: Sendable {
 
     @Test func receiverFailureRefundsCapacityAndAllowsNextExchange() async throws {
         let server = try await makeServer()
-        try await withHTTP(server, mode: .json) { endpoint in
+        try await withHTTP(server, mode: .json) { (endpoint: URL) async throws in
             let budget = ClientIOAdmission(maximumExchanges: 1, maximumBytes: 536_870_912, maximumWork: 0)
             let transport = HTTPClientTransport(endpoint: endpoint, admission: budget)
             let body = Data(#"{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#.utf8)
