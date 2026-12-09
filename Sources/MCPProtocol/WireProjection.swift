@@ -147,10 +147,42 @@ private struct Definitions: Encodable {
         var container = encoder.container(keyedBy: Key.self)
         for member in raw.objectValue! {
             guard selected.contains(member.key.string) else { continue }
-            if let rule = NormativeRule(name: member.key.string) {
+            if member.key.string == "JSONValue" {
+                try container.encode(JSONValueAuthority(raw: member.value), forKey: Key(member.key.string))
+            } else if let rule = NormativeRule(name: member.key.string) {
                 try container.encode(Composition(raw: member.value, rule: rule), forKey: Key(member.key.string))
             } else { try container.encode(member.value, forKey: Key(member.key.string)) }
         }
+    }
+}
+// The frozen TypeScript JSONValue union includes all finite JSON numbers and
+// null. The generated schema accidentally used integer and omitted null.
+// Unlike a narrowing allOf overlay, this one source-bound correction replaces
+// only its scalar branch. The recursive object/array branches remain raw.
+// Frozen schema bytes, all other definitions and operation accounting stay intact.
+private struct JSONValueAuthority: Encodable {
+    let raw: JSON
+    enum CodingKeys: String, CodingKey { case anyOf }
+    private struct ScalarTypes: Encodable { let type = ["string", "number", "boolean", "null"] }
+
+    func encode(to encoder: any Encoder) throws {
+        guard let object = raw.objectValue, object.count == 1,
+              let branches = object["anyOf"]?.arrayValue, branches.count == 3,
+              let objectBranch = branches[0].objectValue, objectBranch.count == 1,
+              objectBranch["$ref"]?.stringValue == "#/$defs/JSONObject",
+              let arrayBranch = branches[1].objectValue, arrayBranch.count == 2,
+              arrayBranch["type"]?.stringValue == "array",
+              arrayBranch["items"]?.objectValue?.count == 1,
+              arrayBranch["items"]?.objectValue?["$ref"]?.stringValue == "#/$defs/JSONValue",
+              let scalar = branches[2].objectValue, scalar.count == 1,
+              scalar["type"]?.arrayValue == [.string("string"), .string("integer"), .string("boolean")] else {
+            throw WireFailure.invalidRequest
+        }
+        var result = encoder.container(keyedBy: CodingKeys.self)
+        var alternatives = result.nestedUnkeyedContainer(forKey: .anyOf)
+        try alternatives.encode(branches[0])
+        try alternatives.encode(branches[1])
+        try alternatives.encode(ScalarTypes())
     }
 }
 private struct Composition: Encodable {

@@ -70,6 +70,7 @@ public struct HTTPClientTransport: ClientTransport {
 
     public func exchange(_ request: OutgoingRequest, receive: @escaping @Sendable (Data) async throws -> Void) async throws {
         try checkActiveExchange()
+        try request.requireWireID()
         guard maximumMessageBytes > 0 else { throw HTTPClientTransportError.messageTooLarge }
         guard let reservation = ClientIOAdmission.Charge.http(body: UInt64(request.body.count),
                   responseLimit: maximumMessageBytes), admission.reserve(reservation) else {
