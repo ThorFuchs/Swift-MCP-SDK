@@ -198,3 +198,20 @@ private enum SSEFixtureStop: Error { case receiverStopped }
         #expect(count.withLock { $0 } == 0)
     }
 }
+
+// Retain the original synchronous parser assertions verbatim. These batch
+// adapters are test-only; the HTTP transport uses awaited pull delivery.
+private extension ServerSentEvents {
+    mutating func feed(_ bytes: [UInt8]) throws -> [Data] {
+        var events: [Data] = []
+        for byte in bytes {
+            if let event = try consume(byte) { events.append(event) }
+        }
+        return events
+    }
+
+    mutating func finish() throws -> [Data] {
+        if let event = try finishEvent() { return [event] }
+        return []
+    }
+}
