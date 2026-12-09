@@ -20,7 +20,7 @@ public enum StdioClientTransportError: Error, Sendable, Equatable {
     case alreadyRunning
     /// More concurrent requests than `maximumPendingRequests`, a reserved
     /// request ID or progress token, exhausted identity retirement budget,
-    /// or an exchange with a full delivery inbox.
+    /// or exhausted per-route or aggregate frame/byte capacity.
     case busy
     /// The server closed its output or exited; in-flight requests are lost.
     case serverExited
@@ -126,9 +126,12 @@ public final class StdioClientTransport: ClientTransport, Sendable {
         let progressToken: WireIdentity?
         let isListen: Bool
         let reservationCharge: Int
-        let cancellationLine: [UInt8]
+        // Non-nil means this route still owns a reserved outgoing cancel.
+        // On transfer to the writer, clear the reference without refunding.
+        var cancellationLine: [UInt8]?
         var queuedFrames = 0
         var queuedBytes = 0
+        var deliveringBytes: Int?
         var terminalReceived = false
         var identitiesReusable = false
         var stopped = false
@@ -144,6 +147,10 @@ public final class StdioClientTransport: ClientTransport, Sendable {
         var reservedTokens: Set<WireIdentity> = []
         var reservedBytes = 0
         var running = false
+        // Outgoing counts queued/current writes AND unspent cancel reservations.
+        // Incoming counts queued frames AND the frame in a caller-owned callback.
+        var incomingBudget = StdioFrameBudget()
+        var outgoingBudget = StdioFrameBudget()
 
         mutating func reserve(_ key: WireIdentity, token: WireIdentity?, charge: Int) throws {
             let count = token == nil ? 1 : 2
@@ -176,10 +183,29 @@ public final class StdioClientTransport: ClientTransport, Sendable {
 
     /// Configuration used for each caller-owned run.
     public let configuration: Configuration
-    private let state = Mutex(State())
+    private let state: Mutex<State>
 
     /// Constructs the transport without launching a process.
-    public init(configuration: Configuration) { self.configuration = configuration }
+    public init(configuration: Configuration) {
+        self.configuration = configuration
+        state = Mutex(State())
+    }
+
+    // Internal policy injection and snapshots for deterministic native witnesses.
+    init(configuration: Configuration, incomingBudget: StdioFrameBudget, outgoingBudget: StdioFrameBudget) {
+        precondition(incomingBudget.frames == 0 && incomingBudget.bytes == 0)
+        precondition(outgoingBudget.frames == 0 && outgoingBudget.bytes == 0)
+        self.configuration = configuration
+        state = Mutex(State(incomingBudget: incomingBudget, outgoingBudget: outgoingBudget))
+    }
+
+    var ioSnapshot: (incoming: StdioFrameBudget, outgoing: StdioFrameBudget) {
+        state.withLock { ($0.incomingBudget, $0.outgoingBudget) }
+    }
+
+    private func completeOutgoingWrite(bytes: Int) {
+        state.withLock { $0.outgoingBudget.release(frames: 1, bytes: bytes) }
+    }
 
 
     // MARK: Lifetime
@@ -192,7 +218,9 @@ public final class StdioClientTransport: ClientTransport, Sendable {
     /// nonzero or signal exit throws `unsuccessfulTermination`; caller
     /// cancellation is reported as `CancellationError`.
     public func run() async throws {
-        // Outgoing queue accounting is a separate transport-bound audit.
+        // All producers reserve frame/byte capacity before yielding; the
+        // stream never needs a lossy buffering policy. The writer owns each
+        // admitted frame through write completion (or failure).
         let (lines, outgoing) = AsyncStream.makeStream(of: [UInt8].self)
         try state.withLock { state in
             guard !state.running, state.routes.isEmpty else { throw StdioClientTransportError.alreadyRunning }
@@ -211,6 +239,7 @@ public final class StdioClientTransport: ClientTransport, Sendable {
                 try await withThrowingTaskGroup(of: Void.self) { group in
                     group.addTask {
                         for await line in lines {
+                            defer { self.completeOutgoingWrite(bytes: line.count) }
                             _ = try await execution.standardInputWriter.write(line)
                         }
                         try await execution.standardInputWriter.finish()
@@ -270,9 +299,19 @@ public final class StdioClientTransport: ClientTransport, Sendable {
     /// progress tokens reserve one of 256 keys and a shared 256 KiB logical
     /// identity budget before wire admission. Unanswered or unproven-terminal
     /// identities stay reserved until the child run and its routes have ended.
+    /// Independently, the shared incoming and outgoing ledgers each admit at
+    /// most 512 frames and 32 MiB of payload bytes. Incoming includes active
+    /// receiver frames; outgoing includes the active write and a pre-reserved
+    /// cancellation frame per admitted request. These are logical ownership
+    /// bounds, not process memory or upstream I/O-buffer bounds.
     public func exchange(_ request: OutgoingRequest, receive: @escaping @Sendable (Data) async throws -> Void) async throws {
         try Task.checkCancellation()
         let identity = UUID()
+        // Reserve room for the newline without overflowing an arbitrary caller
+        // Data.count. The body itself is host-owned; reject before copying it.
+        guard request.body.count < state.withLock({ $0.outgoingBudget.maximumBytes }) else {
+            throw StdioClientTransportError.busy
+        }
         guard !request.body.contains(0x0A) else { throw StdioClientTransportError.messageTooLarge }
         // Reserve the actual wire identity, not a potentially inconsistent
         // metadata ID or token lost through a failed best-effort parse.
@@ -290,6 +329,7 @@ public final class StdioClientTransport: ClientTransport, Sendable {
         let charge = try Self.identityCharge(rawID) + (rawToken.map { try Self.identityCharge($0) } ?? 0)
         guard charge <= Self.maximumReservedIdentityBytes else { throw StdioClientTransportError.busy }
         let cancellationLine = try Self.cancellation(request.id)
+        let requestBytes = request.body.count + 1
         let (frames, inbox) = AsyncStream.makeStream(of: Frame.self, bufferingPolicy: .bufferingOldest(Self.maximumBufferedFrames))
         try await withTaskCancellationHandler {
             try state.withLock { state in
@@ -299,11 +339,17 @@ public final class StdioClientTransport: ClientTransport, Sendable {
                 // Admission and reservation are atomic with respect to the
                 // reader and cancellation. Refusal emits no request or cancel.
                 try state.reserve(key, token: token, charge: charge)
+                guard cancellationLine.count <= state.outgoingBudget.maximumBytes - requestBytes,
+                      state.outgoingBudget.reserve(frames: 2, bytes: requestBytes + cancellationLine.count) else {
+                    state.release(key, token: token, charge: charge)
+                    throw StdioClientTransportError.busy
+                }
                 state.routes[key] = Route(identity: identity, inbox: inbox, progressToken: token,
                     isListen: method == "subscriptions/listen", reservationCharge: charge, cancellationLine: cancellationLine)
-                if case .terminated = outgoing.yield(Array(request.body) + [0x0A]) {
+                guard case .enqueued = outgoing.yield(Array(request.body) + [0x0A]) else {
                     state.routes[key] = nil
                     state.release(key, token: token, charge: charge)
+                    state.outgoingBudget.release(frames: 2, bytes: requestBytes + cancellationLine.count)
                     throw StdioClientTransportError.serverExited
                 }
             }
@@ -313,6 +359,11 @@ public final class StdioClientTransport: ClientTransport, Sendable {
                 state.withLock { state in
                     if let route = state.routes[key], route.identity == identity {
                         state.routes[key] = nil
+                        state.incomingBudget.release(frames: route.queuedFrames + (route.deliveringBytes == nil ? 0 : 1),
+                                                     bytes: route.queuedBytes + (route.deliveringBytes ?? 0))
+                        if let line = route.cancellationLine {
+                            state.outgoingBudget.release(frames: 1, bytes: line.count)
+                        }
                         // Unanswered and malformed-terminal routes leave the
                         // pre-reserved keys in place. No eviction or late-frame
                         // reconciliation can accidentally reopen an identity.
@@ -332,9 +383,19 @@ public final class StdioClientTransport: ClientTransport, Sendable {
                         if let failure = route.failure { throw failure }
                         route.queuedFrames -= 1
                         route.queuedBytes -= frame.bytes.count
+                        // Transfer ownership from inbox to receiver without
+                        // refunding the global charge before host code returns.
+                        route.deliveringBytes = frame.bytes.count
                         state.routes[key] = route
                     }
                     try await receive(frame.bytes)
+                    state.withLock { state in
+                        guard var route = state.routes[key], route.identity == identity,
+                              let delivered = route.deliveringBytes else { return }
+                        state.incomingBudget.release(frames: 1, bytes: delivered)
+                        route.deliveringBytes = nil
+                        state.routes[key] = route
+                    }
                     try checkExchange(key, identity: identity)
                     if frame.terminal { return }
                 }
@@ -405,10 +466,19 @@ public final class StdioClientTransport: ClientTransport, Sendable {
                 // Preserve raw delivery for higher-level response validation,
                 // but a malformed envelope is not proof of reusable identity.
                 route.identitiesReusable = Self.provesTerminal(object, key: key, isListen: route.isListen)
+                // No cancellation may follow a terminal receipt, even when
+                // its frame cannot fit the local inbox.
+                if let reserved = route.cancellationLine {
+                    route.cancellationLine = nil
+                    state.outgoingBudget.release(frames: 1, bytes: reserved.count)
+                }
             }
-            if route.queuedFrames >= Self.maximumBufferedFrames || line.count > configuration.maximumMessageBytes - route.queuedBytes {
+            if route.queuedFrames >= Self.maximumBufferedFrames ||
+                route.queuedBytes > configuration.maximumMessageBytes ||
+                line.count > configuration.maximumMessageBytes - route.queuedBytes ||
+                !state.incomingBudget.reserve(frames: 1, bytes: line.count) {
                 route.failure = .busy
-                Self.stop(&route, outgoing: state.outgoing)
+                Self.stop(&route, state: &state)
             } else {
                 switch route.inbox.yield(Frame(bytes: line, terminal: terminal)) {
                 case .enqueued:
@@ -417,14 +487,17 @@ public final class StdioClientTransport: ClientTransport, Sendable {
                     if terminal { route.inbox.finish() }
                 case .dropped:
                     // Defensive: explicit accounting must prevent a drop.
+                    state.incomingBudget.release(frames: 1, bytes: line.count)
                     route.failure = .busy
-                    Self.stop(&route, outgoing: state.outgoing)
+                    Self.stop(&route, state: &state)
                 case .terminated:
+                    state.incomingBudget.release(frames: 1, bytes: line.count)
                     route.failure = .serverExited
-                    Self.stop(&route, outgoing: state.outgoing)
+                    Self.stop(&route, state: &state)
                 @unknown default:
+                    state.incomingBudget.release(frames: 1, bytes: line.count)
                     route.failure = .serverExited
-                    Self.stop(&route, outgoing: state.outgoing)
+                    Self.stop(&route, state: &state)
                 }
             }
             state.routes[key] = route
@@ -450,17 +523,26 @@ public final class StdioClientTransport: ClientTransport, Sendable {
         return true
     }
 
-    private static func stop(_ route: inout Route, outgoing: AsyncStream<[UInt8]>.Continuation?) {
+    private static func stop(_ route: inout Route, state: inout State) {
         guard !route.stopped else { return }
         route.stopped = true
-        if !route.terminalReceived { outgoing?.yield(route.cancellationLine) }
+        if let reserved = route.cancellationLine {
+            route.cancellationLine = nil
+            if !route.terminalReceived, let outgoing = state.outgoing,
+               case .enqueued = outgoing.yield(reserved) {
+                // The writer inherits the existing reservation. Cancellation
+                // cannot compete with later request admissions for capacity.
+            } else {
+                state.outgoingBudget.release(frames: 1, bytes: reserved.count)
+            }
+        }
         route.inbox.finish()
     }
 
     private func stopExchange(_ key: WireIdentity, identity: UUID) {
         state.withLock { state in
             guard var route = state.routes[key], route.identity == identity else { return }
-            Self.stop(&route, outgoing: state.outgoing)
+            Self.stop(&route, state: &state)
             state.routes[key] = route
         }
     }
@@ -477,6 +559,13 @@ public final class StdioClientTransport: ClientTransport, Sendable {
             if resetLifetime {
                 state.running = false
                 state.outgoing = nil
+                // Structured run teardown has joined the writer. Any frames
+                // not written are abandoned with this run, and remaining
+                // routes cannot spend cancellation reservations on a new run.
+                for key in Array(state.routes.keys) {
+                    state.routes[key]?.cancellationLine = nil
+                }
+                state.outgoingBudget.reset()
                 state.resetReservationsIfIdle()
             }
         }
@@ -502,8 +591,8 @@ struct LineReader {
                 if pending.last == 0x0D { pending.removeLast() }
                 lines.append(pending); pending = []
             } else {
+                guard pending.count < limit else { throw StdioClientTransportError.messageTooLarge }
                 pending.append(byte)
-                guard pending.count <= limit else { throw StdioClientTransportError.messageTooLarge }
             }
         }
         return lines
