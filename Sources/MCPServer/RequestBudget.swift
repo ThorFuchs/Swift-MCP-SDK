@@ -65,14 +65,32 @@ public actor RequestBudget {
         settled += units // bounded by the original total, never a wrapping counter
     }
     public func reserve(_ units: UInt64, library: Bool = false) throws -> Reservation {
+        try reserve(units, library: library, retainingNumeric: 0)
+    }
+
+    /// The terminal reserve is charged before ingress parsing and schema work.
+    /// Keep the numeric allowance that the previously usable 900,000-unit
+    /// terminal configuration left to the request (10% of the default cap).
+    /// Do not increase either the request or the subsystem's total allowance.
+    func reserveTerminal(_ units: UInt64) throws -> Reservation {
+        try reserve(units, library: true,
+                    retainingNumeric: Self.defaultSubsystemLimits[.numeric]! / 10)
+    }
+
+    private func reserve(_ units: UInt64, library: Bool, retainingNumeric: UInt64) throws -> Reservation {
         guard units > 0 else { terminate(); throw Failure.invalidLimit }
         guard !failed, reservations.count < reservationLimit, units <= available else {
             terminate(); throw Failure.exhausted
         }
         var caps: [Subsystem: UInt64] = [:]
         if library {
+            // Validate the special terminal partition before debiting any cap.
+            guard retainingNumeric == 0 || subsystemAvailable[.numeric]! > retainingNumeric else {
+                terminate(); throw Failure.exhausted
+            }
             for key in Subsystem.allCases {
-                let amount = min(units, subsystemAvailable[key]!)
+                let retained = key == .numeric ? retainingNumeric : 0
+                let amount = min(units, subsystemAvailable[key]! - retained)
                 caps[key] = amount; subsystemAvailable[key]! -= amount
             }
         }

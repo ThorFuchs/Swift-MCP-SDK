@@ -1,0 +1,23 @@
+{
+  "name": "Swift MCP SDK RC1 — Linux 6.4.2",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "remoteUser": "sdkdev",
+  "containerUser": "sdkdev",
+  "updateRemoteUserUID": false,
+  "forwardPorts": [],
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "remote.autoForwardPorts": false
+      }
+    }
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  }
+}

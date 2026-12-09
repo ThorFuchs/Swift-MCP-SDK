@@ -34,6 +34,10 @@ public struct StoredAuthorization: Sendable, Equatable {
 /// `OAuthClient` loads once before its first request, saves after every authorization or
 /// refresh, and deletes on sign-out or when the endpoint moves to another authorization server.
 /// A failing store is reported to the caller; the client never falls back to a store of its own.
+/// A store mutation must complete independently of sign-out on the same OAuthClient:
+/// sign-out waits for an already-started mutation before deleting its entry.
+/// Hosts must not recursively await that sign-out from inside a save/delete callback.
+/// Use one active OAuthClient owner per persistence key; cross-owner coordination is host-owned.
 public protocol TokenStore: Sendable {
     func load(endpoint: URL) async throws -> StoredAuthorization?
     func save(_ authorization: StoredAuthorization, endpoint: URL) async throws
