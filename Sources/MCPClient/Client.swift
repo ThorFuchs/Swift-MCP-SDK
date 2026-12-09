@@ -15,6 +15,9 @@ import Synchronization
 /// answer the input requests and the request is resent with `inputResponses` and the
 /// opaque `requestState` (MRTR). Requests run concurrently on the calling tasks; cancelling
 /// a call cancels its exchange. The client keeps no session and owns no tasks.
+/// Concurrent logical operations reserve finite local wire capacity until they
+/// return, including input rounds, host callbacks and result validation. Capacity
+/// refusal is reported as a local ClientError.invalidResponse before dispatch.
 public actor Client {
     /// Frozen protocol revision emitted in every request.
     public static let protocolVersion = "2026-07-28"
@@ -23,6 +26,7 @@ public actor Client {
     public nonisolated let configuration: ClientConfiguration
     private let transport: any ClientTransport
     private let validator = WireValidator()
+    private let exchangeAdmission: ClientIOAdmission
     private var nextID = 1
     // Routing and validation always come from the same observed definition.
     private struct ToolMetadata {
@@ -71,16 +75,31 @@ public actor Client {
         self.transport = transport; self.configuration = configuration
         maximumCatalogEntries = 10_000
         maximumCatalogRetainedBytes = 33_554_432
+        exchangeAdmission = .coreDefault()
     }
 
     // Internal policy injection for deterministic boundary witnesses.
     init(transport: any ClientTransport, configuration: ClientConfiguration = .init(),
-         maximumCatalogEntries: Int, maximumCatalogRetainedBytes: UInt64 = 33_554_432) {
+         maximumCatalogEntries: Int, maximumCatalogRetainedBytes: UInt64 = 33_554_432,
+         exchangeAdmission: ClientIOAdmission = .coreDefault()) {
         precondition((1...10_000).contains(maximumCatalogEntries))
         precondition((1...33_554_432).contains(maximumCatalogRetainedBytes))
         self.transport = transport; self.configuration = configuration
         self.maximumCatalogEntries = maximumCatalogEntries
         self.maximumCatalogRetainedBytes = maximumCatalogRetainedBytes
+        self.exchangeAdmission = exchangeAdmission
+    }
+
+    private func admitExchange() throws -> ClientIOAdmission.Charge {
+        try Task.checkCancellation()
+        let limits = configuration.limits
+        try limits.validate()
+        guard let charge = ClientIOAdmission.Charge.wire(input: limits[.inputBytes],
+                  output: limits[.outputBytes], retained: limits[.retainedBytes], work: limits[.workUnits]),
+              exchangeAdmission.reserve(charge) else {
+            throw ClientError.invalidResponse("client exchange admission limit exceeded")
+        }
+        return charge
     }
 
     private func chargeCatalog(_ amount: UInt64, to used: inout UInt64) throws {
@@ -167,6 +186,8 @@ public actor Client {
 
     /// `server/discover`. Fails with `unsupportedProtocol` when the server does not list 2026-07-28.
     public func discover() async throws -> ServerDescription {
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
         let result = try await perform("server/discover", definition: .DiscoverResult)
         guard let object = result.objectValue else { throw ClientError.invalidResponse("discover result") }
         let versions = object["supportedVersions"]?.arrayValue?.compactMap(\.stringValue) ?? []
@@ -189,6 +210,8 @@ public actor Client {
     /// capacity failure throws without publishing any part of the attempted page.
     /// This is a local policy, not a server snapshot or process-memory guarantee.
     public func listTools(cursor: String? = nil) async throws -> Page<Tool> {
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
         try Task.checkCancellation()
         let revision = catalogRevision
         let head = cursor == nil ? UUID() : nil
@@ -270,6 +293,8 @@ public actor Client {
     /// an extension defines (for example a task) is returned with that `resultType`.
     public func callTool(_ name: String, arguments: JSON? = nil, onProgress: (@Sendable (Progress) async -> Void)? = nil,
                          onLog: (@Sendable (LogMessage) async -> Void)? = nil) async throws -> ToolResult {
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
         var params = [JSONMember("name", value: .string(name))]
         if let arguments { params.append(JSONMember("arguments", value: arguments)) }
         // Pin both halves of the same definition for the entire call, including
@@ -293,24 +318,34 @@ public actor Client {
 
     /// Returns a validated resource page; nil starts a listing.
     public func listResources(cursor: String? = nil) async throws -> Page<Resource> {
-        try await page("resources/list", key: "resources", cursor: cursor, definition: .ListResourcesResult, Resource.init)
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
+        return try await page("resources/list", key: "resources", cursor: cursor, definition: .ListResourcesResult, Resource.init)
     }
     /// Returns a validated resource-template page, preserving original URI templates.
     public func listResourceTemplates(cursor: String? = nil) async throws -> Page<ResourceTemplate> {
-        try await page("resources/templates/list", key: "resourceTemplates", cursor: cursor, definition: .ListResourceTemplatesResult, ResourceTemplate.init)
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
+        return try await page("resources/templates/list", key: "resourceTemplates", cursor: cursor, definition: .ListResourceTemplatesResult, ResourceTemplate.init)
     }
     /// `resources/read`; text entries and decoded binary (`blob`) entries.
     public func readResource(_ uri: String) async throws -> [ResourceContents] {
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
         let result = try await perform("resources/read", params: [JSONMember("uri", value: .string(uri))], name: uri, definition: .ReadResourceResult)
         return try (result.objectValue?["contents"]?.arrayValue ?? []).map(ResourceContents.init)
     }
 
     /// Returns a validated prompt page; pass the opaque next cursor to continue.
     public func listPrompts(cursor: String? = nil) async throws -> Page<Prompt> {
-        try await page("prompts/list", key: "prompts", cursor: cursor, definition: .ListPromptsResult, Prompt.init)
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
+        return try await page("prompts/list", key: "prompts", cursor: cursor, definition: .ListPromptsResult, Prompt.init)
     }
     /// `prompts/get`.
     public func getPrompt(_ name: String, arguments: [String: String] = [:]) async throws -> PromptResult {
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
         var params = [JSONMember("name", value: .string(name))]
         if !arguments.isEmpty {
             let members = arguments.sorted { $0.key < $1.key }.map { JSONMember($0.key, value: .string($0.value)) }
@@ -329,6 +364,8 @@ public actor Client {
     /// - Returns: Validated completion candidates and any reported pagination metadata.
     public func complete(_ reference: CompletionReference, argument name: String, value: String,
                          previousArguments: [String: String] = [:]) async throws -> Completion {
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
         var params = [JSONMember("ref", value: try reference.json),
                       JSONMember("argument", value: .object(try JSONObject(members: [JSONMember("name", value: .string(name)), JSONMember("value", value: .string(value))])))]
         if !previousArguments.isEmpty {
@@ -341,7 +378,9 @@ public actor Client {
     /// Any request, for extension methods such as `tasks/get` or `skills/list`. The result is
     /// checked only as a JSON-RPC result object; the caller validates its shape.
     public func request(_ method: String, params: [JSONMember] = [], name: String? = nil) async throws -> JSON {
-        try await perform(method, params: params, name: name, definition: nil, acceptsExtensionResults: true)
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
+        return try await perform(method, params: params, name: name, definition: nil, acceptsExtensionResults: true)
     }
 
     // MARK: Subscriptions
@@ -350,6 +389,8 @@ public actor Client {
     /// server agreed to, then events, until the server ends the subscription (the call
     /// returns) or the calling task is cancelled.
     public func listen(_ filter: SubscriptionFilter, onEvent: @escaping @Sendable (ListenEvent) async throws -> Void) async throws {
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
         _ = try await perform("subscriptions/listen", params: [JSONMember("notifications", value: try filter.json)],
                               definition: .SubscriptionsListenResult, onEvent: onEvent)
     }
@@ -487,7 +528,11 @@ public actor Client {
     /// Answers MRTR input requests (`{key: {"method": …, "params": …}}`) with the configured
     /// handlers and returns the validated responses by key, for extensions that carry input
     /// requests outside `tools/call`, such as `tasks/update`.
-    public func answerInputRequests(_ requests: JSONObject) async throws -> JSON { try await answer(requests, validateRequests: true) }
+    public func answerInputRequests(_ requests: JSONObject) async throws -> JSON {
+        let reservation = try admitExchange()
+        defer { exchangeAdmission.release(reservation) }
+        return try await answer(requests, validateRequests: true)
+    }
 
     /// Whether a sampling content value is a top-level tool block or block array.
     /// Deliberately does not recurse into metadata or arbitrary nested JSON.

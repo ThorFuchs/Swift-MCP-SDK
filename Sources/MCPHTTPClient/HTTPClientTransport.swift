@@ -18,6 +18,8 @@ public enum HTTPClientTransportError: Error, Sendable, Equatable {
 /// `Mcp-Method`, `Mcp-Name` and mirrored `Mcp-Param-*` headers; the response is a single
 /// JSON message or an SSE stream of notifications ending with the response. Closing the
 /// stream (cancelling the calling task) is the cancellation signal.
+/// One transport and its value copies share finite exchange/byte reservations.
+/// Refused exchanges throw a local ClientError.invalidResponse before dispatch.
 public struct HTTPClientTransport: ClientTransport {
     public let endpoint: URL
     public let maximumMessageBytes: Int
@@ -25,6 +27,7 @@ public struct HTTPClientTransport: ClientTransport {
     private let client: HTTPClient
     private let headers: @Sendable () async throws -> [(name: String, value: String)]
     private let authorization: (any HTTPClientAuthorizing)?
+    private let admission: ClientIOAdmission
 
     /// - Parameters:
     ///   - client: the AsyncHTTPClient to use; the caller owns its lifetime (`.shared` by default).
@@ -35,8 +38,18 @@ public struct HTTPClientTransport: ClientTransport {
     public init(endpoint: URL, client: HTTPClient = .shared, maximumMessageBytes: Int = 16 * 1024 * 1024,
                 timeout: TimeAmount = .hours(1), authorization: (any HTTPClientAuthorizing)? = nil,
                 headers: @escaping @Sendable () async throws -> [(name: String, value: String)] = { [] }) {
+        self.init(endpoint: endpoint, client: client, maximumMessageBytes: maximumMessageBytes,
+                  timeout: timeout, authorization: authorization, admission: .httpDefault(), headers: headers)
+    }
+
+    // Internal policy injection. Copies of either initializer share the same owner.
+    init(endpoint: URL, client: HTTPClient = .shared, maximumMessageBytes: Int = 16 * 1024 * 1024,
+         timeout: TimeAmount = .hours(1), authorization: (any HTTPClientAuthorizing)? = nil,
+         admission: ClientIOAdmission,
+         headers: @escaping @Sendable () async throws -> [(name: String, value: String)] = { [] }) {
         self.endpoint = endpoint; self.client = client; self.maximumMessageBytes = maximumMessageBytes
         self.timeout = timeout; self.authorization = authorization; self.headers = headers
+        self.admission = admission
     }
 
     public var mirrorsToolParameters: Bool { true }
@@ -44,35 +57,67 @@ public struct HTTPClientTransport: ClientTransport {
     public func exchange(_ request: OutgoingRequest, receive: @escaping @Sendable (Data) async throws -> Void) async throws {
         try Task.checkCancellation()
         guard maximumMessageBytes > 0 else { throw HTTPClientTransportError.messageTooLarge }
+        guard let reservation = ClientIOAdmission.Charge.http(body: UInt64(request.body.count),
+                  responseLimit: maximumMessageBytes), admission.reserve(reservation) else {
+            throw ClientError.invalidResponse("HTTP exchange admission limit exceeded")
+        }
+        defer { admission.release(reservation) }
         // One retry per authorization step: after a 401 and after a 403 (step-up).
         var retried: Set<Int> = []
         while true {
+            try Task.checkCancellation()
             var http = HTTPClientRequest(url: endpoint.absoluteString)
             http.method = .POST
-            http.headers.add(name: "Content-Type", value: "application/json")
-            http.headers.add(name: "Accept", value: "application/json, text/event-stream")
-            http.headers.add(name: "MCP-Protocol-Version", value: Client.protocolVersion)
-            http.headers.add(name: "Mcp-Method", value: request.method)
-            if let name = request.name { http.headers.add(name: "Mcp-Name", value: HeaderValue.encode(name)) }
-            for header in request.parameterHeaders { http.headers.add(name: header.name, value: header.value) }
-            for header in try await headers() { http.headers.add(name: header.name, value: header.value) }
+            var headerBytes: UInt64 = 0
+            // Each attempt owns its header charges until the attempt actually
+            // unwinds. The outer body/response reservation spans retries.
+            defer { admission.release(.init(exchanges: 0, bytes: headerBytes)) }
+            func addHeader(_ name: String, _ value: String, replacing: Bool = false) throws {
+                try Task.checkCancellation()
+                guard let charge = ClientIOAdmission.Charge.header(nameBytes: UInt64(name.utf8.count),
+                          valueBytes: UInt64(value.utf8.count)), admission.reserve(charge) else {
+                    throw ClientError.invalidResponse("HTTP exchange admission limit exceeded")
+                }
+                // The aggregate ledger already proved the addition fits.
+                headerBytes += charge.bytes
+                if replacing { http.headers.replaceOrAdd(name: name, value: value) }
+                else { http.headers.add(name: name, value: value) }
+            }
+            try addHeader("Content-Type", "application/json")
+            try addHeader("Accept", "application/json, text/event-stream")
+            try addHeader("MCP-Protocol-Version", Client.protocolVersion)
+            try addHeader("Mcp-Method", request.method)
+            if let name = request.name { try addHeader("Mcp-Name", HeaderValue.encode(name)) }
+            for header in request.parameterHeaders { try addHeader(header.name, header.value) }
+            let extraHeaders = try await headers()
+            try Task.checkCancellation()
+            for header in extraHeaders { try addHeader(header.name, header.value) }
             var sentAuthorization: String?
             if let authorization {
-                for header in try await authorization.authorizationHeaders(for: endpoint) {
-                    http.headers.replaceOrAdd(name: header.name, value: header.value)
+                let authorizedHeaders = try await authorization.authorizationHeaders(for: endpoint)
+                try Task.checkCancellation()
+                for header in authorizedHeaders {
+                    try addHeader(header.name, header.value, replacing: true)
                     if header.name.lowercased() == "authorization" { sentAuthorization = header.value }
                 }
             }
+            try Task.checkCancellation()
             http.body = .bytes(ByteBuffer(bytes: request.body))
 
             let response = try await client.execute(http, timeout: timeout)
+            try Task.checkCancellation()
             let status = Int(response.status.code)
             if let authorization, status == 401 || status == 403 {
                 // The body is buffered, so the request can be sent again unchanged.
                 _ = try? await response.body.collect(upTo: 64 * 1024)
+                try Task.checkCancellation()
                 let challenge = HTTPAuthorizationChallenge(endpoint: endpoint, status: status,
                     wwwAuthenticate: response.headers["WWW-Authenticate"], sentAuthorization: sentAuthorization)
-                if !retried.contains(status), try await authorization.handleChallenge(challenge) { retried.insert(status); continue }
+                if !retried.contains(status), try await authorization.handleChallenge(challenge) {
+                    try Task.checkCancellation()
+                    retried.insert(status); continue
+                }
+                try Task.checkCancellation()
                 throw HTTPClientTransportError.status(status)
             }
             try await deliver(response, receive: receive)
@@ -99,7 +144,9 @@ public struct HTTPClientTransport: ClientTransport {
         if type.hasPrefix("application/json") {
             // JSON-RPC errors arrive with 4xx statuses (for example HeaderMismatch); deliver them.
             let body = try await response.body.collect(upTo: maximumMessageBytes)
+            try Task.checkCancellation()
             try await receive(Data(body.readableBytesView))
+            try Task.checkCancellation()
             return
         }
         guard (200..<300).contains(Int(response.status.code)) else { throw HTTPClientTransportError.status(Int(response.status.code)) }
