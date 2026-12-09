@@ -1,3 +1,61 @@
+# Independent RC1 development consumers — P04 candidate
+
+**PREPARED_NOT_RUN on the current SDK.** The previous scoped runtime receipts
+remain valid only for their exact historical SDK/fixture commits: see
+[development-host receipts](../../../Docs/Migration/FirstIntegration/RC1-CONSUMER-EXPANSION.md)
+and [P04 contract and evidence](../../../Docs/Release/Proposals/RC1-P04-CONSUMER-CLOSURE.md).
+The current template deliberately has a zero revision placeholder. Do not resolve
+or run the template directly. Use a clean checkout of the explicitly selected
+and reviewed SDK commit, with its committed Package.resolved. Do not use a
+floating branch name or infer that the latest commit is admitted.
+
+```sh
+# Set SDK_SHA to the exact approved development candidate SHA.
+# Check host reservation, toolchain and disk guard before native work.
+python3 -B Tools/Qualification/ExternalConsumer/prepare.py --sdk-revision "$SDK_SHA" --root-lock Package.resolved
+# Set CONSUMER_DIR to the printed fresh external directory.
+swift package --package-path "$CONSUMER_DIR" resolve
+python3 -B "$CONSUMER_DIR/audit-resolution.py"
+swift run --package-path "$CONSUMER_DIR" --disable-automatic-resolution --jobs 2 -c debug RC1TypedConsumer
+swift run --package-path "$CONSUMER_DIR" --disable-automatic-resolution --jobs 2 -c release RC1TypedConsumer
+python3 -B "$CONSUMER_DIR/audit-resolution.py"
+```
+
+Record actual resolution, toolchain, logs and before/after audit. A lock seed
+alone is not evidence. The audit reconstructs prepared fixture source from the
+resolved SDK checkout and records absent root pins separately. A direct fixture
+dependency version mismatch fails closed; update the fixture deliberately when
+admitting a new root graph. Existing independent direct/HTTP, STDIO and
+extension executables remain; run the raw STDIO verifier and updated HTTPS
+verifier separately on approved hosts. The HTTPS verifier now requires
+established step-up retirement/no replay, explicit fresh context, typed
+resources/prompts and JSON/SSE parity markers, alongside the prior controls.
+The minimal HTTP executable accepts an explicit endpoint; it only discovers,
+never executes tools, and requires separate host authorization for network use.
+Do not infer mobile or independent minimal package resolution from this
+multi-executable fixture.
+
+The two isolated local harnesses can be reproduced without native SDK resolution:
+
+```sh
+cd Tools/Qualification/ExternalConsumer
+python3 -B Tests/test-candidate-identity.py
+OUT=$(mktemp -d)
+swiftc -swift-version 6 -parse-as-library Sources/RC1TypedConsumer/CatalogWalkBudget.swift Tests/CatalogWalkBudgetHarness.swift -o "$OUT/catalog-debug"
+"$OUT/catalog-debug"
+swiftc -swift-version 6 -O -parse-as-library Sources/RC1TypedConsumer/CatalogWalkBudget.swift Tests/CatalogWalkBudgetHarness.swift -o "$OUT/catalog-release"
+"$OUT/catalog-release"
+```
+
+These are scoped harnesses only. For the historical instructions and evidence
+below, check out their original source commit; do not use the historical
+preparation command with this candidate. No release-version consumer or
+final platform/Apple qualification is implied.
+
+---
+
+## Historical development-consumer description (preserved verbatim)
+
 # Independent RC1 development consumer
 
 **RUNTIME_PASS_SCOPED on the recorded development host.** Resolution followed by separate Debug and Release build, link and execution passed on the exact candidate and host documented in the [native execution receipt](../../../Docs/Migration/FirstIntegration/RC1-NATIVE-EXECUTION.md). This package is a qualification fixture, not an SDK product or a released-version consumer. It uses public SwiftPM library products and pins the development SDK commit `07317eece78f15de8556014744905e3261329338`. It has no `@testable` imports or SDK testing-transport products. Its first increment exercises a real Client and Server through `MCPInProcess` and an actual loopback `MCPHTTP` listener/client, including discovery, Tools, Resources, Prompts and joined shutdown. Separate STDIO, synthetic-loopback HTTPS/OAuth, and representative Tasks/Skills witnesses have now passed Debug and Release on the recorded development host; physical backpressure and release/platform admission remain separate.
