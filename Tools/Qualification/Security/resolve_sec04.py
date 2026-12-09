@@ -80,8 +80,19 @@ def compare(before, after, spec):
     return actual == expected, delta
 
 
+def local_sdk_identity(sdk):
+    # The manifest's explicit dependency name is not SwiftPM's filesystem
+    # package identity. The selected clean worktree has a simple ASCII basename.
+    name = sdk.name
+    require(name.isascii() and name and not name.lower().endswith(".git") and
+            all(c.isalnum() or c in "-_" for c in name),
+            "unsupported local SDK checkout basename")
+    return name.lower()
+
+
 def local_sdk(node, sdk, field):
-    require(node["identity"] == "swift-mcp-sdk", "unexpected local dependency")
+    require(node["identity"] == local_sdk_identity(sdk), "unexpected local dependency identity")
+    require(node["name"] == "Swift-MCP-SDK", "unexpected local SDK manifest name")
     location = Path(node[field])
     require(location.is_absolute() and location.resolve(strict=True) == sdk,
             "unexpected local SDK location")
@@ -89,6 +100,8 @@ def local_sdk(node, sdk, field):
 
 def audit(sdk, package, scratch, lock, graph_path, r, env):
     expected = pins(lock)
+    local_identity = local_sdk_identity(sdk)
+    require(local_identity not in expected, "local SDK identity collides with remote pin")
     graph = read_json(graph_path)
     observed = {}
     local_count = 0
@@ -96,7 +109,7 @@ def audit(sdk, package, scratch, lock, graph_path, r, env):
     while pending:
         node = pending.pop()
         identity = node["identity"]
-        if identity == "swift-mcp-sdk":
+        if identity == local_identity:
             require(package != sdk, "unexpected SDK self dependency")
             local_sdk(node, sdk, "url")
             local_count += 1
