@@ -178,16 +178,18 @@ public struct TasksClient: Sendable {
     /// once per key with the client's handlers; `onUpdate` sees every polled state.
     public func wait(for task: TaskSnapshot, onUpdate: (@Sendable (TaskSnapshot) async -> Void)? = nil) async throws -> TaskSnapshot {
         var current = task
-        var answered: Set<String> = []
+        // InputRequests keys are decoded JSON scalar identities, not Swift
+        // String's canonically equivalent identifiers.
+        var answered: Set<JSONKey> = []
         while true {
             await onUpdate?(current)
             if current.status.isTerminal { return current }
             if current.status == .inputRequired, let requests = current.inputRequests {
-                let fresh = try JSONObject(members: requests.members.filter { !answered.contains($0.key.string) })
+                let fresh = try JSONObject(members: requests.members.filter { !answered.contains($0.key) })
                 if !fresh.isEmpty {
                     let responses = try await client.answerInputRequests(fresh)
                     try await update(current.taskId, inputResponses: responses)
-                    answered.formUnion(fresh.members.map(\.key.string))
+                    answered.formUnion(fresh.members.map(\.key))
                 }
             }
             try await Task.sleep(for: interval(current))
