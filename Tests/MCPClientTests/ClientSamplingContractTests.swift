@@ -211,9 +211,9 @@ private func samplingCase(_ label: String, params: String, expected: String = "s
         try await samplingCase("host-error", params: sampleParams(), expected: "host-error", hostThrows: true)
     }
 
-    // Scope: characterize the currently frozen generated schema, not select
-    // the normative authority for 1.0. TypeScript JSONValue permits null and
-    // fractional numbers that its generated JSON Schema excludes.
+    // P03 distinguishes preserved generated schema bytes from effective
+    // runtime authority. Retain the former's scalar-branch discrepancy as a
+    // separate witness; the public root API now applies the P03 reconciliation.
     @Test func samplingMetadataAuthorityIsolatedAcrossBothPaths() async throws {
         let rich = #"[{"role":"user","content":{"type":"text","text":"question","_meta":{"vendor/opaque":{"values":[1,null,"e\u0301"]}}},"vendor":{"keep":true}},{"role":"assistant","content":[\#(sampleImage),\#(sampleAudio),\#(sampleText)]}]"#
         let extra = #", "systemPrompt":"guidance","temperature":0.25,"stopSequences":["\n","END"],"modelPreferences":{"hints":[{"name":"first","vendor":1},{"name":"second"}],"costPriority":0.2,"speedPriority":0.5,"intelligencePriority":1},"metadata":{"nested":[null,{"keep":true}]},"vendor":{"nested":[1,2]}"#
@@ -221,15 +221,28 @@ private func samplingCase(_ label: String, params: String, expected: String = "s
         let richCommon = sampleParams(rich, tokens: "64", extra: extra.replacingOccurrences(
             of: #""metadata":{"nested":[null,"#, with: #""metadata":{"nested":[false,"#))
         let probes: [(label: String, params: String, valid: Bool)] = [
-            ("authority-rich-original-null", richOriginal, false),
+            ("authority-rich-original-null", richOriginal, true),
             ("authority-minimal-common", sampleParams(extra: #", "metadata":{"nested":[false,1,{"keep":true}]}"#), true),
-            ("authority-minimal-null", sampleParams(extra: #", "metadata":{"nested":[null,1,{"keep":true}]}"#), false),
-            ("authority-minimal-fractional", sampleParams(extra: #", "metadata":{"nested":[false,1.25,{"keep":true}]}"#), false),
+            ("authority-minimal-null", sampleParams(extra: #", "metadata":{"nested":[null,1,{"keep":true}]}"#), true),
+            ("authority-minimal-fractional", sampleParams(extra: #", "metadata":{"nested":[false,1.25,{"keep":true}]}"#), true),
+            // JSONValue reconciliation does not change JSONObject's outer shape.
+            ("authority-nonobject-null", sampleParams(extra: #", "metadata":null"#), false),
+            ("authority-nonobject-array", sampleParams(extra: #", "metadata":[null,1.25]"#), false),
         ]
-        // Use the public, hash-verified bundled frozen schema and the same
-        // definition plan API as the SDK. This flag API does not expose an
-        // instance/schema pointer; separately record the actual ClientError.
-        let document = try FrozenWireSchema.parse(FrozenWireSchema.read(maximumBytes: 262_144), limits: .balanced).result
+        // The raw resource is hash-verified by read(). Inspect its historical
+        // shape before constructing any effective root; do not treat root()
+        // as a raw-schema validation API.
+        let bytes = try FrozenWireSchema.read(maximumBytes: 262_144)
+        let raw = try WireCodec.parse(Array(bytes), limits: .balanced).result
+        let branches = try #require(raw.objectValue?["$defs"]?.objectValue?["JSONValue"]?.objectValue?["anyOf"]?.arrayValue)
+        try #require(branches.count == 3)
+        #expect(branches[0].objectValue?["$ref"]?.stringValue == "#/$defs/JSONObject")
+        #expect(branches[1].objectValue?["items"]?.objectValue?["$ref"]?.stringValue == "#/$defs/JSONValue")
+        #expect(branches[2].objectValue?["type"]?.arrayValue == [.string("string"), .string("integer"), .string("boolean")])
+        // Use the same effective definition plans as the production SDK.
+        // This flag API does not expose instance/schema pointers; the paths
+        // below also exercise exact ClientError, exchanges, and host traces.
+        let document = try FrozenWireSchema.parse(bytes, limits: .balanced).result
         let metadataPlan = try WireDefinitionPlan.compile(document.root(at: .JSONObject, limits: .balanced).result, limits: .balanced).result
         let requestPlan = try WireDefinitionPlan.compile(document.root(at: .CreateMessageRequest, limits: .balanced).result, limits: .balanced).result
         let inputPlan = try WireDefinitionPlan.compile(document.root(at: .InputRequiredResult, limits: .balanced).result, limits: .balanced).result
@@ -240,10 +253,10 @@ private func samplingCase(_ label: String, params: String, expected: String = "s
             let metadataValid = try metadataPlan.validate(metadata, limits: .balanced).result
             let requestValid = try requestPlan.validate(sampleJSON(entry), limits: .balanced).result
             let inputValid = try inputPlan.validate(sampleJSON(input), limits: .balanced).result
-            #expect(metadataValid == probe.valid, "\(probe.label): frozen JSONObject flag")
-            #expect(requestValid == probe.valid, "\(probe.label): frozen CreateMessageRequest flag")
-            #expect(inputValid == probe.valid, "\(probe.label): frozen InputRequiredResult flag")
-            print("A22C2D_R2_SCHEMA \(probe.label) metadata=\(metadataValid) request=\(requestValid) input=\(inputValid)")
+            #expect(metadataValid == probe.valid, "\(probe.label): effective JSONObject flag")
+            #expect(requestValid == probe.valid, "\(probe.label): effective CreateMessageRequest flag")
+            #expect(inputValid == probe.valid, "\(probe.label): effective InputRequiredResult flag")
+            print("P05_R6_EFFECTIVE_SAMPLING_SCHEMA \(probe.label) metadata=\(metadataValid) request=\(requestValid) input=\(inputValid)")
         }
         for probe in probes {
             try await samplingCase(probe.label, params: probe.params, expected: probe.valid ? "success" : "invalid",
