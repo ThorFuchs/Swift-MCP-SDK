@@ -1,0 +1,129 @@
+diff --git a/Sources/MCPProtocol/WireCodec.swift b/Sources/MCPProtocol/WireCodec.swift
+--- a/Sources/MCPProtocol/WireCodec.swift
++++ b/Sources/MCPProtocol/WireCodec.swift
+@@ -7,6 +7,8 @@
+         try JSONParser(options: .init(limits: limits)).parseWithReport(bytes)
+     }
+     public static func write(_ value: JSON, limits: JSONLimits) throws -> JSONOperationReport<Data> {
+-        try JSONWriter(options: .init(limits: limits, numberStyle: .preserved)).writeWithReport(value)
++        var options = JSONWritingOptions(limits: limits, numberStyle: .preserved)
++        options.writesPlainConstructedIntegers = true
++        return try JSONWriter(options: options).writeWithReport(value)
+     }
+ }
+diff --git a/Package.swift b/Package.swift
+--- a/Package.swift
++++ b/Package.swift
+@@ -38,7 +38,7 @@
+         .package(url: "https://github.com/apple/swift-collections.git", exact: "1.6.0"),
+         .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.35.0"),
+         // Swift-JSON 1.9.0 (macOS 15 / iOS 18 / Linux, like this package).
+-        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
++        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.11.0"),
+         // CryptoKit on Apple platforms; the API-compatible swift-crypto elsewhere.
+         .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
+         .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.12.1"),
+diff --git a/Examples/HTTPServer/Package.swift b/Examples/HTTPServer/Package.swift
+--- a/Examples/HTTPServer/Package.swift
++++ b/Examples/HTTPServer/Package.swift
+@@ -5,7 +5,7 @@
+ let package = Package(
+     name: "ExampleHTTPServer",
+     platforms: [.macOS(.v15)],
+-    dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.8.0"),
++    dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.11.0"),
+         .package(url: "https://github.com/apple/swift-system.git", from: "1.8.1"),
+         .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),
+         .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.12.1"),
+diff --git a/Examples/InProcessClient/Package.swift b/Examples/InProcessClient/Package.swift
+--- a/Examples/InProcessClient/Package.swift
++++ b/Examples/InProcessClient/Package.swift
+@@ -7,7 +7,7 @@
+     name: "ExampleInProcessClient",
+     platforms: [.macOS(.v15), .iOS(.v18)],
+     dependencies: [
+-        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
++        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.11.0"),
+         .package(name: "Swift-MCP-SDK", path: "../.."),
+     ],
+     targets: [.executableTarget(name: "ExampleInProcessClient", dependencies: [
+diff --git a/Examples/StdioServer/Package.swift b/Examples/StdioServer/Package.swift
+--- a/Examples/StdioServer/Package.swift
++++ b/Examples/StdioServer/Package.swift
+@@ -5,7 +5,7 @@
+ let package = Package(
+     name: "ExampleStdioServer",
+     platforms: [.macOS(.v15), .iOS(.v18)],
+-    dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
++    dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.11.0"),
+         .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
+         .package(url: "https://github.com/apple/swift-system.git", from: "1.8.1"),
+         .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),
+diff --git a/Tools/Conformance/SwiftFixture/Package.swift b/Tools/Conformance/SwiftFixture/Package.swift
+--- a/Tools/Conformance/SwiftFixture/Package.swift
++++ b/Tools/Conformance/SwiftFixture/Package.swift
+@@ -5,7 +5,7 @@
+     name: "SwiftConformanceServer", platforms: [.macOS(.v15)],
+     dependencies: [
+         .package(name: "Swift-MCP-SDK", path: "../../.."),
+-        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
++        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.11.0"),
+         // FixtureRuntime uses CryptoKit on Apple and the compatible Crypto module on Linux.
+         // This is a direct dependency of the fixture target, not an assumed transitive import.
+         .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
+diff --git a/Tools/StdioFixture/Package.swift b/Tools/StdioFixture/Package.swift
+--- a/Tools/StdioFixture/Package.swift
++++ b/Tools/StdioFixture/Package.swift
+@@ -3,7 +3,7 @@
+ import PackageDescription
+ let package = Package(name: "StdioFixture", platforms: [.macOS(.v15), .iOS(.v18)],
+     dependencies: [
+-    .package(name: "Swift-MCP-SDK", path: "../.."), .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
++    .package(name: "Swift-MCP-SDK", path: "../.."), .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.11.0"),
+         .package(url: "https://github.com/apple/swift-system.git", from: "1.8.1")],
+     targets: [.executableTarget(name: "StdioFixture", dependencies: [
+         .product(name:"MCPStdio",package:"Swift-MCP-SDK"), .product(name:"MCPServer",package:"Swift-MCP-SDK"),
+diff --git a/Tools/Qualification/ExternalConsumer/Package.swift b/Tools/Qualification/ExternalConsumer/Package.swift
+--- a/Tools/Qualification/ExternalConsumer/Package.swift
++++ b/Tools/Qualification/ExternalConsumer/Package.swift
+@@ -10,7 +10,7 @@
+     platforms: [.macOS(.v15)],
+     dependencies: [
+         .package(url: "https://github.com/ThorFuchs/Swift-MCP-SDK.git", revision: "0000000000000000000000000000000000000000"),
+-        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", exact: "1.9.0"),
++        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", exact: "1.11.0"),
+         // Host-owned HTTPClient uses the already locked SDK dependency; no root pin changes.
+         .package(url: "https://github.com/swift-server/async-http-client.git", exact: "1.35.0"),
+     ],
+diff --git a/Tests/MCPProtocolTests/WireCodecIntegerTests.swift b/Tests/MCPProtocolTests/WireCodecIntegerTests.swift
+new file mode 100644
+--- /dev/null
++++ b/Tests/MCPProtocolTests/WireCodecIntegerTests.swift
+@@ -0,0 +1,27 @@
++// SPDX-License-Identifier: Apache-2.0
++import Foundation
++import Testing
++import JSON
++import MCPProtocol
++
++@Test(arguments: [Int64.min, -60000, -1, 0, 1, 60000, Int64.max])
++func wireCodecWritesConstructedSignedIntegerWithoutExponent(_ integer: Int64) throws {
++    let value = JSON.number(JSONNumber(integer: integer))
++    let bytes = try WireCodec.write(value, limits: .balanced).result
++    #expect(String(decoding: bytes, as: UTF8.self) == String(integer))
++    let reparsed = try WireCodec.parse(Array(bytes), limits: .balanced).result
++    #expect(try JSONComparison.equals(value, reparsed, limits: .balanced))
++}
++
++@Test func wireCodecWritesConstructedUnsignedIntegerWithoutExponent() throws {
++    let value = JSON.number(JSONNumber(integer: UInt64.max))
++    let bytes = try WireCodec.write(value, limits: .balanced).result
++    #expect(String(decoding: bytes, as: UTF8.self) == String(UInt64.max))
++}
++
++@Test(arguments: ["6e4", "1.00", "-0", "1.250e+03", "60000"])
++func wireCodecPreservesParsedNumberSpelling(_ spelling: String) throws {
++    let parsed = try WireCodec.parse(Array(spelling.utf8), limits: .balanced).result
++    let bytes = try WireCodec.write(parsed, limits: .balanced).result
++    #expect(String(decoding: bytes, as: UTF8.self) == spelling)
++}
