@@ -49,6 +49,17 @@ PACKAGES = {
                 'lock_blob': '82de1f545b70c780b4c66aa9ea301d35243f3fdc',
                 'old_rel': '../../', 'env': 'MCP_EXAMPLE_STDIO'},
 }
+# Source-owned, separately tracked Git symlink required by ExampleSupport.
+# Staging materializes the exact tracked target bytes as a regular Swift file.
+# All other source symlinks remain forbidden.
+LINKED_SOURCES = {
+    'Examples/StdioServer/Sources/ExampleSupport/ExampleCatalog.swift': {
+        'link_text': '../../../Shared/ExampleCatalog.swift',
+        'link_blob': 'ea227b1e376976dba25063029a19d2669f967cf1',
+        'target': 'Examples/Shared/ExampleCatalog.swift',
+        'target_blob': '06e2a7927d2cf52c9ccab9883ff59cd0917e59c2',
+    },
+}
 HISTORICAL = {
     'summary.json': '13a11c970f801a2a0e5ed84105c5eb0c6e9e2e0a859a5effb175f38cd047effa',
     'preflight.json': '416f095c35a8d8ecacea48e050446e5c0cc8e26941c38f60dcf9f18465748d91',
@@ -150,6 +161,44 @@ def validate_local_workspace_entry(ref, sdk):
             ref['name'] == sdk.name and ref['location'] == str(sdk) and
             location.is_absolute() and location.resolve(strict=True) == sdk,
             'unexpected local workspace entry')
+
+
+def source_staging_bytes(sdk, entry, head_blob, linked_sources=LINKED_SOURCES):
+    """Prove exact tracked source/link and materialize an explicitly authorized link."""
+    require(entry.is_absolute() and entry.is_relative_to(sdk),
+            'source is outside SDK checkout')
+    rel = entry.relative_to(sdk)
+    allowed_manifest = rel in (Path('Tools/StdioFixture/Package.swift'),
+                               Path('Examples/StdioServer/Package.swift'))
+    allowed_source = rel.suffix == '.swift' and rel.parts and rel.parts[0] in ('Tools', 'Examples') and 'Sources' in rel.parts
+    require('..' not in rel.parts and (allowed_manifest or allowed_source),
+            'unreviewed staged source path')
+    identity = rel.as_posix()
+    if entry.is_symlink():
+        plan = linked_sources.get(identity)
+        require(plan is not None, 'unapproved staged source symlink: ' + identity)
+        text = os.readlink(entry)
+        require(text == plan['link_text'] and
+                gitblob(os.fsencode(text)) == plan['link_blob'] and
+                head_blob(identity) == plan['link_blob'],
+                'linked source text/commit identity mismatch')
+        target = sdk / plan['target']
+        require(target.is_file() and not target.is_symlink() and
+                target.resolve(strict=True) == target and
+                entry.resolve(strict=True) == target,
+                'linked source destination is not the exact tracked file')
+        data = target.read_bytes()
+        require(gitblob(data) == plan['target_blob'] and
+                head_blob(plan['target']) == plan['target_blob'],
+                'linked source target content/commit mismatch')
+        return data
+    require(identity not in linked_sources and entry.is_file() and
+            entry.resolve(strict=True) == entry,
+            'staging source symlink/nonfile')
+    data = entry.read_bytes()
+    require(gitblob(data) == head_blob(identity),
+            'uncommitted source bytes: ' + identity)
+    return data
 
 
 def audit_staged_graph(graph, state, root_lock, sdk, stage, scratch, r, env):
@@ -317,6 +366,52 @@ def self_test():
         else:
             raise RuntimeError('alternate local SDK path accepted')
 
+    # Only the exact source-owned ExampleSupport link is materializable.
+    # All tests operate in temporary, unrelated paths, not the SDK checkout.
+    def staged_link_probe(change='valid'):
+        with tempfile.TemporaryDirectory() as td:
+            sdk = Path(td) / 'sdk'
+            link_rel = 'Examples/StdioServer/Sources/ExampleSupport/ExampleCatalog.swift'
+            target_rel = 'Examples/Shared/ExampleCatalog.swift'
+            entry, target = sdk / link_rel, sdk / target_rel
+            entry.parent.mkdir(parents=True)
+            target.parent.mkdir(parents=True)
+            text = '../../../Shared/ExampleCatalog.swift'
+            data = b'// test-owned example support\\n'
+            target.write_bytes(data)
+            entry.symlink_to(text)
+            authority = {link_rel: {'link_text': text,
+                                   'link_blob': gitblob(os.fsencode(text)),
+                                   'target': target_rel, 'target_blob': gitblob(data)}}
+            blob_map = {link_rel: authority[link_rel]['link_blob'],
+                        target_rel: authority[link_rel]['target_blob']}
+            if change == 'alter-link':
+                entry.unlink(); entry.symlink_to('../../../Shared/other.swift')
+            if change == 'missing-target': target.unlink()
+            if change == 'alter-target': target.write_bytes(b'changed source')
+            if change == 'wrong-link-commit': blob_map[link_rel] = 'f' * 40
+            if change == 'wrong-target-commit': blob_map[target_rel] = 'f' * 40
+            if change == 'target-symlink':
+                target.unlink()
+                source = sdk / 'external.swift'; source.write_bytes(data)
+                target.symlink_to(source)
+            if change == 'regular-replacement':
+                entry.unlink(); entry.write_bytes(data)
+            if change == 'unapproved-path': authority = {}
+            def lookup(path): return blob_map.get(path, 'a' * 40)
+            return source_staging_bytes(sdk, entry, lookup, authority)
+    require(staged_link_probe() == b'// test-owned example support\\n',
+            'valid source-owned symlink not materialized')
+    count += 1
+    for change in ('alter-link', 'missing-target', 'alter-target',
+                   'wrong-link-commit', 'wrong-target-commit',
+                   'target-symlink', 'regular-replacement', 'unapproved-path'):
+        try:
+            staged_link_probe(change)
+        except (RuntimeError, OSError):
+            count += 1
+        else:
+            raise RuntimeError('invalid linked source accepted: ' + change)
     snapshots = {n: {'receipt': str(n)} for n in (3, 4, 5, 6, 7)}
     hashes = {n: f'{n:064x}' for n in snapshots}
     linked = {'status': 'READY_TO_ATTEMPT_NOT_QUALIFIED',
@@ -458,14 +553,13 @@ def main():
         dst.mkdir()
         files = [src/'Package.swift'] + sorted((src/'Sources').rglob('*.swift'))
         require(files and len(files) > 1, 'missing staged source files')
+        def head_blob(path):
+            return r.git(SDK, 'rev-parse', 'HEAD:' + path, env=env)
         for entry in files:
-            require(entry.is_file() and not entry.is_symlink(), 'staging source symlink/nonfile')
             rel = entry.relative_to(src)
             target = dst/rel
             target.parent.mkdir(parents=True, exist_ok=True)
-            data = entry.read_bytes()
-            require(r.git(SDK,'rev-parse','HEAD:'+str(Path(spec['path'])/rel),env=env) == gitblob(data),
-                    'uncommitted fixture source: '+str(entry))
+            data = source_staging_bytes(SDK, entry, head_blob)
             if rel == Path('Package.swift'):
                 data = staged_manifest(data.decode('utf-8'), spec['old_rel'], SDK).encode('utf-8')
             target.write_bytes(data)
