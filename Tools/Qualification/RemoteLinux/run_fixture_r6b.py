@@ -412,6 +412,22 @@ def self_test():
             count += 1
         else:
             raise RuntimeError('invalid linked source accepted: ' + change)
+    # Ordinary committed Swift sources still require exact HEAD blob identity.
+    with tempfile.TemporaryDirectory() as td:
+        sdk = Path(td) / 'sdk'
+        ordinary = sdk / 'Tools/StdioFixture/Sources/StdioFixture/main.swift'
+        ordinary.parent.mkdir(parents=True)
+        ordinary.write_bytes(b'// regular tracked Swift file')
+        data = source_staging_bytes(
+            sdk, ordinary, lambda _: gitblob(ordinary.read_bytes()))
+        require(data == ordinary.read_bytes(), 'ordinary committed file changed')
+        count += 1
+        try:
+            source_staging_bytes(sdk, ordinary, lambda _: 'f' * 40)
+        except RuntimeError:
+            count += 1
+        else:
+            raise RuntimeError('uncommitted ordinary source accepted')
     snapshots = {n: {'receipt': str(n)} for n in (3, 4, 5, 6, 7)}
     hashes = {n: f'{n:064x}' for n in snapshots}
     linked = {'status': 'READY_TO_ATTEMPT_NOT_QUALIFIED',
