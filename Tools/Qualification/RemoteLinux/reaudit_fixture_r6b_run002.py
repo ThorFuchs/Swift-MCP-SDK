@@ -58,7 +58,7 @@ def main():
              Path(str(OLD_RUN) + '.driver.log')]
     for name in STAGES:
         watch += [OLD_RUN / (name + suffix) for suffix in ('.json', '.stdout', '.stderr')]
-    for key in q.PACKAGES:
+    for key in ('fixture',):  # Run 002 stopped before example staging
         stage = OLD_RUN / 'packages' / key
         watch += [stage / 'Package.swift', stage / 'Package.resolved',
                   OLD_RUN / 'scratch' / key / 'workspace-state.json']
