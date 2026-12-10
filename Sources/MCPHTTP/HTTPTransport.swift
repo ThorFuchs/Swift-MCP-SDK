@@ -413,6 +413,10 @@ private struct MCPHTTPRequestHandler {
     func handle(request:HummingbirdCore.Request, responseSender:consuming HummingbirdCore.ResponseWriter,
                 channel:any Channel) async throws {
         var sender = Optional(responseSender)
+        let writeTimedOut: @Sendable () async -> Void = { [owners] in await owners.writerTimedOut() }
+        let observation: (@Sendable (HTTPBodyWriteObservation) -> Void)?
+        if let observeBodyWrite { observation = { event in observeBodyWrite(channel,event) } }
+        else { observation = nil }
         let disconnect = try await channel.pipeline.handler(type:RejectRequestTrailers.self).get()
         var bodyRead = false
         do {
@@ -430,7 +434,10 @@ private struct MCPHTTPRequestHandler {
             try configuration.authority.validate(authority:host,origin:requestOrigin,boundPort:local.port ?? -1)
             if case .protectedResource(let access, _) = configuration.security,
                request.method == .get, let response = access.metadata(path:request.head.path ?? "") {
-                try await response.send(sender.take()!); return
+                try await response.send(sender.take()!, channel: channel,
+                                        ioMilliseconds: configuration.ioMilliseconds,
+                                        onTimeout: writeTimedOut, observe: observation)
+                return
             }
             try configuration.admission.validate(method:request.method.rawValue,path:request.head.path ?? "",headers:headers)
             let principal:VerifiedPrincipal
@@ -463,7 +470,8 @@ private struct MCPHTTPRequestHandler {
                 let ingress = try await server.inspectIngress(bytes,principal:principal,origin:origin,acceptNotifications:false,responseCopyMultiplier:4,responseFixedWork:UInt64(min(server.configuration.deadlineMilliseconds,configuration.ioMilliseconds) / 10 + 258))
                 switch ingress {
                 case .notification:
-                    try await HTTPStaticResponse(status:400).send(sender.take()!)
+                    try await HTTPStaticResponse(status:400).send(sender.take()!, channel: channel,
+                        ioMilliseconds: configuration.ioMilliseconds, onTimeout: writeTimedOut, observe: observation)
                 case .request(let ticket):
                     await owners.attach(ticket.correlation,to:owner)
                     let mailbox = HTTPResponseMailbox(maximumBytes:server.configuration.resultBytes)
@@ -504,18 +512,16 @@ private struct MCPHTTPRequestHandler {
                     let headerMethod = try? headers.value("Mcp-Method")
                     let streaming = configuration.responseMode == .sse || headerMethod == WireMethod.listen.rawValue
                     async let producer:Void = produce(server:server,ticket:ticket,mailbox:mailbox,streaming:streaming,validate:validation,validateEnvelope:envelopeValidation,validateScopes:scopes,mirror:mirror)
-                    async let cancelled:Void = monitor(mailbox)
+                    async let cancelled:Void = monitor(mailbox, channel: channel)
                     do {
                         if let first = try await mailbox.next() {
                             var head = HTTPResponse(status:.init(code:first.status))
                             head.headerFields[.contentType] = streaming && first.status == 200 ? "text/event-stream" : "application/json"
                             head.headerFields[.cacheControl] = "no-store"
                             if streaming && first.status == 200 { head.headerFields[HTTPField.Name("X-Accel-Buffering")!] = "no" }
-                            let writer = try await sender.take()!.writeHead(head)
-                            let observation: (@Sendable (HTTPBodyWriteObservation) -> Void)?
-                            if let observeBodyWrite {
-                                observation = { event in observeBodyWrite(channel,event) }
-                            } else { observation = nil }
+                            let writer = try await HTTPResponseHeadWriter.write(sender.take()!, head: head,
+                                channel: channel, ioMilliseconds: configuration.ioMilliseconds,
+                                onTimeout: writeTimedOut, observe: observation)
                             async let output:Void = HTTPStreamWriter.write(writer,first:first,streaming:streaming && first.status == 200,mailbox:mailbox,maximumBytes:server.configuration.resultBytes,ioMilliseconds:configuration.ioMilliseconds,maximumTicks:Int(server.configuration.deadlineMilliseconds / 10 + 2),observeBodyWrite:observation)
                             try await mailbox.waitForCompletion()
                             try await output
@@ -544,7 +550,9 @@ private struct MCPHTTPRequestHandler {
             // connection cannot carry another request. Say so instead of letting a client
             // reuse it and fail ("other side closed"), then end it deliberately.
             let unread = !bodyRead
-            try await response.send(responseSender, closing:unread)
+            try await response.send(responseSender, closing:unread, channel:channel,
+                                    ioMilliseconds:configuration.ioMilliseconds,
+                                    onTimeout:writeTimedOut, observe:observation)
             if unread { throw HTTPConnectionComplete() }
         }
     }
@@ -567,20 +575,27 @@ private struct MCPHTTPRequestHandler {
         catch { await mailbox.finish(); throw error }
         await mailbox.finish()
     }
-    private func monitor(_ mailbox:HTTPResponseMailbox) async {
+    private func monitor(_ mailbox:HTTPResponseMailbox, channel: any Channel) async {
         await withTaskGroup(of:Void.self) { group in
             group.addTask { for await _ in mailbox.cancellation.stream { break } }
             group.addTask {
                 let maximumTicks = Int(server.configuration.deadlineMilliseconds / 10 + 2)
                 for _ in 0..<maximumTicks {
                     if await mailbox.isCompleted { return }
-                    if await mailbox.writeOverdue(.milliseconds(configuration.ioMilliseconds)) { await owners.writerTimedOut(); await mailbox.fail(); return }
+                    if await mailbox.expireWrite(.milliseconds(configuration.ioMilliseconds)) {
+                        // Fail the logical owner AND close the physical write path.
+                        // A suspended NIO writer must not retain a channel after the
+                        // mailbox deadline. The structured output task still joins.
+                        channel.close(promise:nil)
+                        await owners.writerTimedOut()
+                        return
+                    }
                     do { try await Task.sleep(for:.milliseconds(10)) } catch { return }
                 }
-                await mailbox.fail()
+                if await mailbox.failIfPending() { channel.close(promise:nil) }
             }
             await group.next(); group.cancelAll()
         }
-        if await !mailbox.isCompleted { await mailbox.fail() }
+        if await mailbox.failIfPending() { channel.close(promise:nil) }
     }
 }

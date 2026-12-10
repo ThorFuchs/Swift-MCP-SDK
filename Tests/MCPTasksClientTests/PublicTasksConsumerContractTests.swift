@@ -578,3 +578,64 @@ private func taskClosureGet(_ result: String) -> TaskConsumerScript {
         #expect(calls.withLock { $0 } == 2 && script.count == 5)
     }
 }
+
+
+@Suite(.serialized) struct TaskRetentionBoundaryCases {
+    @Test func waitRefusesUndeclaredExtensionBeforeTerminalCallback() async throws {
+        let script = TaskConsumerScript([])
+        let tasks = TasksClient(client: Client(transport: script))
+        let terminal = try TaskSnapshot(taskConsumerJSON(snapshot("t1", status: "completed", extra: "," + taskConsumerResult)))
+        let callbacks = Mutex(0)
+        await #expect(throws: TasksClientError.extensionNotDeclared) {
+            _ = try await tasks.wait(for: terminal) { _ in callbacks.withLock { $0 += 1 } }
+        }
+        #expect(callbacks.withLock { $0 } == 0 && script.count == 0)
+    }
+
+    @Test func waitRejectsOversizedNewInputHistoryBeforeAnyHostOrWireEffects() async throws {
+        let request = try taskConsumerJSON(#"{"method":"roots/list"}"#)
+        let requests = try JSONObject(members: (0..<4097).map {
+            JSONMember("key-\($0)", value: request)
+        })
+        let initial = try taskConsumerJSON(snapshot("t1", status: "input_required"))
+        var members = try #require(initial.objectValue).members
+        members.append(JSONMember("inputRequests", value: .object(requests)))
+        let task = try TaskSnapshot(.object(try JSONObject(members: members)))
+        let script = TaskConsumerScript([])
+        let roots = Mutex(0), updates = Mutex(0)
+        let (key, value) = TasksClient.declaration
+        let client = Client(transport: script, configuration: .init(roots: {
+            roots.withLock { $0 += 1 }; return []
+        }, extensions: [key: value]))
+        let tasks = TasksClient(client: client)
+        await #expect(throws: ClientError.invalidResponse("task wait input history limit exceeded")) {
+            _ = try await tasks.wait(for: task) { _ in updates.withLock { $0 += 1 } }
+        }
+        #expect(roots.withLock { $0 } == 0 && updates.withLock { $0 } == 0 && script.count == 0)
+    }
+
+    @Test func followRejectsOversizedRequestedIdentityInventoryBeforeWire() async throws {
+        let script = TaskConsumerScript([])
+        let tasks = taskConsumerClient(script)
+        await #expect(throws: ClientError.invalidResponse("task follow identity limit exceeded")) {
+            _ = try await tasks.follow((0..<4097).map { "task-\($0)" })
+        }
+        await #expect(throws: ClientError.invalidResponse("task follow identity limit exceeded")) {
+            _ = try await tasks.follow([String(repeating: "x", count: 1_048_576)])
+        }
+        #expect(script.count == 0)
+    }
+
+    @Test func precancelledWaitDoesNotPublishEvenATerminalSnapshot() async throws {
+        let script = TaskConsumerScript([])
+        let tasks = taskConsumerClient(script)
+        let terminal = try TaskSnapshot(taskConsumerJSON(snapshot("t1", status: "completed", extra: "," + taskConsumerResult)))
+        let callbacks = Mutex(0)
+        let run = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await tasks.wait(for: terminal) { _ in callbacks.withLock { $0 += 1 } }
+        }
+        await #expect(throws: CancellationError.self) { _ = try await run.value }
+        #expect(callbacks.withLock { $0 } == 0 && script.count == 0)
+    }
+}

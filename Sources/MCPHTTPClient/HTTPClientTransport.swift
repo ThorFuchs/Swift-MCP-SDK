@@ -179,8 +179,10 @@ public struct HTTPClientTransport: ClientTransport {
             try await receive(data)
             try self.checkActiveExchange()
         }
-        let type = response.headers.first(name: "Content-Type")?.lowercased() ?? ""
-        if type.hasPrefix("text/event-stream") {
+        let types = response.headers["Content-Type"]
+        let type = types.first?.lowercased() ?? ""
+        let representation = HTTPResponseMediaType.classify(types)
+        if representation == .eventStream {
             var parser = ServerSentEvents(maximumBytes: maximumMessageBytes)
             for try await chunk in response.body {
                 try checkActiveExchange()
@@ -195,7 +197,7 @@ public struct HTTPClientTransport: ClientTransport {
             }
             return
         }
-        if type.hasPrefix("application/json") {
+        if representation == .json {
             // JSON-RPC errors arrive with 4xx statuses (for example HeaderMismatch); deliver them.
             let body = try await response.body.collect(upTo: maximumMessageBytes)
             try checkActiveExchange()

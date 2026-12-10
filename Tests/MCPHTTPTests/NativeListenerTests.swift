@@ -378,50 +378,70 @@ private final class H4WriteProbe: Sendable {
         let elapsed: Duration
     }
     struct State {
-        var accepted: [ObjectIdentifier] = []
+        // Retain at most eight closed/live Channel objects during this test
+        // so an allocator cannot recycle a departed channel's identity.
+        var accepted: [any NIOCore.Channel] = []
+        var invalidReasons: [String] = []
         var nonWritableSince: [ObjectIdentifier: ContinuousClock.Instant] = [:]
         var pending: [UUID: Pending] = [:]
         var witness: Witness?
         var readingControlReturned = false
-        var invalid = false
+        var invalid: Bool { !invalidReasons.isEmpty }
+        mutating func invalidate(_ reason: String) {
+            if invalidReasons.count < 16 { invalidReasons.append(reason) }
+        }
+        func contains(_ key: ObjectIdentifier) -> Bool {
+            accepted.contains { ObjectIdentifier($0) == key }
+        }
+        var first: ObjectIdentifier? { accepted.first.map { ObjectIdentifier($0) } }
     }
     private let state = Mutex(State())
 
     func accepted(_ channel: any NIOCore.Channel) {
         state.withLock { s in
-            guard s.accepted.count < 8, !s.accepted.contains(ObjectIdentifier(channel)) else { s.invalid = true; return }
-            s.accepted.append(ObjectIdentifier(channel))
+            guard s.accepted.count < 8, !s.contains(ObjectIdentifier(channel)) else {
+                s.invalidate("duplicate or excess accepted channel"); return
+            }
+            s.accepted.append(channel)
         }
         // LimitedHTTPChannel.setup invokes the tracker before the HTTP
         // pipeline is installed, on the child's event loop. Fail closed if
         // that assumption differs on an actual backend.
-        guard channel.eventLoop.inEventLoop else { state.withLock { $0.invalid = true }; return }
+        guard channel.eventLoop.inEventLoop else {
+            state.withLock { $0.invalidate("accepted callback outside event loop") }; return
+        }
         do { try channel.pipeline.syncOperations.addHandler(H4WritabilityObserver(probe:self)) }
-        catch { state.withLock { $0.invalid = true } }
+        catch { state.withLock { $0.invalidate("observer installation failed") } }
     }
 
     func writability(_ channel: any NIOCore.Channel) {
         state.withLock { s in
             let key = ObjectIdentifier(channel)
-            guard s.accepted.contains(key) else { s.invalid = true; return }
+            guard s.contains(key) else { s.invalidate("unknown writability channel"); return }
             if channel.isWritable { s.nonWritableSince.removeValue(forKey:key) }
             else if s.nonWritableSince[key] == nil { s.nonWritableSince[key] = .now }
         }
     }
 
     func write(_ channel: any NIOCore.Channel, _ event: HTTPBodyWriteObservation) {
+        // Head/static observations cannot satisfy the original body witness.
+        guard event.kind == .body else { return }
         state.withLock { s in
             let key = ObjectIdentifier(channel)
-            guard s.accepted.contains(key) else { s.invalid = true; return }
+            guard s.contains(key) else { s.invalidate("unknown writer channel"); return }
             switch event.phase {
             case .entered:
-                guard s.pending.count < 8, s.pending[event.id] == nil else { s.invalid = true; return }
+                guard s.pending.count < 8, s.pending[event.id] == nil else {
+                    s.invalidate("duplicate or excess pending body write"); return
+                }
                 s.pending[event.id] = .init(channel:channel,event:event,sample:nil,transition:nil)
             case .returned, .threw:
                 guard let pending = s.pending.removeValue(forKey:event.id),
                       ObjectIdentifier(pending.channel) == key,
-                      pending.event.bytes == event.bytes, event.at >= pending.event.at else { s.invalid = true; return }
-                if event.phase == .returned && key != s.accepted.first && event.bytes > 0 {
+                      pending.event.bytes == event.bytes, event.at >= pending.event.at else {
+                    s.invalidate("unmatched body write completion"); return
+                }
+                if event.phase == .returned && key != s.first && event.bytes > 0 {
                     s.readingControlReturned = true
                 }
             }
@@ -432,7 +452,7 @@ private final class H4WriteProbe: Sendable {
     /// epoch. The test deliberately does not read the peer during sampling.
     func sample() {
         state.withLock { s in
-            guard let first = s.accepted.first, !s.invalid else { return }
+            guard let first = s.first, !s.invalid else { return }
             let now = ContinuousClock.now
             for id in Array(s.pending.keys) {
                 guard var pending = s.pending[id], ObjectIdentifier(pending.channel) == first else { continue }
@@ -451,6 +471,16 @@ private final class H4WriteProbe: Sendable {
         }
     }
     var witness: Witness? { state.withLock { $0.invalid ? nil : $0.witness } }
+    // Break the diagnostic-only strong retention even if the native witness
+    // fails; closed channel/pipeline lifetimes are not a test-owned cache.
+    func releaseChannels() {
+        state.withLock { s in s.accepted.removeAll(); s.pending.removeAll(); s.nonWritableSince.removeAll() }
+    }
+    var diagnostics: String {
+        state.withLock { s in
+            "accepted=\(s.accepted.count) pending=\(s.pending.count) readingControl=\(s.readingControlReturned) invalid=\(s.invalidReasons)"
+        }
+    }
     var cleanAndReadingControl: Bool {
         state.withLock { !$0.invalid && $0.pending.isEmpty && $0.readingControlReturned }
     }
@@ -1634,6 +1664,31 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
         }
     }
 
+    @Test func nativeHTTPHeadAndStaticResponsesHaveSeparateJoinedWriteObservations() async throws {
+        let core = try await httpCore()
+        let events = Mutex<[HTTPBodyWriteObservation]>([])
+        try await withHTTP(core, observeBodyWrite: { _, event in
+            events.withLock { $0.append(event) }
+        }) { address, transport in
+            let staticReply = try await curlHTTP(address, method: "GET")
+            #expect(staticReply.exit == 0 && staticReply.status == 405)
+            let dynamicReply = try await curlHTTP(address, data: rpcHTTP())
+            #expect(dynamicReply.exit == 0 && dynamicReply.status == 200)
+            #expect(await transport.activity.writeTimeouts == 0)
+        }
+        let rows = events.withLock { $0 }
+        // Exactly the observed actual static batch, dynamic head and body;
+        // finish() and the original body-only H4 overlap are separate claims.
+        let enters = rows.filter { $0.phase == .entered }
+        let returns = rows.filter { $0.phase == .returned }
+        #expect(enters.map(\.kind) == [.staticResponse, .head, .body])
+        #expect(returns.count == 3 && rows.count == 6)
+        for start in enters {
+            let end = try #require(returns.first { $0.id == start.id })
+            #expect(end.kind == start.kind && end.bytes == start.bytes && end.at >= start.at)
+        }
+    }
+
     @Test func nativeHTTPStalledWriterClosesAndReleasesTerminalOwnership() async throws {
         try await exerciseStalledHTTPWriter(.finite)
     }
@@ -1645,6 +1700,7 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
     #if DEBUG
     @Test func nativeHTTPH4CorrelatesNonWritableChannelAndPendingBodyWrite() async throws {
         let probe = H4WriteProbe()
+        defer { probe.releaseChannels() }
         // Disconnected observer cannot manufacture positive evidence.
         let empty = H4WriteProbe(); empty.sample()
         #expect(empty.witness == nil && !empty.cleanAndReadingControl)
@@ -1656,9 +1712,9 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
                 if let witness = probe.witness {
                     print("H4_BODY_WRITE_OVERLAP bytes=\(witness.bytes) duration=\(witness.elapsed)")
                     #expect(witness.elapsed >= .milliseconds(20))
-                } else { Issue.record("No correlated non-writable interval on a pending body write") }
+                } else { Issue.record("No correlated non-writable interval on a pending body write: \(probe.diagnostics)") }
             },
-            afterRecovery:{ #expect(probe.cleanAndReadingControl) })
+            afterRecovery:{ #expect(probe.cleanAndReadingControl, "\(probe.diagnostics)") })
         try await exerciseStalledHTTPWriter(.untilCancellation,observation:observation)
     }
     #endif

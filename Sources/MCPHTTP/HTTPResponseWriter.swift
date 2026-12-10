@@ -66,7 +66,19 @@ actor HTTPResponseMailbox {
     func endWrite() { writeStarted = nil }
     func acknowledge() { writeStarted = nil; let c = writer; writer = nil; c?.resume() }
     func beginWrite() { writeStarted = .now }
-    func writeOverdue(_ duration:Duration) -> Bool { writeStarted.map { ContinuousClock.now >= $0.advanced(by:duration) } ?? false }
+    // Election and failure are one actor turn: a concurrent acknowledgement
+    // must not be followed by timeout of the already acknowledged frame.
+    func expireWrite(_ duration:Duration) -> Bool {
+        guard !isCompleted, let started = writeStarted,
+              ContinuousClock.now >= started.advanced(by: duration) else { return false }
+        fail()
+        return true
+    }
+    func failIfPending() -> Bool {
+        guard !isCompleted else { return false }
+        fail()
+        return true
+    }
     var isCompleted:Bool { completed || failed }
     func writingFinished() { completed = true; writeStarted = nil; let c = completion; completion = nil; c?.resume() }
     func waitForCompletion() async throws {
@@ -92,26 +104,100 @@ final class HTTPMailboxCancellation: Sendable {
 extension HTTPStaticResponse {
     /// - Parameter closing: announce `Connection: close`, for responses after which the
     ///   connection cannot carry another request (for example an unread request body).
-    func send(_ sender: consuming HummingbirdCore.ResponseWriter, closing: Bool = false) async throws {
+    func send(_ sender: consuming HummingbirdCore.ResponseWriter, closing: Bool = false,
+              channel: any Channel, ioMilliseconds: Int64,
+              onTimeout: @escaping @Sendable () async -> Void,
+              observe: (@Sendable (HTTPBodyWriteObservation) -> Void)? = nil) async throws {
         var response = HTTPResponse(status:.init(code:status))
         for field in fields { response.headerFields.append(.init(name:HTTPField.Name(field.name)!, value:field.value)) }
         if closing { response.headerFields[.connection] = "close" }
         response.headerFields[.contentLength] = String(body.count)
         response.headerFields[.cacheControl] = "no-store"
-        try await sender.write(response: response, body: .init(byteBuffer: ByteBuffer(bytes: body)))
+        try Task.checkCancellation()
+        let deadline = HTTPWriteDeadline(duration: .milliseconds(ioMilliseconds))
+        async let watchdog: Void = deadline.watch(close: { channel.close(promise: nil) }, onTimeout: onTimeout)
+        let event = observe.map { _ in
+            HTTPBodyWriteObservation(id: UUID(), bytes: body.count, phase: .entered, at: .now, kind: .staticResponse)
+        }
+        if let event { observe?(event) }
+        var returned = false
+        do {
+            try await sender.write(response: response, body: .init(byteBuffer: ByteBuffer(bytes: body)))
+            returned = true
+            deadline.complete()
+            if let event { observe?(event.ending(.returned)) }
+            await watchdog
+            try deadline.requireCompleted()
+        } catch {
+            deadline.complete()
+            if !returned, let event { observe?(event.ending(.threw)) }
+            await watchdog
+            try deadline.requireCompleted()
+            throw error
+        }
+    }
+}
+
+private extension HTTPWriteDeadline {
+    func requireCompleted() throws {
+        switch outcome {
+        case .completed: try Task.checkCancellation()
+        case .expired: throw CoreFailure.deadline
+        case .cancelled: throw CancellationError()
+        case .pending: throw CoreFailure.invalidState
+        }
+    }
+}
+
+/// The move-only head writer stays in its current owning task. The structured
+/// watchdog never captures it; it can only close the actual child channel.
+enum HTTPResponseHeadWriter {
+    static func write(_ sender: consuming HummingbirdCore.ResponseWriter, head: HTTPResponse,
+                      channel: any Channel, ioMilliseconds: Int64,
+                      onTimeout: @escaping @Sendable () async -> Void,
+                      observe: (@Sendable (HTTPBodyWriteObservation) -> Void)? = nil) async throws -> some ResponseBodyWriter {
+        try Task.checkCancellation()
+        let deadline = HTTPWriteDeadline(duration: .milliseconds(ioMilliseconds))
+        async let watchdog: Void = deadline.watch(close: { channel.close(promise: nil) }, onTimeout: onTimeout)
+        let event = observe.map { _ in
+            HTTPBodyWriteObservation(id: UUID(), bytes: 0, phase: .entered, at: .now, kind: .head)
+        }
+        if let event { observe?(event) }
+        var returned = false
+        do {
+            let writer = try await sender.writeHead(head)
+            returned = true
+            deadline.complete()
+            if let event { observe?(event.ending(.returned)) }
+            await watchdog
+            try deadline.requireCompleted()
+            return writer
+        } catch {
+            deadline.complete()
+            if !returned, let event { observe?(event.ending(.threw)) }
+            await watchdog
+            try deadline.requireCompleted()
+            throw error
+        }
     }
 }
 
 /// Internal observation only. The public transport initializer has no observer.
-/// Correlate an actual frame writer call, never a mailbox enqueue or heartbeat.
+/// Record actual head, body or batched static-response invocation boundaries;
+/// these are not kernel-write or internal NIO continuation measurements.
 struct HTTPBodyWriteObservation: Sendable {
     enum Phase: Sendable, Equatable { case entered, returned, threw }
+    enum Kind: Sendable, Equatable { case head, body, staticResponse }
     let id: UUID
     let bytes: Int
     let phase: Phase
     let at: ContinuousClock.Instant
+    let kind: Kind
+    init(id: UUID, bytes: Int, phase: Phase, at: ContinuousClock.Instant, kind: Kind = .body) {
+        self.id = id; self.bytes = bytes; self.phase = phase; self.at = at; self.kind = kind
+    }
     func ending(_ phase: Phase) -> Self {
-        .init(id:id,bytes:bytes,phase:phase,at:.now)
+        .init(id:id,bytes:bytes,phase:phase,at:.now,kind:kind)
     }
 }
 typealias HTTPBodyWriteObserver = @Sendable (any Channel, HTTPBodyWriteObservation) -> Void

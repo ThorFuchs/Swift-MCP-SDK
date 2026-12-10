@@ -1,0 +1,46 @@
+{
+  "status": "PREPARED_NOT_APPLIED",
+  "base": "92ba3ce11fb780231259ff52c1dbff6493e10b2d",
+  "dependency": "Swift-JSON",
+  "required_release": "1.11.0",
+  "writer_proposal": "https://github.com/ThorFuchs/Swift-JSON/pull/106",
+  "patch": "Docs/Migration/RC1/IC04-SwiftJSON-1.11-activation.patch",
+  "preimages": [
+    {
+      "path": "Sources/MCPProtocol/WireCodec.swift",
+      "git_blob": "ca81eb3268f102867eda19e5e2a7d7aec30592d4"
+    },
+    {
+      "path": "Package.swift",
+      "git_blob": "3a4882ab85c982aabe83e50fe8886ebf65ecaf5f"
+    },
+    {
+      "path": "Examples/HTTPServer/Package.swift",
+      "git_blob": "695045d3cb5becea134979668d0c385dd002e96e"
+    },
+    {
+      "path": "Examples/InProcessClient/Package.swift",
+      "git_blob": "1965cd0509c5496a29d3a9b854485930e80443c2"
+    },
+    {
+      "path": "Examples/StdioServer/Package.swift",
+      "git_blob": "6429feb93709601ee4fdb9b3ee50c46827614b8e"
+    },
+    {
+      "path": "Tools/Conformance/SwiftFixture/Package.swift",
+      "git_blob": "d54e2b73acc7572b0c0f77d15bd532bdeb587ad6"
+    },
+    {
+      "path": "Tools/StdioFixture/Package.swift",
+      "git_blob": "a7c353a2230c1b25f67f37ecede12f82b609c5c6"
+    },
+    {
+      "path": "Tools/Qualification/ExternalConsumer/Package.swift",
+      "git_blob": "ab3deda834365f9aca4aba0a9a8e3f2a864a3646"
+    }
+  ],
+  "new_file": "Tests/MCPProtocolTests/WireCodecIntegerTests.swift",
+  "locks": "unchanged; resolve and verify exact official release and all root/fixture/consumer pins separately before qualification",
+  "qualification": "NOT_RUN",
+  "guard": "Do not apply until official release identity and shipping graph are reviewed."
+}
