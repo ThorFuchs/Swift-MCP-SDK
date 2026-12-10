@@ -1,5 +1,7 @@
 # SEC04 convergence — 2026-12-10
 
+> Historical SEC04-A record: the successor SEC04-B activation is described in [SEC04-B-ACTIVATION.md](SEC04-B-ACTIVATION.md). The statements below describe the predecessor only. The active v3 plan and launcher supersede the old v2 execution instructions; use the successor runbook for the new source. No shipping admission.
+
 **MANIFESTS_APPLIED / RESOLUTION_NOT_RUN / SECURITY_HOLD.**
 Base `e4bc84b13162a82ca6c01cb5bd53ee2012e05ed9`, tree `e0e241a435995222107a08205c52f6c184397e81`: IC04 Swift-JSON 1.11.0 and IC06 Apple public-seam source candidate. This is the previously authorized SEC04-A *partial graph experiment* (not shipping admission), now applied to the new source. Three manifests with exactly four prior substitutions: Crypto from 5.2.0 in root, Conformance SwiftFixture and ExampleStdioServer; Extras from 1.35.4 in root. Readback comparison against the original SEC04-A applied manifest bytes after the IC04 Swift-JSON change matched all three. No production source, root products/platforms or lockfiles changed here. The six baseline locks still contain old Crypto/Extras and **are intentionally not yet resolved for these manifests**. Do not build until native resolution and review complete.
 

@@ -1,8 +1,8 @@
 {
-  "schema": "swift-mcp-sec04-converged-graph-plan-v2",
+  "schema": "swift-mcp-sec04-converged-graph-plan-v3",
   "status": "MANIFESTS_APPLIED_RESOLUTION_NOT_RUN",
   "date": "2026-12-10",
-  "scope": "SEC04-A authorized exact two-pin experiment composed with IC04/IC06; not a shipping graph",
+  "scope": "SEC04-A plus SEC04-B official NIOSSL 2.38.1 experiment composed with IC04/IC06; not a shipping graph",
   "base": {
     "commit": "e4bc84b13162a82ca6c01cb5bd53ee2012e05ed9",
     "tree": "e0e241a435995222107a08205c52f6c184397e81",
@@ -17,7 +17,7 @@
     {
       "path": "Package.swift",
       "baselineGitBlob": "1d096f91eb7d0f146a08386afa07408e7cdc8bbc",
-      "proposedGitBlob": "2e7c08c82ee189fad51c75801d35254798536d8d"
+      "proposedGitBlob": "85c8fb9e79cf7a825bafe2b682ce94eb78a76030"
     },
     {
       "path": "Tools/Conformance/SwiftFixture/Package.swift",
@@ -51,6 +51,14 @@
           "oldRevision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
           "expectedVersion": "1.35.4",
           "expectedRevision": "4534b6f4cbe78fb0948613f9c141c7f2542e5664"
+        },
+        {
+          "identity": "swift-nio-ssl",
+          "location": "https://github.com/apple/swift-nio-ssl.git",
+          "oldVersion": "2.37.6",
+          "oldRevision": "15e0b9e495786807272dd4891fa4bac76aa43034",
+          "expectedVersion": "2.38.1",
+          "expectedRevision": "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2"
         }
       ],
       "otherPinChanges": "HOLD_FOR_REVIEW"
@@ -75,6 +83,14 @@
           "oldRevision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
           "expectedVersion": "1.35.4",
           "expectedRevision": "4534b6f4cbe78fb0948613f9c141c7f2542e5664"
+        },
+        {
+          "identity": "swift-nio-ssl",
+          "location": "https://github.com/apple/swift-nio-ssl.git",
+          "oldVersion": "2.37.6",
+          "oldRevision": "15e0b9e495786807272dd4891fa4bac76aa43034",
+          "expectedVersion": "2.38.1",
+          "expectedRevision": "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2"
         }
       ],
       "otherPinChanges": "HOLD_FOR_REVIEW"
@@ -99,6 +115,14 @@
           "oldRevision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
           "expectedVersion": "1.35.4",
           "expectedRevision": "4534b6f4cbe78fb0948613f9c141c7f2542e5664"
+        },
+        {
+          "identity": "swift-nio-ssl",
+          "location": "https://github.com/apple/swift-nio-ssl.git",
+          "oldVersion": "2.37.6",
+          "oldRevision": "15e0b9e495786807272dd4891fa4bac76aa43034",
+          "expectedVersion": "2.38.1",
+          "expectedRevision": "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2"
         }
       ],
       "otherPinChanges": "HOLD_FOR_REVIEW"
@@ -123,6 +147,14 @@
           "oldRevision": "8e1249b29f92574e05e0d91637f239e378a9a95b",
           "expectedVersion": "1.35.4",
           "expectedRevision": "4534b6f4cbe78fb0948613f9c141c7f2542e5664"
+        },
+        {
+          "identity": "swift-nio-ssl",
+          "location": "https://github.com/apple/swift-nio-ssl.git",
+          "oldVersion": "2.37.6",
+          "oldRevision": "15e0b9e495786807272dd4891fa4bac76aa43034",
+          "expectedVersion": "2.38.1",
+          "expectedRevision": "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2"
         }
       ],
       "otherPinChanges": "HOLD_FOR_REVIEW"
@@ -171,11 +203,16 @@
   ],
   "securityAdmission": "HOLD",
   "unresolved": {
-    "boringSSL": "NIOSSL 2.38.1 official candidate now available; Crypto 5.2.0 vendors older snapshot; independent native and reachability review remain open",
+    "boringSSL": "NIOSSL 2.38.1 floor applied; native resolution/link/runtime NOT_RUN; Crypto 5.2.0 independently vendors older snapshot; independent applicability and remediation remain HOLD",
     "x509": "1.21.2 / 1.22.0 source and reachability review",
     "native": "NOT_RUN",
     "resolver": "NOT_RUN",
     "finalGraph": "NOT_ADMITTED"
   },
-  "newAppleProbePackages": "Not in the six existing active lock inventory; separately stage and qualify"
+  "newAppleProbePackages": "Not in the six existing active lock inventory; separately stage and qualify",
+  "predecessor": {
+    "commit": "b943a2df7802f1a624a20fd7022d03b880db1b7f",
+    "planGitBlob": "48ddf368bc6f1439081d6cc89b6280c30992b199",
+    "rootManifestGitBlob": "2e7c08c82ee189fad51c75801d35254798536d8d"
+  }
 }

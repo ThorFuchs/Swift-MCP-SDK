@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Converged SEC04-A isolated resolution only; no build, test, push or admission.
+"""Converged SEC04-A/B isolated resolution only; no build, test, push or admission.
 
 Run only from the reviewed checkout. Use the unchanged sibling RemoteLinux
 ownership helpers and the exact local identity/pin contract.
@@ -16,7 +16,7 @@ import subprocess
 import sys
 
 PLAN = "Docs/Release/Proposals/SEC04-CONVERGED-GRAPH-PLAN.json"
-PLAN_BLOB = "48ddf368bc6f1439081d6cc89b6280c30992b199"
+PLAN_BLOB = "c29e3f5c41ed544bd73ca345db88150f9b4331aa"
 CONTRACT_BLOB = "47941ae7d86a274b45565a4b6b6a68d9acad8a6d"
 from sec04_contract import require, pins, compare, local_sdk, local_sdk_identity, self_test
 HELPERS = {"rc1_diagnostic.py": "ea792924b1c690c382795470fc9c9f7f7efdded3",
@@ -140,7 +140,7 @@ def main():
                 ".swiftpm/configuration/registries.json")), "unreviewed resolver configuration")
     require(blob(sdk / PLAN) == PLAN_BLOB, "plan identity mismatch")
     model = read_json(sdk / PLAN)
-    require(model["schema"] == "swift-mcp-sec04-converged-graph-plan-v2", "unexpected plan schema")
+    require(model["schema"] == "swift-mcp-sec04-converged-graph-plan-v3", "unexpected plan schema")
     require(r.digest(sdk / "Package.resolved") == model["base"]["rootLockSHA256"],
             "IC04 root lock baseline mismatch")
     require(git("merge-base",model["base"]["commit"],args.commit) == model["base"]["commit"], "base ancestry mismatch")
