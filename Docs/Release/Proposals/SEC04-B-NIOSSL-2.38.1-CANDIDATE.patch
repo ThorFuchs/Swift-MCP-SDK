@@ -1,0 +1,12 @@
+diff --git a/Package.swift b/Package.swift
+--- a/Package.swift
++++ b/Package.swift
+@@ -31,7 +31,7 @@
+         // Provisional development graph; official dependency admission remains open.
+         .package(url: "https://github.com/apple/swift-nio.git", from: "2.105.2"),
+         .package(url: "https://github.com/hummingbird-project/hummingbird.git", exact: "2.29.0"),
+-        .package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.37.2"),
++        .package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.38.1"),
+         .package(url: "https://github.com/apple/swift-http-types.git", from: "1.8.0", traits: []),
+         .package(url: "https://github.com/apple/swift-nio-extras.git", from: "1.35.4"),
+         .package(url: "https://github.com/apple/swift-nio-transport-services.git", from: "1.20.0"),
