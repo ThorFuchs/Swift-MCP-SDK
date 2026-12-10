@@ -10,7 +10,7 @@ let package = Package(
     platforms: [.macOS(.v15)],
     dependencies: [
         .package(url: "https://github.com/ThorFuchs/Swift-MCP-SDK.git", revision: "0000000000000000000000000000000000000000"),
-        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", exact: "1.9.0"),
+        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", exact: "1.11.0"),
         // Host-owned HTTPClient uses the already locked SDK dependency; no root pin changes.
         .package(url: "https://github.com/swift-server/async-http-client.git", exact: "1.35.0"),
     ],
