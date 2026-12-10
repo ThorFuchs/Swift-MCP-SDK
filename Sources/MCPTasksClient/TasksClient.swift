@@ -145,7 +145,10 @@ public struct TasksClient: Sendable {
     public func callTool(_ name: String, arguments: JSON? = nil) async throws -> ToolCallOutcome {
         try requireDeclaration()
         let result = try await client.callTool(name, arguments: arguments)
-        return result.resultType == "task" ? .task(try TaskSnapshot(result.raw)) : .completed(result)
+        try client.checkLifetime()
+        let outcome: ToolCallOutcome = result.resultType == "task" ? .task(try TaskSnapshot(result.raw)) : .completed(result)
+        try client.checkLifetime()
+        return outcome
     }
 
     /// `tasks/get`. Rejects a response whose task ID differs from the requested ID.
@@ -156,6 +159,7 @@ public struct TasksClient: Sendable {
         guard snapshot.taskId.utf8.elementsEqual(taskId.utf8) else {
             throw ClientError.invalidResponse("task ID does not match request")
         }
+        try client.checkLifetime()
         return snapshot
     }
 
@@ -175,22 +179,39 @@ public struct TasksClient: Sendable {
     // MARK: Waiting
 
     /// Polls until the task is terminal and returns that state. Input requests are answered
-    /// once per key with the client's handlers; `onUpdate` sees every polled state.
+    /// once per exact key with the client's handlers; `onUpdate` sees each admitted state.
+    /// A single wait retains at most 4,096 distinct answered keys and 1 MiB
+    /// of logical key bytes. Exhaustion stops waiting without eviction, remote
+    /// cancellation, another input callback or an automatic retry.
     public func wait(for task: TaskSnapshot, onUpdate: (@Sendable (TaskSnapshot) async -> Void)? = nil) async throws -> TaskSnapshot {
+        try requireDeclaration()
         var current = task
-        // InputRequests keys are decoded JSON scalar identities, not Swift
-        // String's canonically equivalent identifiers.
-        var answered: Set<JSONKey> = []
+        var answered = TaskRetentionLedger<JSONKey>(maximumEntries: 4096, maximumBytes: 1_048_576)
         while true {
-            await onUpdate?(current)
-            if current.status.isTerminal { return current }
+            try client.checkLifetime()
+            var fresh: JSONObject?
             if current.status == .inputRequired, let requests = current.inputRequests {
-                let fresh = try JSONObject(members: requests.members.filter { !answered.contains($0.key) })
-                if !fresh.isEmpty {
-                    let responses = try await client.answerInputRequests(fresh)
-                    try await update(current.taskId, inputResponses: responses)
-                    answered.formUnion(fresh.members.map(\.key))
+                let members = requests.members.filter { !answered.contains($0.key) }
+                let candidate = try JSONObject(members: members)
+                guard answered.admit(members.map {
+                    ($0.key, TaskRetentionLedger<JSONKey>.identityBytes($0.key.string.utf8.count))
+                }) else {
+                    throw ClientError.invalidResponse("task wait input history limit exceeded")
                 }
+                fresh = candidate
+            }
+            // Refuse the entire newly admitted key batch before host effects.
+            try client.checkLifetime()
+            await onUpdate?(current)
+            try client.checkLifetime()
+            if current.status.isTerminal { return current }
+            if let fresh, !fresh.isEmpty {
+                let responses = try await client.answerInputRequests(fresh)
+                try client.checkLifetime()
+                try await update(current.taskId, inputResponses: responses)
+                try client.checkLifetime()
+                // If the update throws, this wait terminates. Never evict
+                // history or retry a potentially executed remote update.
             }
             try await Task.sleep(for: interval(current))
             current = try await get(current.taskId)
@@ -222,10 +243,25 @@ public struct TasksClient: Sendable {
     /// acknowledgements, events outside the agreed set, or incomplete normal completion
     /// throw `ClientError.invalidResponse`. IDs are compared without Unicode normalization.
     /// An agreement that cannot be represented by the String-keyed result is rejected.
+    /// Each follow bounds requested identities to 4,096 entries / 1 MiB logical
+    /// identity bytes and retained terminal snapshots to 64 MiB logical
+    /// encoding envelopes. Exhaustion fails locally, never returns a partial result.
     public func follow(_ taskIds: [String], onUpdate: (@Sendable (TaskSnapshot) async -> Void)? = nil) async throws -> [String: TaskSnapshot] {
         try requireDeclaration()
+        try client.checkLifetime()
+        guard taskIds.count <= 4096 else {
+            throw ClientError.invalidResponse("task follow identity limit exceeded")
+        }
+        var identityBytes: UInt64 = 0
+        for id in taskIds {
+            let weight = TaskRetentionLedger<JSONKey>.identityBytes(id.utf8.count)
+            guard weight <= 1_048_576 - identityBytes else {
+                throw ClientError.invalidResponse("task follow identity limit exceeded")
+            }
+            identityBytes += weight
+        }
         let filter = SubscriptionFilter(extensions: ["taskIds": .array(taskIds.map(JSON.string))])
-        let state = FollowState(requested: taskIds)
+        let state = FollowState(requested: taskIds, limits: client.configuration.limits)
         let (done, signal) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
         // The listen call runs as a child task; once every agreed task is terminal the
         // parent cancels it, which ends the subscription on the transport.
@@ -242,7 +278,9 @@ public struct TasksClient: Sendable {
                         }
                         let snapshot = try TaskSnapshot(params, requiresDetails: true)
                         try await state.admit(snapshot)
+                        try client.checkLifetime()
                         await onUpdate?(snapshot)
+                        try client.checkLifetime()
                         if await state.record(snapshot) { signal.finish() }
                     default: break
                     }
@@ -260,8 +298,10 @@ public struct TasksClient: Sendable {
                 try await group.waitForAll()
             }
         }
-        try Task.checkCancellation()
-        return try await state.result()
+        try client.checkLifetime()
+        let result = try await state.result()
+        try client.checkLifetime()
+        return result
     }
 
     // MARK: Helpers
@@ -273,6 +313,7 @@ public struct TasksClient: Sendable {
         guard raw.objectValue?["resultType"]?.stringValue == "complete" else {
             throw ClientError.invalidResponse("\(method) resultType")
         }
+        try client.checkLifetime()
         return raw
     }
 
@@ -291,9 +332,13 @@ private actor FollowState {
     private let requested: Set<[UInt8]>
     private var agreed: Set<[UInt8]>?
     private var finals: [String: TaskSnapshot] = [:]
+    private var terminalRetention = TaskRetentionLedger<JSONKey>(
+        maximumEntries: 4096, maximumBytes: 67_108_864)
+    private let limits: JSONLimits
 
-    init(requested: [String]) {
+    init(requested: [String], limits: JSONLimits) {
         self.requested = Set(requested.map { Array($0.utf8) })
+        self.limits = limits
     }
 
     /// Returns true when there is nothing (left) to follow.
@@ -304,7 +349,7 @@ private actor FollowState {
         // The server omits taskIds when no requested task was agreed.
         var ids: [String] = []
         if let value = object["taskIds"] {
-            guard let values = value.arrayValue else {
+            guard let values = value.arrayValue, values.count <= 4096 else {
                 throw ClientError.invalidResponse("invalid acknowledged task IDs")
             }
             for value in values {
@@ -338,6 +383,20 @@ private actor FollowState {
                           "ttlMs", "pollIntervalMs", "result", "error", "inputRequests"]
             guard fields.allSatisfy({ prior.raw.objectValue?[$0] == snapshot.raw.objectValue?[$0] }) else {
                 throw ClientError.invalidResponse("task changed after terminal state")
+            }
+        }
+        if snapshot.status.isTerminal {
+            // Use the existing finite JSON operation to bound the encoded
+            // representation and its reported peak logical retained bytes.
+            // These are accounting weights, not a measured heap/RSS claim.
+            let report = try JSONWriter(options: .init(limits: limits, numberStyle: .preserved))
+                .writeWithReport(snapshot.raw)
+            let weight = max(UInt64(report.result.count), report.statistics.peakLogicalRetainedBytes)
+            let charge = weight.addingReportingOverflow(
+                TaskRetentionLedger<JSONKey>.identityBytes(snapshot.taskId.utf8.count))
+            guard !charge.overflow,
+                  terminalRetention.admit([(JSONKey(snapshot.taskId), charge.partialValue)]) else {
+                throw ClientError.invalidResponse("task follow terminal retention limit exceeded")
             }
         }
     }
