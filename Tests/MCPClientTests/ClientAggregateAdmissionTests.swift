@@ -6,10 +6,10 @@ import JSON
 @testable import MCPClient
 import MCPProtocol
 
-private enum AdmissionProbeFailure: Error { case deadline, receiver }
+private enum AdmissionProbeFailure: Error { case deadline, receiver, prematureCompletion }
 
 private final class AdmissionRendezvous: Sendable {
-    private let entered = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    private let entered = AsyncThrowingStream<Void, any Error>.makeStream(bufferingPolicy: .bufferingNewest(1))
     private let released = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
     func park() async throws {
         entered.continuation.yield(())
@@ -22,7 +22,7 @@ private final class AdmissionRendezvous: Sendable {
         try await withThrowingTaskGroup(of: Void.self) { group in
             group.addTask {
                 var iterator = self.entered.stream.makeAsyncIterator()
-                guard await iterator.next() != nil else { throw CancellationError() }
+                guard try await iterator.next() != nil else { throw CancellationError() }
             }
             group.addTask {
                 try await Task.sleep(for: .seconds(10))
@@ -32,14 +32,28 @@ private final class AdmissionRendezvous: Sendable {
             _ = try await group.next()
         }
     }
+    // Do not turn a request that failed before the host callback into a misleading
+    // rendezvous deadline. Once park() has signalled entry, finish is a no-op.
+    func observe<T: Sendable>(_ operation: @Sendable () async throws -> T) async throws -> T {
+        do {
+            let result = try await operation()
+            entered.continuation.finish(throwing: AdmissionProbeFailure.prematureCompletion)
+            return result
+        } catch {
+            entered.continuation.finish(throwing: error)
+            throw error
+        }
+    }
     func open() { released.continuation.yield(()); released.continuation.finish() }
 }
 
+private enum AdmissionProbeInput: Sendable { case roots, extensionMethod }
+
 private actor AdmissionProbeTransport: ClientTransport {
-    private let mrtr: Bool
+    private let mrtr: AdmissionProbeInput?
     private let parkFirst: AdmissionRendezvous?
     private(set) var exchanges = 0
-    init(mrtr: Bool = false, parkFirst: AdmissionRendezvous? = nil) {
+    init(mrtr: AdmissionProbeInput? = nil, parkFirst: AdmissionRendezvous? = nil) {
         self.mrtr = mrtr; self.parkFirst = parkFirst
     }
     func exchange(_ request: OutgoingRequest, receive: @escaping @Sendable (Data) async throws -> Void) async throws {
@@ -47,9 +61,16 @@ private actor AdmissionProbeTransport: ClientTransport {
         let first = exchanges == 1
         if first, let parkFirst { try await parkFirst.park() }
         let id = String(decoding: try WireCodec.write(request.id.value, limits: .balanced).result, as: UTF8.self)
-        let result = first && mrtr
-            ? #"{"resultType":"input_required","requestState":"opaque-batch","inputRequests":{"probe":{"method":"example/input"}}}"#
-            : #"{"resultType":"complete"}"#
+        let result: String
+        switch first ? mrtr : nil {
+        case .roots:
+            result = #"{"resultType":"input_required","requestState":"opaque-batch","inputRequests":{"probe":{"method":"roots/list"}}}"#
+        case .extensionMethod:
+            // Historical invalid Core envelope retained as an explicit negative.
+            result = #"{"resultType":"input_required","requestState":"opaque-batch","inputRequests":{"probe":{"method":"example/input"}}}"#
+        case nil:
+            result = #"{"resultType":"complete"}"#
+        }
         try await receive(Data(#"{"jsonrpc":"2.0","id":\#(id),"result":\#(result)}"#.utf8))
     }
 }
@@ -91,14 +112,12 @@ private actor AdmissionProbeTransport: ClientTransport {
     @Test func mrtrKeepsOneReservationAcrossSuspendedHostAndContinuation() async throws {
         let gate = AdmissionRendezvous()
         let budget = ClientIOAdmission(maximumExchanges: 1, maximumBytes: 1_073_741_824, maximumWork: 512_000_000)
-        let transport = AdmissionProbeTransport(mrtr: true)
-        let client = Client(transport: transport, configuration: .init(additionalInputHandlers: [
-            "example/input": { _ in
-                try await gate.park()
-                return try JSONParser().parse(#"{"resultType":"complete"}"#)
-            }
-        ]), maximumCatalogEntries: 10_000, exchangeAdmission: budget)
-        let call = Task { try await client.request("example/probe") }
+        let transport = AdmissionProbeTransport(mrtr: .roots)
+        let client = Client(transport: transport, configuration: .init(roots: {
+            try await gate.park()
+            return [Root(uri: "file:///probe", name: "probe")]
+        }), maximumCatalogEntries: 10_000, exchangeAdmission: budget)
+        let call = Task { try await gate.observe { try await client.request("example/probe") } }
         do {
             try await gate.wait()
             #expect(budget.snapshot.exchanges == 1)
@@ -121,6 +140,24 @@ private actor AdmissionProbeTransport: ClientTransport {
             gate.open(); call.cancel(); _ = await call.result
             throw error
         }
+    }
+
+    @Test func frozenMRTRRejectsExtensionInputBeforeHostAndRefundsCapacity() async throws {
+        let calls = Mutex(0)
+        let budget = ClientIOAdmission.coreDefault()
+        let transport = AdmissionProbeTransport(mrtr: .extensionMethod)
+        let client = Client(transport: transport, configuration: .init(additionalInputHandlers: [
+            "example/input": { _ in
+                calls.withLock { $0 += 1 }
+                return try JSONParser().parse(#"{"resultType":"complete"}"#)
+            }
+        ]), maximumCatalogEntries: 10_000, exchangeAdmission: budget)
+        await #expect(throws: ClientError.invalidResponse("InputRequiredResult")) {
+            _ = try await client.request("example/probe")
+        }
+        #expect(calls.withLock { $0 } == 0)
+        #expect(await transport.exchanges == 1)
+        #expect(budget.snapshot == .init(exchanges: 0))
     }
 
     @Test func cancellationAndRefusalReleaseOnlyTheOwnedReservation() async throws {
@@ -193,7 +230,7 @@ private actor RetiredClientProbeTransport: ClientTransport, ClientLifetimeChecki
             let name = first ? "original" : "late"
             result = #"{"resultType":"complete","ttlMs":0,"cacheScope":"private","tools":[{"name":"\#(name)","inputSchema":{"type":"object"}}]}"#
         } else if mrtr && first {
-            result = #"{"resultType":"input_required","requestState":"old-state","inputRequests":{"first":{"method":"example/first"},"second":{"method":"example/second"}}}"#
+            result = #"{"resultType":"input_required","requestState":"old-state","inputRequests":{"first":{"method":"roots/list"},"second":{"method":"sampling/createMessage","params":{"messages":[],"maxTokens":8}}}}"#
         } else {
             result = #"{"resultType":"complete"}"#
         }
@@ -236,30 +273,32 @@ private actor RetiredClientProbeTransport: ClientTransport, ClientLifetimeChecki
         let transport = RetiredClientProbeTransport(mrtr: true)
         let calls = Mutex<[String]>([])
         let budget = ClientIOAdmission.coreDefault()
-        let client = Client(transport: transport, configuration: .init(additionalInputHandlers: [
-            "example/first": { _ in
-                calls.withLock { $0.append("first") }
-                try await gate.park()
-                return try JSONParser().parse(#"{"resultType":"complete"}"#)
-            },
-            "example/second": { _ in
-                calls.withLock { $0.append("second") }
-                return try JSONParser().parse(#"{"resultType":"complete"}"#)
-            }
-        ]), maximumCatalogEntries: 10_000, exchangeAdmission: budget)
-        let call = Task { try await client.request("example/probe") }
+        // InputRequests is an object map; whichever typed handler is visited first
+        // parks. Retirement must prevent the other handler, independent of key order.
+        let client = Client(transport: transport, configuration: .init(sampling: { _ in
+            let first = calls.withLock { rows in rows.append("second"); return rows.count == 1 }
+            if first { try await gate.park() }
+            return try .text("sample", model: "fixture")
+        }, roots: {
+            let first = calls.withLock { rows in rows.append("first"); return rows.count == 1 }
+            if first { try await gate.park() }
+            return [Root(uri: "file:///probe", name: "probe")]
+        }), maximumCatalogEntries: 10_000, exchangeAdmission: budget)
+        let call = Task { try await gate.observe { try await client.request("example/probe") } }
         do {
             try await gate.wait()
+            let entered = calls.withLock { $0 }
+            try #require(entered == ["first"] || entered == ["second"])
             transport.retire()
             gate.open()
             await #expect(throws: CancellationError.self) { _ = try await call.value }
-            #expect(calls.withLock { $0 } == ["first"])
+            #expect(calls.withLock { $0 } == entered)
             #expect(await transport.exchanges == 1)
             #expect(budget.snapshot == .init(exchanges: 0))
             await #expect(throws: CancellationError.self) {
                 _ = try await client.answerInputRequests(try JSONObject())
             }
-            #expect(calls.withLock { $0 } == ["first"])
+            #expect(calls.withLock { $0 } == entered)
         } catch {
             gate.open(); call.cancel(); _ = await call.result
             throw error
