@@ -58,6 +58,8 @@ HISTORICAL = {
     'debug-full.stderr': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
 }
 DRIVER007 = 'f1fede295fcb1a3a1ae232e063c3bb9918143fb1c6116af13df3c06a7b573ecc'
+PRIOR007_HEAD = '37feb1269b5841c0e22bd228baa2f912f1359b05'
+PRIOR007_TREE = '479096130f854418a95e43d34efe5159c9dad4f1'
 GUARD = 4 * (1024 ** 3)
 ENTRY = 16 * (1024 ** 3)
 _stop = False
@@ -204,6 +206,19 @@ def validate_run007(summary, receipt, full_output):
     require(len(issues) == 70 and len(failures) == 33, 'Run 007 failed function/issue inventory mismatch')
 
 
+
+def validate_run007_link(p, snapshots, hashes, scratch, cache):
+    """Run 007 refers to Runs 003-006; never substitute the Run 006 validator."""
+    require((p['status'], p['sdk'], p['tree'], p['lock'],
+             p['prior_sdk'], p['prior_tree'], p['prior_graph_audit']) ==
+            ('READY_TO_ATTEMPT_NOT_QUALIFIED', OLD_HEAD, OLD_TREE, LOCK,
+             PRIOR007_HEAD, PRIOR007_TREE, 'MATCH_27_GRAPH_WORKSPACE_LOCK_AND_CLEAN_CHECKOUTS') and
+            p['historical_receipts_by_run'] == {str(n): snapshots[n] for n in (3, 4, 5, 6)} and
+            p['historical_driver_sha256_by_run'] == {str(n): hashes[n] for n in (3, 4, 5, 6)} and
+            p['scratch'] == str(scratch) and p['cache'] == str(cache) and
+            p['cache_bytes_mutable'] is True, 'Run 007 historical evidence link mismatch')
+
+
 def self_test():
     root = {'version': 3, 'originHash': 'a'*64, 'pins': []}
     for i in range(27):
@@ -245,6 +260,25 @@ def self_test():
         else: raise RuntimeError('duplicate JSON key accepted')
         p.write_text(json.dumps(sample))
         require(read_json(p) == sample, 'valid JSON rejected'); count += 1
+    snapshots = {n: {'receipt': str(n)} for n in (3, 4, 5, 6, 7)}
+    hashes = {n: f'{n:064x}' for n in snapshots}
+    linked = {'status': 'READY_TO_ATTEMPT_NOT_QUALIFIED',
+              'sdk': OLD_HEAD, 'tree': OLD_TREE, 'lock': LOCK,
+              'prior_sdk': PRIOR007_HEAD, 'prior_tree': PRIOR007_TREE,
+              'prior_graph_audit': 'MATCH_27_GRAPH_WORKSPACE_LOCK_AND_CLEAN_CHECKOUTS',
+              'historical_receipts_by_run': {str(n): snapshots[n] for n in (3, 4, 5, 6)},
+              'historical_driver_sha256_by_run': {str(n): hashes[n] for n in (3, 4, 5, 6)},
+              'scratch': 'scratch', 'cache': 'cache', 'cache_bytes_mutable': True}
+    validate_run007_link(linked, snapshots, hashes, 'scratch', 'cache'); count += 1
+    for field in linked:
+        bad = copy.deepcopy(linked)
+        bad[field] = 'incorrect'
+        try:
+            validate_run007_link(bad, snapshots, hashes, 'scratch', 'cache')
+        except RuntimeError:
+            count += 1
+        else:
+            raise RuntimeError('Run 007 negative evidence link accepted: ' + field)
     print(f'P05_R6B_EVIDENCE_CONTROLS={count} PASS')
 
 
@@ -313,8 +347,13 @@ def main():
         return ({n: inventory(r, path) for n, path in RUNS.items()},
                 {n: sha256(path) for n, path in DRIVERS.items()})
     old_snapshots, old_drivers = snapshot()
-    r5.validate_run006_link(read_json(RUNS[7]/'preflight.json'), old_snapshots, old_drivers,
-                           RUNS[3]/'scratch', RUNS[3]/'cache')
+    # Each historical preflight is validated against its own source transition.
+    # Run 006 = R3 -> R4; Run 007 = R4 -> R5. The latter must not be
+    # passed to the Run 006 validator (the former caused the first R6-B HOLD).
+    r5.validate_run006_link(read_json(RUNS[6]/'preflight.json'), old_snapshots, old_drivers,
+                            RUNS[3]/'scratch', RUNS[3]/'cache')
+    validate_run007_link(read_json(RUNS[7]/'preflight.json'), old_snapshots, old_drivers,
+                         RUNS[3]/'scratch', RUNS[3]/'cache')
     preflight = {'status':'READY_TO_ATTEMPT_NOT_QUALIFIED','sdk':SDK_HEAD,'tree':SDK_TREE,'root_lock_sha256':LOCK,
                  'historical_terminal':HISTORICAL,'historical_driver_sha256':DRIVER007,
                  'run007_previous_receipts_by_run':old_snapshots, 'run007_previous_drivers_by_run':old_drivers,
