@@ -7,6 +7,8 @@ public enum WireCodec {
         try JSONParser(options: .init(limits: limits)).parseWithReport(bytes)
     }
     public static func write(_ value: JSON, limits: JSONLimits) throws -> JSONOperationReport<Data> {
-        try JSONWriter(options: .init(limits: limits, numberStyle: .preserved)).writeWithReport(value)
+        var options = JSONWritingOptions(limits: limits, numberStyle: .preserved)
+        options.writesPlainConstructedIntegers = true
+        return try JSONWriter(options: options).writeWithReport(value)
     }
 }

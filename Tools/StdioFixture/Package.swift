@@ -3,7 +3,7 @@
 import PackageDescription
 let package = Package(name: "StdioFixture", platforms: [.macOS(.v15), .iOS(.v18)],
     dependencies: [
-    .package(name: "Swift-MCP-SDK", path: "../.."), .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
+    .package(name: "Swift-MCP-SDK", path: "../.."), .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.11.0"),
         .package(url: "https://github.com/apple/swift-system.git", from: "1.8.1")],
     targets: [.executableTarget(name: "StdioFixture", dependencies: [
         .product(name:"MCPStdio",package:"Swift-MCP-SDK"), .product(name:"MCPServer",package:"Swift-MCP-SDK"),
