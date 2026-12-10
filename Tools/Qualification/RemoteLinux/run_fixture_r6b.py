@@ -131,9 +131,30 @@ def staged_manifest(original, old_rel, sdk):
     return original.replace(needle, replacement)
 
 
+def local_sdk_identity(sdk):
+    # SwiftPM's filesystem package identity and workspace packageRef.name
+    # are derived from the canonical checkout basename, not Package(name:).
+    name = sdk.name
+    require(name.isascii() and name and not name.lower().endswith('.git') and
+            all(c.isalnum() or c in '-_' for c in name),
+            'unsupported local SDK checkout basename')
+    return name.lower()
+
+
+def validate_local_workspace_entry(ref, sdk):
+    local_id = local_sdk_identity(sdk)
+    require(set(ref) == {'identity', 'kind', 'location', 'name'},
+            'unexpected local workspace entry fields')
+    location = Path(ref['location'])
+    require(ref['kind'] == 'fileSystem' and ref['identity'] == local_id and
+            ref['name'] == sdk.name and ref['location'] == str(sdk) and
+            location.is_absolute() and location.resolve(strict=True) == sdk,
+            'unexpected local workspace entry')
+
+
 def audit_staged_graph(graph, state, root_lock, sdk, stage, scratch, r, env):
     expected = pinned(root_lock)
-    local_id = sdk.name.lower()
+    local_id = local_sdk_identity(sdk)
     require(local_id not in expected, 'local SDK identity collision')
     seen, local_graph = {}, 0
     pending = list(graph['dependencies'])
@@ -158,11 +179,8 @@ def audit_staged_graph(graph, state, root_lock, sdk, stage, scratch, r, env):
         if ref['kind'] == 'remoteSourceControl':
             remote.append(item)
         else:
-            require(ref['kind'] == 'fileSystem', 'unexpected workspace reference kind')
+            validate_local_workspace_entry(ref, sdk)
             local.append(item)
-            require(ref['identity'] == local_id and ref['name'] == 'Swift-MCP-SDK' and
-                    Path(ref['location']).is_absolute() and
-                    Path(ref['location']).resolve(strict=True) == sdk, 'unexpected local workspace entry')
     require(len(local) == 1, 'not exactly one local SDK workspace entry')
     filtered = {**state, 'object': {**state['object'], 'dependencies': remote}}
     checkouts = r.workspace_checkouts(expected, filtered, scratch / 'checkouts')
@@ -260,6 +278,45 @@ def self_test():
         else: raise RuntimeError('duplicate JSON key accepted')
         p.write_text(json.dumps(sample))
         require(read_json(p) == sample, 'valid JSON rejected'); count += 1
+
+    # Synthetic reproduction of the actual Run 002 SwiftPM 6.4.2 local
+    # workspace entry, with each distinct identity/name/path invariant mutated.
+    with tempfile.TemporaryDirectory() as td:
+        local_sdk = Path(td) / 'rc1-p05-source-r6a-fixtures'
+        local_sdk.mkdir()
+        record = {'identity': local_sdk.name.lower(), 'kind': 'fileSystem',
+                  'location': str(local_sdk), 'name': local_sdk.name}
+        validate_local_workspace_entry(record, local_sdk)
+        count += 1
+        for key, value in (('identity', 'swift-mcp-sdk'),
+                           ('name', 'Swift-MCP-SDK'),
+                           ('kind', 'remoteSourceControl'),
+                           ('location', str(local_sdk.parent)),
+                           ('location', local_sdk.name)):
+            bad = dict(record); bad[key] = value
+            try:
+                validate_local_workspace_entry(bad, local_sdk)
+            except RuntimeError:
+                count += 1
+            else:
+                raise RuntimeError('invalid local workspace ref accepted: ' + key)
+        unexpected = dict(record, unadmitted='x')
+        try:
+            validate_local_workspace_entry(unexpected, local_sdk)
+        except RuntimeError:
+            count += 1
+        else:
+            raise RuntimeError('unknown local workspace field accepted')
+        alias = Path(td) / 'alias'
+        alias.symlink_to(local_sdk, target_is_directory=True)
+        other = dict(record, location=str(alias))
+        try:
+            validate_local_workspace_entry(other, local_sdk)
+        except RuntimeError:
+            count += 1
+        else:
+            raise RuntimeError('alternate local SDK path accepted')
+
     snapshots = {n: {'receipt': str(n)} for n in (3, 4, 5, 6, 7)}
     hashes = {n: f'{n:064x}' for n in snapshots}
     linked = {'status': 'READY_TO_ATTEMPT_NOT_QUALIFIED',
