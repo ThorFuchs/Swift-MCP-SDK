@@ -74,7 +74,7 @@ import NIOPosix
             do {
                 try await transport.exchange(request) { _ in calls.withLock { $0 += 1 } }
                 Issue.record("ambiguous response representation delivered")
-            } catch HTTPClientTransportError.contentType {
+            } catch HTTPClientTransportError.contentType(_) {
                 #expect(calls.withLock { $0 } == 0)
             }
             #expect(admission.snapshot == .init(exchanges: 0))

@@ -471,6 +471,11 @@ private final class H4WriteProbe: Sendable {
         }
     }
     var witness: Witness? { state.withLock { $0.invalid ? nil : $0.witness } }
+    // Break the diagnostic-only strong retention even if the native witness
+    // fails; closed channel/pipeline lifetimes are not a test-owned cache.
+    func releaseChannels() {
+        state.withLock { s in s.accepted.removeAll(); s.pending.removeAll(); s.nonWritableSince.removeAll() }
+    }
     var diagnostics: String {
         state.withLock { s in
             "accepted=\(s.accepted.count) pending=\(s.pending.count) readingControl=\(s.readingControlReturned) invalid=\(s.invalidReasons)"
@@ -1659,6 +1664,31 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
         }
     }
 
+    @Test func nativeHTTPHeadAndStaticResponsesHaveSeparateJoinedWriteObservations() async throws {
+        let core = try await httpCore()
+        let events = Mutex<[HTTPBodyWriteObservation]>([])
+        try await withHTTP(core, observeBodyWrite: { _, event in
+            events.withLock { $0.append(event) }
+        }) { address, transport in
+            let staticReply = try await curlHTTP(address, method: "GET")
+            #expect(staticReply.exit == 0 && staticReply.status == 405)
+            let dynamicReply = try await curlHTTP(address, data: rpcHTTP())
+            #expect(dynamicReply.exit == 0 && dynamicReply.status == 200)
+            #expect(await transport.activity.writeTimeouts == 0)
+        }
+        let rows = events.withLock { $0 }
+        // Exactly the observed actual static batch, dynamic head and body;
+        // finish() and the original body-only H4 overlap are separate claims.
+        let enters = rows.filter { $0.phase == .entered }
+        let returns = rows.filter { $0.phase == .returned }
+        #expect(enters.map(\.kind) == [.staticResponse, .head, .body])
+        #expect(returns.count == 3 && rows.count == 6)
+        for start in enters {
+            let end = try #require(returns.first { $0.id == start.id })
+            #expect(end.kind == start.kind && end.bytes == start.bytes && end.at >= start.at)
+        }
+    }
+
     @Test func nativeHTTPStalledWriterClosesAndReleasesTerminalOwnership() async throws {
         try await exerciseStalledHTTPWriter(.finite)
     }
@@ -1670,6 +1700,7 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
     #if DEBUG
     @Test func nativeHTTPH4CorrelatesNonWritableChannelAndPendingBodyWrite() async throws {
         let probe = H4WriteProbe()
+        defer { probe.releaseChannels() }
         // Disconnected observer cannot manufacture positive evidence.
         let empty = H4WriteProbe(); empty.sample()
         #expect(empty.witness == nil && !empty.cleanAndReadingControl)
