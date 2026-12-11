@@ -386,6 +386,18 @@ private final class H4WriteProbe: Sendable {
         var pending: [UUID: Pending] = [:]
         var witness: Witness?
         var readingControlReturned = false
+        var senderBufferBefore: Int?
+        var senderBufferAfter: Int?
+        var waterMarkLow: Int?
+        var waterMarkHigh: Int?
+        var nonWritableTransitions = 0
+        var writableTransitions = 0
+        var firstBodyEntered = 0
+        var firstBodyReturned = 0
+        var firstBodyThrew = 0
+        var samples = 0
+        var overlapSamples = 0
+        var longestOverlap: Duration = .zero
         var invalid: Bool { !invalidReasons.isEmpty }
         mutating func invalidate(_ reason: String) {
             if invalidReasons.count < 16 { invalidReasons.append(reason) }
@@ -398,12 +410,14 @@ private final class H4WriteProbe: Sendable {
     private let state = Mutex(State())
 
     func accepted(_ channel: any NIOCore.Channel) {
-        state.withLock { s in
+        let ordinal = state.withLock { s -> Int? in
             guard s.accepted.count < 8, !s.contains(ObjectIdentifier(channel)) else {
-                s.invalidate("duplicate or excess accepted channel"); return
+                s.invalidate("duplicate or excess accepted channel"); return nil
             }
             s.accepted.append(channel)
+            return s.accepted.count
         }
+        guard let ordinal else { return }
         // LimitedHTTPChannel.setup invokes the tracker before the HTTP
         // pipeline is installed, on the child's event loop. Fail closed if
         // that assumption differs on an actual backend.
@@ -411,15 +425,52 @@ private final class H4WriteProbe: Sendable {
             state.withLock { $0.invalidate("accepted callback outside event loop") }; return
         }
         do { try channel.pipeline.syncOperations.addHandler(H4WritabilityObserver(probe:self)) }
-        catch { state.withLock { $0.invalidate("observer installation failed") } }
+        catch { state.withLock { $0.invalidate("observer installation failed") }; return }
+        #if os(Linux)
+        // The old fixture constrained only the peer's receive window. Bound
+        // the actual first accepted TCP socket's send buffer and NIO's queue
+        // watermarks as well. This changes test stimulus, never isWritable,
+        // a promise, a write result or the transport's production defaults.
+        // Leave the later reading-control connection at its normal settings.
+        if ordinal == 1 {
+            guard let options = channel.syncOptions else {
+                state.withLock { $0.invalidate("missing synchronous POSIX options") }; return
+            }
+            do {
+                let option = ChannelOptions.socketOption(.so_sndbuf)
+                let before = try options.getOption(option)
+                try options.setOption(option, value: 16_384)
+                try options.setOption(ChannelOptions.writeBufferWaterMark, value: .init(low: 8_192, high: 16_384))
+                let after = try options.getOption(option)
+                let mark = try options.getOption(ChannelOptions.writeBufferWaterMark)
+                state.withLock { s in
+                    s.senderBufferBefore = Int(before)
+                    s.senderBufferAfter = Int(after)
+                    s.waterMarkLow = mark.low
+                    s.waterMarkHigh = mark.high
+                    // Linux may report the doubled SO_SNDBUF value. Require
+                    // actual bounded settings, not exact kernel accounting.
+                    if after <= 0 || after > 65_536 || mark.low != 8_192 || mark.high != 16_384 {
+                        s.invalidate("unexpected POSIX pressure option readback")
+                    }
+                }
+            } catch {
+                state.withLock { $0.invalidate("POSIX pressure option setup failed: \(error)") }
+            }
+        }
+        #endif
     }
 
     func writability(_ channel: any NIOCore.Channel) {
         state.withLock { s in
             let key = ObjectIdentifier(channel)
             guard s.contains(key) else { s.invalidate("unknown writability channel"); return }
-            if channel.isWritable { s.nonWritableSince.removeValue(forKey:key) }
-            else if s.nonWritableSince[key] == nil { s.nonWritableSince[key] = .now }
+            if channel.isWritable {
+                if s.nonWritableSince.removeValue(forKey:key) != nil && key == s.first { s.writableTransitions += 1 }
+            } else if s.nonWritableSince[key] == nil {
+                s.nonWritableSince[key] = .now
+                if key == s.first { s.nonWritableTransitions += 1 }
+            }
         }
     }
 
@@ -435,13 +486,17 @@ private final class H4WriteProbe: Sendable {
                     s.invalidate("duplicate or excess pending body write"); return
                 }
                 s.pending[event.id] = .init(channel:channel,event:event,sample:nil,transition:nil)
+                if key == s.first { s.firstBodyEntered += 1 }
             case .returned, .threw:
                 guard let pending = s.pending.removeValue(forKey:event.id),
                       ObjectIdentifier(pending.channel) == key,
                       pending.event.bytes == event.bytes, event.at >= pending.event.at else {
                     s.invalidate("unmatched body write completion"); return
                 }
-                if event.phase == .returned && key != s.first && event.bytes > 0 {
+                if key == s.first {
+                    if event.phase == .returned { s.firstBodyReturned += 1 }
+                    else { s.firstBodyThrew += 1 }
+                } else if event.phase == .returned && event.bytes > 0 {
                     s.readingControlReturned = true
                 }
             }
@@ -454,13 +509,16 @@ private final class H4WriteProbe: Sendable {
         state.withLock { s in
             guard let first = s.first, !s.invalid else { return }
             let now = ContinuousClock.now
+            s.samples += 1
             for id in Array(s.pending.keys) {
                 guard var pending = s.pending[id], ObjectIdentifier(pending.channel) == first else { continue }
                 if pending.channel.isActive, !pending.channel.isWritable,
                    let transition = s.nonWritableSince[first], pending.event.bytes > 0,
                    now >= pending.event.at, now >= transition {
+                    s.overlapSamples += 1
                     if pending.transition == transition, let earlier = pending.sample {
                         let elapsed = earlier.duration(to:now)
+                        s.longestOverlap = max(s.longestOverlap,elapsed)
                         if elapsed >= .milliseconds(20), s.witness == nil {
                             s.witness = .init(id:id,bytes:pending.event.bytes,elapsed:elapsed)
                         }
@@ -478,7 +536,12 @@ private final class H4WriteProbe: Sendable {
     }
     var diagnostics: String {
         state.withLock { s in
-            "accepted=\(s.accepted.count) pending=\(s.pending.count) readingControl=\(s.readingControlReturned) invalid=\(s.invalidReasons)"
+            "accepted=\(s.accepted.count) pending=\(s.pending.count) readingControl=\(s.readingControlReturned) invalid=\(s.invalidReasons)" +
+                " sndbufBefore=\(s.senderBufferBefore ?? -1) sndbufAfter=\(s.senderBufferAfter ?? -1)" +
+                " low=\(s.waterMarkLow ?? -1) high=\(s.waterMarkHigh ?? -1)" +
+                " nonWritable=\(s.nonWritableTransitions) writableAgain=\(s.writableTransitions)" +
+                " entered=\(s.firstBodyEntered) returned=\(s.firstBodyReturned) threw=\(s.firstBodyThrew)" +
+                " samples=\(s.samples) overlapSamples=\(s.overlapSamples) longestOverlap=\(s.longestOverlap)"
         }
     }
     var cleanAndReadingControl: Bool {
@@ -1709,12 +1772,16 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
             writer:{ channel,event in probe.write(channel,event) },
             sample:{ probe.sample() },
             afterStall:{
+                print("H4_PRESSURE_DIAGNOSTICS phase=stall \(probe.diagnostics)")
                 if let witness = probe.witness {
                     print("H4_BODY_WRITE_OVERLAP bytes=\(witness.bytes) duration=\(witness.elapsed)")
                     #expect(witness.elapsed >= .milliseconds(20))
                 } else { Issue.record("No correlated non-writable interval on a pending body write: \(probe.diagnostics)") }
             },
-            afterRecovery:{ #expect(probe.cleanAndReadingControl, "\(probe.diagnostics)") })
+            afterRecovery:{
+                print("H4_PRESSURE_DIAGNOSTICS phase=recovery \(probe.diagnostics)")
+                #expect(probe.cleanAndReadingControl, "\(probe.diagnostics)")
+            })
         try await exerciseStalledHTTPWriter(.untilCancellation,observation:observation)
     }
     #endif
