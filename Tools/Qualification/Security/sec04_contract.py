@@ -55,15 +55,16 @@ def local_sdk_identity(sdk):
 
 
 def local_sdk(node, sdk, field):
-    # The graph uses the actual manifest name; workspace-state uses the
-    # filesystem basename. Require the exact path and local kind in both scopes.
+    # SwiftPM 6.4.2 (workspace schema 7): identity is the checkout basename
+    # normalized to lowercase; name is the manifest name in both representations.
+    # SEC04-B Run 001 observed these independently, with the exact local path.
     require(field in ('url', 'location'), 'unexpected identity record field')
     require(node['identity'] == local_sdk_identity(sdk), 'unexpected local dependency identity')
     if field == 'url':
         require(node['name'] == 'Swift-MCP-SDK', 'unexpected manifest name')
     else:
         require(set(node) == {'identity', 'kind', 'location', 'name'} and
-                node['kind'] == 'fileSystem' and node['name'] == sdk.name,
+                node['kind'] == 'fileSystem' and node['name'] == 'Swift-MCP-SDK',
                 'unexpected local workspace entry')
     location = Path(node[field])
     require(node[field] == str(sdk) and location.is_absolute() and
@@ -104,15 +105,30 @@ def self_test():
     with tempfile.TemporaryDirectory() as tmp:
         sdk = Path(tmp).resolve() / 'RC1-Converged-Source'; sdk.mkdir()
         g = {'identity': sdk.name.lower(), 'name': 'Swift-MCP-SDK', 'url': str(sdk), 'dependencies': []}
-        w = {'identity': sdk.name.lower(), 'name': sdk.name, 'location': str(sdk), 'kind': 'fileSystem'}
+        w = {'identity': sdk.name.lower(), 'name': 'Swift-MCP-SDK', 'location': str(sdk), 'kind': 'fileSystem'}
         local_sdk(g, sdk, 'url'); check(True)
         local_sdk(w, sdk, 'location'); check(True)
-        for field, value in [('name','Swift-MCP-SDK'), ('identity','swift-mcp-sdk'), ('location',str(sdk.parent)), ('kind','remoteSourceControl')]:
+        for field, value in [('name',sdk.name), ('identity','swift-mcp-sdk'), ('location',str(sdk.parent)), ('kind','remoteSourceControl')]:
             refuses(lambda: local_sdk({**w, field: value}, sdk, 'location'))
         refuses(lambda: local_sdk({**w,'extra':True}, sdk, 'location'))
         refuses(lambda: local_sdk({**g,'name':sdk.name}, sdk, 'url'))
         refuses(lambda: local_sdk({**g,'url':str(sdk.parent)}, sdk, 'url'))
         refuses(lambda: local_sdk_identity(sdk.parent/'Bad Name'))
+        # Run 001 witness shape, with only the absolute path relocated.
+        witness_sdk = Path(tmp).resolve() / 'rc1-sec04b-source-001'; witness_sdk.mkdir()
+        witness_ref = {'identity': witness_sdk.name, 'kind': 'fileSystem',
+                       'location': str(witness_sdk), 'name': 'Swift-MCP-SDK'}
+        witness_graph = {'identity': witness_sdk.name, 'name': 'Swift-MCP-SDK',
+                         'url': str(witness_sdk), 'version': 'unspecified',
+                         'path': str(witness_sdk), 'traits': ['default'], 'dependencies': []}
+        local_sdk(witness_ref, witness_sdk, 'location'); check(True)
+        local_sdk(witness_graph, witness_sdk, 'url'); check(True)
+        refuses(lambda: local_sdk({**witness_ref, 'name': witness_sdk.name}, witness_sdk, 'location'))
+        refuses(lambda: local_sdk({**witness_ref, 'name': 'swift-mcp-sdk'}, witness_sdk, 'location'))
+        refuses(lambda: local_sdk({k:v for k,v in witness_ref.items() if k != 'name'}, witness_sdk, 'location'))
+        refuses(lambda: local_sdk({**witness_ref, 'location': str(witness_sdk.parent)+'/./'+witness_sdk.name}, witness_sdk, 'location'))
+        refuses(lambda: local_sdk({**witness_graph, 'identity': 'swift-mcp-sdk'}, witness_sdk, 'url'))
+        refuses(lambda: local_sdk({**witness_graph, 'name': 'swift-mcp-sdk'}, witness_sdk, 'url'))
     print(f'SEC04_CONVERGENCE_CONTROLS={count} PASS')
 
 
