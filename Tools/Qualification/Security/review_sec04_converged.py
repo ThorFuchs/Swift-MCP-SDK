@@ -9,7 +9,7 @@ import subprocess
 import sys
 from resolve_sec04_converged import PLAN, PLAN_BLOB, CONTRACT_BLOB, V4_BLOB, blob, read_json
 from sec04_contract import require, pins
-from sec04_graph_v4 import compare_v4, expected_lock, seed_bytes
+from sec04_graph_v4 import compare_v4, expected_lock, seed_bytes, origin_evidence
 
 
 def digest(path):
@@ -34,17 +34,27 @@ def verify_stage(sdk, run, index, spec, row, summary, canonical):
     ok, delta = compare_v4(before, after, spec)
     require(ok and delta == row['pin_delta'] and pins(after) == canonical,
             'pin comparison mismatch: ' + path)
-    require(after['originHash'] == digest(package/'Package.swift'), 'origin hash mismatch: ' + path)
+    manifest = package/'Package.swift'
+    digest(manifest)
+    require(not list(package.glob('Package@swift-*.swift')), 'alternate manifest unsupported: ' + path)
+    manifest_bytes = manifest.read_bytes()
     require(row['verified_remote_checkouts'] == spec['targetPinCount'], 'checkout count mismatch: ' + path)
     seed = stage/'seed.Package.resolved'
     seed_hash = None
+    seed_data = None
     if spec['resolutionMode'] == 'CANONICAL_ROOT_SEEDED':
         seed_hash = digest(seed)
-        require(seed_hash == row['seed_sha256'] and seed.read_bytes() == seed_bytes(before, spec, canonical),
+        seed_data = seed.read_bytes()
+        require(seed_hash == row['seed_sha256'] and seed_data == seed_bytes(before, spec, canonical, manifest_bytes),
                 'seed mismatch: ' + path)
+        require(row['seed_origin_hash_source'] == 'HARNESS_COMPUTED' and
+                row['seed_origin_hash'] == digest(manifest), 'seed origin receipt mismatch: ' + path)
     else:
-        require(not seed.exists() and not seed.is_symlink() and 'seed_sha256' not in row,
+        require(not seed.exists() and not seed.is_symlink() and
+                not ({'seed_sha256', 'seed_origin_hash_source', 'seed_origin_hash'} & row.keys()),
                 'unexpected seed: ' + path)
+    origin = origin_evidence(after_path.read_bytes(), manifest_bytes, seed_data)
+    require(row['origin_evidence'] == origin, 'origin evidence mismatch: ' + path)
     common = ['swift', 'package', '--package-path', str(package), '--scratch-path', str(stage/'scratch'),
               '--cache-path', str(run/'cache')]
     commands = {'resolve': common + ['resolve'],
@@ -60,7 +70,7 @@ def verify_stage(sdk, run, index, spec, row, summary, canonical):
         receipts[name] = digest(receipt_path)
     return {'path':path, 'mode':row['resolution_mode'], 'pins':len(pins(after)),
             'before_sha256':digest(before_path), 'seed_sha256':seed_hash, 'after_sha256':digest(after_path),
-            'process_receipts_sha256':receipts, 'graph_sha256':digest(stage/'graph.stdout'),
+            'origin_evidence':origin, 'process_receipts_sha256':receipts, 'graph_sha256':digest(stage/'graph.stdout'),
             'workspace_state_sha256':digest(stage/'scratch'/'workspace-state.json')}
 
 
@@ -100,7 +110,8 @@ def main():
                 blob(sdk/PLAN) == PLAN_BLOB, 'review input blob mismatch')
         plan = read_json(sdk/PLAN)
         specs = plan['locks']
-        require(plan['schema'] == 'swift-mcp-sec04-converged-graph-plan-v4' and len(specs) == 6 and
+        require(plan['schema'] == 'swift-mcp-sec04-converged-graph-plan-v4' and
+                plan['seedOriginPolicy'] == 'SINGLE_ROOT_MANIFEST_SHA256_HARNESS_COMPUTED' and len(specs) == 6 and
                 len(summary['resolved']) == 6 and sum(s['pinCount'] for s in specs) == 134 and
                 all(s['targetPinCount'] == 27 for s in specs), 'six-package inventory mismatch')
         paths = {s['path'] for s in specs}
