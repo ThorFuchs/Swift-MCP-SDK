@@ -28,7 +28,7 @@ private let binaryURI = "resource://demo/binary"
 
 /// All requests go through the public SDK Client -> InProcessSession -> Server.
 /// No test-only transport or internal symbol is used.
-private func withFixture(_ body: (Client, Witness) async throws -> Void) async throws {
+private func withFixture(nested: Bool = false, _ body: (Client, Witness) async throws -> Void) async throws {
     let witness = Witness()
     let echo = ToolRegistration(definition: try json(#"{"name":"echo","inputSchema":{"type":"object"}}"#)) { input, _ in
         await witness.call()
@@ -51,10 +51,20 @@ private func withFixture(_ body: (Client, Witness) async throws -> Void) async t
         await witness.read()
         return try json(#"{"resultType":"complete","contents":[{"uri":"resource://demo/binary","blob":"AP8q"}]}"#)
     }
-    let skills = try SkillCatalog([SkillSource(path: "demo", files: [
+    var outerFiles = [
         SkillFile(path: "SKILL.md", text: skillMarkdown),
         SkillFile(path: "references/data.bin", contents: Array(support))
-    ])])
+    ]
+    let nestedFiles = [
+        SkillFile(path: "SKILL.md", text: "---\nname: inner\ndescription: A nested skill\n---\nInner.\n"),
+        SkillFile(path: "data.bin", contents: Array(support))
+    ]
+    if nested {
+        outerFiles += nestedFiles.map { SkillFile(path: "inner/" + $0.path, contents: $0.contents, mimeType: $0.mimeType) }
+    }
+    var sources = [SkillSource(path: "demo", files: outerFiles)]
+    if nested { sources.append(SkillSource(path: "demo/inner", files: nestedFiles)) }
+    let skills = try SkillCatalog(sources, configuration: SkillCatalogConfiguration(pageSize: 1))
     let server = try await Server.make(info: json(#"{"name":"mcpfs-fixture","version":"1"}"#),
         catalog: ServerCatalog(tools: [echo, fail], resources: [text, binary] + skills.resources(),
             extensions: [skills.registration()]),
@@ -164,5 +174,30 @@ private func read(_ fs: VirtualFilesystem, _ path: String) async throws -> Data 
         }
         #expect(await witness.reads == 0)
         #expect(await witness.calls == 0)
+    }
+}
+
+@Test func realSDKHierarchicalNestedSkillProjection() async throws {
+    try await withFixture(nested: true) { client, witness in
+        let mount = try await SDKFilesystemBackend.discover(name: "demo", client: client,
+            policy: .init(resources: true, tools: true, skills: true))
+        let fs = try VirtualFilesystem(mounts: [mount], layout: .hierarchical)
+        let root = "/demo/skills/demo/inner/SKILL.md"
+        let alias = "/demo/resources/skill/demo/inner/SKILL.md"
+        let expected = Data("---\nname: inner\ndescription: A nested skill\n---\nInner.\n".utf8)
+        #expect(try await fs.lookup(root).kind == .skill)
+        #expect(try await fs.lookup(alias).kind == .skill)
+        #expect(try await read(fs, root) == expected)
+        #expect(try await read(fs, alias) == expected)
+        #expect(try await read(fs, "/demo/skills/demo/inner/data.bin") == support)
+        #expect(try await read(fs, "/demo/resources/skill/demo/inner/data.bin") == support)
+        #expect(try await fs.search("nested", kinds: [.skill]).map(\.path) == [root])
+        #expect(try await fs.search("inner", kinds: [.skill]).map(\.path) == [root])
+        await #expect(throws: FilesystemError.denied) {
+            try await mount.backend.readResource(uri: "skill://demo/inner/SKILL.md")
+        }
+        #expect(await witness.reads == 0)
+        #expect(await witness.calls == 0)
+        await fs.shutdown()
     }
 }
