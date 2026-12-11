@@ -183,11 +183,11 @@ enum HTTPResponseHeadWriter {
 }
 
 /// Internal observation only. The public transport initializer has no observer.
-/// Record actual head, body or batched static-response invocation boundaries;
-/// these are not kernel-write or internal NIO continuation measurements.
+/// Record actual head, data body, SSE keepalive, finish and batched static
+/// response invocation boundaries; not kernel or internal continuation traces.
 struct HTTPBodyWriteObservation: Sendable {
     enum Phase: Sendable, Equatable { case entered, returned, threw }
-    enum Kind: Sendable, Equatable { case head, body, staticResponse }
+    enum Kind: Sendable, Equatable { case head, body, staticResponse, keepalive, finish }
     let id: UUID
     let bytes: Int
     let phase: Phase
@@ -239,7 +239,21 @@ enum HTTPStreamWriter {
                             guard ticks > 0 else { throw CoreFailure.deadline }; ticks -= 1
                             if ContinuousClock.now >= nextHeartbeat {
                                 let comment = ByteBuffer(bytes:SSEFrame.keepalive())
-                                await mailbox.beginWrite(); try await writer.write(comment); await mailbox.endWrite()
+                                await mailbox.beginWrite()
+                                if let observeBodyWrite {
+                                    let event = HTTPBodyWriteObservation(id: UUID(), bytes: comment.readableBytes, phase: .entered, at: .now, kind: .keepalive)
+                                    observeBodyWrite(event)
+                                    do {
+                                        try await writer.write(comment)
+                                        observeBodyWrite(event.ending(.returned))
+                                    } catch {
+                                        observeBodyWrite(event.ending(.threw))
+                                        throw error
+                                    }
+                                } else {
+                                    try await writer.write(comment)
+                                }
+                                await mailbox.endWrite()
                                 nextHeartbeat = ContinuousClock.now.advanced(by:heartbeat)
                             }
                             try await Task.sleep(for:.milliseconds(10))
@@ -249,7 +263,19 @@ enum HTTPStreamWriter {
                 if !streaming && current != nil { throw CoreFailure.invalidOutput }
             }
             await mailbox.beginWrite()
-            try await writer.finish(nil)
+            if let observeBodyWrite {
+                let event = HTTPBodyWriteObservation(id: UUID(), bytes: 0, phase: .entered, at: .now, kind: .finish)
+                observeBodyWrite(event)
+                do {
+                    try await writer.finish(nil)
+                    observeBodyWrite(event.ending(.returned))
+                } catch {
+                    observeBodyWrite(event.ending(.threw))
+                    throw error
+                }
+            } else {
+                try await writer.finish(nil)
+            }
             await mailbox.writingFinished()
         } catch { await mailbox.fail(); throw error }
     }

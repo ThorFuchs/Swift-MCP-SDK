@@ -377,6 +377,16 @@ private final class H4WriteProbe: Sendable {
         let bytes: Int
         let elapsed: Duration
     }
+    struct Auxiliary {
+        var entered = 0
+        var returned = 0
+        var threw = 0
+        var overlapSamples = 0
+        var longestOverlap: Duration = .zero
+        var description: String {
+            "entered=\(entered) returned=\(returned) threw=\(threw) overlapSamples=\(overlapSamples) longestOverlap=\(longestOverlap)"
+        }
+    }
     struct State {
         // Retain at most eight closed/live Channel objects during this test
         // so an allocator cannot recycle a departed channel's identity.
@@ -395,6 +405,8 @@ private final class H4WriteProbe: Sendable {
         var firstBodyEntered = 0
         var firstBodyReturned = 0
         var firstBodyThrew = 0
+        var keepalive = Auxiliary()
+        var finish = Auxiliary()
         var samples = 0
         var overlapSamples = 0
         var longestOverlap: Duration = .zero
@@ -475,8 +487,9 @@ private final class H4WriteProbe: Sendable {
     }
 
     func write(_ channel: any NIOCore.Channel, _ event: HTTPBodyWriteObservation) {
-        // Head/static observations cannot satisfy the original body witness.
-        guard event.kind == .body else { return }
+        // Track the actual auxiliary invocations separately. Neither can
+        // satisfy the original positive-byte MCP data-body witness.
+        guard event.kind == .body || event.kind == .keepalive || event.kind == .finish else { return }
         state.withLock { s in
             let key = ObjectIdentifier(channel)
             guard s.contains(key) else { s.invalidate("unknown writer channel"); return }
@@ -486,17 +499,32 @@ private final class H4WriteProbe: Sendable {
                     s.invalidate("duplicate or excess pending body write"); return
                 }
                 s.pending[event.id] = .init(channel:channel,event:event,sample:nil,transition:nil)
-                if key == s.first { s.firstBodyEntered += 1 }
+                if key == s.first {
+                    switch event.kind {
+                    case .body: s.firstBodyEntered += 1
+                    case .keepalive: s.keepalive.entered += 1
+                    case .finish: s.finish.entered += 1
+                    default: break
+                    }
+                }
             case .returned, .threw:
                 guard let pending = s.pending.removeValue(forKey:event.id),
                       ObjectIdentifier(pending.channel) == key,
-                      pending.event.bytes == event.bytes, event.at >= pending.event.at else {
+                      pending.event.kind == event.kind, pending.event.bytes == event.bytes, event.at >= pending.event.at else {
                     s.invalidate("unmatched body write completion"); return
                 }
                 if key == s.first {
-                    if event.phase == .returned { s.firstBodyReturned += 1 }
-                    else { s.firstBodyThrew += 1 }
-                } else if event.phase == .returned && event.bytes > 0 {
+                    let returned = event.phase == .returned
+                    switch event.kind {
+                    case .body:
+                        if returned { s.firstBodyReturned += 1 } else { s.firstBodyThrew += 1 }
+                    case .keepalive:
+                        if returned { s.keepalive.returned += 1 } else { s.keepalive.threw += 1 }
+                    case .finish:
+                        if returned { s.finish.returned += 1 } else { s.finish.threw += 1 }
+                    default: break
+                    }
+                } else if event.kind == .body && event.phase == .returned && event.bytes > 0 {
                     s.readingControlReturned = true
                 }
             }
@@ -513,16 +541,31 @@ private final class H4WriteProbe: Sendable {
             for id in Array(s.pending.keys) {
                 guard var pending = s.pending[id], ObjectIdentifier(pending.channel) == first else { continue }
                 if pending.channel.isActive, !pending.channel.isWritable,
-                   let transition = s.nonWritableSince[first], pending.event.bytes > 0,
+                   let transition = s.nonWritableSince[first],
+                   (pending.event.bytes > 0 || pending.event.kind == .finish),
                    now >= pending.event.at, now >= transition {
-                    s.overlapSamples += 1
+                    let elapsed: Duration
                     if pending.transition == transition, let earlier = pending.sample {
-                        let elapsed = earlier.duration(to:now)
+                        elapsed = earlier.duration(to:now)
+                    } else {
+                        pending.transition = transition; pending.sample = now
+                        elapsed = .zero
+                    }
+                    switch pending.event.kind {
+                    case .body:
+                        s.overlapSamples += 1
                         s.longestOverlap = max(s.longestOverlap,elapsed)
                         if elapsed >= .milliseconds(20), s.witness == nil {
                             s.witness = .init(id:id,bytes:pending.event.bytes,elapsed:elapsed)
                         }
-                    } else { pending.transition = transition; pending.sample = now }
+                    case .keepalive:
+                        s.keepalive.overlapSamples += 1
+                        s.keepalive.longestOverlap = max(s.keepalive.longestOverlap,elapsed)
+                    case .finish:
+                        s.finish.overlapSamples += 1
+                        s.finish.longestOverlap = max(s.finish.longestOverlap,elapsed)
+                    default: break
+                    }
                 } else { pending.transition = nil; pending.sample = nil }
                 s.pending[id] = pending
             }
@@ -542,6 +585,11 @@ private final class H4WriteProbe: Sendable {
                 " nonWritable=\(s.nonWritableTransitions) writableAgain=\(s.writableTransitions)" +
                 " entered=\(s.firstBodyEntered) returned=\(s.firstBodyReturned) threw=\(s.firstBodyThrew)" +
                 " samples=\(s.samples) overlapSamples=\(s.overlapSamples) longestOverlap=\(s.longestOverlap)"
+        }
+    }
+    var auxiliaryDiagnostics: String {
+        state.withLock { s in
+            "keepalive(\(s.keepalive.description)) finish(\(s.finish.description))"
         }
     }
     var cleanAndReadingControl: Bool {
@@ -573,7 +621,10 @@ private struct StalledWriterObservation: Sendable {
     let afterRecovery: @Sendable () -> Void
 }
 
-private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, observation: StalledWriterObservation? = nil) async throws {
+private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, observation: StalledWriterObservation? = nil,
+                                       eventBytes: Int = 80_000) async throws {
+    // Separate diagnostic stimulus, with the original 32-event upper bound.
+    precondition(eventBytes == 80_000 || eventBytes == 16_000)
     let entered = HTTPCallCounter(),returned = HTTPCallCounter(),cancelled = HTTPCallCounter()
     let disconnected = HTTPCallCounter(),unexpected = HTTPCallCounter()
     let attempted = HTTPCallCounter(),admitted = HTTPCallCounter(),filtered = HTTPCallCounter()
@@ -587,7 +638,7 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
                 // result large enough to test the independent terminal-work cap.
                 for _ in 1...32 {
                     attempted.increment()
-                    if try await context.log(.debug,data:.string(String(repeating:"x",count:80_000))) { admitted.increment() }
+                    if try await context.log(.debug,data:.string(String(repeating:"x",count:eventBytes))) { admitted.increment() }
                     else { filtered.increment() }
                     try await Task.sleep(for:.milliseconds(2))
                 }
@@ -652,7 +703,7 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
             #expect(returned.count + cancelled.count + disconnected.count == 1)
             if returned.count == 1 { #expect(attempted.count == 32 && admitted.count == 32) }
         }
-        #expect(!partial.isEmpty && partial.count < 32 * 80_000)
+        #expect(!partial.isEmpty && partial.count < 32 * eventBytes)
         let body = String(decoding:partial,as:UTF8.self)
         #expect(body.components(separatedBy:"HTTP/1.1").count == 2 && !body.contains("\"resultType\":\"complete\""))
         // With one allowed connection, success proves admission recovers while
@@ -660,6 +711,12 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
         let recovered = try await curlHTTP(address,data:rpcHTTP())
         #expect(recovered.exit == 0 && recovered.status == 200)
         #expect(await transport.activity.writeTimeouts == 1)
+        if observation != nil {
+            // The peer can receive the terminal bytes before the observer
+            // reports return. Await actual request-owner removal before checking
+            // that all diagnostic invocations, including finish, have joined.
+            try await waitHTTP { await transport.activity.requests == 0 }
+        }
         observation?.afterRecovery()
     }
 }
@@ -1740,12 +1797,14 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
             #expect(await transport.activity.writeTimeouts == 0)
         }
         let rows = events.withLock { $0 }
-        // Exactly the observed actual static batch, dynamic head and body;
-        // finish() and the original body-only H4 overlap are separate claims.
+        // The original static/head/body boundaries plus exactly one joined
+        // finish invocation. Completion is not a suspension witness.
         let enters = rows.filter { $0.phase == .entered }
         let returns = rows.filter { $0.phase == .returned }
-        #expect(enters.map(\.kind) == [.staticResponse, .head, .body])
-        #expect(returns.count == 3 && rows.count == 6)
+        #expect(enters.map(\.kind) == [.staticResponse, .head, .body, .finish])
+        #expect(returns.count == 4 && rows.count == 8)
+        #expect(Set(enters.map(\.id)).count == 4)
+        #expect(Set(returns.map(\.id)) == Set(enters.map(\.id)))
         for start in enters {
             let end = try #require(returns.first { $0.id == start.id })
             #expect(end.kind == start.kind && end.bytes == start.bytes && end.at >= start.at)
@@ -1762,6 +1821,16 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
 
     #if DEBUG
     @Test func nativeHTTPH4CorrelatesNonWritableChannelAndPendingBodyWrite() async throws {
+        try await exerciseH4Pressure(eventBytes: 80_000)
+    }
+
+    #if os(Linux)
+    @Test func nativeHTTPH4ShortFramePressureWitness() async throws {
+        try await exerciseH4Pressure(eventBytes: 16_000)
+    }
+    #endif
+
+    private func exerciseH4Pressure(eventBytes: Int) async throws {
         let probe = H4WriteProbe()
         defer { probe.releaseChannels() }
         // Disconnected observer cannot manufacture positive evidence.
@@ -1773,6 +1842,7 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
             sample:{ probe.sample() },
             afterStall:{
                 print("H4_PRESSURE_DIAGNOSTICS phase=stall \(probe.diagnostics)")
+                print("H4_AUX_DIAGNOSTICS phase=stall eventBytes=\(eventBytes) \(probe.auxiliaryDiagnostics)")
                 if let witness = probe.witness {
                     print("H4_BODY_WRITE_OVERLAP bytes=\(witness.bytes) duration=\(witness.elapsed)")
                     #expect(witness.elapsed >= .milliseconds(20))
@@ -1780,9 +1850,10 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
             },
             afterRecovery:{
                 print("H4_PRESSURE_DIAGNOSTICS phase=recovery \(probe.diagnostics)")
+                print("H4_AUX_DIAGNOSTICS phase=recovery eventBytes=\(eventBytes) \(probe.auxiliaryDiagnostics)")
                 #expect(probe.cleanAndReadingControl, "\(probe.diagnostics)")
             })
-        try await exerciseStalledHTTPWriter(.untilCancellation,observation:observation)
+        try await exerciseStalledHTTPWriter(.untilCancellation,observation:observation,eventBytes:eventBytes)
     }
     #endif
 
