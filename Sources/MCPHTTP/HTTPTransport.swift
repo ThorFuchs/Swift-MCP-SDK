@@ -522,9 +522,12 @@ private struct MCPHTTPRequestHandler {
                             let writer = try await HTTPResponseHeadWriter.write(sender.take()!, head: head,
                                 channel: channel, ioMilliseconds: configuration.ioMilliseconds,
                                 onTimeout: writeTimedOut, observe: observation)
-                            async let output:Void = HTTPStreamWriter.write(writer,first:first,streaming:streaming && first.status == 200,mailbox:mailbox,maximumBytes:server.configuration.resultBytes,ioMilliseconds:configuration.ioMilliseconds,maximumTicks:Int(server.configuration.deadlineMilliseconds / 10 + 2),observeBodyWrite:observation)
+                            // The opaque upstream body writer is not publicly Sendable.
+                            // Keep head and body in this request task; producer and
+                            // channel-closing monitor remain structured children.
+                            try await HTTPStreamWriter.write(writer,first:first,streaming:streaming && first.status == 200,mailbox:mailbox,maximumBytes:server.configuration.resultBytes,ioMilliseconds:configuration.ioMilliseconds,maximumTicks:Int(server.configuration.deadlineMilliseconds / 10 + 2),observeBodyWrite:observation)
+                            // Preserve failure election even if finish raced with fail().
                             try await mailbox.waitForCompletion()
-                            try await output
                         }
                         try await producer
                         mailbox.cancel(); await cancelled
@@ -585,7 +588,7 @@ private struct MCPHTTPRequestHandler {
                     if await mailbox.expireWrite(.milliseconds(configuration.ioMilliseconds)) {
                         // Fail the logical owner AND close the physical write path.
                         // A suspended NIO writer must not retain a channel after the
-                        // mailbox deadline. The structured output task still joins.
+                        // mailbox deadline. The owning request awaits the write directly.
                         channel.close(promise:nil)
                         await owners.writerTimedOut()
                         return
