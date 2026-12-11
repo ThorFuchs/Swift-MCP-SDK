@@ -1,5 +1,7 @@
 # Swift MCPFS — FS01-A: isolated virtual filesystem core
 
+> Historical FS01-A checkpoint. For the successor's bounded discovery, verified skill projection, SDK adapter and new scoped test results, see [FS01-B](../MCPFilesystemSDK/README.md).
+
 **Status:** SOURCE_CANDIDATE / LOCAL_CORE_DEBUG_RELEASE_PASS / SDK_ADAPTER_NOT_RUN / REVIEW_REQUIRED.
 Maintainer opened a separate MCPFS development lane on 2026-12-11. The RC1 release lane remains independent. This experimental package is not an RC1 product, does not amend the RC1 roadmap, and does not authorize integration into main or publication.
 

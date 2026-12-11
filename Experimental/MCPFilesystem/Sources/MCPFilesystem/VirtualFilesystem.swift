@@ -10,7 +10,13 @@ public enum FilesystemError: Error, Equatable, Sendable {
 /// The projection never interprets JSON or retries a tool call.
 public protocol FilesystemBackend: Sendable {
     func readResource(uri: String) async throws -> Data
+    func readSkill(uri: String) async throws -> Data
     func callTool(name: String, arguments: Data) async throws -> ToolOutput
+}
+
+public extension FilesystemBackend {
+    /// A backend without verified skill support must not fall through to a raw resource read.
+    func readSkill(uri: String) async throws -> Data { throw FilesystemError.denied }
 }
 
 public struct ToolOutput: Sendable, Equatable {
@@ -20,7 +26,7 @@ public struct ToolOutput: Sendable, Equatable {
 }
 
 public struct CatalogItem: Sendable {
-    public enum Kind: String, Sendable { case resource, tool }
+    public enum Kind: String, Sendable { case resource, tool, skill }
     public let kind: Kind
     public let key: String
     /// Display metadata for a tool, not executable code. Resources ignore metadata.
@@ -55,7 +61,7 @@ public struct FilesystemLimits: Sendable {
 }
 
 public struct Entry: Sendable, Equatable {
-    public enum Kind: Sendable { case directory, resource, tool }
+    public enum Kind: Sendable { case directory, resource, tool, skill }
     public let path: String
     public let kind: Kind
     /// Exact remote identity; path aliases are NOT remote URIs or tool names.
@@ -116,7 +122,7 @@ public actor VirtualFilesystem {
             let root = "/" + mount.name
             try add(root, "/", .directory)
             guard mount.items.count <= limits.catalogEntries - nodes.count else { throw FilesystemError.limitExceeded }
-            for (kind, folder, prefix) in [(CatalogItem.Kind.resource, "resources", "r"), (.tool, "tools", "t")] {
+            for (kind, folder, prefix) in [(CatalogItem.Kind.resource, "resources", "r"), (.tool, "tools", "t"), (.skill, "skills", "s")] {
                 let directory = root + "/" + folder
                 try add(directory, root, .directory)
                 let items = mount.items.filter { $0.kind == kind }.sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
@@ -131,7 +137,8 @@ public actor VirtualFilesystem {
                         (97...122).contains(b) || (48...57).contains(b) ? b : (65...90).contains(b) ? b + 32 : 45
                     }, as: UTF8.self)
                     let path = directory + "/" + prefix + "-" + String(index) + "-" + slug
-                    try add(path, directory, kind == .resource ? .resource : .tool, item.key, mount.backend,
+                    let entryKind: Entry.Kind = switch kind { case .resource: .resource; case .tool: .tool; case .skill: .skill }
+                    try add(path, directory, entryKind, item.key, mount.backend,
                             kind == .tool ? item.metadata : Data(), kind == .tool && mount.allowedTools.contains(identity))
                 }
             }
@@ -165,9 +172,10 @@ public actor VirtualFilesystem {
         var reservation = limits.fileBytes
         defer { pending -= 1; chargedBytes -= reservation }
         let bytes: Data
-        if node.entry.kind == .resource {
+        if node.entry.kind == .resource || node.entry.kind == .skill {
             guard let backend = node.backend, let key = node.entry.remoteKey else { throw FilesystemError.invalidCatalog }
-            bytes = try await backend.readResource(uri: key)
+            if node.entry.kind == .skill { bytes = try await backend.readSkill(uri: key) }
+            else { bytes = try await backend.readResource(uri: key) }
         } else { bytes = node.metadata }
         try Task.checkCancellation(); try live()
         guard bytes.count <= limits.fileBytes else { throw FilesystemError.limitExceeded }
