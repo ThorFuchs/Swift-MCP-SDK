@@ -201,3 +201,25 @@ private func read(_ fs: VirtualFilesystem, _ path: String) async throws -> Data 
         await fs.shutdown()
     }
 }
+
+@Test func realSDKMergedHandleInvocationExactInteger() async throws {
+    try await withFixture { client, witness in
+        let mount = try await SDKFilesystemBackend.discover(name: "demo", client: client,
+            policy: .init(tools: true, allowedTools: [Data("echo".utf8)]))
+        let fs = try VirtualFilesystem(mounts: [mount], layout: .merged, hashing: .sdkSHA256)
+        let handle = try await fs.open("/tools/echo")
+        #expect(await witness.calls == 0)
+        let argument = Data(#"{"n":9007199254740993}"#.utf8)
+        try await fs.appendInvocation(handle, frame: InvocationFrame.encode(argument))
+        #expect(await witness.calls == 0)
+        #expect(try await fs.runInvocation(handle) == .json)
+        let payload = try InvocationFrame.decode(await fs.nextInvocationFrame(handle))
+        let raw = try WireCodec.parse(Array(payload), limits: .balanced).result
+        #expect(try raw.objectValue?["n"]?.numberValue?.integer(as: Int64.self) == 9007199254740993)
+        #expect(try InvocationFrame.decode(await fs.nextInvocationFrame(handle)).isEmpty)
+        await #expect(throws: InvocationError.alreadyStarted) { try await fs.runInvocation(handle) }
+        #expect(await witness.calls == 1)
+        try await fs.release(handle)
+        await fs.shutdown()
+    }
+}

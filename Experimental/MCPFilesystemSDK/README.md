@@ -1,5 +1,7 @@
 # Swift MCPFS — FS01-B: SDK consumer adapter
 
+> Current successor: [FS01-D](FS01-D.md), merged namespaces, long-name hashing and handle invocation.
+
 > Historical FS01-B checkpoint. See [FS01-C](FS01-C.md) for the successor's hierarchical layout, shared fixed-skill authority, cache, search and scoped qualification evidence.
 
 **Status:** SOURCE_CANDIDATE / PORTABLE_CORE_DEBUG_RELEASE_PASS / SDK_ADAPTER_NATIVE_NOT_RUN / REVIEW_REQUIRED.
