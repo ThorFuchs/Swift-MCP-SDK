@@ -22,6 +22,7 @@ public struct SDKProjectionPolicy: Sendable {
 public enum SDKProjectionError: Error, Equatable, Sendable {
     case ambiguousResourceContents
     case invalidArguments
+    case invalidToolResult
     case invalidSkillManifest
     /// The call already happened. Never interpret this as rollback or retry automatically.
     case nonCompleteToolResult(String)
@@ -190,6 +191,8 @@ public struct SDKFilesystemBackend: FilesystemBackend {
         let bytes = try WireCodec.write(result.raw, limits: client.configuration.limits).result
         guard bytes.count <= limits.toolBytes else { throw FilesystemError.limitExceeded }
         // Keep the entire validated result object, including content and structuredContent.
-        return .init(bytes: bytes, isError: result.isError)
+        let projection = try SDKToolProjection.select(result, rawBytes: bytes, limits: client.configuration.limits)
+        guard projection.bytes.count <= limits.toolBytes else { throw FilesystemError.limitExceeded }
+        return .init(bytes: bytes, isError: result.isError, projection: projection)
     }
 }
