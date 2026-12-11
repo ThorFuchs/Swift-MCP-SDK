@@ -16,11 +16,11 @@ import subprocess
 import sys
 
 PLAN = "Docs/Release/Proposals/SEC04-CONVERGED-GRAPH-PLAN.json"
-PLAN_BLOB = "cf546888f296f01a35b01834fc9cc1eb989ea551"
+PLAN_BLOB = "fab855de7aec9bfaf5f6558c3f65b1720ad3f07d"
 CONTRACT_BLOB = "4e01c1708c0fe9e72be6a7bc66f1456857114275"
-V4_BLOB = "b5c7121fa277538ad5b0220be74be6d7cfa90553"
+V4_BLOB = "775717bfabf2891c1645c3248f30f69dd5c18156"
 from sec04_contract import require, pins, local_sdk, local_sdk_identity, self_test
-from sec04_graph_v4 import expected_lock, compare_v4, seed_bytes, self_test_v4
+from sec04_graph_v4 import expected_lock, compare_v4, seed_bytes, origin_evidence, self_test_v4
 HELPERS = {"rc1_diagnostic.py": "ea792924b1c690c382795470fc9c9f7f7efdded3",
            "qualification_support.py": "21ae112630b5e62d041b0c65a3f556742c32d3fb"}
 ENTRY = 10 * 1024**3  # resolution only; not a new build entry policy
@@ -145,12 +145,14 @@ def main():
                 ".swiftpm/configuration/registries.json")), "unreviewed resolver configuration")
     require(blob(sdk / PLAN) == PLAN_BLOB, "plan identity mismatch")
     model = read_json(sdk / PLAN)
-    require(model["schema"] == "swift-mcp-sec04-converged-graph-plan-v4", "unexpected plan schema")
+    require(model["schema"] == "swift-mcp-sec04-converged-graph-plan-v4" and
+            model["seedOriginPolicy"] == "SINGLE_ROOT_MANIFEST_SHA256_HARNESS_COMPUTED", "unexpected plan schema/policy")
     require(r.digest(sdk / "Package.resolved") == model["base"]["rootLockSHA256"],
             "IC04 root lock baseline mismatch")
     require(git("merge-base",model["base"]["commit"],args.commit) == model["base"]["commit"], "base ancestry mismatch")
     for m in model["manifests"]:
         require(blob(sdk/m["path"]) == m["proposedGitBlob"], "proposed manifest mismatch: "+m["path"])
+        require(not list((sdk/m["path"]).parent.glob("Package@swift-*.swift")), "alternate manifest unsupported: "+m["path"])
     baseline = {}
     for spec in model["locks"]:
         path = spec["path"]
@@ -229,13 +231,18 @@ def main():
             save()
             require(blob(sdk/path) == spec["baselineGitBlob"], "lock changed before its own resolution")
             (stage/"before.Package.resolved").write_bytes((sdk/path).read_bytes())
+            manifest = package/"Package.swift"
+            manifest_bytes = manifest.read_bytes()
+            seed = None
             if path in seeded_paths:
                 require(root_pins is not None and root_pins == canonical, "audited canonical root required")
                 result["active_stage"] = "seed"
                 save()
-                seed = seed_bytes(baseline[path], spec, root_pins)
+                seed = seed_bytes(baseline[path], spec, root_pins, manifest_bytes)
                 (stage/"seed.Package.resolved").write_bytes(seed)
                 row["seed_sha256"] = hashlib.sha256(seed).hexdigest()
+                row["seed_origin_hash_source"] = "HARNESS_COMPUTED"
+                row["seed_origin_hash"] = hashlib.sha256(manifest_bytes).hexdigest()
                 save()
                 temporary = (sdk/path).with_name("Package.resolved.sec04-seed.tmp")
                 with temporary.open("xb") as target:
@@ -254,8 +261,10 @@ def main():
             row["pin_delta"] = delta
             save()
             require(ok and pins(actual) == canonical, "unexpected pin delta: "+path)
-            require(actual.get("originHash") == r.digest(package / "Package.swift"),
-                    "resolved lock origin hash does not match single-root manifest")
+            require(manifest.read_bytes() == manifest_bytes, "manifest changed during resolution")
+            row["origin_evidence"] = origin_evidence((stage/"after.Package.resolved").read_bytes(),
+                                                     manifest_bytes, seed)
+            save()
             result["active_stage"] = "graph"
             save()
             code = r.run_owned(["swift","package",*common,"--disable-automatic-resolution",

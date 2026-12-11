@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Bounded v4 pin-map transition and explicit STDIO seed contract."""
 from copy import deepcopy
+import hashlib
 import json
 from sec04_contract import require, pins
 
@@ -48,13 +49,31 @@ def compare_v4(before, after, spec):
     return actual == expected, delta
 
 
-def seed_bytes(before, spec, audited_root_pins):
+def manifest_origin_hash(manifest_bytes):
+    require(isinstance(manifest_bytes, bytes) and bool(manifest_bytes), 'invalid single-root manifest bytes')
+    return hashlib.sha256(manifest_bytes).hexdigest()
+
+
+def seed_bytes(before, spec, audited_root_pins, manifest_bytes):
     require(spec['resolutionMode'] == 'CANONICAL_ROOT_SEEDED', 'seed not authorized for package')
     expected = expected_lock(before, spec)
     require(pins(expected) == audited_root_pins, 'seed differs from audited root')
-    # Keep the historical originHash: do not claim a native resolver-generated hash.
     require(isinstance(before.get('originHash'), str), 'missing baseline origin hash')
+    # Harness-computed metadata, not a claim that SwiftPM rewrote the seed.
+    expected['originHash'] = manifest_origin_hash(manifest_bytes)
     return (json.dumps(expected, indent=2, sort_keys=True) + '\n').encode('utf-8')
+
+
+def origin_evidence(after, manifest_bytes, seed=None):
+    expected = manifest_origin_hash(manifest_bytes)
+    actual = json.loads(after)['originHash']
+    require(actual == expected, 'resolved lock origin hash does not match single-root manifest')
+    if seed is not None:
+        require(json.loads(seed)['originHash'] == expected, 'seed origin hash mismatch')
+    return {'originHash': actual,
+            'originHashInput': 'SINGLE_ROOT_MANIFEST_SHA256',
+            'seedOriginHashSource': 'HARNESS_COMPUTED' if seed is not None else None,
+            'seedBytesRetained': after == seed if seed is not None else None}
 
 
 def self_test_v4():
@@ -90,9 +109,24 @@ def self_test_v4():
     check(ok and delta == {'added': ['c'], 'removed': [], 'changed': ['a'],
                            'expected_changes': ['a'], 'expected_additions': ['c'], 'unexpected': []})
     check(compare_v4(before, {**expected, 'originHash': 'native', 'pins': list(reversed(expected['pins']))}, spec)[0])
-    seed = seed_bytes(before, spec, root)
-    check(json.loads(seed) == expected and seed == seed_bytes(before, spec, root))
-    check(json.loads(seed)['originHash'] == 'historical')
+    manifest = b'// synthetic single-root manifest\n'
+    origin = hashlib.sha256(manifest).hexdigest()
+    seed = seed_bytes(before, spec, root, manifest)
+    check(json.loads(seed) == {**expected, 'originHash': origin} and
+          seed == seed_bytes(before, spec, root, manifest))
+    check(before['originHash'] == 'historical' and json.loads(seed)['originHash'] == origin)
+    check(origin_evidence(seed, manifest, seed) ==
+          {'originHash': origin, 'originHashInput': 'SINGLE_ROOT_MANIFEST_SHA256',
+           'seedOriginHashSource': 'HARNESS_COMPUTED', 'seedBytesRetained': True})
+    rewritten = json.dumps(json.loads(seed)).encode('utf-8')
+    check(origin_evidence(rewritten, manifest, seed)['seedBytesRetained'] is False)
+    check(origin_evidence(rewritten, manifest)['seedOriginHashSource'] is None)
+    check(origin_evidence(rewritten, manifest)['seedBytesRetained'] is None)
+    rejects(lambda: origin_evidence(seed, manifest + b' '))
+    rejects(lambda: origin_evidence(seed, manifest, json.dumps(expected).encode('utf-8')))
+    rejects(lambda: origin_evidence(json.dumps(expected).encode('utf-8'), manifest, seed))
+    rejects(lambda: seed_bytes(before, spec, root, b''))
+    rejects(lambda: seed_bytes(before, spec, root, 'not bytes'))
     for wrong in (pin('c', '2.1.0', 'e'), {**c, 'location': 'https://example.invalid/fork.git'},
                   pin('c', '2.0.0', 'f')):
         bad = {**expected, 'pins': [root['a'], b, wrong]}
@@ -112,12 +146,12 @@ def self_test_v4():
                      {**spec, 'resolutionMode': 'NATIVE_FROM_BASELINE'},
                      {**spec, 'resolutionMode': 'UNKNOWN'}):
         rejects(lambda: expected_lock(before, bad_spec))
-    rejects(lambda: seed_bytes(before, spec, {**root, 'c': pin('c', '2.1.0', 'e')}))
-    rejects(lambda: seed_bytes(before, spec, {k:v for k,v in root.items() if k != 'c'}))
-    rejects(lambda: seed_bytes({k:v for k,v in before.items() if k != 'originHash'}, spec, root))
+    rejects(lambda: seed_bytes(before, spec, {**root, 'c': pin('c', '2.1.0', 'e')}, manifest))
+    rejects(lambda: seed_bytes(before, spec, {k:v for k,v in root.items() if k != 'c'}, manifest))
+    rejects(lambda: seed_bytes({k:v for k,v in before.items() if k != 'originHash'}, spec, root, manifest))
     native = {**spec, 'targetPinCount': 2, 'intendedPinAdditions': [], 'resolutionMode': 'NATIVE_FROM_BASELINE'}
     check(compare_v4(before, expected_lock(before, native), native)[0])
-    rejects(lambda: seed_bytes(before, native, root))
+    rejects(lambda: seed_bytes(before, native, root, manifest))
     rejects(lambda: expected_lock(before, {**native, 'resolutionMode': 'CANONICAL_ROOT_SEEDED'}))
     print(f'SEC04_V4_GRAPH_CONTROLS={count} PASS')
 

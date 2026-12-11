@@ -1,8 +1,8 @@
 {
   "schema": "swift-mcp-sec04-converged-graph-plan-v4",
-  "status": "CANONICAL_ROOT_REPLAY_PROPOSED_NOT_RUN",
+  "status": "CANONICAL_ROOT_SEED_ORIGIN_RECOVERY_NOT_RUN",
   "date": "2026-12-11",
-  "scope": "SEC04-B-R3: preserve the reviewed v3 root target; seed two historical STDIO locks explicitly; no dependency admission",
+  "scope": "SEC04-B-R4: unchanged v4 target graph; deterministic manifest-derived seed origin metadata; no dependency admission",
   "base": {
     "commit": "e4bc84b13162a82ca6c01cb5bd53ee2012e05ed9",
     "tree": "e0e241a435995222107a08205c52f6c184397e81",
@@ -602,5 +602,20 @@
     ],
     "rawEvidence": "NOT_INDEPENDENTLY_REVIEWED"
   },
-  "seedPolicy": "Only two STDIO locks, after independently checked plan/preimages and audited actual root; preserve baseline originHash in seed, record before/seed/after, normal native resolve then locked graph and checkout audit. Never admit unplanned pins."
+  "seedPolicy": "Only two STDIO locks, after independently checked plan/preimages and audited actual root; harness computes originHash from exact single-root consumer Package.swift bytes. Preserve historical before bytes; record seed and native after bytes; normal native resolve then locked graph and checkout audit. Seed may be retained byte-for-byte; never assert native rewrite from exit success. Never admit unplanned pins.",
+  "seedOriginPolicy": "SINGLE_ROOT_MANIFEST_SHA256_HARNESS_COMPUTED",
+  "predecessorR3": {
+    "commit": "c2ef7c3edda478f7e92d03931ab337b2c4f81ce9",
+    "tree": "4dff271974f0ddbab72579f5af0a54e233099b03",
+    "planGitBlob": "cf546888f296f01a35b01834fc9cc1eb989ea551"
+  },
+  "run004OperatorWitness": {
+    "summarySHA256": "915e469711ff2fedd9850cc42eeea393f4dc78ae0fb292509e06e1d12a9b64b4",
+    "reportedCompleteGraphs": 4,
+    "reportedVerifiedCheckouts": 108,
+    "stdioServerSeedAndAfterSHA256": "d8329a6f851886b21f489f03fc555ced4d03ea9b29ffd1576c52ad11cbf40bf4",
+    "stdioServerUnexpectedPins": 0,
+    "terminalError": "resolved lock origin hash does not match single-root manifest",
+    "rawEvidence": "NOT_INDEPENDENTLY_REVIEWED"
+  }
 }
