@@ -82,6 +82,16 @@ public struct Entry: Sendable, Equatable {
     public let remoteKey: String?
 }
 
+/// Host adapter identity for a frozen namespace. The original mount, kind and
+/// exact remote key, not the projected path, identify a file across aliases.
+public struct EntryDescriptor: Sendable {
+    public let entry: Entry
+    public let originMount: String?
+    public let invocationAllowed: Bool
+    /// Known without fetching. Resource/skill sizes are unknown until open.
+    public let knownSize: Int?
+}
+
 public struct FileHandle: Hashable, Sendable {
     fileprivate let owner: UUID
     fileprivate let sequence: UInt64
@@ -213,6 +223,19 @@ public actor VirtualFilesystem {
         return node
     }
     public func lookup(_ path: String) throws -> Entry { try node(path).entry }
+    public func describe(_ path: String) throws -> EntryDescriptor {
+        let n = try node(path)
+        return .init(entry: n.entry, originMount: n.originMount,
+                     invocationAllowed: n.invocationAllowed,
+                     knownSize: n.entry.kind == .tool ? n.metadata.count : nil)
+    }
+
+    /// Size of the immutable open snapshot, without copying its bytes.
+    public func snapshotSize(_ handle: FileHandle) throws -> Int {
+        try live()
+        guard let data = handles[handle] else { throw FilesystemError.invalidHandle }
+        return data.count
+    }
     public func list(_ path: String) throws -> [Entry] {
         guard try node(path).entry.kind == .directory else { throw FilesystemError.notDirectory }
         return children[path] ?? []
