@@ -55,16 +55,16 @@ def local_sdk_identity(sdk):
 
 
 def local_sdk(node, sdk, field):
-    # SwiftPM 6.4.2 (workspace schema 7): identity is the checkout basename
-    # normalized to lowercase; name is the manifest name in both representations.
-    # SEC04-B Run 001 observed these independently, with the exact local path.
+    # Run 002 on SwiftPM 6.4.2 (workspace schema 7) observed two names
+    # for the same local identity/path: manifest name and exact checkout basename.
+    # Graph name remains the manifest name; names never authorize a different path.
     require(field in ('url', 'location'), 'unexpected identity record field')
     require(node['identity'] == local_sdk_identity(sdk), 'unexpected local dependency identity')
     if field == 'url':
         require(node['name'] == 'Swift-MCP-SDK', 'unexpected manifest name')
     else:
         require(set(node) == {'identity', 'kind', 'location', 'name'} and
-                node['kind'] == 'fileSystem' and node['name'] == 'Swift-MCP-SDK',
+                node['kind'] == 'fileSystem' and node['name'] in ('Swift-MCP-SDK', sdk.name),
                 'unexpected local workspace entry')
     location = Path(node[field])
     require(node[field] == str(sdk) and location.is_absolute() and
@@ -108,7 +108,8 @@ def self_test():
         w = {'identity': sdk.name.lower(), 'name': 'Swift-MCP-SDK', 'location': str(sdk), 'kind': 'fileSystem'}
         local_sdk(g, sdk, 'url'); check(True)
         local_sdk(w, sdk, 'location'); check(True)
-        for field, value in [('name',sdk.name), ('identity','swift-mcp-sdk'), ('location',str(sdk.parent)), ('kind','remoteSourceControl')]:
+        local_sdk({**w, 'name': sdk.name}, sdk, 'location'); check(True)
+        for field, value in [('name',sdk.name.lower()), ('identity','swift-mcp-sdk'), ('location',str(sdk.parent)), ('kind','remoteSourceControl')]:
             refuses(lambda: local_sdk({**w, field: value}, sdk, 'location'))
         refuses(lambda: local_sdk({**w,'extra':True}, sdk, 'location'))
         refuses(lambda: local_sdk({**g,'name':sdk.name}, sdk, 'url'))
@@ -123,12 +124,31 @@ def self_test():
                          'path': str(witness_sdk), 'traits': ['default'], 'dependencies': []}
         local_sdk(witness_ref, witness_sdk, 'location'); check(True)
         local_sdk(witness_graph, witness_sdk, 'url'); check(True)
-        refuses(lambda: local_sdk({**witness_ref, 'name': witness_sdk.name}, witness_sdk, 'location'))
+        local_sdk({**witness_ref, 'name': witness_sdk.name}, witness_sdk, 'location'); check(True)
         refuses(lambda: local_sdk({**witness_ref, 'name': 'swift-mcp-sdk'}, witness_sdk, 'location'))
         refuses(lambda: local_sdk({k:v for k,v in witness_ref.items() if k != 'name'}, witness_sdk, 'location'))
         refuses(lambda: local_sdk({**witness_ref, 'location': str(witness_sdk.parent)+'/./'+witness_sdk.name}, witness_sdk, 'location'))
         refuses(lambda: local_sdk({**witness_graph, 'identity': 'swift-mcp-sdk'}, witness_sdk, 'url'))
         refuses(lambda: local_sdk({**witness_graph, 'name': 'swift-mcp-sdk'}, witness_sdk, 'url'))
+        # Run 002's two consumer representations, same identity and path.
+        sdk2 = Path(tmp).resolve() / 'rc1-sec04b-source-002'; sdk2.mkdir()
+        ref2 = {'identity': sdk2.name, 'kind': 'fileSystem',
+                'location': str(sdk2), 'name': 'Swift-MCP-SDK'}
+        graph2 = {**witness_graph, 'identity': sdk2.name, 'url': str(sdk2), 'path': str(sdk2)}
+        local_sdk(ref2, sdk2, 'location'); check(True)
+        local_sdk({**ref2, 'name': sdk2.name}, sdk2, 'location'); check(True)
+        local_sdk(graph2, sdk2, 'url'); check(True)
+        for name in ('', None, 'Swift-MCP-SDK ', sdk2.name.upper(), witness_sdk.name):
+            refuses(lambda: local_sdk({**ref2, 'name': name}, sdk2, 'location'))
+        basename_ref = {**ref2, 'name': sdk2.name}
+        for bad in ({**basename_ref, 'identity': witness_sdk.name},
+                    {**basename_ref, 'kind': 'remoteSourceControl'},
+                    {**basename_ref, 'location': str(witness_sdk)},
+                    {**basename_ref, 'location': str(sdk2.parent)+'/./'+sdk2.name},
+                    {**basename_ref, 'extra': True},
+                    {k:v for k,v in basename_ref.items() if k != 'name'}):
+            refuses(lambda: local_sdk(bad, sdk2, 'location'))
+        refuses(lambda: local_sdk({**graph2, 'name': sdk2.name}, sdk2, 'url'))
     print(f'SEC04_CONVERGENCE_CONTROLS={count} PASS')
 
 
