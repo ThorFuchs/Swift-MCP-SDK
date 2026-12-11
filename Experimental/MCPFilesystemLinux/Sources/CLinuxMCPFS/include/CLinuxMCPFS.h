@@ -19,4 +19,6 @@ int mcpfs_encode_attributes(uint8_t *out, size_t capacity, uint32_t kind,
     uint64_t ino, uint64_t size, uint32_t mode, uint32_t links, uint32_t uid, uint32_t gid);
 int mcpfs_encode_open(uint8_t *out, size_t capacity, uint64_t handle, int directory);
 int mcpfs_encode_ioctl(uint8_t *out, size_t capacity, int32_t result);
+int mcpfs_open_tool(const char *path, int32_t *out);
+int mcpfs_tool_ioctl(int32_t fd, uint32_t cmd, uint8_t *frame, size_t count, int32_t *status);
 #endif
