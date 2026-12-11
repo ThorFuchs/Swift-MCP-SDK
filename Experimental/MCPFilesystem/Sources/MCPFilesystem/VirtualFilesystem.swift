@@ -11,12 +11,21 @@ public enum FilesystemError: Error, Equatable, Sendable {
 public protocol FilesystemBackend: Sendable {
     func readResource(uri: String) async throws -> Data
     func readSkill(uri: String) async throws -> Data
+    func readSnapshot(uri: String, kind: CatalogItem.Kind) async throws -> ResourceSnapshot
     func callTool(name: String, arguments: Data) async throws -> ToolOutput
 }
 
 public extension FilesystemBackend {
     /// A backend without verified skill support must not fall through to a raw resource read.
     func readSkill(uri: String) async throws -> Data { throw FilesystemError.denied }
+    /// Existing backends remain uncached, including the current SDK adapter.
+    func readSnapshot(uri: String, kind: CatalogItem.Kind) async throws -> ResourceSnapshot {
+        switch kind {
+        case .resource: return ResourceSnapshot(bytes: try await readResource(uri: uri))
+        case .skill: return ResourceSnapshot(bytes: try await readSkill(uri: uri))
+        case .tool: throw FilesystemError.notTool
+        }
+    }
 }
 
 public struct ToolOutput: Sendable, Equatable {
@@ -26,13 +35,15 @@ public struct ToolOutput: Sendable, Equatable {
 }
 
 public struct CatalogItem: Sendable {
-    public enum Kind: String, Sendable { case resource, tool, skill }
+    public enum Kind: String, Sendable, Hashable { case resource, tool, skill }
     public let kind: Kind
     public let key: String
     /// Display metadata for a tool, not executable code. Resources ignore metadata.
     public let metadata: Data
-    public init(kind: Kind, key: String, metadata: Data = Data()) {
+    public let displayName: String?, summary: String?
+    public init(kind: Kind, key: String, metadata: Data = Data(), displayName: String? = nil, summary: String? = nil) {
         self.kind = kind; self.key = key; self.metadata = metadata
+        self.displayName = displayName; self.summary = summary
     }
 }
 
@@ -81,6 +92,7 @@ public actor VirtualFilesystem {
         let backend: (any FilesystemBackend)?
         let metadata: Data
         let invocationAllowed: Bool
+        let displayName: String?, summary: String?
     }
     private let nodes: [String: Node]
     private let children: [String: [Entry]]
@@ -92,8 +104,10 @@ public actor VirtualFilesystem {
     private var chargedBytes = 0
     private var calls = 0
     private var stopped = false
+    private var resourceCache: SnapshotCache?
 
-    public init(mounts: [Mount], limits: FilesystemLimits = .init()) throws {
+    public init(mounts: [Mount], limits: FilesystemLimits = .init(), layout: NamespaceLayout = .flat,
+                cache: FilesystemCachePolicy? = nil) throws {
         guard limits.catalogEntries > 0, limits.catalogBytes > 0, limits.openHandles > 0,
               limits.fileBytes > 0, limits.snapshotBytes >= limits.fileBytes,
               limits.concurrentCalls > 0, limits.toolBytes > 0 else { throw FilesystemError.invalidCatalog }
@@ -101,15 +115,17 @@ public actor VirtualFilesystem {
         var bytes = 0
         func add(_ path: String, _ parent: String?, _ kind: Entry.Kind, _ key: String? = nil,
                  _ backend: (any FilesystemBackend)? = nil, _ metadata: Data = Data(),
-                 _ allowed: Bool = false) throws {
+                 _ allowed: Bool = false, _ displayName: String? = nil, _ summary: String? = nil) throws {
             guard nodes[path] == nil else { throw FilesystemError.duplicateIdentity }
             guard nodes.count < limits.catalogEntries else { throw FilesystemError.limitExceeded }
-            for size in [path.utf8.count, key?.utf8.count ?? 0, metadata.count] {
+            for size in [path.utf8.count, key?.utf8.count ?? 0, metadata.count,
+                         displayName?.utf8.count ?? 0, summary?.utf8.count ?? 0] {
                 guard size <= limits.catalogBytes - bytes else { throw FilesystemError.limitExceeded }
                 bytes += size
             }
             let entry = Entry(path: path, kind: kind, remoteKey: key)
-            nodes[path] = Node(entry: entry, backend: backend, metadata: metadata, invocationAllowed: allowed)
+            nodes[path] = Node(entry: entry, backend: backend, metadata: metadata, invocationAllowed: allowed,
+                               displayName: displayName, summary: summary)
             if kind == .directory { children[path] = [] }
             if let parent { children[parent, default: []].append(entry) }
         }
@@ -122,6 +138,23 @@ public actor VirtualFilesystem {
             let root = "/" + mount.name
             try add(root, "/", .directory)
             guard mount.items.count <= limits.catalogEntries - nodes.count else { throw FilesystemError.limitExceeded }
+            if layout == .hierarchical {
+                let plan = try NamespaceProjection.plan(mount.items, maximumNodes: limits.catalogEntries - nodes.count,
+                                                        maximumBytes: limits.catalogBytes - bytes)
+                func parent(_ path: String) -> String { String(path[..<path.lastIndex(of: "/")!]) }
+                for relative in plan.directories {
+                    let path = root + relative
+                    try add(path, parent(path), .directory)
+                }
+                for file in plan.files {
+                    let item = mount.items[file.item], path = root + file.path
+                    let kind: Entry.Kind = switch item.kind { case .resource: .resource; case .tool: .tool; case .skill: .skill }
+                    try add(path, parent(path), kind, item.key, mount.backend,
+                            kind == .tool ? item.metadata : Data(), kind == .tool && mount.allowedTools.contains(Data(item.key.utf8)),
+                            item.displayName, item.summary)
+                }
+                continue
+            }
             for (kind, folder, prefix) in [(CatalogItem.Kind.resource, "resources", "r"), (.tool, "tools", "t"), (.skill, "skills", "s")] {
                 let directory = root + "/" + folder
                 try add(directory, root, .directory)
@@ -139,11 +172,13 @@ public actor VirtualFilesystem {
                     let path = directory + "/" + prefix + "-" + String(index) + "-" + slug
                     let entryKind: Entry.Kind = switch kind { case .resource: .resource; case .tool: .tool; case .skill: .skill }
                     try add(path, directory, entryKind, item.key, mount.backend,
-                            kind == .tool ? item.metadata : Data(), kind == .tool && mount.allowedTools.contains(identity))
+                            kind == .tool ? item.metadata : Data(), kind == .tool && mount.allowedTools.contains(identity),
+                            item.displayName, item.summary)
                 }
             }
         }
         self.nodes = nodes; self.children = children.mapValues { $0.sorted { $0.path < $1.path } }; self.limits = limits
+        self.resourceCache = cache.map { SnapshotCache(policy: $0) }
     }
 
     private func live() throws { if stopped { throw FilesystemError.closed } }
@@ -156,6 +191,33 @@ public actor VirtualFilesystem {
     public func list(_ path: String) throws -> [Entry] {
         guard try node(path).entry.kind == .directory else { throw FilesystemError.notDirectory }
         return children[path] ?? []
+    }
+
+    /// Local catalog search only; no backend work or automatic tool invocation.
+    /// Skills resolve to their SKILL.md projections, not the resource aliases.
+    public func search(_ query: String, kinds: Set<CatalogItem.Kind> = [.resource, .tool, .skill]) throws -> [Entry] {
+        try live()
+        guard query.utf8.count <= 4096 else { throw FilesystemError.limitExceeded }
+        var matches: [Entry] = []
+        for node in nodes.values {
+            try Task.checkCancellation()
+            let kind: CatalogItem.Kind
+            switch node.entry.kind {
+            case .directory: continue
+            case .resource: kind = .resource
+            case .tool: kind = .tool
+            case .skill:
+                kind = .skill
+                guard node.entry.path.split(separator: "/").dropFirst().first == "skills",
+                      let key = node.entry.remoteKey, key.utf8.suffix(9).elementsEqual("/SKILL.md".utf8) else { continue }
+            }
+            guard kinds.contains(kind) else { continue }
+            let fields = [node.displayName ?? node.entry.remoteKey ?? "", node.summary ?? ""]
+            if query.isEmpty || fields.contains(where: { $0.range(of: query, options: [.caseInsensitive, .literal]) != nil }) {
+                matches.append(node.entry)
+            }
+        }
+        return matches.sorted { $0.path < $1.path }
     }
 
     public func open(_ path: String) async throws -> FileHandle {
@@ -174,8 +236,20 @@ public actor VirtualFilesystem {
         let bytes: Data
         if node.entry.kind == .resource || node.entry.kind == .skill {
             guard let backend = node.backend, let key = node.entry.remoteKey else { throw FilesystemError.invalidCatalog }
-            if node.entry.kind == .skill { bytes = try await backend.readSkill(uri: key) }
-            else { bytes = try await backend.readResource(uri: key) }
+            let kind: CatalogItem.Kind = node.entry.kind == .skill ? .skill : .resource
+            let cacheKey = SnapshotCache.Key(mount: mountName(path), kind: kind, uri: Data(key.utf8))
+            if let cached = resourceCache?.lookup(cacheKey, now: .now) { bytes = cached }
+            else {
+                let ticket = resourceCache?.begin(cacheKey)
+                defer { if let ticket { resourceCache?.abandon(cacheKey, ticket: ticket) } }
+                let result = try await backend.readSnapshot(uri: key, kind: kind)
+                try Task.checkCancellation(); try live()
+                guard result.bytes.count <= limits.fileBytes else { throw FilesystemError.limitExceeded }
+                bytes = result.bytes.withUnsafeBytes { Data($0) }
+                if let ticket {
+                    resourceCache?.finish(cacheKey, ticket: ticket, bytes: bytes, lifetime: result.cacheLifetime, now: .now)
+                }
+            }
         } else { bytes = node.metadata }
         try Task.checkCancellation(); try live()
         guard bytes.count <= limits.fileBytes else { throw FilesystemError.limitExceeded }
@@ -201,6 +275,21 @@ public actor VirtualFilesystem {
         chargedBytes -= data.count
     }
 
+    private func mountName(_ path: String) -> String {
+        // Every file node is constructed below an admitted named mount.
+        String(path.split(separator: "/")[0])
+    }
+
+    /// Host notification/lifecycle hook. Existing handles keep their snapshots.
+    /// The host must retire the entire VFS on an authorization-context change.
+    public func invalidate(mount: String, uri: String? = nil) throws {
+        try live()
+        guard children["/"]?.contains(where: { $0.path.utf8.elementsEqual(("/" + mount).utf8) }) == true else {
+            throw FilesystemError.notFound
+        }
+        resourceCache?.invalidate(mount: mount, uri: uri.map { Data($0.utf8) })
+    }
+
     /// Explicit dispatch only. A cancelled/lost response does not imply remote rollback.
     public func invoke(_ path: String, arguments: Data) async throws -> ToolOutput {
         let node = try node(path)
@@ -210,7 +299,10 @@ public actor VirtualFilesystem {
         guard let backend = node.backend, let key = node.entry.remoteKey else { throw FilesystemError.invalidCatalog }
         try Task.checkCancellation()
         let input = arguments.withUnsafeBytes { Data($0) }
-        calls += 1; defer { calls -= 1 }
+        let mount = mountName(path)
+        resourceCache?.invalidate(mount: mount)
+        calls += 1
+        defer { calls -= 1; resourceCache?.invalidate(mount: mount) }
         let output = try await backend.callTool(name: key, arguments: input)
         try Task.checkCancellation(); try live()
         guard output.bytes.count <= limits.toolBytes else { throw FilesystemError.limitExceeded }
@@ -220,6 +312,7 @@ public actor VirtualFilesystem {
     /// Reject new work and retire handles. In-flight backend calls are not joined here.
     public func shutdown() {
         stopped = true
+        resourceCache = nil
         for data in handles.values { chargedBytes -= data.count }
         handles.removeAll()
     }

@@ -1,5 +1,7 @@
 # Swift MCPFS — FS01-B: SDK consumer adapter
 
+> Historical FS01-B checkpoint. See [FS01-C](FS01-C.md) for the successor's hierarchical layout, shared fixed-skill authority, cache, search and scoped qualification evidence.
+
 **Status:** SOURCE_CANDIDATE / PORTABLE_CORE_DEBUG_RELEASE_PASS / SDK_ADAPTER_NATIVE_NOT_RUN / REVIEW_REQUIRED.
 
 This independent post-RC1 experiment is stacked on FS01-A (#60), exact parent `8d5171928b2a04dce5aaffbadb612cb51feed3f4`. No changes to the RC1 root manifest, root product inventory, root dependency graph, existing SDK source, reference material, or CI. The portable core remains a zero-dependency Swift 6.2 package for isolated local tests. This consumer package uses Swift tools 6.4 and the existing SDK through an explicit local package dependency, matching the established standalone consumer pattern. Swift-JSON 1.11.0 is the same declared minimum as the SDK; no new shipping dependency or lock admission. No resolver was run for this new consumer.

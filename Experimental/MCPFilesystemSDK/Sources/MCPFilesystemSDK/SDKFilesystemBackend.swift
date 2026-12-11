@@ -72,7 +72,9 @@ public struct SDKFilesystemBackend: FilesystemBackend {
                     // Exclude the reserved URI scheme (ASCII case insensitive).
                     if resource.uri.utf8.prefix(6).map({ (65...90).contains($0) ? $0 + 32 : $0 }) == Array("skill:".utf8) { continue }
                     resources.insert(Data(resource.uri.utf8))
-                    items.append(.init(kind: .resource, key: resource.uri))
+                    try budget.charge(resource.name.utf8.count)
+                    try budget.charge(resource.description?.utf8.count ?? 0)
+                    items.append(.init(kind: .resource, key: resource.uri, displayName: resource.name, summary: resource.description))
                 }
                 cursor = try budget.continuation(page.nextCursor)
             } while cursor != nil
@@ -90,7 +92,9 @@ public struct SDKFilesystemBackend: FilesystemBackend {
                     try budget.admit(.tool, key: tool.name, metadataBytes: metadata.count)
                     let key = Data(tool.name.utf8)
                     if policy.allowedTools.contains(key) { tools.insert(key) }
-                    items.append(.init(kind: .tool, key: tool.name, metadata: metadata))
+                    try budget.charge(tool.name.utf8.count)
+                    try budget.charge(tool.description?.utf8.count ?? 0)
+                    items.append(.init(kind: .tool, key: tool.name, metadata: metadata, displayName: tool.name, summary: tool.description))
                 }
                 cursor = try budget.continuation(page.nextCursor)
             } while cursor != nil
@@ -98,50 +102,43 @@ public struct SDKFilesystemBackend: FilesystemBackend {
 
         if policy.skills && SkillsClient.isSupported(by: server) {
             let skills = SkillsClient(client: client)
+            var authority = FixedSkillAuthority()
+            var entries: [Data: SkillEntry] = [:]
             budget.beginListing()
             var cursor: String?
             repeat {
                 try budget.beginPage()
                 let page = try await skills.list(cursor: cursor)
                 for entry in page.items {
-                    // Charge the retained manifest once, in addition to projected file identities.
+                    // Retain the validated original entry; charge every manifest and claim.
                     try budget.charge(try WireCodec.write(entry.raw, limits: codecLimits).result.count)
-                    let root = try skillRoot(entry.uri)
-                    for file in entry.files {
-                        guard validSkillURI(file.uri), file.uri.utf8.starts(with: root),
-                              file.uri.utf8.count > root.count else { throw SDKProjectionError.invalidSkillManifest }
-                        guard file.size <= limits.fileBytes else { throw FilesystemError.limitExceeded }
-                        // FS01-B fails closed on overlapping manifests (including nested skills).
-                        // FS01-C will define shared-file authority; no ambiguous owner selection here.
-                        try budget.admit(.skill, key: file.uri)
-                        skillFiles[Data(file.uri.utf8)] = entry
-                        items.append(.init(kind: .skill, key: file.uri))
-                    }
+                    let files = entry.files.map { FixedSkillFile(uri: $0.uri, digest: $0.digest, size: $0.size) }
+                    try authority.register(root: entry.uri, files: files, maximumFileBytes: limits.fileBytes, budget: &budget)
+                    entries[Data(entry.uri.utf8)] = entry
                 }
                 cursor = try budget.continuation(page.nextCursor)
             } while cursor != nil
+            try authority.validateNestedCompleteness()
+            // Only unique, consistently declared files become projection items.
+            // A nested SKILL.md must be verified against its own declaring root.
+            for selection in authority.selections.values.sorted(by: {
+                $0.file.uri.utf8.lexicographicallyPrecedes($1.file.uri.utf8)
+            }) {
+                try Task.checkCancellation()
+                guard let entry = entries[Data(selection.root.utf8)] else { throw SDKProjectionError.invalidSkillManifest }
+                let uri = selection.file.uri
+                let root = uri.utf8.elementsEqual(entry.uri.utf8)
+                let name = root ? entry.name : nil, summary = root ? entry.description : nil
+                try budget.charge(name?.utf8.count ?? 0)
+                try budget.charge(summary?.utf8.count ?? 0)
+                skillFiles[Data(uri.utf8)] = entry
+                items.append(.init(kind: .skill, key: uri, displayName: name, summary: summary))
+            }
         }
         try Task.checkCancellation()
         let backend = Self(client: client, resourceKeys: resources, skillFiles: skillFiles,
                            allowedTools: tools, limits: limits)
         return Mount(name: name, backend: backend, items: items, allowedTools: tools)
-    }
-
-    private static func validSkillURI(_ uri: String) -> Bool {
-        let bytes = uri.utf8
-        guard bytes.starts(with: "skill://".utf8), !bytes.contains(0) else { return false }
-        let parts = bytes.dropFirst(8).split(separator: 47, omittingEmptySubsequences: false)
-        return parts.count >= 2 && parts.allSatisfy {
-            !$0.isEmpty && !$0.elementsEqual([46]) && !$0.elementsEqual([46, 46])
-        }
-    }
-
-    private static func skillRoot(_ uri: String) throws -> [UInt8] {
-        let suffix = "/SKILL.md".utf8
-        guard validSkillURI(uri), uri.utf8.suffix(suffix.count).elementsEqual(suffix) else {
-            throw SDKProjectionError.invalidSkillManifest
-        }
-        return Array(uri.utf8.dropLast("SKILL.md".utf8.count))
     }
 
     public func readResource(uri: String) async throws -> Data {
