@@ -58,7 +58,14 @@ def mounted(path):
     return any(line.split()[4] == str(path) for line in pathlib.Path('/proc/self/mountinfo').read_text().splitlines())
 
 
-def witness(path):
+def validate_helper(path, digest):
+    helper = validate_probe(path, digest)
+    require(re.fullmatch(r'/[A-Za-z0-9._/-]+', str(helper)) is not None and len(os.fsencode(helper)) <= 4096,
+            'tool helper path outside safe script alphabet')
+    return helper
+
+
+def witness(path, helper=None):
     root = pathlib.Path(path)
     require({'fixture', 'resources', 'tools'} <= set(os.listdir(root)), 'root listing')
     file = root / 'resources/foo/a/b'
@@ -67,7 +74,9 @@ def witness(path):
     require(file.stat().st_ino == alias.stat().st_ino, 'alias inode')
     tool = root / 'tools/echo'
     with tool.open('rb', buffering=0) as fh:
-        require(fh.read() == b'fixture echo', 'metadata')
+        expected = b'fixture echo' if helper is None else (
+            "#!/bin/sh\nexec '" + str(helper) + "' \"$0\" \"$@\"\n").encode()
+        require(fh.read() == expected, 'metadata or script bytes')
         payload = b'{"fixture":true}'
         frame = bytearray(struct.pack('<I', len(payload)) + payload + bytes(4092 - len(payload)))
         require(fcntl.ioctl(fh, 0x50004d70, frame, True) == 0, 'APPEND')
@@ -85,6 +94,34 @@ def witness(path):
         else:
             raise RuntimeError('duplicate RUN accepted')
     print('FS02B_NATIVE_OPERATIONS_PASS', flush=True)
+    if helper is None:
+        return
+    require(os.getxattr(file, 'user.mcp.uri') == b'foo://a/b', 'resource URI xattr')
+    require(os.getxattr(tool, 'user.mcp.name') == b'echo', 'tool name xattr')
+    require(os.getxattr(tool, 'user.mcp.mime_type') == b'text/x-shellscript', 'script MIME')
+    require(set(os.listxattr(tool)) == {'user.mcp.name', 'user.mcp.mime_type'}, 'xattr list')
+    require(stat.S_IMODE(tool.stat().st_mode) == 0o500, 'allowed executable mode')
+    denied = root / 'tools/denied'
+    require(stat.S_IMODE(denied.stat().st_mode) == 0o400, 'denied non-executable mode')
+
+    def run(argv, code, expected=None, input_bytes=None):
+        result = subprocess.run([str(x) for x in argv], input=input_bytes, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, timeout=10)
+        require(result.returncode == code, 'helper exit mismatch: ' + str(result.returncode) + ' ' + repr(result.stderr[:512]))
+        if expected is not None:
+            require(result.stdout == expected, 'helper stdout mismatch')
+        return result.stdout
+
+    require(b'Usage:' in run([tool, '--help'], 0), 'mounted help')
+    payload = b'{"n":9007199254740993,"padding":"' + b'z' * 8300 + b'"}'
+    run([helper, tool, '--stdin'], 0, payload + b'\n', input_bytes=payload)
+    run([tool, '--json', '{"n":9007199254740993}'], 0, b'{"n":9007199254740993}\n')
+    run([root / 'tools/text', '{}'], 0, b'one\ntwo')
+    run([root / 'tools/fail', '{}'], 1, b'{"isError":true}\n')
+    run([helper, tool, '[]'], 2, b'')
+    run([helper, denied, '{}'], 2, b'')
+    run([helper, file, '{}'], 2, b'')
+    print('FS02C_NATIVE_SCRIPT_PASS', flush=True)
 
 
 def main():
@@ -93,15 +130,20 @@ def main():
     parser.add_argument('--host-window-confirmed', action='store_true')
     parser.add_argument('--probe-binary', help='absolute path to reviewed, prebuilt native fixture')
     parser.add_argument('--probe-sha256', help='SHA-256 of that exact fixture binary')
+    parser.add_argument('--tool-helper', help='opt in to executable tools with reviewed native helper')
+    parser.add_argument('--tool-helper-sha256', help='exact SHA-256 of helper')
     parser.add_argument('--witness', help=argparse.SUPPRESS)
     args = parser.parse_args()
     require(bool(args.probe_binary) == bool(args.probe_sha256), 'probe binary and SHA-256 must be supplied together')
+    require(bool(args.tool_helper) == bool(args.tool_helper_sha256), 'tool helper and SHA-256 required together')
+    tool_helper = validate_helper(args.tool_helper, args.tool_helper_sha256) if args.tool_helper else None
     if args.witness:
         require(not args.probe_binary and not args.execute and not args.host_window_confirmed, 'invalid witness arguments')
-        witness(args.witness)
+        witness(args.witness, tool_helper)
         return 0
     package = pathlib.Path(__file__).resolve().parents[1]
     prebuilt = validate_probe(args.probe_binary, args.probe_sha256) if args.probe_binary else None
+    require(tool_helper is None or prebuilt is not None, 'executable fixture requires prebuilt probe')
     helper = shutil.which('fusermount3')
     device = pathlib.Path('/dev/fuse')
     checks = {'linux': sys.platform == 'linux', 'non_root': os.geteuid() != 0,
@@ -111,6 +153,8 @@ def main():
     print(json.dumps(checks, sort_keys=True), flush=True)
     if prebuilt:
         print('FS02B_PREBUILT_SHA256 ' + args.probe_sha256, flush=True)
+    if tool_helper:
+        print('FS02C_HELPER_SHA256 ' + args.tool_helper_sha256, flush=True)
     if not all(checks.values()):
         print('FS02B_HOST_HOLD', flush=True)
         return 2
@@ -136,7 +180,8 @@ def main():
             parent.settimeout(15)
             env = dict(os.environ, _FUSE_COMMFD=str(child.fileno()))
             env.pop('_FUSE_COMMFD2', None)
-            mount_proc = subprocess.Popen([helper, '-o', 'ro,nosuid,nodev,noexec,default_permissions,fsname=mcpfs-fs02b', '--', str(mountpoint)], env=env, pass_fds=(child.fileno(),))
+            options = 'ro,nosuid,nodev,default_permissions,fsname=mcpfs-fs02b' + (',noexec' if tool_helper is None else ',exec')
+            mount_proc = subprocess.Popen([helper, '-o', options, '--', str(mountpoint)], env=env, pass_fds=(child.fileno(),))
             child.close()
             _, ancillary, flags, _ = parent.recvmsg(1, socket.CMSG_SPACE(4 * 4))
             descriptors = array.array('i')
@@ -152,17 +197,27 @@ def main():
         require(mounted(mountpoint), 'mountinfo missing')
         if prebuilt:
             validate_probe(probe, args.probe_sha256)
-        server = subprocess.Popen([str(probe), '--fuse-fd', str(fd)], pass_fds=(fd,), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        command = [str(probe), '--fuse-fd', str(fd)]
+        witness_command = [sys.executable, __file__, '--witness', str(mountpoint)]
+        if tool_helper:
+            validate_helper(tool_helper, args.tool_helper_sha256)
+            command += ['--tool-helper', str(tool_helper)]
+            witness_command += ['--tool-helper', str(tool_helper), '--tool-helper-sha256', args.tool_helper_sha256]
+        server = subprocess.Popen(command, pass_fds=(fd,), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         os.close(fd)
         fd = None
-        subprocess.run([sys.executable, __file__, '--witness', str(mountpoint)], check=True, timeout=30)
+        subprocess.run(witness_command, check=True, timeout=60)
         subprocess.run([helper, '-u', '--', str(mountpoint)], check=True, timeout=15)
         output, _ = server.communicate(timeout=15)
         print(output, end='', flush=True)
-        require(server.returncode == 0 and 'FS02B_DESCRIPTOR_JOIN negotiated=true' in output and ' calls=1' in output, 'joined descriptor receipt')
+        expected_calls = 5 if tool_helper else 1
+        receipt = re.search(r'^FS02B_DESCRIPTOR_JOIN negotiated=true destroyed=(true|false) reads=2 calls=' + str(expected_calls) + r'$', output, re.MULTILINE)
+        require(server.returncode == 0 and receipt is not None, 'joined descriptor receipt')
         require(not mounted(mountpoint), 'mount remains')
         if prebuilt:
             validate_probe(probe, args.probe_sha256)
+        if tool_helper:
+            validate_helper(tool_helper, args.tool_helper_sha256)
         print('FS02B_NATIVE_FIXTURE_PASS', flush=True)
         return 0
     finally:
@@ -180,6 +235,9 @@ def main():
                     server.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     server.kill(); server.wait(timeout=5)
+            if server is not None and server.stdout is not None and not server.stdout.closed:
+                print(server.stdout.read(), end='', flush=True)
+                server.stdout.close()
         if mounted(mountpoint):
             print('FS02B_CLEANUP_HOLD: ' + str(mountpoint), file=sys.stderr, flush=True)
         else:

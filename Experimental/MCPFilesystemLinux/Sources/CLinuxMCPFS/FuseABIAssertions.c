@@ -11,3 +11,6 @@ _Static_assert(sizeof(struct fuse_release_in) == 24 && sizeof(struct fuse_flush_
 _Static_assert(sizeof(struct fuse_ioctl_in) == 32 && offsetof(struct fuse_ioctl_in, in_size) == 24, "ioctl request");
 _Static_assert(sizeof(struct fuse_interrupt_in) == 8 && sizeof(struct fuse_forget_in) == 8 && sizeof(struct fuse_forget_one) == 16, "control request");
 _Static_assert(FUSE_LOOKUP == 1 && FUSE_FORGET == 2 && FUSE_GETATTR == 3 && FUSE_OPEN == 14 && FUSE_READ == 15 && FUSE_RELEASE == 18 && FUSE_FLUSH == 25 && FUSE_INIT == 26 && FUSE_OPENDIR == 27 && FUSE_READDIR == 28 && FUSE_RELEASEDIR == 29 && FUSE_ACCESS == 34 && FUSE_INTERRUPT == 36 && FUSE_DESTROY == 38 && FUSE_IOCTL == 39 && FUSE_BATCH_FORGET == 42, "opcodes");
+_Static_assert(FUSE_STATFS == 17 && FUSE_GETXATTR == 22 && FUSE_LISTXATTR == 23, "metadata opcodes");
+_Static_assert(sizeof(struct fuse_statfs_out) == 80 && offsetof(struct fuse_kstatfs, bsize) == 40, "statfs reply");
+_Static_assert(sizeof(struct fuse_getxattr_in) == 8 && sizeof(struct fuse_getxattr_out) == 8, "xattr size reply");

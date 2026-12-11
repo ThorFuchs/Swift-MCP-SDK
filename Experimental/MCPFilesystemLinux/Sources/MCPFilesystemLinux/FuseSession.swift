@@ -138,6 +138,30 @@ public actor FuseSession {
                 try r.size(24); let fh = try r.u64(0)
                 if r.opcode == 29 { try await view.releaseDirectory(ino, handle: fh) }
                 else { try await view.release(ino, handle: fh) }; return .init()
+            case 17:
+                try r.size(0); _ = try await view.attributes(ino)
+                // Synthetic capacity: this is not a storage-backed filesystem.
+                var out = Data(repeating: 0, count: 40)
+                for value: UInt32 in [4096, 255, 4096, 0, 0, 0, 0, 0, 0, 0] { FuseWire.append(value, to: &out) }
+                return .init(payload: out)
+            case 22, 23:
+                guard r.body.count >= 8, try r.u32(4) == 0 else { throw LinuxFailure(EPROTO) }
+                let size = Int(try r.u32(0)), bytes: Data
+                if r.opcode == 22 {
+                    let name = r.body.dropFirst(8)
+                    guard (2...256).contains(name.count), name.last == 0,
+                          name.dropLast().allSatisfy({ $0 > 0 && $0 < 128 }) else { throw LinuxFailure(EINVAL) }
+                    bytes = try await view.extendedAttribute(ino, name: String(decoding: name.dropLast(), as: UTF8.self))
+                } else {
+                    try r.size(8)
+                    bytes = Data(try await view.extendedAttributeNames(ino).flatMap { Array($0.utf8) + [0] })
+                }
+                if size == 0 {
+                    var out = Data(); FuseWire.append(UInt32(bytes.count), to: &out); FuseWire.append(UInt32(0), to: &out)
+                    return .init(payload: out)
+                }
+                guard size >= bytes.count else { throw LinuxFailure(ERANGE) }
+                return .init(payload: bytes)
             case 25:
                 try r.size(24); _ = try await view.attributes(ino, handle: r.u64(0)); return .init()
             case 34:

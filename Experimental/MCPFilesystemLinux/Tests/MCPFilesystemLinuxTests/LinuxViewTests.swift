@@ -251,3 +251,37 @@ private func decode(_ data: Data) throws -> [Dirent] {
     #expect(throws: LinuxFailure(EINVAL)) { try LinuxReplyPayload.open(handle: 0) }
     await view.shutdown()
 }
+
+@Test func optInToolScriptAndExactMetadataKeepAuthority() async throws {
+    let a = Backend(), b = Backend()
+    let projection = try ToolScriptProjection(helperPath: "/opt/mcpfs/bin/mcpfs-invoke")
+    let fs = try VirtualFilesystem(mounts: [mount("alpha", a), mount("beta", b, allow: false)], layout: .merged)
+    let view = try await LinuxFilesystemView.create(vfs: fs, uid: 1001, gid: 1002, toolScripts: projection)
+    let ino = try await inode(view, "/tools/alpha:run"), alias = try await inode(view, "/alpha/tools/run")
+    let denied = try await inode(view, "/tools/beta:run")
+    #expect(ino == alias && ino != denied)
+    let attr = try await view.attributes(ino), deniedAttr = try await view.attributes(denied)
+    #expect(attr.mode == 0o100500 && deniedAttr.mode == 0o100400 && attr.size > 8)
+    let h = try await view.open(alias), d = try await view.open(denied)
+    let body = try await view.read(ino, handle: h, offset: 0, count: 4096)
+    #expect(body == Data("#!/bin/sh\nexec '/opt/mcpfs/bin/mcpfs-invoke' \"$0\" \"$@\"\n".utf8))
+    #expect(attr.size == body.count)
+    #expect(try await view.attributes(ino, handle: h).size == body.count)
+    #expect(try await view.read(ino, handle: h, offset: 10, count: 5) == Data(body[10..<15]))
+    #expect(try await view.read(denied, handle: d, offset: 0, count: 4096) == Data("metadata".utf8))
+    #expect(try await view.extendedAttributeNames(ino) == ["user.mcp.mime_type", "user.mcp.name"])
+    #expect(try await view.extendedAttribute(ino, name: "user.mcp.name") == Data("run".utf8))
+    #expect(try await view.extendedAttribute(alias, name: "user.mcp.mime_type") == Data("text/x-shellscript".utf8))
+    #expect(try await view.extendedAttributeNames(denied) == ["user.mcp.name"])
+    let res = try await inode(view, "/alpha/resources/foo/a/b")
+    #expect(try await view.extendedAttribute(res, name: "user.mcp.uri") == Data("foo://a/b".utf8))
+    await #expect(throws: LinuxFailure(ENODATA)) { try await view.extendedAttribute(res, name: "user.mcp.mime_type") }
+    #expect(await a.calls == 0)
+    #expect(await b.calls == 0)
+    #expect(await a.reads == 0)
+    await #expect(throws: LinuxFailure(EACCES)) { try await view.ioctl(denied, handle: d, command: LinuxIOCTL.run) }
+    _ = try await view.ioctl(ino, handle: h, command: LinuxIOCTL.append, input: InvocationFrame.encode(Data("{}".utf8)))
+    #expect(try await view.ioctl(ino, handle: h, command: LinuxIOCTL.run).result == 1)
+    #expect(await a.calls == 1)
+    await view.shutdown()
+}

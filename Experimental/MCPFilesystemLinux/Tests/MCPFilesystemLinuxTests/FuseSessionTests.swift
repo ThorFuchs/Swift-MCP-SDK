@@ -237,3 +237,29 @@ private func find(_ view: LinuxFilesystemView, _ path: String) async throws -> U
         #expect(Glibc.recv(client, &byte, 1, Int32(MSG_DONTWAIT)) == 0)
     } catch { serve.cancel(); _ = await serve.result; throw error }
 }
+
+@Test func fuseXattrsAndStatfsWireContract() async throws {
+    let backend = SessionBackend(), (view, session, log) = try await setup(backend)
+    try await session.accept(request(26, 1, 0, initBody()))
+    let ino = try await find(view, "/tools/run")
+    func attr(_ size: UInt32, _ name: String) -> Data { word(size) + word(UInt32(0)) + Data((name + "\0").utf8) }
+    try await session.accept(request(17, 2, ino))
+    let fs = try await packet(log, 2)
+    #expect(fs.count == 96 && field(UInt32.self, fs, 56) == 4096 && field(UInt32.self, fs, 60) == 255)
+    try await session.accept(request(22, 3, ino, attr(0, "user.mcp.name")))
+    let length = try await packet(log, 3)
+    #expect(length.count == 24 && field(UInt32.self, length, 16) == 3)
+    try await session.accept(request(22, 4, ino, attr(3, "user.mcp.name")))
+    #expect(try await packet(log, 4).dropFirst(16) == Data("run".utf8))
+    try await session.accept(request(22, 5, ino, attr(2, "user.mcp.name")))
+    #expect(field(Int32.self, try await packet(log, 5), 4) == -ERANGE)
+    try await session.accept(request(22, 6, ino, attr(0, "user.mcp.mime_type")))
+    #expect(field(Int32.self, try await packet(log, 6), 4) == -ENODATA)
+    try await session.accept(request(23, 7, ino, word(UInt32(64)) + word(UInt32(0))))
+    #expect(try await packet(log, 7).dropFirst(16) == Data("user.mcp.name\0".utf8))
+    try await session.accept(request(21, 8, ino))
+    #expect(field(Int32.self, try await packet(log, 8), 4) == -EROFS)
+    #expect(await backend.calls == 0)
+    #expect(await backend.reads == 0)
+    try await session.shutdown()
+}

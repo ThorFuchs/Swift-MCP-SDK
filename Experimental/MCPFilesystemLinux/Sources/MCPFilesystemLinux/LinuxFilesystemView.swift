@@ -75,6 +75,7 @@ public actor LinuxFilesystemView {
     }
     private let vfs: VirtualFilesystem
     private let nodes: [UInt64: Node]
+    private let toolScripts: ToolScriptProjection?
     private let uid: UInt32, gid: UInt32, maximumHandles: Int, maximumTransfer: Int
     private var handles: [UInt64: Handle] = [:]
     private var pending = 0, next: UInt64 = 0
@@ -82,16 +83,18 @@ public actor LinuxFilesystemView {
     private var closed = false
 
     private init(vfs: VirtualFilesystem, nodes: [UInt64: Node], uid: UInt32, gid: UInt32,
-                 maximumHandles: Int, maximumTransfer: Int) {
+                 maximumHandles: Int, maximumTransfer: Int, toolScripts: ToolScriptProjection?) {
         self.vfs = vfs; self.nodes = nodes; self.uid = uid; self.gid = gid
         self.maximumHandles = maximumHandles; self.maximumTransfer = maximumTransfer
+        self.toolScripts = toolScripts
     }
 
     /// Bound both path records (including aliases) and logical retained strings.
     /// A failed construction does not take ownership of or shut down the VFS.
     public static func create(vfs: VirtualFilesystem, uid: UInt32, gid: UInt32,
                               maximumEntries: Int = 4096, maximumCatalogBytes: Int = 4_194_304,
-                              maximumHandles: Int = 64, maximumTransfer: Int = 1_048_576) async throws -> Self {
+                              maximumHandles: Int = 64, maximumTransfer: Int = 1_048_576,
+                              toolScripts: ToolScriptProjection? = nil) async throws -> Self {
         do {
             guard (1...262_144).contains(maximumEntries), maximumCatalogBytes > 0,
                   (1...4096).contains(maximumHandles), (4096...1_048_576).contains(maximumTransfer) else { throw LinuxFailure(EINVAL) }
@@ -100,6 +103,10 @@ public actor LinuxFilesystemView {
             var queue: [(path: String, parent: UInt64)] = [("/", 1)]
             // Charge queue growth before retaining a path. Catalog is immutable.
             entries = 1; bytes = 1
+            if let script = toolScripts?.bytes {
+                guard script.count <= maximumCatalogBytes - bytes else { throw LinuxFailure(ENOSPC) }
+                bytes += script.count
+            }
             while !queue.isEmpty {
                 try Task.checkCancellation()
                 let (path, parent) = queue.removeLast()
@@ -141,7 +148,7 @@ public actor LinuxFilesystemView {
             }
             try Task.checkCancellation()
             return Self(vfs: vfs, nodes: nodes, uid: uid, gid: gid,
-                        maximumHandles: maximumHandles, maximumTransfer: maximumTransfer)
+                        maximumHandles: maximumHandles, maximumTransfer: maximumTransfer, toolScripts: toolScripts)
         } catch { throw LinuxFailure.translate(error) }
     }
 
@@ -168,16 +175,38 @@ public actor LinuxFilesystemView {
         guard name.utf8.allSatisfy({ $0 < 128 }), let ino = n.children[name] else { throw LinuxFailure(ENOENT) }
         return ino
     }
+    private func script(_ n: Node) -> Data? {
+        n.descriptor.entry.kind == .tool && n.descriptor.invocationAllowed ? toolScripts?.bytes : nil
+    }
+    /// A bounded, read-only subset of the reference user.mcp attributes. Do not
+    /// invent remote metadata that the portable descriptor does not retain.
+    public func extendedAttributeNames(_ ino: UInt64) throws -> [String] {
+        let n = try node(ino)
+        switch n.descriptor.entry.kind {
+        case .directory: return []
+        case .tool: return script(n) == nil ? ["user.mcp.name"] : ["user.mcp.mime_type", "user.mcp.name"]
+        case .resource, .skill: return ["user.mcp.uri"]
+        }
+    }
+    public func extendedAttribute(_ ino: UInt64, name: String) throws -> Data {
+        let n = try node(ino)
+        guard try extendedAttributeNames(ino).contains(name) else { throw LinuxFailure(ENODATA) }
+        if name == "user.mcp.mime_type" { return Data("text/x-shellscript".utf8) }
+        guard let key = n.descriptor.entry.remoteKey else { throw LinuxFailure(EIO) }
+        let bytes = Data(key.utf8)
+        guard bytes.count <= 65_536 else { throw LinuxFailure(E2BIG) }
+        return bytes
+    }
     public func attributes(_ ino: UInt64, handle: UInt64? = nil) throws -> LinuxAttributes {
         let n = try node(ino), dir = n.descriptor.entry.kind == .directory
-        var size = dir ? 0 : observed[ino]?.size ?? n.descriptor.knownSize
+        let projected = script(n)
+        var size = dir ? 0 : projected?.count ?? observed[ino]?.size ?? n.descriptor.knownSize
         if let handle {
             if dir {
                 guard case .directory(let bound)? = handles[handle], bound == ino else { throw LinuxFailure(EBADF) }
             } else { size = try file(ino, handle).1 }
         }
-        // Tool files are metadata, NOT executable scripts yet. No execute bit.
-        return .init(inode: ino, size: UInt64(size ?? 0), mode: dir ? 0o40500 : 0o100400,
+        return .init(inode: ino, size: UInt64(size ?? 0), mode: dir ? 0o40500 : projected == nil ? 0o100400 : 0o100500,
                      links: n.links, uid: uid, gid: gid, sizeKnown: size != nil)
     }
     public func openDirectory(_ ino: UInt64) throws -> UInt64 {
@@ -225,7 +254,8 @@ public actor LinuxFilesystemView {
             let fh = try reserve(); pending += 1; defer { pending -= 1 }
             let handle = try await vfs.open(n.descriptor.entry.path)
             do {
-                let size = try await vfs.snapshotSize(handle)
+                let coreSize = try await vfs.snapshotSize(handle)
+                let size = script(n)?.count ?? coreSize
                 try Task.checkCancellation(); try live()
                 handles[fh] = .file(inode: ino, handle: handle, size: size)
                 if fh > (observed[ino]?.sequence ?? 0) { observed[ino] = (fh, size) }
@@ -242,7 +272,11 @@ public actor LinuxFilesystemView {
         do {
             let (h, size) = try file(ino, handle)
             guard count >= 0, count <= maximumTransfer else { throw LinuxFailure(EINVAL) }
-            let bytes = try await vfs.read(h, offset: Int(min(offset, UInt64(size))), count: count)
+            let start = Int(min(offset, UInt64(size)))
+            if let projected = script(try node(ino)) {
+                return Data(projected.dropFirst(start).prefix(count))
+            }
+            let bytes = try await vfs.read(h, offset: start, count: count)
             _ = try file(ino, handle); return bytes
         } catch { throw LinuxFailure.translate(error) }
     }
