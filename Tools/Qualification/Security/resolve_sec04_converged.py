@@ -16,9 +16,11 @@ import subprocess
 import sys
 
 PLAN = "Docs/Release/Proposals/SEC04-CONVERGED-GRAPH-PLAN.json"
-PLAN_BLOB = "c29e3f5c41ed544bd73ca345db88150f9b4331aa"
+PLAN_BLOB = "cf546888f296f01a35b01834fc9cc1eb989ea551"
 CONTRACT_BLOB = "4e01c1708c0fe9e72be6a7bc66f1456857114275"
-from sec04_contract import require, pins, compare, local_sdk, local_sdk_identity, self_test
+V4_BLOB = "b5c7121fa277538ad5b0220be74be6d7cfa90553"
+from sec04_contract import require, pins, local_sdk, local_sdk_identity, self_test
+from sec04_graph_v4 import expected_lock, compare_v4, seed_bytes, self_test_v4
 HELPERS = {"rc1_diagnostic.py": "ea792924b1c690c382795470fc9c9f7f7efdded3",
            "qualification_support.py": "21ae112630b5e62d041b0c65a3f556742c32d3fb"}
 ENTRY = 10 * 1024**3  # resolution only; not a new build entry policy
@@ -104,7 +106,10 @@ def main():
     args = parser.parse_args()
     require(blob(Path(__file__).resolve().parent / "sec04_contract.py") == CONTRACT_BLOB,
             "contract helper mismatch")
+    require(blob(Path(__file__).resolve().parent / "sec04_graph_v4.py") == V4_BLOB,
+            "v4 graph helper mismatch")
     self_test()
+    self_test_v4()
     if args.self_test:
         require(not args.execute, "self-test is isolated")
         return 0
@@ -140,7 +145,7 @@ def main():
                 ".swiftpm/configuration/registries.json")), "unreviewed resolver configuration")
     require(blob(sdk / PLAN) == PLAN_BLOB, "plan identity mismatch")
     model = read_json(sdk / PLAN)
-    require(model["schema"] == "swift-mcp-sec04-converged-graph-plan-v3", "unexpected plan schema")
+    require(model["schema"] == "swift-mcp-sec04-converged-graph-plan-v4", "unexpected plan schema")
     require(r.digest(sdk / "Package.resolved") == model["base"]["rootLockSHA256"],
             "IC04 root lock baseline mismatch")
     require(git("merge-base",model["base"]["commit"],args.commit) == model["base"]["commit"], "base ancestry mismatch")
@@ -151,6 +156,26 @@ def main():
         path = spec["path"]
         require(blob(sdk/path) == spec["baselineGitBlob"], "baseline lock mismatch: "+path)
         baseline[path] = read_json(sdk/path)
+    # Derive every target from its immutable baseline before touching a lock.
+    require(len(model["locks"]) == len(baseline) == len(model["manifests"]) == 6 and
+            {str((Path(s["path"]).parent / "Package.swift")) for s in model["locks"]} ==
+            {m["path"] for m in model["manifests"]}, "six-package inventory mismatch")
+    require(model["locks"][0]["path"] == "Package.resolved", "root must resolve first")
+    require([s["pinCount"] for s in model["locks"]] == [27,27,27,27,13,13] and
+            all(s["targetPinCount"] == 27 and len(s["intendedPinChanges"]) == 3
+                for s in model["locks"]), "unexpected baseline/target population")
+    seeded_paths = {"Examples/StdioServer/Package.resolved", "Tools/StdioFixture/Package.resolved"}
+    require({s["path"] for s in model["locks"] if s["resolutionMode"] == "CANONICAL_ROOT_SEEDED"} ==
+            seeded_paths, "unexpected seed scope")
+    require(all(len(s["intendedPinAdditions"]) == (14 if s["path"] in seeded_paths else 0)
+                for s in model["locks"]), "unexpected addition population")
+    canonical = pins(expected_lock(baseline["Package.resolved"], model["locks"][0]))
+    require(canonical["swift-json"]["state"] ==
+            {"version": model["swiftJSON"]["version"], "revision": model["swiftJSON"]["revision"]},
+            "canonical Swift-JSON mismatch")
+    for spec in model["locks"]:
+        require(pins(expected_lock(baseline[spec["path"]], spec)) == canonical,
+                "target differs from canonical root: " + spec["path"])
     swift = r.read("swift","--version",env=env)
     require("Swift version 6.4.2 (swift-6.4.2-RELEASE)" in swift and
             "Target: x86_64-unknown-linux-gnu" in swift, "exact toolchain required")
@@ -159,7 +184,8 @@ def main():
     require(min(capacity().values()) >= ENTRY, "resolution-only entry headroom HOLD")
     receipt = {"status":"READY_TO_ATTEMPT_RESOLUTION_ONLY", "sdk":args.commit, "tree":args.tree,
                "swift":swift,"entry_bytes":ENTRY,"live_guard_bytes":GUARD,
-               "free_bytes":capacity(),"network_isolated":False,"packages":len(model["locks"])}
+               "free_bytes":capacity(),"network_isolated":False,"packages":len(model["locks"]),
+               "plan_blob":PLAN_BLOB,"baseline_pins":134,"target_pins":162,"seeded_packages":2}
     print(json.dumps(receipt,indent=2))
     if not args.execute:
         return 0
@@ -194,23 +220,40 @@ def main():
             scratch.mkdir()
             common = ["--package-path",str(package),"--scratch-path",str(scratch),
                       "--cache-path",str(out/"cache")]
-            row = {"path":path,"status":"HOLD","before_sha256":r.digest(sdk/path)}
+            row = {"path":path,"status":"HOLD","before_sha256":r.digest(sdk/path),
+                   "resolution_mode":spec["resolutionMode"],"baseline_pin_count":spec["pinCount"],
+                   "target_pin_count":spec["targetPinCount"]}
             result["resolved"].append(row)
             result["active_package"] = path
             result["active_stage"] = "resolve"
             save()
             require(blob(sdk/path) == spec["baselineGitBlob"], "lock changed before its own resolution")
             (stage/"before.Package.resolved").write_bytes((sdk/path).read_bytes())
+            if path in seeded_paths:
+                require(root_pins is not None and root_pins == canonical, "audited canonical root required")
+                result["active_stage"] = "seed"
+                save()
+                seed = seed_bytes(baseline[path], spec, root_pins)
+                (stage/"seed.Package.resolved").write_bytes(seed)
+                row["seed_sha256"] = hashlib.sha256(seed).hexdigest()
+                save()
+                temporary = (sdk/path).with_name("Package.resolved.sec04-seed.tmp")
+                with temporary.open("xb") as target:
+                    target.write(seed)
+                os.replace(temporary, sdk/path)
+                require(r.digest(sdk/path) == row["seed_sha256"], "seed write mismatch")
+                result["active_stage"] = "resolve"
+                save()
             code = r.run_owned(["swift","package",*common,"resolve"],"resolve",900,sdk,stage,env)
             if (sdk/path).is_file():
                 (stage/"after.Package.resolved").write_bytes((sdk/path).read_bytes())
                 row["after_sha256"] = r.digest(sdk/path)
             require(code == 0, "resolution failed: "+path)
             actual = read_json(sdk/path)
-            ok, delta = compare(baseline[path],actual,spec)
+            ok, delta = compare_v4(baseline[path],actual,spec)
             row["pin_delta"] = delta
             save()
-            require(ok, "unexpected pin delta: "+path)
+            require(ok and pins(actual) == canonical, "unexpected pin delta: "+path)
             require(actual.get("originHash") == r.digest(package / "Package.swift"),
                     "resolved lock origin hash does not match single-root manifest")
             result["active_stage"] = "graph"
@@ -232,7 +275,7 @@ def main():
                 require(blob(sdk/m["path"]) == m["proposedGitBlob"], "manifest changed")
             if i == 0:
                 root_pins = pins(actual)
-            elif spec["pinCount"] == 27:
+            else:
                 require(pins(actual) == root_pins, "full consumer pin mismatch")
             row["status"] = "RESOLUTION_ONLY"
             result.pop("active_package", None)

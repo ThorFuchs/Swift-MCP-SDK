@@ -1,8 +1,8 @@
 {
-  "schema": "swift-mcp-sec04-converged-graph-plan-v3",
-  "status": "MANIFESTS_APPLIED_RESOLUTION_NOT_RUN",
-  "date": "2026-12-10",
-  "scope": "SEC04-A plus SEC04-B official NIOSSL 2.38.1 experiment composed with IC04/IC06; not a shipping graph",
+  "schema": "swift-mcp-sec04-converged-graph-plan-v4",
+  "status": "CANONICAL_ROOT_REPLAY_PROPOSED_NOT_RUN",
+  "date": "2026-12-11",
+  "scope": "SEC04-B-R3: preserve the reviewed v3 root target; seed two historical STDIO locks explicitly; no dependency admission",
   "base": {
     "commit": "e4bc84b13162a82ca6c01cb5bd53ee2012e05ed9",
     "tree": "e0e241a435995222107a08205c52f6c184397e81",
@@ -28,6 +28,21 @@
       "path": "Examples/StdioServer/Package.swift",
       "baselineGitBlob": "9077ce6e16ee20f03247bac60516c9173df7f6c6",
       "proposedGitBlob": "e39448d874e15925bef9cd0bf33fe8cc3ab5d2b7"
+    },
+    {
+      "path": "Examples/HTTPServer/Package.swift",
+      "baselineGitBlob": "988a655290e893a4164d557bf41295817e84f83e",
+      "proposedGitBlob": "988a655290e893a4164d557bf41295817e84f83e"
+    },
+    {
+      "path": "Examples/InProcessClient/Package.swift",
+      "baselineGitBlob": "6a9299e99ed861b4c2351a734ba3e9d9ec6c68d1",
+      "proposedGitBlob": "6a9299e99ed861b4c2351a734ba3e9d9ec6c68d1"
+    },
+    {
+      "path": "Tools/StdioFixture/Package.swift",
+      "baselineGitBlob": "a3441b0e5f82791a17f3300b37477783f8ef3059",
+      "proposedGitBlob": "a3441b0e5f82791a17f3300b37477783f8ef3059"
     }
   ],
   "locks": [
@@ -61,7 +76,10 @@
           "expectedRevision": "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2"
         }
       ],
-      "otherPinChanges": "HOLD_FOR_REVIEW"
+      "otherPinChanges": "HOLD_FOR_REVIEW",
+      "intendedPinAdditions": [],
+      "targetPinCount": 27,
+      "resolutionMode": "NATIVE_FROM_BASELINE"
     },
     {
       "path": "Tools/Conformance/SwiftFixture/Package.resolved",
@@ -93,7 +111,10 @@
           "expectedRevision": "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2"
         }
       ],
-      "otherPinChanges": "HOLD_FOR_REVIEW"
+      "otherPinChanges": "HOLD_FOR_REVIEW",
+      "intendedPinAdditions": [],
+      "targetPinCount": 27,
+      "resolutionMode": "NATIVE_FROM_BASELINE"
     },
     {
       "path": "Examples/HTTPServer/Package.resolved",
@@ -125,7 +146,10 @@
           "expectedRevision": "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2"
         }
       ],
-      "otherPinChanges": "HOLD_FOR_REVIEW"
+      "otherPinChanges": "HOLD_FOR_REVIEW",
+      "intendedPinAdditions": [],
+      "targetPinCount": 27,
+      "resolutionMode": "NATIVE_FROM_BASELINE"
     },
     {
       "path": "Examples/InProcessClient/Package.resolved",
@@ -157,7 +181,10 @@
           "expectedRevision": "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2"
         }
       ],
-      "otherPinChanges": "HOLD_FOR_REVIEW"
+      "otherPinChanges": "HOLD_FOR_REVIEW",
+      "intendedPinAdditions": [],
+      "targetPinCount": 27,
+      "resolutionMode": "NATIVE_FROM_BASELINE"
     },
     {
       "path": "Examples/StdioServer/Package.resolved",
@@ -165,21 +192,21 @@
       "pinCount": 13,
       "intendedPinChanges": [
         {
-          "identity": "swift-crypto",
-          "location": "https://github.com/apple/swift-crypto.git",
-          "oldVersion": "4.5.2",
-          "oldRevision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
-          "expectedVersion": "5.2.0",
-          "expectedRevision": "b0b1963823fe828065ef49c09c8c9489f43cf7be"
-        }
-      ],
-      "otherPinChanges": "HOLD_FOR_REVIEW"
-    },
-    {
-      "path": "Tools/StdioFixture/Package.resolved",
-      "baselineGitBlob": "6589fef49b74af16d7d9fe33aafc286aed012eea",
-      "pinCount": 13,
-      "intendedPinChanges": [
+          "identity": "swift-async-algorithms",
+          "location": "https://github.com/apple/swift-async-algorithms.git",
+          "oldVersion": "1.1.7",
+          "oldRevision": "13713a4ffdee8abd929f92568ee9462a46ae26e0",
+          "expectedVersion": "1.1.5",
+          "expectedRevision": "3da39bbc4e687d4192af7c9cf4eab805745a0b9c"
+        },
+        {
+          "identity": "swift-collections",
+          "location": "https://github.com/apple/swift-collections.git",
+          "oldVersion": "1.7.5",
+          "oldRevision": "f96b909e1a9e469620bc5037c1e24e00153f376f",
+          "expectedVersion": "1.6.0",
+          "expectedRevision": "a0cb0954ecb21e4e31b0070e6ed5674e8556685a"
+        },
         {
           "identity": "swift-crypto",
           "location": "https://github.com/apple/swift-crypto.git",
@@ -189,7 +216,299 @@
           "expectedRevision": "b0b1963823fe828065ef49c09c8c9489f43cf7be"
         }
       ],
-      "otherPinChanges": "HOLD_FOR_REVIEW"
+      "otherPinChanges": "HOLD_FOR_REVIEW",
+      "intendedPinAdditions": [
+        {
+          "identity": "async-http-client",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/swift-server/async-http-client.git",
+          "state": {
+            "revision": "4603a8036d921ea999fadb742931546c341f4bd7",
+            "version": "1.35.0"
+          }
+        },
+        {
+          "identity": "hummingbird",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/hummingbird-project/hummingbird.git",
+          "state": {
+            "revision": "aa61ccf3fe6e6c012823a0c08a45d79855a26ee0",
+            "version": "2.29.0"
+          }
+        },
+        {
+          "identity": "swift-algorithms",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-algorithms.git",
+          "state": {
+            "revision": "87e50f483c54e6efd60e885f7f5aa946cee68023",
+            "version": "1.2.1"
+          }
+        },
+        {
+          "identity": "swift-atomics",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-atomics.git",
+          "state": {
+            "revision": "0442cb5a3f98ab802acb777929fdb446bda11a34",
+            "version": "1.3.1"
+          }
+        },
+        {
+          "identity": "swift-certificates",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-certificates.git",
+          "state": {
+            "revision": "84f03fafeca28c19f5fc4b528df3d22ce8896bd7",
+            "version": "1.21.1"
+          }
+        },
+        {
+          "identity": "swift-configuration",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-configuration.git",
+          "state": {
+            "revision": "0b0c23215764302f7db752b079c024fbaff12e62",
+            "version": "1.5.0"
+          }
+        },
+        {
+          "identity": "swift-http-structured-headers",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-http-structured-headers.git",
+          "state": {
+            "revision": "933538faa42c432d385f02e07df0ace7c5ecfc47",
+            "version": "1.7.0"
+          }
+        },
+        {
+          "identity": "swift-http-types",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-http-types.git",
+          "state": {
+            "revision": "bff4b6903cdc99dda49649dd52f46c11cfd3ed50",
+            "version": "1.8.0"
+          }
+        },
+        {
+          "identity": "swift-nio",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio.git",
+          "state": {
+            "revision": "b003027fc38b649a43e9aad77c3d4e4a2c5b6997",
+            "version": "2.105.2"
+          }
+        },
+        {
+          "identity": "swift-nio-extras",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-extras.git",
+          "state": {
+            "version": "1.35.4",
+            "revision": "4534b6f4cbe78fb0948613f9c141c7f2542e5664"
+          }
+        },
+        {
+          "identity": "swift-nio-http2",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-http2.git",
+          "state": {
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "version": "1.46.0"
+          }
+        },
+        {
+          "identity": "swift-nio-ssl",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-ssl.git",
+          "state": {
+            "version": "2.38.1",
+            "revision": "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2"
+          }
+        },
+        {
+          "identity": "swift-nio-transport-services",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-transport-services.git",
+          "state": {
+            "revision": "67787bb645a5e67d2edcdfbe48a216cc549222d5",
+            "version": "1.28.0"
+          }
+        },
+        {
+          "identity": "swift-numerics",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-numerics.git",
+          "state": {
+            "revision": "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+            "version": "1.1.1"
+          }
+        }
+      ],
+      "targetPinCount": 27,
+      "resolutionMode": "CANONICAL_ROOT_SEEDED"
+    },
+    {
+      "path": "Tools/StdioFixture/Package.resolved",
+      "baselineGitBlob": "6589fef49b74af16d7d9fe33aafc286aed012eea",
+      "pinCount": 13,
+      "intendedPinChanges": [
+        {
+          "identity": "swift-async-algorithms",
+          "location": "https://github.com/apple/swift-async-algorithms.git",
+          "oldVersion": "1.1.7",
+          "oldRevision": "13713a4ffdee8abd929f92568ee9462a46ae26e0",
+          "expectedVersion": "1.1.5",
+          "expectedRevision": "3da39bbc4e687d4192af7c9cf4eab805745a0b9c"
+        },
+        {
+          "identity": "swift-collections",
+          "location": "https://github.com/apple/swift-collections.git",
+          "oldVersion": "1.7.5",
+          "oldRevision": "f96b909e1a9e469620bc5037c1e24e00153f376f",
+          "expectedVersion": "1.6.0",
+          "expectedRevision": "a0cb0954ecb21e4e31b0070e6ed5674e8556685a"
+        },
+        {
+          "identity": "swift-crypto",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "oldVersion": "4.5.2",
+          "oldRevision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+          "expectedVersion": "5.2.0",
+          "expectedRevision": "b0b1963823fe828065ef49c09c8c9489f43cf7be"
+        }
+      ],
+      "otherPinChanges": "HOLD_FOR_REVIEW",
+      "intendedPinAdditions": [
+        {
+          "identity": "async-http-client",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/swift-server/async-http-client.git",
+          "state": {
+            "revision": "4603a8036d921ea999fadb742931546c341f4bd7",
+            "version": "1.35.0"
+          }
+        },
+        {
+          "identity": "hummingbird",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/hummingbird-project/hummingbird.git",
+          "state": {
+            "revision": "aa61ccf3fe6e6c012823a0c08a45d79855a26ee0",
+            "version": "2.29.0"
+          }
+        },
+        {
+          "identity": "swift-algorithms",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-algorithms.git",
+          "state": {
+            "revision": "87e50f483c54e6efd60e885f7f5aa946cee68023",
+            "version": "1.2.1"
+          }
+        },
+        {
+          "identity": "swift-atomics",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-atomics.git",
+          "state": {
+            "revision": "0442cb5a3f98ab802acb777929fdb446bda11a34",
+            "version": "1.3.1"
+          }
+        },
+        {
+          "identity": "swift-certificates",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-certificates.git",
+          "state": {
+            "revision": "84f03fafeca28c19f5fc4b528df3d22ce8896bd7",
+            "version": "1.21.1"
+          }
+        },
+        {
+          "identity": "swift-configuration",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-configuration.git",
+          "state": {
+            "revision": "0b0c23215764302f7db752b079c024fbaff12e62",
+            "version": "1.5.0"
+          }
+        },
+        {
+          "identity": "swift-http-structured-headers",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-http-structured-headers.git",
+          "state": {
+            "revision": "933538faa42c432d385f02e07df0ace7c5ecfc47",
+            "version": "1.7.0"
+          }
+        },
+        {
+          "identity": "swift-http-types",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-http-types.git",
+          "state": {
+            "revision": "bff4b6903cdc99dda49649dd52f46c11cfd3ed50",
+            "version": "1.8.0"
+          }
+        },
+        {
+          "identity": "swift-nio",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio.git",
+          "state": {
+            "revision": "b003027fc38b649a43e9aad77c3d4e4a2c5b6997",
+            "version": "2.105.2"
+          }
+        },
+        {
+          "identity": "swift-nio-extras",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-extras.git",
+          "state": {
+            "version": "1.35.4",
+            "revision": "4534b6f4cbe78fb0948613f9c141c7f2542e5664"
+          }
+        },
+        {
+          "identity": "swift-nio-http2",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-http2.git",
+          "state": {
+            "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+            "version": "1.46.0"
+          }
+        },
+        {
+          "identity": "swift-nio-ssl",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-ssl.git",
+          "state": {
+            "version": "2.38.1",
+            "revision": "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2"
+          }
+        },
+        {
+          "identity": "swift-nio-transport-services",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-nio-transport-services.git",
+          "state": {
+            "revision": "67787bb645a5e67d2edcdfbe48a216cc549222d5",
+            "version": "1.28.0"
+          }
+        },
+        {
+          "identity": "swift-numerics",
+          "kind": "remoteSourceControl",
+          "location": "https://github.com/apple/swift-numerics.git",
+          "state": {
+            "revision": "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+            "version": "1.1.1"
+          }
+        }
+      ],
+      "targetPinCount": 27,
+      "resolutionMode": "CANONICAL_ROOT_SEEDED"
     }
   ],
   "swiftJSON": {
@@ -203,10 +522,10 @@
   ],
   "securityAdmission": "HOLD",
   "unresolved": {
-    "boringSSL": "NIOSSL 2.38.1 floor applied; native resolution/link/runtime NOT_RUN; Crypto 5.2.0 independently vendors older snapshot; independent applicability and remediation remain HOLD",
+    "boringSSL": "NIOSSL 2.38.1 resolved in four Run 003 graphs (operator reported); successor resolution/link/runtime NOT_RUN; Crypto 5.2.0 separate vendor and remediation remain HOLD",
     "x509": "1.21.2 / 1.22.0 source and reachability review",
-    "native": "NOT_RUN",
-    "resolver": "NOT_RUN",
+    "native": "SUCCESSOR_NOT_RUN",
+    "resolver": "SUCCESSOR_NOT_RUN",
     "finalGraph": "NOT_ADMITTED"
   },
   "newAppleProbePackages": "Not in the six existing active lock inventory; separately stage and qualify",
@@ -214,5 +533,74 @@
     "commit": "b943a2df7802f1a624a20fd7022d03b880db1b7f",
     "planGitBlob": "48ddf368bc6f1439081d6cc89b6280c30992b199",
     "rootManifestGitBlob": "2e7c08c82ee189fad51c75801d35254798536d8d"
-  }
+  },
+  "predecessorV3": {
+    "commit": "c1f9c27d712eb7285d2f2f6684bda33ad99c703e",
+    "tree": "7f6f98a8f2aa4a99d422e259383fa24cd181d8f1",
+    "planGitBlob": "c29e3f5c41ed544bd73ca345db88150f9b4331aa"
+  },
+  "historicalStdioDifferencesDisposition": "Converge both historical pins to the existing root versions, not new upgrades; exact 14 additions and three substitutions per STDIO lock.",
+  "run003OperatorWitness": {
+    "summarySHA256": "d9a5cad34419dfde3046e16811064c6da24b2baead01474630332b4e091d216f",
+    "stdioAfterSHA256": "a74c8b7d9e3325c9c38f725c9f0b233e66a4aa5e7f48114d74571dde416b8862",
+    "rejectedDrift": [
+      {
+        "identity": "async-http-client",
+        "root": {
+          "revision": "4603a8036d921ea999fadb742931546c341f4bd7",
+          "version": "1.35.0"
+        },
+        "observed": {
+          "version": "1.37.1",
+          "revision": "d60edb0b2dba4d9f39dce0405e109bd613c3f1e3"
+        }
+      },
+      {
+        "identity": "swift-certificates",
+        "root": {
+          "revision": "84f03fafeca28c19f5fc4b528df3d22ce8896bd7",
+          "version": "1.21.1"
+        },
+        "observed": {
+          "version": "1.22.0",
+          "revision": "64101f4859486cba9480e325a1faeac9343a1300"
+        }
+      },
+      {
+        "identity": "swift-configuration",
+        "root": {
+          "revision": "0b0c23215764302f7db752b079c024fbaff12e62",
+          "version": "1.5.0"
+        },
+        "observed": {
+          "version": "1.6.0",
+          "revision": "5c071d3a823f0e79f7eed4fe14f5bb8ee91fa669"
+        }
+      },
+      {
+        "identity": "swift-nio",
+        "root": {
+          "revision": "b003027fc38b649a43e9aad77c3d4e4a2c5b6997",
+          "version": "2.105.2"
+        },
+        "observed": {
+          "version": "2.106.0",
+          "revision": "7934ad32eaff7925ae07ec4eb1b06e7cfaabd0c8"
+        }
+      },
+      {
+        "identity": "swift-nio-http2",
+        "root": {
+          "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+          "version": "1.46.0"
+        },
+        "observed": {
+          "version": "1.46.1",
+          "revision": "bf446775a1683f5dc13240f56de2f9c55c299431"
+        }
+      }
+    ],
+    "rawEvidence": "NOT_INDEPENDENTLY_REVIEWED"
+  },
+  "seedPolicy": "Only two STDIO locks, after independently checked plan/preimages and audited actual root; preserve baseline originHash in seed, record before/seed/after, normal native resolve then locked graph and checkout audit. Never admit unplanned pins."
 }
