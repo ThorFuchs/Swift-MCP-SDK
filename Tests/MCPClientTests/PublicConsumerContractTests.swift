@@ -107,6 +107,63 @@ private func expectInvalidConsumerResult(_ body: () async throws -> Void) async 
         #expect(script.count == 1)
     }
 
+    @Test func resourceReadResultPreservesExactEnvelopeAndLegacyContents() async throws {
+        let uri = "file:///repo/index%20file"
+        let response = #"{"resultType":"complete","ttlMs":9007199254740993,"cacheScope":"private","contents":[{"uri":"file:///repo/index%20file","text":"Hällo"},{"uri":"file:///repo/image","blob":"AAEC/w=="}],"_meta":{"example.org/marker":"retained"}}"#
+        let step = ConsumerStep("resources/read", #"{"uri":"file:///repo/index%20file"}"#, response, name: uri)
+        let script = ConsumerScript([step, step])
+        let client = Client(transport: script)
+        let result: ResourceReadResult = try await client.readResourceResult(uri)
+        let expected = try consumerJSON(response)
+        #expect(result.raw == expected)
+        #expect(result.ttlMs == expected.objectValue?["ttlMs"]?.numberValue)
+        #expect(result.cacheScope == "private")
+        #expect(result.contents == [.text(uri: uri, mimeType: nil, text: "Hällo"),
+                                    .blob(uri: "file:///repo/image", mimeType: nil, data: Data([0,1,2,255]))])
+        #expect(script.count == 1)
+        let legacy = try await client.readResource(uri)
+        #expect(legacy == result.contents && script.count == 2)
+    }
+
+    @Test func resourceReadResultKeepsZeroTTLAndLegacyNormalization() async throws {
+        let response = #"{"ttlMs":0,"cacheScope":"public","contents":[]}"#
+        let script = ConsumerScript([.init("resources/read", #"{"uri":"file:///empty"}"#, response, name: "file:///empty")])
+        let result = try await Client(transport: script).readResourceResult("file:///empty")
+        let normalized = try consumerJSON(#"{"resultType":"complete","ttlMs":0,"cacheScope":"public","contents":[]}"#)
+        #expect(result.raw == normalized && result.contents.isEmpty && result.cacheScope == "public")
+        #expect(result.ttlMs == normalized.objectValue?["ttlMs"]?.numberValue)
+        #expect(script.count == 1)
+    }
+
+    @Test func resourceReadResultRejectsInvalidMetadataAndContentThroughBothAPIs() async {
+        let invalid = [
+            #"{"resultType":"complete","cacheScope":"private","contents":[]}"#,
+            #"{"resultType":"complete","ttlMs":-1,"cacheScope":"private","contents":[]}"#,
+            #"{"resultType":"complete","ttlMs":0.5,"cacheScope":"private","contents":[]}"#,
+            #"{"resultType":"complete","ttlMs":0,"cacheScope":"shared","contents":[]}"#,
+            #"{"resultType":"complete","ttlMs":0,"cacheScope":"private","contents":[{"uri":"file:///a","blob":"%%%"}]}"#,
+            #"{"resultType":"task","ttlMs":0,"cacheScope":"private","contents":[]}"#
+        ]
+        for response in invalid {
+            let step = ConsumerStep("resources/read", #"{"uri":"file:///a"}"#, response, name: "file:///a")
+            let script = ConsumerScript([step, step])
+            let client = Client(transport: script)
+            await expectInvalidConsumerResult { _ = try await client.readResourceResult("file:///a") }
+            await expectInvalidConsumerResult { _ = try await client.readResource("file:///a") }
+            #expect(script.count == 2)
+        }
+    }
+
+    @Test func resourceReadResultPreservesServerErrorWithoutRetry() async throws {
+        let step = ConsumerStep("resources/read", #"{"uri":"file:///missing"}"#,
+            #"{"code":-32002,"message":"not found","data":{"uri":"file:///missing"}}"#,
+            name: "file:///missing", replyKey: "error")
+        let script = ConsumerScript([step])
+        let expected = ClientError.server(code: -32002, message: "not found", data: try consumerJSON(#"{"uri":"file:///missing"}"#))
+        await #expect(throws: expected) { _ = try await Client(transport: script).readResourceResult("file:///missing") }
+        #expect(script.count == 1)
+    }
+
     @Test func existingEmptyResourceIsNotConvertedToNotFound() async throws {
         let script = ConsumerScript([.init("resources/read", #"{"uri":"file:///empty"}"#,
             #"{"resultType":"complete","ttlMs":0,"cacheScope":"private","contents":[]}"#, name: "file:///empty")])

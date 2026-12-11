@@ -74,6 +74,28 @@ public struct ToolResult: Sendable {
     }
 }
 
+/// A validated, completed resources/read result. The SDK does not cache it.
+/// The raw semantic JSON retains result metadata and existing legacy resultType
+/// normalization; it is not a byte-for-byte copy of the transport frame.
+public struct ResourceReadResult: Sendable {
+    public let contents: [ResourceContents]
+    /// Exact nonnegative integer milliseconds, without Int or Double conversion.
+    public let ttlMs: JSONNumber
+    /// The validated server hint, "private" or "public"; not authorization.
+    public let cacheScope: String
+    public let raw: JSON
+
+    init(_ raw: JSON) throws {
+        guard let object = raw.objectValue, let items = object["contents"]?.arrayValue,
+              let ttl = object["ttlMs"]?.numberValue, ttl.isInteger, !ttl.isNegative,
+              let scope = object["cacheScope"]?.stringValue, scope == "private" || scope == "public" else {
+            throw ClientError.invalidResponse("resource result cache metadata or contents")
+        }
+        contents = try items.map(ResourceContents.init)
+        ttlMs = ttl; cacheScope = scope; self.raw = raw
+    }
+}
+
 /// A listed resource with its URI and advertised metadata.
 public struct Resource: Sendable {
     public let uri: String, name: String
