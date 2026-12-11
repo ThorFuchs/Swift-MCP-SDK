@@ -17,7 +17,7 @@ import sys
 
 PLAN = "Docs/Release/Proposals/SEC04-CONVERGED-GRAPH-PLAN.json"
 PLAN_BLOB = "c29e3f5c41ed544bd73ca345db88150f9b4331aa"
-CONTRACT_BLOB = "74332c152ddb712ebab2881469b7666e4fbed4c5"
+CONTRACT_BLOB = "4e01c1708c0fe9e72be6a7bc66f1456857114275"
 from sec04_contract import require, pins, compare, local_sdk, local_sdk_identity, self_test
 HELPERS = {"rc1_diagnostic.py": "ea792924b1c690c382795470fc9c9f7f7efdded3",
            "qualification_support.py": "21ae112630b5e62d041b0c65a3f556742c32d3fb"}
