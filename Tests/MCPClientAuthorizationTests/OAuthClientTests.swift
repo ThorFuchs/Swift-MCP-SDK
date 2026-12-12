@@ -38,6 +38,8 @@ struct Behavior: Sendable {
     var serverScopes: [String]? = nil
     var refreshToken: String? = nil
     var refreshFails = false
+    var reportedCodeScope: String? = nil
+    var reportedRefreshScope: String? = nil
     var expiresIn = 3600
     /// Overrides the published token endpoint of the first authorization server.
     var tokenEndpoint: String? = nil
@@ -113,7 +115,9 @@ private struct FakeServers: AuthorizationHTTP {
             // Access tokens are numbered by token request; only the code grant issues a refresh token.
             let refresh = grant == "authorization_code" ? behavior.refreshToken.map { #","refresh_token":"\#($0)""# } ?? "" : ""
             let number = log.requests(to: "/token").count
-            return json(200, #"{"access_token":"token-\#(number)","token_type":"\#(behavior.tokenType)","expires_in":\#(behavior.expiresIn)\#(refresh)}"#)
+            let scope = (grant == "refresh_token" ? behavior.reportedRefreshScope : behavior.reportedCodeScope)
+                .map { #","scope":"\#($0)""# } ?? ""
+            return json(200, #"{"access_token":"token-\#(number)","token_type":"\#(behavior.tokenType)","expires_in":\#(behavior.expiresIn)\#(refresh)\#(scope)}"#)
         default:
             return json(404, #"{"error":"not_found"}"#)
         }
@@ -633,5 +637,323 @@ private func insufficient(_ scope: String, sent: String) -> HTTPAuthorizationCha
         #expect(BearerChallenge.parameters([#"Basic realm="x""#]) == nil)
         #expect(BearerChallenge.parameters(["Bearer"]) == [:])
         #expect(BearerChallenge.parameters([#"DPoP algs="ES256", bearer Scope=a"#])?["scope"] == "a")
+    }
+}
+
+
+// RC1 A2 compatibility witnesses. Do not silently substitute one token endpoint
+// authentication mechanism for an explicitly unsupported mechanism.
+@Suite struct OAuthClientRegistrationContract {
+    @Test func unsupportedAdvertisedRegistrationMethodDoesNotStartRegistration() async throws {
+        let log = Log()
+        let client = oauth(Behavior(authMethods: ["private_key_jwt"]), log: log)
+        await #expect(throws: OAuthClientError.noClientIdentity(issuer: issuer)) {
+            _ = try await client.handleChallenge(challenge())
+        }
+        #expect(log.requests(to: "/register").isEmpty)
+        #expect(log.authorizationRequests.isEmpty && log.requests(to: "/token").isEmpty)
+    }
+
+    @Test(arguments: ["private_key_jwt", "unknown-method", ""])
+    func unsupportedAssignedRegistrationMethodDoesNotStartAuthorization(_ method: String) async throws {
+        let log = Log()
+        let client = oauth(Behavior(registrationMethod: method, registrationSecret: "fixture"), log: log)
+        await #expect(throws: OAuthClientError.invalidDocument("client registration response")) {
+            _ = try await client.handleChallenge(challenge())
+        }
+        #expect(log.requests(to: "/register").count == 1)
+        #expect(log.authorizationRequests.isEmpty && log.requests(to: "/token").isEmpty)
+    }
+
+    @Test(arguments: ["client_secret_basic", "client_secret_post"])
+    func secretBasedAssignedMethodRequiresASecret(_ method: String) async throws {
+        let log = Log()
+        let client = oauth(Behavior(authMethods: [method], registrationMethod: method), log: log)
+        await #expect(throws: OAuthClientError.invalidDocument("client registration response")) {
+            _ = try await client.handleChallenge(challenge())
+        }
+        #expect(log.requests(to: "/register").count == 1)
+        #expect(log.authorizationRequests.isEmpty && log.requests(to: "/token").isEmpty)
+    }
+
+    @Test func supportedExplicitPublicRegistrationRemainsUsable() async throws {
+        let log = Log()
+        let client = oauth(Behavior(authMethods: ["none"], registrationMethod: "none"), log: log)
+        let handled = try await client.handleChallenge(challenge())
+        #expect(handled)
+        let request = try #require(log.requests(to: "/token").first)
+        #expect(form(request.body)["client_id"] == "registered-client")
+        #expect(request.headers["authorization"] == nil)
+    }
+}
+
+
+// IC02-D5: all credentials and endpoint interactions are synthetic. A
+// rendezvous controls order; the timeout only bounds a missing observation.
+private enum LifetimeFixtureFailure: Error { case rendezvousDeadline }
+private final class LifetimeGate: Sendable {
+    private let entered = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    private let released = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+
+    func pause() async throws {
+        entered.continuation.yield(())
+        entered.continuation.finish()
+        var iterator = released.stream.makeAsyncIterator()
+        guard await iterator.next() != nil else { throw CancellationError() }
+    }
+
+    func waitUntilEntered() async throws {
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask {
+                var iterator = self.entered.stream.makeAsyncIterator()
+                guard await iterator.next() != nil else { throw CancellationError() }
+            }
+            group.addTask {
+                try await Task.sleep(for: .seconds(10))
+                throw LifetimeFixtureFailure.rendezvousDeadline
+            }
+            defer { group.cancelAll() }
+            _ = try await group.next()
+        }
+    }
+
+    func open() {
+        released.continuation.yield(())
+        released.continuation.finish()
+    }
+}
+
+private final class SignOutDuringUserAgent: AuthorizationUserAgent, Sendable {
+    private let owner = Mutex<OAuthClient?>(nil)
+    let log: Log
+    init(log: Log) { self.log = log }
+    func bind(_ client: OAuthClient) { owner.withLock { $0 = client } }
+
+    func authorize(_ request: AuthorizationRequest) async throws -> URL {
+        // Reentrant sign-out must not wait for this same user-agent callback.
+        let client = owner.withLock { value in
+            let current = value
+            value = nil
+            return current
+        }
+        if let client { try await client.signOut() }
+        return try await ApprovingUserAgent(behavior: Behavior(), log: log).authorize(request)
+    }
+}
+
+private actor SuspendedRefreshStore: TokenStore {
+    let gate: LifetimeGate
+    private var saved: StoredAuthorization?
+    private var saves = 0
+    private(set) var operations: [String] = []
+    init(gate: LifetimeGate) { self.gate = gate }
+    func load(endpoint: URL) async throws -> StoredAuthorization? { saved }
+    func save(_ authorization: StoredAuthorization, endpoint: URL) async throws {
+        saves += 1
+        if saves == 2 { try await gate.pause() }
+        saved = authorization
+        operations.append("save")
+    }
+    func delete(endpoint: URL) async throws {
+        saved = nil
+        operations.append("delete")
+    }
+}
+
+private actor SuspendedRestoreStore: TokenStore {
+    let gate: LifetimeGate
+    private var saved: StoredAuthorization?
+    init(gate: LifetimeGate, saved: StoredAuthorization) { self.gate = gate; self.saved = saved }
+    func load(endpoint: URL) async throws -> StoredAuthorization? {
+        let captured = saved
+        if captured != nil { try await gate.pause() }
+        return captured
+    }
+    func save(_ authorization: StoredAuthorization, endpoint: URL) async throws { saved = authorization }
+    func delete(endpoint: URL) async throws { saved = nil }
+}
+
+@Suite(.serialized) struct OAuthSignOutLifetimeCases {
+    @Test func signOutFromUserAgentPreventsCodeExchangeAndLatePublication() async throws {
+        let log = Log()
+        let agent = SignOutDuringUserAgent(log: log)
+        let store = InMemoryTokenStore()
+        let configuration = OAuthClientConfiguration(
+            identity: .init(dynamicRegistration: .init(clientName: "lifetime")), redirectURI: redirect)
+        let client = OAuthClient(endpoint: endpoint, configuration: configuration,
+            userAgent: agent, tokenStore: store, http: FakeServers(behavior: Behavior(), log: log))
+        agent.bind(client)
+
+        await #expect(throws: CancellationError.self) {
+            _ = try await client.handleChallenge(challenge())
+        }
+        #expect(log.requests(to: "/token").isEmpty)
+        #expect(await !client.isAuthorized)
+        #expect(await store.load(endpoint: endpoint) == nil)
+        #expect(try await client.authorizationHeaders(for: endpoint).isEmpty)
+        // Explicit new challenge is allowed after the old callback unwinds.
+        #expect(try await client.handleChallenge(challenge()))
+        #expect(log.requests(to: "/token").count == 1)
+        #expect(await client.isAuthorized)
+        #expect(await store.load(endpoint: endpoint)?.accessToken == "token-1")
+    }
+
+    @Test func signOutInvalidatesRefreshAndDeletesAfterSuspendedSave() async throws {
+        let gate = LifetimeGate()
+        let store = SuspendedRefreshStore(gate: gate)
+        let log = Log()
+        let client = oauth(Behavior(refreshToken: "r1", expiresIn: 10), log: log, store: store)
+        #expect(try await client.handleChallenge(challenge()))
+        let refresh = Task { try await client.authorizationHeaders(for: endpoint) }
+        defer { gate.open(); refresh.cancel() }
+        try await gate.waitUntilEntered()
+        #expect(await client.isAuthorized)
+        let logout = Task { try await client.signOut() }
+        defer { logout.cancel() }
+        // Observe actual in-memory invalidation while the old save is suspended.
+        let deadline = ContinuousClock.now + .seconds(10)
+        while await client.isAuthorized {
+            guard ContinuousClock.now < deadline else { throw LifetimeFixtureFailure.rendezvousDeadline }
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        // A successful sign-out must not have deleted ahead of the old save.
+        #expect(await store.operations == ["save"])
+        gate.open()
+        try await logout.value
+        await #expect(throws: CancellationError.self) { _ = try await refresh.value }
+        #expect(await store.operations == ["save", "save", "delete"])
+        #expect(try await store.load(endpoint: endpoint) == nil)
+        #expect(await !client.isAuthorized)
+        #expect(try await client.authorizationHeaders(for: endpoint).isEmpty)
+    }
+
+    @Test func lateRestoreCannotRepublishCredentialsAfterSignOut() async throws {
+        let gate = LifetimeGate()
+        let stored = StoredAuthorization(issuer: issuer, resource: endpoint.absoluteString,
+            clientID: "fixture-client", clientSecret: nil, authentication: .none,
+            accessToken: "fixture-old", refreshToken: nil, scopes: ["read"], expiresAt: nil)
+        let store = SuspendedRestoreStore(gate: gate, saved: stored)
+        let log = Log()
+        let client = oauth(log: log, store: store)
+        let read = Task { try await client.authorizationHeaders(for: endpoint) }
+        defer { gate.open(); read.cancel() }
+        try await gate.waitUntilEntered()
+        try await client.signOut()
+        gate.open()
+        await #expect(throws: CancellationError.self) { _ = try await read.value }
+        #expect(try await store.load(endpoint: endpoint) == nil)
+        #expect(await !client.isAuthorized)
+        #expect(try await client.authorizationHeaders(for: endpoint).isEmpty)
+        #expect(log.all.isEmpty)
+    }
+}
+
+
+@Suite struct OAuthTransportRetirementCases {
+    @Test func signOutRetiresTransportBindingButNotInitialLoginOrOrdinaryRefresh() async throws {
+        let log = Log()
+        let owner = oauth(Behavior(refreshToken: "r1", expiresIn: 10), log: log)
+        let transport = HTTPClientTransport(endpoint: endpoint, authorization: owner)
+        let copy = transport
+        try transport.checkClientLifetime()
+        #expect(try await owner.handleChallenge(challenge()))
+        try transport.checkClientLifetime()
+        #expect(try await owner.authorizationHeaders(for: endpoint).map(\.value) == ["Bearer token-2"])
+        try copy.checkClientLifetime()
+        try await owner.signOut()
+        #expect(throws: CancellationError.self) { try transport.checkClientLifetime() }
+        #expect(throws: CancellationError.self) { try copy.checkClientLifetime() }
+        let successor = HTTPClientTransport(endpoint: endpoint, authorization: owner)
+        try successor.checkClientLifetime()
+        #expect(try await owner.handleChallenge(challenge()))
+        try successor.checkClientLifetime()
+        #expect(throws: CancellationError.self) { try transport.checkClientLifetime() }
+    }
+}
+
+
+@Suite struct OAuthEffectiveAuthorityCases {
+    @Test func priorAnonymousResponseRetiresBindingWhenLoginEstablishesCredentials() async throws {
+        let owner = oauth(log: Log())
+        let old = owner.authorizationLifetime.bind()
+        try old.attempt().admitResponse()
+        #expect(try await owner.handleChallenge(challenge()))
+        #expect(throws: CancellationError.self) { try old.check() }
+        let new = owner.authorizationLifetime.bind()
+        try new.check()
+        #expect(try await owner.authorizationHeaders(for: endpoint).map(\.value) == ["Bearer token-1"])
+    }
+
+    @Test func establishedScopeStepUpAndIssuerMigrationRetireWhilePreservingNewCredentials() async throws {
+        let log = Log()
+        let owner = oauth(Behavior(refreshToken: "r1"), log: log)
+        let first = owner.authorizationLifetime.bind()
+        #expect(try await owner.handleChallenge(challenge(#"Bearer scope="read""#)))
+        try first.attempt().admitResponse()
+        #expect(try await owner.handleChallenge(insufficient("write", sent: "Bearer token-1")))
+        #expect(throws: CancellationError.self) { try first.check() }
+        let second = owner.authorizationLifetime.bind()
+        try second.attempt().admitResponse()
+        log.authorizationServer = issuer2
+        #expect(try await owner.handleChallenge(challenge(sent: "Bearer token-2")))
+        #expect(throws: CancellationError.self) { try second.check() }
+        try owner.authorizationLifetime.bind().check()
+        #expect(try await owner.authorizationHeaders(for: endpoint).map(\.value) == ["Bearer token-3"])
+        #expect(log.requests(to: "/token").map(\.url) == ["\(issuer)/token", "\(issuer)/token", "\(issuer2)/token"])
+    }
+
+    @Test func stampedInitialHeadersAndRefreshStayBoundToSameGrant() async throws {
+        let owner = oauth(Behavior(refreshToken: "r1", expiresIn: 10), log: Log())
+        let binding = owner.authorizationLifetime.bind()
+        let initial = try await owner.boundAuthorizationHeaders(for: endpoint, binding: binding)
+        #expect(initial.headers.isEmpty)
+        #expect(try await owner.boundHandleChallenge(challenge(), attempt: initial.attempt))
+        #expect(throws: CancellationError.self) { try initial.attempt.admitResponse() }
+        let refreshed = try await owner.boundAuthorizationHeaders(for: endpoint, binding: binding)
+        #expect(refreshed.headers.map(\.value) == ["Bearer token-2"])
+        try refreshed.attempt.admitResponse()
+        try binding.check()
+        let next = try await owner.boundAuthorizationHeaders(for: endpoint, binding: binding)
+        #expect(next.headers.map(\.value) == ["Bearer token-3"])
+        try next.attempt.admitResponse()
+        try refreshed.attempt.check()
+    }
+}
+
+
+@Suite struct OAuthReportedScopeLifetimeCases {
+    @Test(arguments: [true, false])
+    func refreshOnlyRetainsBindingForUnchangedKnownOrOmittedGrant(_ same: Bool) async throws {
+        let owner = oauth(Behavior(refreshToken: "r1", reportedCodeScope: "read write",
+                                   reportedRefreshScope: same ? "write read" : "read", expiresIn: 10), log: Log())
+        let old = owner.authorizationLifetime.bind()
+        #expect(try await owner.handleChallenge(challenge()))
+        try old.attempt().admitResponse()
+        if same {
+            let next = try await owner.boundAuthorizationHeaders(for: endpoint, binding: old)
+            #expect(next.headers.map(\.value) == ["Bearer token-2"])
+            try old.check()
+        } else {
+            await #expect(throws: CancellationError.self) {
+                _ = try await owner.boundAuthorizationHeaders(for: endpoint, binding: old)
+            }
+            #expect(throws: CancellationError.self) { try old.check() }
+            let fresh = owner.authorizationLifetime.bind()
+            // The refreshed credential is present for the successor. A further
+            // refresh repeating its known grant does not retire that successor.
+            let next = try await owner.boundAuthorizationHeaders(for: endpoint, binding: fresh)
+            #expect(next.headers.map(\.value) == ["Bearer token-3"])
+        }
+    }
+
+    @Test func explicitRefreshScopeWithNoPreviousReportIsNotAssumedEqualToRequestedScope() async throws {
+        let owner = oauth(Behavior(refreshToken: "r1", reportedRefreshScope: "read", expiresIn: 10), log: Log())
+        let old = owner.authorizationLifetime.bind()
+        #expect(try await owner.handleChallenge(challenge(#"Bearer scope="read""#)))
+        try old.attempt().admitResponse()
+        await #expect(throws: CancellationError.self) {
+            _ = try await owner.boundAuthorizationHeaders(for: endpoint, binding: old)
+        }
+        try owner.authorizationLifetime.bind().check()
     }
 }

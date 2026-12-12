@@ -31,16 +31,16 @@ let package = Package(
         // Provisional development graph; official dependency admission remains open.
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.105.2"),
         .package(url: "https://github.com/hummingbird-project/hummingbird.git", exact: "2.29.0"),
-        .package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.37.2"),
+        .package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.38.1"),
         .package(url: "https://github.com/apple/swift-http-types.git", from: "1.8.0", traits: []),
-        .package(url: "https://github.com/apple/swift-nio-extras.git", from: "1.34.1"),
+        .package(url: "https://github.com/apple/swift-nio-extras.git", from: "1.35.4"),
         .package(url: "https://github.com/apple/swift-nio-transport-services.git", from: "1.20.0"),
         .package(url: "https://github.com/apple/swift-collections.git", exact: "1.6.0"),
         .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.35.0"),
-        // Swift-JSON 1.9.0 (macOS 15 / iOS 18 / Linux, like this package).
-        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
+        // Swift-JSON 1.11.0 minimum: opt-in preserved-mode constructed integer spelling.
+        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.11.0"),
         // CryptoKit on Apple platforms; the API-compatible swift-crypto elsewhere.
-        .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.2.0"),
         .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.12.1"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),
         .package(url: "https://github.com/apple/swift-metrics.git", from: "2.12.0"),
@@ -112,7 +112,7 @@ let package = Package(
         .target(name: "MCPHTTPAuthorization", dependencies: ["MCPHTTP",
             "MCPServer", "MCPProtocol",
             .product(name: "JSON", package: "swift-json")]),
-        .testTarget(name: "MCPHTTPTests", dependencies: ["MCPHTTPAuthorization", "MCPHTTP", "MCPTasks",
+        .testTarget(name: "MCPHTTPTests", dependencies: ["MCPHTTPAuthorization", "MCPHTTP", "MCPTasks", .product(name: "Logging", package: "swift-log"),
             .product(name: "NIOCore", package: "swift-nio"), .product(name: "NIOPosix", package: "swift-nio"),
             .product(name: "NIOTransportServices", package: "swift-nio-transport-services", condition: .when(platforms: [.macOS, .iOS])),
             "MCPServiceLifecycle",

@@ -1,14 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 import Synchronization
 import Testing
 import JSON
 import MCPProtocol
 import MCPServer
-import MCPHTTP
+@testable import MCPHTTP
+import NIOCore
 import MCPServiceLifecycle
 
+// Test-only monotonic boundary receipts. These observe the original service and
+// transport calls; they do not infer internal phases that are not exposed.
+private final class LifecycleTrace: Sendable {
+    private let start = ContinuousClock.now
+    private let events = Mutex<[String]>([])
+    func mark(_ phase:String) {
+        let elapsed = start.duration(to:.now)
+        events.withLock { $0.append("\(elapsed) \(phase)") }
+    }
+    func dump(tls:Bool) {
+        for entry in events.withLock({ $0 }) { print("LIFECYCLE_PHASE tls=\(tls) \(entry)") }
+    }
+}
+private final class LifecycleChannelTrace: ChannelInboundHandler, Sendable {
+    typealias InboundIn = any Channel
+    let trace:LifecycleTrace
+    init(_ trace:LifecycleTrace) { self.trace = trace }
+    func channelRead(context:ChannelHandlerContext,data:NIOAny) {
+        let child = unwrapInboundIn(data)
+        trace.mark("child.accepted")
+        child.closeFuture.whenComplete { [trace] result in trace.mark("child.closeFuture=\(result)") }
+        context.fireChannelRead(data)
+    }
+}
 private final class LifecycleClientFlag: Sendable {
     let value = Mutex(false), output = Mutex<URL?>(nil)
     func sawAcknowledgement() -> Bool {
@@ -56,6 +85,8 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
 
 @Suite(.serialized) struct NativeLifecycleHTTP {
     @Test(arguments:[false,true]) func boundReadinessClosesAcceptedSubscriptionChannelsAndListener(tls:Bool) async throws {
+        let trace = LifecycleTrace()
+        defer { trace.dump(tls:tls) }
         let core = try await Server.make(info:JSONParser().parseWithReport(Array(#"{"name":"owned-http","version":"1"}"#.utf8)).result,catalog:ServerCatalog(),
             cursors:CursorProtector(keys:[.init(identifier:ScalarText("k"),material:Data(repeating:4,count:32))],active:ScalarText("k"),clock:{1000}))
         let principal = VerifiedPrincipal(subject:ScalarText("local"),issuer:ScalarText("test"),resource:ScalarText("loopback"),scopes:[])
@@ -64,28 +95,74 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
             let cert = try #require(Bundle.module.url(forResource:"test-cert",withExtension:"pem",subdirectory:"Resources")), key = try #require(Bundle.module.url(forResource:"test-key",withExtension:"pem",subdirectory:"Resources"))
             security = .protectedResource(LifecycleAccess(principal:principal),try HTTPServerTLSIdentity(pemCertificateChain:Data(contentsOf:cert),pemPrivateKey:Data(contentsOf:key)))
         } else { security = .loopbackDevelopment(principal) }
-        let transport = try HTTPTransport(server:core,configuration:.init(admission:HTTPAdmission(),authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:security,drainMilliseconds:100))
+        let observationInstalled = Mutex(false), observer = LifecycleChannelTrace(trace)
+        #if DEBUG
+        let trackerFactory:@Sendable (Int) -> HTTPChannelTracker = { limit in
+            HTTPChannelTracker(limit:limit,phaseObserver:{ phase,count in trace.mark("http.\(phase) active=\(count.map(String.init) ?? "n/a")") })
+        }
+        #else
+        let trackerFactory:@Sendable (Int) -> HTTPChannelTracker = { HTTPChannelTracker(limit:$0) }
+        #endif
+        let transport = try HTTPTransport(server:core,configuration:.init(admission:HTTPAdmission(),authority:AuthorityPolicy(authorities:["localhost"],origins:[]),security:security,drainMilliseconds:100),makeEventLoops:{ HTTPEventLoopOwner() },observeBoundChannel:{ channel in
+            trace.mark("listener.bound")
+            channel.closeFuture.whenComplete { result in trace.mark("listener.closeFuture=\(result)") }
+            channel.pipeline.addHandler(observer,position:.first).whenComplete { result in
+                if case .success = result { observationInstalled.withLock { $0 = true }; trace.mark("child.observer.installed") }
+                else { trace.mark("child.observer.installFailed=\(result)") }
+            }
+        },makeChannelTracker:trackerFactory)
         let address = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
         let component = try TransportService(name:"http",run:{ ready in
             defer { address.continuation.finish() }
-            try await transport.run { value in try await ready(); address.continuation.yield(value) }
-        },shutdown:{ await transport.shutdown() })
-        let service = try ServerService(server:core,components:[component],policy:DrainCoordinator(drainMilliseconds:2000))
+            trace.mark("transport.run.enter")
+            do {
+                try await withTaskCancellationHandler {
+                    try await transport.run { value in
+                        trace.mark("transport.ready.enter"); try await ready(); address.continuation.yield(value)
+                        trace.mark("transport.ready.return")
+                    }
+                } onCancel: { trace.mark("transport.owner.cancelled") }
+                trace.mark("transport.run.joined")
+            } catch { trace.mark("transport.run.error=\(error)"); throw error }
+        },shutdown:{ trace.mark("transport.shutdown.enter"); await transport.shutdown(); trace.mark("transport.shutdown.return") },forceClose:{ trace.mark("component.forceClose") })
+        let service = try ServerService(components:[component],policy:DrainCoordinator(drainMilliseconds:2000),stopAdmission:{
+            trace.mark("stopAdmission.enter"); await core.stopAdmission(); await core.closeSubscriptions(); trace.mark("stopAdmission.return")
+        })
         let bytes = Data(#"{"jsonrpc":"2.0","id":1,"method":"subscriptions/listen","params":{"notifications":{"toolsListChanged":true},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#.utf8)
         let clientStarted = LifecycleClientFlag(), clientStatus = Mutex<Int32?>(nil), bound = Mutex<HTTPTransport.Address?>(nil)
-        try await withThrowingTaskGroup(of:Void.self) { group in
+        let shutdownStarted = Mutex<ContinuousClock.Instant?>(nil)
+        do { try await withThrowingTaskGroup(of:Void.self) { group in
             defer { service.requestShutdown(); group.cancelAll() }
-            group.addTask { try await service.run() }
+            group.addTask {
+                trace.mark("service.run.enter")
+                do { try await service.run(); trace.mark("service.run.joined") }
+                catch { trace.mark("service.run.error=\(error)"); throw error }
+            }
             var iterator = address.stream.makeAsyncIterator()
             let value = try #require(await iterator.next()); bound.withLock { $0 = value }
             try await lifecycleWait { await service.readiness.state == .ready }
+            try await lifecycleWait { observationInstalled.withLock { $0 } }
             #expect(await service.readiness.state == .ready)
-            group.addTask { clientStatus.withLock { $0 = nil }; let result = try await subscriptionClient(value,body:bytes,started:clientStarted); clientStatus.withLock { $0 = result } }
+            group.addTask {
+                clientStatus.withLock { $0 = nil }; trace.mark("subscription.client.enter")
+                do {
+                    let result = try await subscriptionClient(value,body:bytes,started:clientStarted)
+                    clientStatus.withLock { $0 = result }; trace.mark("subscription.client.exit=\(result)")
+                } catch { trace.mark("subscription.client.error=\(error)"); throw error }
+            }
             try await lifecycleWait { clientStarted.sawAcknowledgement() }
+            trace.mark("subscription.acknowledged")
             #expect(await core.activity.subscriptions == 1)
             #expect(clientStarted.value.withLock { $0 })
             #expect(await transport.activity.connections >= 1)
+            shutdownStarted.withLock { $0 = .now }; trace.mark("service.shutdown.requested")
             service.requestShutdown(); service.requestShutdown(); try await group.waitForAll()
+            trace.mark("service.and.client.joined")
+        } } catch {
+            let report = await service.report, io = await transport.activity, activity = await core.activity
+            let elapsed = shutdownStarted.withLock { $0 }.map { $0.duration(to:.now).description } ?? "not-started"
+            print("LIFECYCLE_FAILURE_DIAGNOSTIC tls=\(tls) error=\(error) elapsed=\(elapsed) started=\(report.started) joined=\(report.joined) escalated=\(report.escalated) failure=\(String(describing:report.failure)) connections=\(io.connections) requests=\(io.requests) coreActive=\(activity.active) subscriptions=\(activity.subscriptions)")
+            throw error
         }
         #expect(clientStatus.withLock { $0 } == 0)
         let report = await service.report, activity = await core.activity, io = await transport.activity
@@ -93,9 +170,23 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
         #expect(activity.active == 0 && activity.subscriptions == 0 && activity.eventBytes == 0 && activity.bufferedBytes == 0)
         #expect(io.connections == 0 && io.requests == 0)
         let value = try #require(bound.withLock { $0 })
-        let fd = socket(AF_INET,SOCK_STREAM,0); defer { _ = Darwin.close(fd) }
-        var target = sockaddr_in(); target.sin_len = UInt8(MemoryLayout<sockaddr_in>.size); target.sin_family = sa_family_t(AF_INET); target.sin_port = UInt16(value.port).bigEndian; target.sin_addr.s_addr = inet_addr("127.0.0.1")
+        #if canImport(Darwin)
+        let fd = Darwin.socket(AF_INET, SOCK_STREAM, 0)
+        defer { _ = Darwin.close(fd) }
+        #elseif canImport(Glibc)
+        let fd = Glibc.socket(AF_INET, Int32(SOCK_STREAM.rawValue), 0)
+        defer { _ = Glibc.close(fd) }
+        #endif
+        var target = sockaddr_in()
+        #if canImport(Darwin)
+        target.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        #endif
+        target.sin_family = sa_family_t(AF_INET); target.sin_port = UInt16(value.port).bigEndian; target.sin_addr.s_addr = inet_addr("127.0.0.1")
+        #if canImport(Darwin)
         let status = withUnsafePointer(to:&target) { p in p.withMemoryRebound(to:sockaddr.self,capacity:1) { Darwin.connect(fd,$0,socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        #elseif canImport(Glibc)
+        let status = withUnsafePointer(to:&target) { p in p.withMemoryRebound(to:sockaddr.self,capacity:1) { Glibc.connect(fd,$0,socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        #endif
         #expect(status == -1 && errno == ECONNREFUSED)
     }
     @Test func embeddedCancellationJoinsListenerAndCooperativeActiveProvider() async throws {

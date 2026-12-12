@@ -211,7 +211,18 @@ Codex must not claim that a task is complete because code was generated, a scrip
 
 ## 5. Living execution queue
 
-Read the [task dependency graph and critical path](RC1-EXECUTION-DAG.md) for admission boundaries. This queue orders work that can advance before M01. `PREPARED_NOT_RUN` means operator execution or decision remains pending.
+The ratified work packages refine this plan, not a parallel hierarchy. Refresh exact refs and evidence after material changes. Routine work continues under [Issue #12](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12); milestone and protected-action boundaries remain explicit.
+
+| Priority | Current dependency-ready work | Status and boundary |
+|---|---|---|
+| 1 | [Wave 1: RC1 Core Closure, #23](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/23), W1.1: complete shutdown review and independently verify original conformance evidence. | ACTIVE. [PR #22](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/22) remains draft. Direct registry and distinct-error evidence and strengthened two-profile archive verification are ready for review. Deterministic deadline tests and test-cleanup refinements have executed on the authorized development host; exact scopes and retained failures are in the native execution receipt. Preserve the original TLS deadline failure and runner HOLD; shutdown admission remains held pending SD-F03 disposition. |
+| 2 | W1.2–W1.3: advance deployment-profile, external-consumer, security, dependency, documentation and release qualification from exact reviewed candidates; see the [qualification working receipt](../Migration/FirstIntegration/RC1-QUALIFICATION-ACCELERATION.md). | ACTIVE where dependencies and host authority permit. The revision-pinned external consumer passed the narrow development-host Debug/Release matrix; the [native receipt](../Migration/FirstIntegration/RC1-NATIVE-EXECUTION.md) and [profile ledger](PRODUCT-READINESS.md#deployment-profile-gate-ledger) identify exact scope and remaining hosts. Root development-host Debug/Release builds do not admit minimum OS, device or Linux runtimes. All four profiles and release gates remain applicable. |
+| 3 | [Wave 2: Full Tasks Extension, #24](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/24). | QUEUED after the Wave 1 Control Tower milestone; safe read-only preparation allowed. Full Tasks admission is not an extra RC1 prerequisite. The upstream notification scenario remains skipped and not admitted. |
+| 4 | [Wave 3: Advanced Authorization, #25](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/25). | QUEUED after the Wave 2 milestone. OAuth A1–A5 remain in RC1; A6 is deferred beyond RC1. Any selected A6 inclusion before 1.0 requires a separate Control Tower decision. |
+
+### Historical pre-M01 queue (retained for provenance)
+
+The following was the queue at the earlier preparation snapshot, not the current implementation state. `PREPARED_NOT_RUN` in that snapshot meant operator execution or decision remained pending.
 
 | Priority | Task and next action | Status and boundary |
 |---|---|---|
@@ -222,3 +233,7 @@ Read the [task dependency graph and critical path](RC1-EXECUTION-DAG.md) for adm
 | 5 | M02 sequencing decision and M03 read-only preparation | Carry forward the accepted feasibility/final versioned graph sequencing. Keep official H3 open and use the [early H3.1 request packet](S02/H3-EARLY-DIAGNOSTIC-PACKET.md) only if it becomes a controlling blocker. Review the [Core real-teardown preflight](S03/S03-T01-TEARDOWN-PREFLIGHT.md), then refresh exact donor candidates and receipts. |
 
 Refresh live refs, receipts and the queue after an admission or material evidence change. Select a dependency-ready task within the [standing execution mandate](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12). Batch routine handoffs for M01–M06 and stop the dependent lane at a protected action or genuine prerequisite.
+
+### Wave 1 security and consumer increment
+
+The [scoped decision ledger](../Migration/FirstIntegration/RC1-SCOPED-ADMISSION.md), [SEC01 source and advisory review](RC1-SECURITY-CLOSURE.md), and [independent consumer receipt](../Migration/FirstIntegration/RC1-CONSUMER-EXPANSION.md) extend the existing Wave 1 queue. STDIO Debug/Release is evidenced on the development host; Linux/minimum runtime remain open. The HTTPS/OAuth fixture has separate qualification status. Security and HTTP shutdown remain HOLD pending explicit decisions. Waves 2 and 3 remain queued. This does not establish a parallel roadmap.

@@ -1,6 +1,6 @@
 # RC1 task dependencies and milestone admissions
 
-> Historical preparation snapshot: see [current integration and custody status](../Migration/FirstIntegration/ASSURANCE-CONSOLIDATION.md) before using its status or sequencing statements.
+> Historical preparation snapshot: the diagram and sequencing below record the earlier preparation state, not the current critical path. The current [living execution queue](RC1-SPRINT-PLAN.md#5-living-execution-queue) implements the ratified sequence: [Wave 1 RC1 closure](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/23) is active; [Wave 2 Full Tasks](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/24) follows its Control Tower milestone; [Wave 3 Advanced Authorization](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/25) follows the Wave 2 milestone. Existing RC1 safety, deployment and admission gates still apply; full Tasks and A6 are not added as RC1 prerequisites.
 
 **Status** Control Tower accepted the sequencing direction. Native lanes, protected actions and exact milestone admissions remain pending. The [sprint plan](RC1-SPRINT-PLAN.md) holds the prioritized queue and stable task IDs. The backward roadmap and U00–U08 still govern release gates. [Mandate #12](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/12)
 

@@ -13,6 +13,7 @@ struct RequestKey: Sendable, Hashable {
     let origin: ScalarText
     let id: ScalarText
     static func make(_ id: RequestID, principal: VerifiedPrincipal, origin: ScalarText, budget: RequestBudget) async throws -> Self {
+        try id.requireWireKind()
         let text: ScalarText
         switch id {
         case .string(let value): text = ScalarText("s:" + value.description)

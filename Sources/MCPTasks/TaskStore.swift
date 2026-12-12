@@ -20,6 +20,17 @@ public struct TaskOwner: Hashable, Sendable, Codable {
     public init(_ principal: VerifiedPrincipal) {
         self.init(issuer: principal.issuer.description, subject: principal.subject.description, resource: principal.resource.description)
     }
+    /// Compare the same scalar-exact identity as VerifiedPrincipal.
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        ScalarText(lhs.issuer) == ScalarText(rhs.issuer) &&
+        ScalarText(lhs.subject) == ScalarText(rhs.subject) &&
+        ScalarText(lhs.resource) == ScalarText(rhs.resource)
+    }
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(ScalarText(issuer))
+        hasher.combine(ScalarText(subject))
+        hasher.combine(ScalarText(resource))
+    }
     /// The owner as a principal without scopes, for owner-scoped delivery.
     var principal: VerifiedPrincipal {
         VerifiedPrincipal(subject: ScalarText(subject), issuer: ScalarText(issuer), resource: ScalarText(resource), scopes: [])

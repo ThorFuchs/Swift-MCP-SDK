@@ -1,0 +1,42 @@
+# REVIEW DRAFT ONLY. This file is not an active GitHub Actions workflow.
+# Moving it to .github/workflows and triggering it requires explicit approval.
+# The approved workflow successor SHA must be configured separately; checkout remains the exact test candidate.
+name: Linux RC1 qualification proposal
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  lnx01:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.sha == vars.RC1_APPROVED_WORKFLOW_SHA
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+            configuration: debug
+          - runner: ubuntu-24.04
+            arch: x86_64
+            configuration: debug
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - name: Check out approved workflow source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: workflow-src
+          persist-credentials: false
+      - name: Check out exact SDK diagnostic source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: b4c8c29dcc6e45a0c5964a1a95205f65a7f0aa1e
+          path: sdk
+          persist-credentials: false
+      - name: Run guarded diagnostic
+        env:
+          RC1_EXPECTED_ARCH: ${{ matrix.arch }}
+        shell: bash
+        run: python3 workflow-src/Docs/Release/Proposals/linux-hosted-run.py

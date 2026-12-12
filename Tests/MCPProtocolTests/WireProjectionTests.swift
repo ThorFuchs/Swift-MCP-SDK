@@ -22,7 +22,14 @@ import MCPProtocol
         let root = try document.root(at: definition, limits: .balanced).result
         let plan = try WireDefinitionPlan.compile(root, limits: .balanced).result
         #expect(try checkedWitness(plan, row["positive"]!), "positive \(definition)")
-        #expect(try !checkedWitness(plan, row["negative"]!), "negative \(definition)")
+        if definition == .JSONValue {
+            // Frozen generated-schema witness; the dated TypeScript union
+            // explicitly includes null. Preserve the historical fixture bytes.
+            #expect(row["negative"] == .null)
+            #expect(try checkedWitness(plan, row["negative"]!), "reconciled JSONValue null")
+        } else {
+            #expect(try !checkedWitness(plan, row["negative"]!), "negative \(definition)")
+        }
     }
 }
 

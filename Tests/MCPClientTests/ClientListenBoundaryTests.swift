@@ -194,3 +194,54 @@ private func boundaryLabel(_ event: ListenEvent) -> String {
         #expect(prompts.withLock { $0 } == ["ack", "prompts"])
     }
 }
+
+
+@Suite(.serialized) struct ClientReservedFilterIdentityCases {
+    @Test func extensionsCannotSupplyCoreFilterKeysEvenWhenTypedFieldsAreOmitted() async throws {
+        let cases: [(String, JSON)] = [
+            ("toolsListChanged", .boolean(true)),
+            ("promptsListChanged", .boolean(true)),
+            ("resourcesListChanged", .boolean(true)),
+            ("resourceSubscriptions", .array([.string("file:///one")]))
+        ]
+        for (key, value) in cases {
+            for typedEnabled in [false, true] {
+                let exchanges = Mutex(0)
+                let transport = BoundaryTransport(script: { id, _ in
+                    exchanges.withLock { $0 += 1 }
+                    return [boundaryAck(id, "{}"), boundaryClose(id)]
+                })
+                let filter = SubscriptionFilter(toolsListChanged: typedEnabled,
+                    promptsListChanged: typedEnabled, resourcesListChanged: typedEnabled,
+                    resourceSubscriptions: typedEnabled ? ["file:///one"] : [],
+                    extensions: [key: value])
+                await #expect(throws: JSONFailure(.configuration, code: .invalidOperation)) {
+                    try await Client(transport: transport).listen(filter) { _ in
+                        Issue.record("reserved key reached subscription callback")
+                    }
+                }
+                #expect(exchanges.withLock { $0 } == 0)
+            }
+        }
+    }
+
+    @Test func unrelatedExtensionMembersStayRawAndCoreFieldRemainsTyped() async throws {
+        let raw = try WireCodec.parse(Array(#"{"nested":[null,{"x":17}]}"#.utf8), limits: .balanced).result
+        let transport = BoundaryTransport(script: { id, filter in
+            #expect(filter["toolsListChanged"] == .boolean(true))
+            #expect(filter["x-toolsListChanged"] == raw)
+            return [boundaryAck(id, #"{"toolsListChanged":true,"x-toolsListChanged":{"nested":[null,{"x":17}]}}"#), boundaryClose(id)]
+        })
+        let seen = Mutex(0)
+        try await Client(transport: transport).listen(.init(toolsListChanged: true,
+            extensions: ["x-toolsListChanged": raw])) { event in
+                guard case .acknowledged(let filter) = event else {
+                    Issue.record("unexpected extension event")
+                    return
+                }
+                #expect(filter.objectValue?["x-toolsListChanged"] == raw)
+                seen.withLock { $0 += 1 }
+            }
+        #expect(seen.withLock { $0 } == 1)
+    }
+}

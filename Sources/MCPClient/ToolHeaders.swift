@@ -90,7 +90,7 @@ public struct ToolHeaders: Sendable {
                 text = flag ? "true" : "false"
             case .integer:
                 guard let number = value.numberValue, number.isInteger, let integer = try? number.integer(as: Int64.self),
-                      abs(integer) <= 9_007_199_254_740_991 else { return nil }
+                      (-9_007_199_254_740_991...9_007_199_254_740_991).contains(integer) else { return nil }
                 text = String(integer)
             }
             return ("Mcp-Param-" + declaration.name, HeaderValue.encode(text))

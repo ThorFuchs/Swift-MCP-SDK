@@ -47,3 +47,27 @@ private func json(_ text: String) throws -> JSON { try WireCodec.parse(Array(tex
         #expect(throws: ToolHeaders.Invalid.self) { try ToolHeaders(inputSchema: json(schema)) }
     }
 }
+
+
+@Suite struct ToolHeaderIntegerBoundaryCases {
+    @Test func safeIntegerRangeIsInclusiveAndOutOfRangeValuesDoNotTrap() throws {
+        let headers = try ToolHeaders(inputSchema: json(#"{"type":"object","properties":{"n":{"type":"integer","x-mcp-header":"N"}}}"#))
+        let cases: [(String, String?)] = [
+            ("0", "0"), ("-9007199254740991", "-9007199254740991"),
+            ("9007199254740991", "9007199254740991"),
+            ("-9007199254740992", nil), ("9007199254740992", nil),
+            ("-9223372036854775808", nil), ("9223372036854775807", nil),
+            ("-9223372036854775809", nil), ("9223372036854775808", nil),
+            ("1.25", nil), ("null", nil)
+        ]
+        for (token, expected) in cases {
+            let arguments = try json(#"{"n":\#(token)}"#)
+            let actual = headers.headers(for: arguments)
+            if let expected {
+                #expect(actual.count == 1 && actual.first?.name == "Mcp-Param-N" && actual.first?.value == expected)
+            } else {
+                #expect(actual.isEmpty, "unexpected header for \(token)")
+            }
+        }
+    }
+}

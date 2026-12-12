@@ -16,10 +16,13 @@ public struct OutgoingRequest: Sendable {
     public let body: Data
     /// Already-encoded `Mcp-Param-*` headers for `tools/call` (see `ToolHeaders`).
     public let parameterHeaders: [(name: String, value: String)]
-    /// Creates the wire request and its transport routing metadata.
+    /// Creates the wire request and its transport routing metadata. Expert callers
+    /// own body/metadata consistency; this initializer does not parse the body.
     public init(id: RequestID, method: String, name: String?, body: Data, parameterHeaders: [(name: String, value: String)] = []) {
         self.id = id; self.method = method; self.name = name; self.body = body; self.parameterHeaders = parameterHeaders
     }
+
+    package func requireWireID() throws { try id.requireWireKind() }
 }
 
 /// Carries one request to its terminal response.
@@ -41,4 +44,11 @@ public protocol ClientTransport: Sendable {
 extension ClientTransport {
     /// Default for transports without HTTP parameter-header mirroring.
     public var mirrorsToolParameters: Bool { false }
+}
+
+// Package-owned transports can report an explicit lifetime retirement without
+// changing the public protocol or requiring an opaque custom host to conform.
+// A positive check is not a proof of effective authorization equivalence.
+package protocol ClientLifetimeChecking: Sendable {
+    func checkClientLifetime() throws
 }

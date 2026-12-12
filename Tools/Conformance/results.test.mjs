@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {matchesScenario, classifyChecks, diagnosticsNeedHold} from './results.mjs';
+import {matchesScenario, classifyChecks, diagnosticsNeedHold, assessLeg} from './results.mjs';
 
 test('matches full scenario identity before timestamp', () => {
   assert.equal(matchesScenario('auth/iss-supported-2026-12-07T01-00-00-000Z','client','auth/iss-supported'),true);
@@ -21,4 +21,16 @@ test('failing or missing diagnostics produce HOLD without changing the scored se
   assert.equal(diagnosticsNeedHold([{status:'SUCCESS'},{status:'WARNING'}],2),false);
   assert.equal(diagnosticsNeedHold([{status:'SUCCESS'},{status:'FAILURE'}],2),true);
   assert.equal(diagnosticsNeedHold([{status:'SUCCESS'}],2),true);
+});
+
+
+test('required outcomes do not erase optional or missing results',()=>{
+  const rows=[{name:'a',classification:'REQUIRED',status:'WARNING'},
+              {name:'b',classification:'NOT_SCORED',status:'FAILURE'}];
+  assert.deepEqual(assessLeg({results:rows},1,1),{required:'PASS_WITH_WARNINGS',optional:'HOLD'});
+  assert.deepEqual(assessLeg(undefined,1,1),{required:'NOT_RUN',optional:'NOT_RUN'});
+  assert.deepEqual(assessLeg({results:[rows[0],rows[0]]},1,1),{required:'HARNESS_ERROR',optional:'HARNESS_ERROR'});
+  assert.deepEqual(assessLeg({results:[rows[0]]},1,1),{required:'PASS_WITH_WARNINGS',optional:'HARNESS_ERROR'});
+  assert.deepEqual(assessLeg({results:[{...rows[0],status:'FAILURE'},{...rows[1],status:'SUCCESS'}]},1,1),
+    {required:'FAILURE',optional:'PASS'});
 });

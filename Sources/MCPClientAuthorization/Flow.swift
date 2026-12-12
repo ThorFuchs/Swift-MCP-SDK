@@ -55,8 +55,11 @@ struct AuthorizationFlow: Sendable {
 
     func register(_ registration: DynamicRegistration, at endpoint: URL, server: AuthorizationServerMetadata) async throws -> ResolvedClient {
         let supported = server.tokenEndpointAuthMethods ?? []
-        let requested: TokenEndpointAuthentication = supported.isEmpty || supported.contains("none") ? .none
-            : supported.contains(TokenEndpointAuthentication.clientSecretBasic.rawValue) ? .clientSecretBasic : .clientSecretPost
+        let requested: TokenEndpointAuthentication
+        if supported.isEmpty || supported.contains("none") { requested = .none }
+        else if supported.contains(TokenEndpointAuthentication.clientSecretBasic.rawValue) { requested = .clientSecretBasic }
+        else if supported.contains(TokenEndpointAuthentication.clientSecretPost.rawValue) { requested = .clientSecretPost }
+        else { throw OAuthClientError.noClientIdentity(issuer: server.issuer) }
         let body = try Documents.write([
             JSONMember("client_name", value: .string(registration.clientName)),
             JSONMember("redirect_uris", value: .array([.string(configuration.redirectURI.absoluteString)])),
@@ -75,15 +78,28 @@ struct AuthorizationFlow: Sendable {
         let document = try Documents.object(response.body, "client registration response")
         guard let clientID = document.string("client_id"), !clientID.isEmpty else { throw OAuthClientError.invalidDocument("client registration response") }
         let secret = document.string("client_secret")
-        let method = document.string("token_endpoint_auth_method").flatMap(TokenEndpointAuthentication.init(rawValue:))
-            ?? Self.inferredAuthentication(secret: secret, server: server)
+        let method: TokenEndpointAuthentication
+        if let assigned = document["token_endpoint_auth_method"] {
+            guard let raw = assigned.stringValue, let supported = TokenEndpointAuthentication(rawValue: raw) else {
+                throw OAuthClientError.invalidDocument("client registration response")
+            }
+            method = supported
+        } else {
+            method = Self.inferredAuthentication(secret: secret, server: server)
+        }
+        guard method == .none || secret?.isEmpty == false else {
+            throw OAuthClientError.invalidDocument("client registration response")
+        }
         return ResolvedClient(clientID: clientID, clientSecret: method == .none ? nil : secret, authentication: method)
     }
 
     // MARK: A3: authorization code with PKCE
 
     func authorize(server: AuthorizationServerMetadata, client: ResolvedClient, resource: String, scope: String?,
-                   userAgent: any AuthorizationUserAgent) async throws -> AccessToken {
+                   userAgent: any AuthorizationUserAgent,
+                   checkCurrent: @Sendable () async throws -> Void = {}) async throws -> AccessToken {
+        try await checkCurrent()
+        try Task.checkCancellation()
         let pkce = PKCE.make()
         let state = Base64URL.random()
         var parameters: [(String, String)] = [
@@ -95,6 +111,10 @@ struct AuthorizationFlow: Sendable {
         if let scope, !scope.isEmpty { parameters.append(("scope", scope)) }
         let url = try Self.appending(parameters, to: server.authorizationEndpoint)
         let redirect = try await userAgent.authorize(AuthorizationRequest(url: url, redirectURI: configuration.redirectURI, issuer: server.issuer))
+        // A host can sign out while its user agent is suspended. Reject the
+        // returned authorization before entering the token exchange.
+        try await checkCurrent()
+        try Task.checkCancellation()
         let code = try Self.code(from: redirect, expected: configuration.redirectURI, state: state, server: server)
         return try await exchange(code: code, verifier: pkce.verifier, server: server, client: client, resource: resource)
     }

@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-07",
+  "repository": "ThorFuchs/Swift-MCP-SDK",
+  "candidate": {
+    "branch": "work/rc1-first-integrated-sdk",
+    "commit": "f8f09b4ff72574ca23560382b40ed9ce4010a866",
+    "tree": "f8557213b3f6388de712e030d322315b5163f418",
+    "parent": "2a6c8f2fc4bedfe0261515e60c4d6f867c7b4dd8",
+    "changeScope": "test-only SSE CRLF normalization in NativeListenerTests; no production, manifest, lockfile, conformance-referee, or requirement change",
+    "sourceArchive": {
+      "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/source/sdk-f8f09b4.tar",
+      "sha256": "815c51c9f7e791faa299fb28ddbb2c8718177cc916a26512fbfd4a1537a42ce2"
+    },
+    "packageResolved": {
+      "sha256": "2fbd79899776f0a214fcd83907dfd65a5eea92da1ee8fad2f41f55fbc7eb6e16",
+      "rootPins": 27,
+      "changed": false
+    }
+  },
+  "environment": {
+    "host": {
+      "hostname": "Thorstens-Mac-Studio.fritz.box",
+      "address": "192.168.178.144",
+      "internalFreeSpaceObserved": "14 GiB",
+      "t7FreeSpaceObserved": "75 GiB",
+      "concurrency": "Operator authorized overlap with two active archive reads; no Swift/Xcode build or compiler process was active at preflight. Existing reads, runner services, and unrelated watchers were left untouched."
+    },
+    "guest": {
+      "instance": "swift-ci-linux",
+      "baseImageHash": "50e24e1fb79e89116e939d90aa7738f7af48c442fa1bc2510131e0b39c50348e",
+      "distribution": "Ubuntu 24.04.5 LTS",
+      "architecture": "aarch64",
+      "vcpus": 6,
+      "memoryBytes": 12510117888,
+      "freeSpaceObserved": "132 GiB",
+      "executionModel": "ARM64 Linux guest on virtualized Apple hardware; not bare-metal Linux"
+    },
+    "container": {
+      "image": "sha256:bca121f6eb59fd80340d1296887b2698ed8f3eb9eca7d80c181f8af769dc7ee0",
+      "distribution": "Ubuntu 24.04.5 LTS",
+      "swift": "Swift 6.4.2 (swift-6.4.2-RELEASE)",
+      "target": "aarch64-unknown-linux-gnu",
+      "cpuLimit": 4,
+      "memoryLimit": "9 GiB",
+      "network": "none",
+      "sourceMount": "read-only",
+      "scratchMount": "/home/ubuntu/rc1-arm64/builds/e921852 mounted at /build; existing cache reused and preserved"
+    },
+    "curl": {
+      "path": "/usr/bin/curl",
+      "version": "8.5.0 (aarch64-unknown-linux-gnu)",
+      "sha256": "e54699c60c2fe0936dbfab15934d3b6a097385c505d0b5cb4c9c8aa36df8b5f3",
+      "use": "Read-only bind mount from the Ubuntu guest host into the network-isolated test container; no package installation or source change"
+    }
+  },
+  "runs": [
+    {
+      "id": "sqlite-debug",
+      "command": "swift test --package-path /workspace --scratch-path /build --disable-automatic-resolution --jobs 4 --no-parallel --filter \"SQLitePayloadLimitOverflowWitness|SQLiteTaskStoreTests\"",
+      "exitCode": 0,
+      "result": "PASS",
+      "testsPassed": 9,
+      "suitesPassed": 2,
+      "testNames": [
+        "nonpositiveLimitIsRejected",
+        "oversizedLimitIsRejectedWithoutTrap",
+        "fittingBoundaryOpensAndNextValueIsRejected",
+        "tooSmallAndNegativeHardLimitsAreRejected",
+        "passesTheTaskStoreConformanceKitIncludingReopen",
+        "passesSQLiteSwiftConformanceWithTheTaskSchema",
+        "oversizedPayloadsAreRejectedAndNothingIsStored",
+        "corruptRowsAreReportedAsInvalidRecords",
+        "aNewerSchemaIsRefusedWithoutTouchingTheFile"
+      ],
+      "log": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/f8f09b4-sqlite-debug-tests-r2.log",
+        "sha256": "d5b2100c8eca54990916dbf95b52ab52c7d60df13021379f63b26a1f474fcfcf"
+      },
+      "exitReceipt": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/f8f09b4-sqlite-debug-tests-r2.exit",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      }
+    },
+    {
+      "id": "sqlite-release",
+      "command": "swift test --package-path /workspace --scratch-path /build --disable-automatic-resolution --jobs 4 --no-parallel -c release --filter \"SQLitePayloadLimitOverflowWitness|SQLiteTaskStoreTests\"",
+      "exitCode": 0,
+      "result": "PASS",
+      "testsPassed": 9,
+      "suitesPassed": 2,
+      "log": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/f8f09b4-sqlite-release-tests.log",
+        "sha256": "a5f344b49d3b6fde2ff095212920578c53f8e64604a01e8d99edd378561e8763"
+      },
+      "exitReceipt": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/f8f09b4-sqlite-release-tests.exit",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      }
+    },
+    {
+      "id": "https-principal-missing-curl",
+      "command": "swift test --package-path /workspace --scratch-path /build --disable-automatic-resolution --jobs 4 --no-parallel --filter nativeHTTPSTaskNotificationsIsolateAuthenticatedPrincipals",
+      "exitCode": 1,
+      "result": "INFRASTRUCTURE_PREREQUISITE_FAILURE",
+      "detail": "The test harness attempted /usr/bin/curl; the approved toolchain container does not include that path. The listener behavior was not evaluated in this attempt.",
+      "log": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/f8f09b4-https-task-auth-principal-test.log",
+        "sha256": "581bfccc0a7b3ae4b0a74dadcd0fbc60d90a5d6e0e6bf601ee14e35db522569b"
+      },
+      "exitReceipt": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/f8f09b4-https-task-auth-principal-test.exit",
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      }
+    },
+    {
+      "id": "https-principal-host-curl",
+      "command": "swift test --package-path /workspace --scratch-path /build --disable-automatic-resolution --jobs 4 --no-parallel --filter nativeHTTPSTaskNotificationsIsolateAuthenticatedPrincipals",
+      "containerAdjustment": "Added -v /usr/bin/curl:/usr/bin/curl:ro; container network remained none.",
+      "exitCode": 1,
+      "result": "FAIL_DEADLINE",
+      "testsPassed": 0,
+      "testsFailed": 1,
+      "durationSeconds": 29.205,
+      "detail": "The test reached the real TLS listener and recorded .deadline. No test-only parser assertion was reported. This run does not identify which phase exceeded the wait; an earlier instrumented run on parent candidate 2a6c8f2 recorded the wait after first.stop(), but that phase attribution is not transferred as a result for this candidate.",
+      "log": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/f8f09b4-https-task-auth-principal-host-curl.log",
+        "sha256": "22fd8a531ee0d8f85dbc7af382c12e7b49ac6ea78f4f3a4c2c1451558684e757"
+      },
+      "exitReceipt": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/f8f09b4-https-task-auth-principal-host-curl.exit",
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      }
+    }
+  ],
+  "relatedParentEvidence": {
+    "candidate": {
+      "commit": "2a6c8f2fc4bedfe0261515e60c4d6f867c7b4dd8",
+      "tree": "188d8ee562a32c07ed43314535f3f87451612088"
+    },
+    "rootReleaseBuild": {
+      "command": "swift build --package-path /workspace --scratch-path /build --disable-automatic-resolution --jobs 4 -c release",
+      "exitCode": 0,
+      "result": "PASS; production/package inputs are source-equivalent to f8f09b4, but this is not an exact-f8f09b4 root-build receipt",
+      "log": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/2a6c8f2-root-release-build.log",
+        "sha256": "41e05efb8f456c950093a0e654d5e28ffbf8b89a6cbaf53660b5dcda79cdb686"
+      }
+    },
+    "broadDebugSelection": {
+      "result": "FAIL; eight issues across the selected matrix, including HTTP/TLS findings; other selected non-HTTP suites reported passes",
+      "log": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/2a6c8f2-debug-targeted-tests-r3.log",
+        "sha256": "a23590bc86ee30a0e02119e60ac10bfb33e226df89f55345ebcd2225cd31765b"
+      },
+      "exitCode": 1
+    },
+    "instrumentedHttpsPhaseDiagnostic": {
+      "result": "On the parent candidate with temporary phase markers, the test reached first_stop_requested before the bounded wait failed; not transferred as exact phase evidence for f8f09b4",
+      "log": {
+        "path": "/Volumes/Backup/SwiftMCP-RC1-Qualification/linux/arm64/logs/2a6c8f2-https-task-stream-phase-diagnostic-r7.log",
+        "sha256": "dd8164f7d5a176b6954061050bfc9203dab991e6848c8f9cd31efe300715126c"
+      }
+    }
+  },
+  "nonEvidenceAttempts": [
+    {
+      "id": "sqlite-debug-command-wrapper-error",
+      "status": "WRAPPER_ERROR_NO_QUALIFICATION_RESULT",
+      "detail": "A quoting error caused remote zsh to parse the filter suffix as a command. Follow-up inspection found no log or exit receipt under the initial name and no active Swift test process; the distinct corrected Debug run is sqlite-debug above.",
+      "rawReceipt": null
+    }
+  ],
+  "qualification": {
+    "rootDebugBuildAndFullTestMatrix": "NOT_RUN_ON_THIS_EXACT_COMMIT",
+    "rootReleaseBuild": "NOT_RUN_ON_THIS_EXACT_COMMIT; parent source has an already recorded successful root Release build and differs only in the test helper",
+    "sqliteProductionCorrection": "PASS_SCOPED_ARM64_DEBUG_RELEASE",
+    "httpsTaskNotifications": "OPEN; Linux run failed with .deadline after the harness prerequisite was supplied",
+    "platformAdmission": "NOT_ADMITTED; Linux ARM64 remains partial, x86_64 not run",
+    "conformanceAdmission": "UNCHANGED; historical acceptance remains limited to its exact recorded candidate and host",
+    "dependencies": "No SDK dependency or lockfile change"
+  }
+}

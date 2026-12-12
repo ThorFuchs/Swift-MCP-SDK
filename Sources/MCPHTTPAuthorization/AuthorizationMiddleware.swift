@@ -47,39 +47,13 @@ public struct AuthorizationMiddleware: Sendable {
     public var resourceIdentity: ScalarText { resource }
     public func authenticate(headers:HeaderFields) async throws -> VerifiedPrincipal {
         try Task.checkCancellation()
-        let raw: String?
-        do { raw = try headers.uniqueValue("Authorization") }
-        catch { throw Failure.invalidRequest }
-        guard let raw else { throw Failure.missingToken }
-        // Reject before copying/parsing credentials. HeaderFields independently
-        // bounds the whole header population. This boundary accepts header-only
-        // bearer credentials; it never chooses among duplicate carriers.
-        guard raw.utf8.count <= 8192 else { throw Failure.invalidRequest }
-        let bytes = Array(raw.utf8)
-        guard let space = bytes.firstIndex(of: 32) else {
-            if raw.lowercased() == "bearer" { throw Failure.invalidRequest }
-            guard HeaderFields.validName(raw) else { throw Failure.invalidRequest }
-            throw Failure.missingToken
-        }
-        let scheme = String(decoding: bytes[..<space], as: UTF8.self)
-        guard HeaderFields.validName(scheme) else { throw Failure.invalidRequest }
-        // RFC6750 section3.1: an unsupported scheme receives the normal Bearer
-        // challenge without an error attribute, rather than invalid_token.
-        guard scheme.lowercased() == "bearer" else { throw Failure.missingToken }
-        let token = bytes.dropFirst(space).drop(while: { $0 == 32 })
-        guard !token.isEmpty else { throw Failure.invalidRequest }
-        var padding = false
-        for byte in token {
-            if byte == 61 { padding = true; continue }
-            guard !padding, (48...57).contains(byte) || (65...90).contains(byte) ||
-                  (97...122).contains(byte) || [45, 46, 95, 126, 43, 47].contains(byte) else {
-                throw Failure.invalidRequest
-            }
-        }
-        guard token.first != 61 else { throw Failure.invalidRequest }
+        let token: String
+        do { token = try HTTPBearerCredentials.token(in: headers) }
+        catch HTTPBearerCredentials.Failure.missingToken { throw Failure.missingToken }
+        catch HTTPBearerCredentials.Failure.invalidRequest { throw Failure.invalidRequest }
         let verified: VerifiedAccessToken
         do {
-            verified = try await verifier.verify(String(decoding: token, as: UTF8.self), forResource: resource)
+            verified = try await verifier.verify(token, forResource: resource)
         } catch is CancellationError {
             throw CancellationError()
         } catch {

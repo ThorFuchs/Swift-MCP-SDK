@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import JSON
 
-/// Protocol, validation and input-handling failures. Transport errors propagate separately.
+/// Protocol, validation and input-handling failures. Transport and upstream JSON
+/// errors propagate separately; host callback errors are not converted to server errors.
+/// CancellationError can also indicate a locally retired authorization lifetime.
+/// None of these local failures establishes whether a dispatched operation executed.
 public enum ClientError: Error, Sendable, Equatable {
-    /// A JSON-RPC error response. `-32021` carries `data.requiredCapabilities`.
+    /// A JSON-RPC error response with an exact mathematical integer code
+    /// representable as Int. Opaque data is preserved; `-32021` carries
+    /// `data.requiredCapabilities`.
     case server(code: Int, message: String, data: JSON?)
-    /// A response or notification that is not valid for 2026-07-28.
+    /// Wire validation failure or local admission/representation refusal.
+    /// A local capacity, identity or origin failure is not a claim that the
+    /// peer violated MCP. The reason is diagnostic text, not a wire error code.
     case invalidResponse(String)
     /// The server does not support protocol revision 2026-07-28.
     case unsupportedProtocol(supported: [String])

@@ -9,8 +9,14 @@ import NIOTransportServices
 struct HTTPEventLoopOwner: Sendable {
     let group: any EventLoopGroup
     let isOwned: Bool
+    #if DEBUG
+    private let afterOwnedShutdownForTest: (@Sendable () throws -> Void)?
+    #endif
 
     init() {
+        #if DEBUG
+        afterOwnedShutdownForTest = nil
+        #endif
         #if os(iOS)
         group = NIOTSEventLoopGroup(loopCount: 1)
         isOwned = true
@@ -22,15 +28,27 @@ struct HTTPEventLoopOwner: Sendable {
 
     #if os(macOS) || os(iOS)
     /// A separately owned NIOTS group for exercising the actual listener path.
+    #if DEBUG
+    init(testingTransportServices: Void, afterOwnedShutdownForTest:(@Sendable () throws -> Void)? = nil) {
+        group = NIOTSEventLoopGroup(loopCount: 1)
+        isOwned = true; self.afterOwnedShutdownForTest = afterOwnedShutdownForTest
+    }
+    #else
     init(testingTransportServices: Void) {
         group = NIOTSEventLoopGroup(loopCount: 1)
         isOwned = true
     }
     #endif
+    #endif
 
     /// Call only after the listener and every accepted child have joined.
     func shutdown() async throws {
-        if isOwned { try await group.shutdownGracefully() }
+        if isOwned {
+            try await group.shutdownGracefully()
+            #if DEBUG
+            try afterOwnedShutdownForTest?()
+            #endif
+        }
     }
 }
 

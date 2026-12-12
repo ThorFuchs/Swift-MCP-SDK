@@ -344,3 +344,114 @@ private actor OriginFrames {
         #expect(activity.subscriptions == 0 && activity.requests == 0 && activity.active == 0 && activity.bufferedBytes == 0)
     }
 }
+
+
+// Actual pipe/poll witness, independent of the existing subprocess-level
+// stalled-output and whole-frame recovery tests. No fabricated readiness gate.
+private final class StdioPollWitness: Sendable {
+    private struct State {
+        var timeout: StdioWritePollObservation?
+        var wake = false
+        var outputReady = false
+    }
+    private let state = Mutex(State())
+    func record(_ event: StdioWritePollObservation) {
+        state.withLock { s in
+            if event.result == 0 && event.outputEvents == 0 && event.wakeEvents == 0 &&
+               event.elapsed >= .milliseconds(100) && event.milliseconds >= 100 && s.timeout == nil {
+                s.timeout = event
+            }
+            if event.result > 0 && event.wakeEvents & Int16(POLLIN) != 0 { s.wake = true }
+            if event.result > 0 && event.outputEvents & Int16(POLLOUT) != 0 { s.outputReady = true }
+        }
+    }
+    var timeout: StdioWritePollObservation? { state.withLock { $0.timeout } }
+    var wake: Bool { state.withLock { $0.wake } }
+    var outputReady: Bool { state.withLock { $0.outputReady } }
+}
+
+@Suite(.serialized) struct StdioPhysicalWriterCases {
+    @Test(arguments: [false, true])
+    func actualFullPipePollSuspendsAndRecovers(cancel: Bool) async throws {
+        let p = try testPipe()
+        var transferred = false
+        defer {
+            try? p.readEnd.close()
+            if !transferred { try? p.writeEnd.close() }
+        }
+        let raw = p.writeEnd.rawValue
+        try FileDescriptorIO.nonblocking(raw)
+        try FileDescriptorIO.nonblocking(p.readEnd.rawValue)
+        try #require(setNoSigPipe(raw) == 0)
+        // Fill only the test-owned pipe, bounded by 4 MiB. No peer reads until
+        // the actual worker has completed a real non-writable poll timeout.
+        let chunk = [UInt8](repeating:0x41,count:4096)
+        var filled = 0, full = false
+        while filled < 4*1024*1024 {
+            let count = chunk.withUnsafeBytes { SystemCall.write(raw,$0.baseAddress,$0.count) }
+            if count > 0 { filled += count }
+            else if count < 0 && errno == EAGAIN { full = true; break }
+            else { throw StdioFailure.system(errno) }
+        }
+        try #require(full && filled > 0)
+        var check = pollfd(fd:raw,events:Int16(POLLOUT),revents:0)
+        try #require(poll(&check,1,0) == 0 && check.revents == 0)
+
+        let probe = StdioPollWitness()
+        let io = try FileDescriptorIO(raw:raw,writing:true,observeWritePoll:{ probe.record($0) })
+        transferred = true
+        defer { io.stop() }
+        let payload = Array("h4-owned-write".utf8)
+        let task = Task { try await io.write(payload,idleMilliseconds:5_000) }
+        func drain(_ count: Int) throws -> [UInt8] {
+            var bytes = [UInt8](), buffer = [UInt8](repeating:0,count:4096)
+            while bytes.count < count {
+                let maximum = min(buffer.count,count-bytes.count)
+                let n = buffer.withUnsafeMutableBytes { SystemCall.read(p.readEnd.rawValue,$0.baseAddress,maximum) }
+                guard n > 0 else { throw StdioFailure.system(errno) }
+                bytes.append(contentsOf:buffer.prefix(n))
+            }
+            return bytes
+        }
+        do {
+            let end = ContinuousClock.now.advanced(by:.seconds(3))
+            while probe.timeout == nil {
+                guard ContinuousClock.now < end else { throw StdioFailure.writeDeadline }
+                try await Task.sleep(for:.milliseconds(2))
+            }
+            let event = try #require(probe.timeout)
+            #expect(io.workerIdentity != 0 && !probe.outputReady)
+            print("STDIO_H4_POLL_TIMEOUT cancel=\(cancel) filled=\(filled) elapsed=\(event.elapsed) requested_ms=\(event.milliseconds)")
+
+            if cancel {
+                task.cancel()
+                await #expect(throws:CancellationError.self) { try await task.value }
+                #expect(io.workerIdentity == 0)
+                // Cancellation may be observed between polls or via the wake FD;
+                // do not claim a wake event that was not actually observed.
+                print("STDIO_H4_CANCEL wake_observed=\(probe.wake)")
+                #expect(try drain(filled).allSatisfy { $0 == 0x41 })
+                // The cancelled attempt had no partial write; the same endpoint
+                // can still serve a subsequent, finite write.
+                try await io.write(payload,idleMilliseconds:5_000)
+            } else {
+                #expect(try drain(filled).allSatisfy { $0 == 0x41 })
+                try await task.value
+            }
+            #expect(probe.outputReady)
+            #expect(try drain(payload.count) == payload)
+            #expect(io.workerIdentity == 0)
+            io.stop()
+            try await io.join()
+            #expect(io.cleanupIssues.isEmpty)
+            var one: UInt8 = 0
+            #expect(SystemCall.read(p.readEnd.rawValue,&one,1) == 0)
+        } catch {
+            task.cancel()
+            io.stop()
+            _ = await task.result
+            try await io.join()
+            throw error
+        }
+    }
+}

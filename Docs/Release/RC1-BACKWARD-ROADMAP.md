@@ -1,5 +1,7 @@
 # Swift MCP SDK — RC1 Backward Roadmap
 
+> **Current ratification, 2026-12-07:** [Wave 1](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/23) is active; [Wave 2](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/24) and [Wave 3](https://github.com/ThorFuchs/Swift-MCP-SDK/issues/25) are queued subject to their milestone boundaries. These refine this roadmap and the [living execution queue](RC1-SPRINT-PLAN.md#5-living-execution-queue); the snapshot below is historical where status or sequencing has since changed. OAuth A1–A5 remain in RC1; A6 is deferred beyond RC1. Full Tasks Extension admission is a Wave 2 objective, not an additional RC1 prerequisite. The four deployment profiles and all existing release gates remain in force. No merge or release follows from this ratification.
+
 **Status:** S00 EXECUTION BASELINE RATIFIED · S01 ACTIVE
 **Snapshot date:** 2026-12-04  
 **Scope:** Unified Swift MCP SDK, donor qualification, integration and RC1  

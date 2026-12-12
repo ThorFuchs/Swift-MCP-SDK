@@ -7,7 +7,17 @@ public enum ProtocolErrorCode: Int64, Sendable {
     case missingCapability = -32021, unsupportedVersion = -32022
 }
 public enum ErrorEnvelope {
+    // Direct public RequestID enum cases can bypass the throwing initializer.
+    // Reject a fractional ID at this owned wire-emission boundary. Preserve
+    // caller-selected string limits; the encoder still applies its JSONLimits.
+    private static func admittedID(_ id: RequestID?) throws -> JSON {
+        guard let id else { return .null }
+        try id.requireWireKind()
+        return id.value
+    }
+
     /// D01: Unidentifiable requests use null, never a fabricated ID.
+    /// An explicitly supplied nonintegral numeric ID throws invalidRequest.
     /// Bounded generic construction is upstream-owned, outside wire parsing.
     public static func make(code: ProtocolErrorCode, id: RequestID?, limits: JSONLimits) throws -> JSONOperationReport<JSON> {
         let message: String
@@ -21,7 +31,7 @@ public enum ErrorEnvelope {
         case .missingCapability, .unsupportedVersion: throw WireFailure.invalidParams
         }
         return try JSONValueEncoder(options: .init(limits: limits)).encodeWithReport(
-            Envelope(id: id?.value ?? .null, error: Payload(code: code.rawValue, message: message)))
+            Envelope(id: try admittedID(id), error: Payload(code: code.rawValue, message: message)))
     }
     private struct Envelope: Encodable {
         let jsonrpc = "2.0"
@@ -49,15 +59,15 @@ extension ErrorEnvelope {
         case .standard(let code): return try make(code: code, id: id, limits: limits)
         case .resourceNotFound(let uri):
             guard uri.description.utf8.count <= 4096 else { throw WireFailure.limit }
-            return try encoder.encodeWithReport(Envelope(id: id?.value ?? .null,
+            return try encoder.encodeWithReport(Envelope(id: try admittedID(id),
                 error: Payload(code: -32602, message: "Resource not found", data: Resource(uri: uri.description))))
         case .unsupportedVersion(let requested):
             guard requested.description.utf8.count <= 256 else { throw WireFailure.limit }
-            return try encoder.encodeWithReport(Envelope(id: id?.value ?? .null,
+            return try encoder.encodeWithReport(Envelope(id: try admittedID(id),
                 error: Payload(code: -32022, message: "UnsupportedProtocolVersion",
                                data: Version(requested: requested.description))))
         case .missingCapability(let required):
-            return try encoder.encodeWithReport(Envelope(id: id?.value ?? .null,
+            return try encoder.encodeWithReport(Envelope(id: try admittedID(id),
                 error: Payload(code: -32021, message: "MissingRequiredClientCapability",
                                data: Required(requiredCapabilities: required.value))))
         }

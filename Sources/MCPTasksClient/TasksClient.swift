@@ -27,21 +27,75 @@ public struct TaskSnapshot: Sendable {
     public let inputRequests: JSONObject?
     public let raw: JSON
 
+    /// Validates a base Task and any detailed fields it actually carries.
+    /// Wire entry points that promise a DetailedTask also require its status-specific payload.
     public init(_ raw: JSON) throws {
+        try self.init(raw, requiresDetails: false)
+    }
+
+    fileprivate init(_ raw: JSON, requiresDetails: Bool) throws {
         guard let object = raw.objectValue, let taskId = object["taskId"]?.stringValue, !taskId.isEmpty,
               let status = object["status"]?.stringValue.flatMap(Status.init(rawValue:)),
-              let createdAt = object["createdAt"]?.stringValue, let lastUpdatedAt = object["lastUpdatedAt"]?.stringValue
+              let createdAt = object["createdAt"]?.stringValue, let lastUpdatedAt = object["lastUpdatedAt"]?.stringValue,
+              let ttl = object["ttlMs"]
         else { throw ClientError.invalidResponse("task") }
         self.taskId = taskId; self.status = status; self.createdAt = createdAt; self.lastUpdatedAt = lastUpdatedAt
-        statusMessage = object["statusMessage"]?.stringValue
-        ttlMs = try? object["ttlMs"]?.numberValue?.integer(as: Int.self)
-        pollIntervalMs = try? object["pollIntervalMs"]?.numberValue?.integer(as: Int.self)
-        result = object["result"].map(ToolResult.init)
-        if let error = object["error"]?.objectValue, let code = try? error["code"]?.numberValue?.integer(as: Int.self) {
-            self.error = (code, error["message"]?.stringValue ?? "", error["data"])
-        } else { error = nil }
-        inputRequests = object["inputRequests"]?.objectValue
+
+        if let message = object["statusMessage"] {
+            guard let text = message.stringValue else { throw ClientError.invalidResponse("task statusMessage") }
+            statusMessage = text
+        } else { statusMessage = nil }
+        ttlMs = ttl == .null ? nil : try Self.integer(ttl, field: "ttlMs", nonnegative: true)
+        if let poll = object["pollIntervalMs"] {
+            pollIntervalMs = try Self.integer(poll, field: "pollIntervalMs", nonnegative: true)
+        } else { pollIntervalMs = nil }
+
+        if let value = object["result"] {
+            guard status == .completed, let tool = value.objectValue, tool["content"]?.arrayValue != nil,
+                  tool["resultType"] == nil || tool["resultType"]?.stringValue == "complete",
+                  tool["isError"] == nil || tool["isError"]?.booleanValue != nil else {
+                throw ClientError.invalidResponse("task result")
+            }
+            result = ToolResult(value)
+        } else {
+            guard !requiresDetails || status != .completed else { throw ClientError.invalidResponse("completed task without result") }
+            result = nil
+        }
+
+        if let value = object["error"] {
+            guard status == .failed, let failure = value.objectValue, let code = failure["code"],
+                  let message = failure["message"]?.stringValue else {
+                throw ClientError.invalidResponse("task error")
+            }
+            error = (try Self.integer(code, field: "error.code", nonnegative: false), message, failure["data"])
+        } else {
+            guard !requiresDetails || status != .failed else { throw ClientError.invalidResponse("failed task without error") }
+            error = nil
+        }
+
+        if let value = object["inputRequests"] {
+            guard status == .inputRequired, let requests = value.objectValue else {
+                throw ClientError.invalidResponse("task inputRequests")
+            }
+            inputRequests = requests
+        } else {
+            guard !requiresDetails || status != .inputRequired else { throw ClientError.invalidResponse("task without inputRequests") }
+            inputRequests = nil
+        }
         self.raw = raw
+    }
+
+    // These existing public projections use Int. Refuse unrepresentable values
+    // instead of conflating conversion failure with null or absent fields.
+    private static func integer(_ value: JSON, field: String, nonnegative: Bool) throws -> Int {
+        guard let number = value.numberValue, number.isInteger, !nonnegative || !number.isNegative else {
+            throw ClientError.invalidResponse("task \(field)")
+        }
+        do { return try number.integer(as: Int.self) }
+        catch {
+            try Task.checkCancellation()
+            throw ClientError.invalidResponse("task \(field) not representable as Int")
+        }
     }
 }
 
@@ -91,45 +145,73 @@ public struct TasksClient: Sendable {
     public func callTool(_ name: String, arguments: JSON? = nil) async throws -> ToolCallOutcome {
         try requireDeclaration()
         let result = try await client.callTool(name, arguments: arguments)
-        return result.resultType == "task" ? .task(try TaskSnapshot(result.raw)) : .completed(result)
+        try client.checkLifetime()
+        let outcome: ToolCallOutcome = result.resultType == "task" ? .task(try TaskSnapshot(result.raw)) : .completed(result)
+        try client.checkLifetime()
+        return outcome
     }
 
-    /// `tasks/get`.
+    /// `tasks/get`. Rejects a response whose task ID differs from the requested ID.
     public func get(_ taskId: String) async throws -> TaskSnapshot {
         try requireDeclaration()
-        return try TaskSnapshot(try await client.request("tasks/get", params: [JSONMember("taskId", value: .string(taskId))], name: taskId))
+        let raw = try await completeRequest("tasks/get", params: [JSONMember("taskId", value: .string(taskId))], name: taskId)
+        let snapshot = try TaskSnapshot(raw, requiresDetails: true)
+        guard snapshot.taskId.utf8.elementsEqual(taskId.utf8) else {
+            throw ClientError.invalidResponse("task ID does not match request")
+        }
+        try client.checkLifetime()
+        return snapshot
     }
 
     /// `tasks/update` with responses by input key.
     public func update(_ taskId: String, inputResponses: JSON) async throws {
         try requireDeclaration()
-        _ = try await client.request("tasks/update", params: [JSONMember("taskId", value: .string(taskId)),
+        _ = try await completeRequest("tasks/update", params: [JSONMember("taskId", value: .string(taskId)),
                                                               JSONMember("inputResponses", value: inputResponses)], name: taskId)
     }
 
     /// `tasks/cancel`.
     public func cancel(_ taskId: String) async throws {
         try requireDeclaration()
-        _ = try await client.request("tasks/cancel", params: [JSONMember("taskId", value: .string(taskId))], name: taskId)
+        _ = try await completeRequest("tasks/cancel", params: [JSONMember("taskId", value: .string(taskId))], name: taskId)
     }
 
     // MARK: Waiting
 
     /// Polls until the task is terminal and returns that state. Input requests are answered
-    /// once per key with the client's handlers; `onUpdate` sees every polled state.
+    /// once per exact key with the client's handlers; `onUpdate` sees each admitted state.
+    /// A single wait retains at most 4,096 distinct answered keys and 1 MiB
+    /// of logical key bytes. Exhaustion stops waiting without eviction, remote
+    /// cancellation, another input callback or an automatic retry.
     public func wait(for task: TaskSnapshot, onUpdate: (@Sendable (TaskSnapshot) async -> Void)? = nil) async throws -> TaskSnapshot {
+        try requireDeclaration()
         var current = task
-        var answered: Set<String> = []
+        var answered = TaskRetentionLedger<JSONKey>(maximumEntries: 4096, maximumBytes: 1_048_576)
         while true {
-            await onUpdate?(current)
-            if current.status.isTerminal { return current }
+            try client.checkLifetime()
+            var fresh: JSONObject?
             if current.status == .inputRequired, let requests = current.inputRequests {
-                let fresh = try JSONObject(members: requests.members.filter { !answered.contains($0.key.string) })
-                if !fresh.isEmpty {
-                    let responses = try await client.answerInputRequests(fresh)
-                    try await update(current.taskId, inputResponses: responses)
-                    answered.formUnion(fresh.members.map(\.key.string))
+                let members = requests.members.filter { !answered.contains($0.key) }
+                let candidate = try JSONObject(members: members)
+                guard answered.admit(members.map {
+                    ($0.key, TaskRetentionLedger<JSONKey>.identityBytes($0.key.string.utf8.count))
+                }) else {
+                    throw ClientError.invalidResponse("task wait input history limit exceeded")
                 }
+                fresh = candidate
+            }
+            // Refuse the entire newly admitted key batch before host effects.
+            try client.checkLifetime()
+            await onUpdate?(current)
+            try client.checkLifetime()
+            if current.status.isTerminal { return current }
+            if let fresh, !fresh.isEmpty {
+                let responses = try await client.answerInputRequests(fresh)
+                try client.checkLifetime()
+                try await update(current.taskId, inputResponses: responses)
+                try client.checkLifetime()
+                // If the update throws, this wait terminates. Never evict
+                // history or retry a potentially executed remote update.
             }
             try await Task.sleep(for: interval(current))
             current = try await get(current.taskId)
@@ -156,12 +238,30 @@ public struct TasksClient: Sendable {
     }
 
     /// Follows tasks through `notifications/tasks` until every task the server agreed to
-    /// report is terminal, and returns their final states. Unknown and foreign IDs are not
-    /// agreed and are missing from the result.
+    /// report is terminal, and returns their final states. Unknown and foreign IDs that the
+    /// server omits from its acknowledgement are absent from the result. Invalid task-ID
+    /// acknowledgements, events outside the agreed set, or incomplete normal completion
+    /// throw `ClientError.invalidResponse`. IDs are compared without Unicode normalization.
+    /// An agreement that cannot be represented by the String-keyed result is rejected.
+    /// Each follow bounds requested identities to 4,096 entries / 1 MiB logical
+    /// identity bytes and retained terminal snapshots to 64 MiB logical
+    /// encoding envelopes. Exhaustion fails locally, never returns a partial result.
     public func follow(_ taskIds: [String], onUpdate: (@Sendable (TaskSnapshot) async -> Void)? = nil) async throws -> [String: TaskSnapshot] {
         try requireDeclaration()
+        try client.checkLifetime()
+        guard taskIds.count <= 4096 else {
+            throw ClientError.invalidResponse("task follow identity limit exceeded")
+        }
+        var identityBytes: UInt64 = 0
+        for id in taskIds {
+            let weight = TaskRetentionLedger<JSONKey>.identityBytes(id.utf8.count)
+            guard weight <= 1_048_576 - identityBytes else {
+                throw ClientError.invalidResponse("task follow identity limit exceeded")
+            }
+            identityBytes += weight
+        }
         let filter = SubscriptionFilter(extensions: ["taskIds": .array(taskIds.map(JSON.string))])
-        let state = FollowState()
+        let state = FollowState(requested: taskIds, limits: client.configuration.limits)
         let (done, signal) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
         // The listen call runs as a child task; once every agreed task is terminal the
         // parent cancels it, which ends the subscription on the transport.
@@ -171,11 +271,16 @@ public struct TasksClient: Sendable {
                 try await client.listen(filter) { event in
                     switch event {
                     case .acknowledged(let agreed):
-                        let ids = agreed.objectValue?["taskIds"]?.arrayValue?.compactMap(\.stringValue) ?? []
-                        if await state.agree(ids) { signal.finish() }
+                        if try await state.agree(agreed) { signal.finish() }
                     case .notification(let method, let params) where method == "notifications/tasks":
-                        let snapshot = try TaskSnapshot(params)
+                        guard params.objectValue?["resultType"] == nil else {
+                            throw ClientError.invalidResponse("task notification resultType")
+                        }
+                        let snapshot = try TaskSnapshot(params, requiresDetails: true)
+                        try await state.admit(snapshot)
+                        try client.checkLifetime()
                         await onUpdate?(snapshot)
+                        try client.checkLifetime()
                         if await state.record(snapshot) { signal.finish() }
                     default: break
                     }
@@ -183,17 +288,34 @@ public struct TasksClient: Sendable {
             }
             for await _ in done {}
             if await state.isDone {
-                // Every final state is in hand; how the cancelled subscription ends does not matter.
+                // Every final state is in hand. Preserve invalid-response failures
+                // observed during delivery, but tolerate the intentional transport teardown.
                 group.cancelAll()
-                try? await group.waitForAll()
+                do { try await group.waitForAll() }
+                catch ClientError.invalidResponse(let reason) { throw ClientError.invalidResponse(reason) }
+                catch {}
             } else {
                 try await group.waitForAll()
             }
         }
-        return await state.finals
+        try client.checkLifetime()
+        let result = try await state.result()
+        try client.checkLifetime()
+        return result
     }
 
     // MARK: Helpers
+
+    // Core normalizes an absent discriminator for compatibility; other
+    // extension results are not completed tasks/get, update or cancel replies.
+    private func completeRequest(_ method: String, params: [JSONMember], name: String) async throws -> JSON {
+        let raw = try await client.request(method, params: params, name: name)
+        guard raw.objectValue?["resultType"]?.stringValue == "complete" else {
+            throw ClientError.invalidResponse("\(method) resultType")
+        }
+        try client.checkLifetime()
+        return raw
+    }
 
     private func requireDeclaration() throws {
         guard client.configuration.extensions[Self.extensionIdentifier] != nil else { throw TasksClientError.extensionNotDeclared }
@@ -206,20 +328,93 @@ public struct TasksClient: Sendable {
 }
 
 private actor FollowState {
-    private var agreed: Set<String>?
-    private(set) var finals: [String: TaskSnapshot] = [:]
+    // String equality is canonically equivalent; protocol IDs are exact bytes.
+    private let requested: Set<[UInt8]>
+    private var agreed: Set<[UInt8]>?
+    private var finals: [String: TaskSnapshot] = [:]
+    private var terminalRetention = TaskRetentionLedger<JSONKey>(
+        maximumEntries: 4096, maximumBytes: 67_108_864)
+    private let limits: JSONLimits
+
+    init(requested: [String], limits: JSONLimits) {
+        self.requested = Set(requested.map { Array($0.utf8) })
+        self.limits = limits
+    }
 
     /// Returns true when there is nothing (left) to follow.
-    func agree(_ ids: [String]) -> Bool {
-        agreed = Set(ids)
+    func agree(_ raw: JSON) throws -> Bool {
+        guard agreed == nil, let object = raw.objectValue else {
+            throw ClientError.invalidResponse("invalid task acknowledgement")
+        }
+        // The server omits taskIds when no requested task was agreed.
+        var ids: [String] = []
+        if let value = object["taskIds"] {
+            guard let values = value.arrayValue, values.count <= 4096 else {
+                throw ClientError.invalidResponse("invalid acknowledged task IDs")
+            }
+            for value in values {
+                guard let id = value.stringValue, !id.isEmpty else {
+                    throw ClientError.invalidResponse("invalid acknowledged task IDs")
+                }
+                ids.append(id)
+            }
+        }
+        let exact = Set(ids.map { Array($0.utf8) })
+        guard exact.isSubset(of: requested) else {
+            throw ClientError.invalidResponse("acknowledged unrequested task ID")
+        }
+        // Do not silently collapse two distinct IDs in [String: TaskSnapshot].
+        guard Set(ids).count == exact.count else {
+            throw ClientError.invalidResponse("acknowledged task IDs collide in the public result")
+        }
+        agreed = exact
         return isDone
     }
+
+    /// Admission precedes any host callback and any retained terminal state.
+    func admit(_ snapshot: TaskSnapshot) throws {
+        guard let agreed, agreed.contains(Array(snapshot.taskId.utf8)) else {
+            throw ClientError.invalidResponse("task event outside acknowledged IDs")
+        }
+        if let prior = finals[snapshot.taskId] {
+            // Terminal state is immutable within this follow. Compare the
+            // known state fields, not subscription metadata or unknown fields.
+            let fields = ["status", "createdAt", "lastUpdatedAt", "statusMessage",
+                          "ttlMs", "pollIntervalMs", "result", "error", "inputRequests"]
+            guard fields.allSatisfy({ prior.raw.objectValue?[$0] == snapshot.raw.objectValue?[$0] }) else {
+                throw ClientError.invalidResponse("task changed after terminal state")
+            }
+        }
+        if snapshot.status.isTerminal {
+            // Use the existing finite JSON operation to bound the encoded
+            // representation and its reported peak logical retained bytes.
+            // These are accounting weights, not a measured heap/RSS claim.
+            let report = try JSONWriter(options: .init(limits: limits, numberStyle: .preserved))
+                .writeWithReport(snapshot.raw)
+            let weight = max(UInt64(report.result.count), report.statistics.peakLogicalRetainedBytes)
+            let charge = weight.addingReportingOverflow(
+                TaskRetentionLedger<JSONKey>.identityBytes(snapshot.taskId.utf8.count))
+            guard !charge.overflow,
+                  terminalRetention.admit([(JSONKey(snapshot.taskId), charge.partialValue)]) else {
+                throw ClientError.invalidResponse("task follow terminal retention limit exceeded")
+            }
+        }
+    }
+
     func record(_ snapshot: TaskSnapshot) -> Bool {
         if snapshot.status.isTerminal { finals[snapshot.taskId] = snapshot }
         return isDone
     }
     var isDone: Bool {
         guard let agreed else { return false }
-        return agreed.isSubset(of: finals.keys)
+        // Every recorded task was admitted; distinct agreed IDs are representable.
+        return finals.count == agreed.count
+    }
+
+    func result() throws -> [String: TaskSnapshot] {
+        guard isDone else {
+            throw ClientError.invalidResponse("task follow ended before all agreed tasks were terminal")
+        }
+        return finals
     }
 }

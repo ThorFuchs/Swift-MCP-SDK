@@ -5,8 +5,8 @@ import PackageDescription
 let package = Package(
     name: "ExampleStdioServer",
     platforms: [.macOS(.v15), .iOS(.v18)],
-    dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.9.0"),
-        .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
+    dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.11.0"),
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.2.0"),
         .package(url: "https://github.com/apple/swift-system.git", from: "1.8.1"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),
         .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.12.1"),

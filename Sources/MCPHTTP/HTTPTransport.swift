@@ -13,12 +13,38 @@ import JSON
 import MCPProtocol
 import MCPServer
 
+private protocol HTTPGracefulListener: Sendable {
+    func run() async throws
+    func shutdownGracefully() async throws
+}
+extension HummingbirdCore.Server: HTTPGracefulListener {}
+
+private func makeHTTPListener<C:ServerChildChannel>(_ child:C, configuration:HummingbirdCore.ServerConfiguration,
+    onServerRunning:@escaping @Sendable (any Channel) async -> Void,
+    eventLoopGroup:any EventLoopGroup, logger:Logger) -> any HTTPGracefulListener {
+    HummingbirdCore.Server(childChannelSetup:child,configuration:configuration,onServerRunning:onServerRunning,
+        eventLoopGroup:eventLoopGroup,logger:logger)
+}
+
 /// One-shot transport with a caller-owned run lifetime. Construction does not
 /// create a concrete listener (D11). Shutdown joins accepted-channel handlers.
 public actor HTTPTransport {
     public enum Security: Sendable {
+        /// Anonymous, literal-loopback development endpoint. Credentials are refused.
         case loopbackDevelopment(VerifiedPrincipal)
+        /// TLS protected resource, including optional host metadata routing.
         case protectedResource(any HTTPAccessPolicy, HTTPServerTLSIdentity)
+        /// Explicit local IPC: plain HTTP on 127.0.0.1 or ::1 only, with a host-owned
+        /// bearer verifier/policy. Not an OAuth protected resource or a TLS waiver.
+        /// Host token issuance, verification, scope and revocation remain host-owned.
+        case loopbackProtected(any HTTPAccessPolicy)
+
+        fileprivate var accessPolicy: (any HTTPAccessPolicy)? {
+            switch self {
+            case .loopbackDevelopment: nil
+            case .protectedResource(let access, _), .loopbackProtected(let access): access
+            }
+        }
     }
     public enum ResponseMode: Sendable { case json, sse }
     public struct Configuration: Sendable {
@@ -34,8 +60,10 @@ public actor HTTPTransport {
                   (1...1024).contains(connections), (1...65536).contains(headerBytes),
                   (1...256).contains(headerCount), (1...120_000).contains(ioMilliseconds),
                   (1...30_000).contains(drainMilliseconds) else { throw HTTPAdmission.Failure.invalidConfiguration }
-            if case .loopbackDevelopment = security {
+            switch security {
+            case .loopbackDevelopment, .loopbackProtected:
                 guard host == "127.0.0.1" || host == "::1" else { throw HTTPAdmission.Failure.invalidConfiguration }
+            case .protectedResource: break
             }
             self.host = host; self.port = port; self.admission = try admission ?? HTTPAdmission()
             self.authority = authority; self.security = security; self.responseMode = responseMode
@@ -51,21 +79,31 @@ public actor HTTPTransport {
     private let stop: AsyncStream<Void>, signal: AsyncStream<Void>.Continuation
     private let requests = HTTPRequestOwners()
     private let makeEventLoops: @Sendable () -> HTTPEventLoopOwner
+    private let makeChannelTracker: @Sendable (Int) -> HTTPChannelTracker
     private let observeBoundChannel: @Sendable (any Channel) -> Void
+    private let listenerLogger: Logger
+    private let observeBodyWrite: HTTPBodyWriteObserver?
     public init(server: MCPServer.Server, configuration: Configuration) throws {
         guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
         self.server = server; self.configuration = configuration
-        self.makeEventLoops = { HTTPEventLoopOwner() }; self.observeBoundChannel = { _ in }
+        self.makeEventLoops = { HTTPEventLoopOwner() }; self.makeChannelTracker = { HTTPChannelTracker(limit:$0) }
+        self.observeBoundChannel = { _ in }; self.listenerLogger = Logger(label:"MCPHTTP")
+        self.observeBodyWrite = nil
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
     }
     // Internal injection lets the same listener/TLS implementation be exercised
     // with an owned NIOTS group on macOS, where production uses POSIX.
     init(server: MCPServer.Server, configuration: Configuration,
          makeEventLoops: @escaping @Sendable () -> HTTPEventLoopOwner,
-         observeBoundChannel: @escaping @Sendable (any Channel) -> Void) throws {
+         observeBoundChannel: @escaping @Sendable (any Channel) -> Void,
+         listenerLogger: Logger = Logger(label:"MCPHTTP"),
+         makeChannelTracker: @escaping @Sendable (Int) -> HTTPChannelTracker = { HTTPChannelTracker(limit:$0) },
+         observeBodyWrite: HTTPBodyWriteObserver? = nil) throws {
         guard configuration.admission.maximumBodyBytes <= server.configuration.messageBytes else { throw HTTPAdmission.Failure.invalidConfiguration }
         self.server = server; self.configuration = configuration
-        self.makeEventLoops = makeEventLoops; self.observeBoundChannel = observeBoundChannel
+        self.makeEventLoops = makeEventLoops; self.makeChannelTracker = makeChannelTracker
+        self.observeBoundChannel = observeBoundChannel; self.listenerLogger = listenerLogger
+        self.observeBodyWrite = observeBodyWrite
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy:.bufferingNewest(1)); stop = pair.stream; signal = pair.continuation
     }
     public struct Activity:Sendable { public let connections:Int, requests:Int; public let writeTimeouts:UInt64 }
@@ -76,29 +114,30 @@ public actor HTTPTransport {
         state = .running
         defer { state = .stopped; signal.finish() }
         let tls: Bool
-        let handler = MCPHTTPRequestHandler(server:server,configuration:configuration,owners:requests)
+        let handler = MCPHTTPRequestHandler(server:server,configuration:configuration,owners:requests,observeBodyWrite:observeBodyWrite)
         let http = HTTP1Channel(responder: { request, writer, channel in
             try await handler.handle(request:request, responseSender:writer, channel:channel)
         }, configuration: .init(additionalChannelHandlers:[RejectRequestTrailers()],
             idleTimeout:.milliseconds(configuration.ioMilliseconds),
             httpDecoderConfiguration:.init(maxHeaderFieldSize:configuration.headerBytes,
                 maxHeaderListSize:configuration.headerBytes,maxHeaderFieldCount:configuration.headerCount)))
-        let limited = LimitedHTTPChannel(base:http,owners:requests,limit:configuration.connections)
+        let channels = makeChannelTracker(configuration.connections)
+        let limited = LimitedHTTPChannel(base:http,owners:requests,channels:channels,limit:configuration.connections)
         let child: any ServerChildChannel
         switch configuration.security {
-        case .loopbackDevelopment: tls = false; child = limited
+        case .loopbackDevelopment, .loopbackProtected: tls = false; child = limited
         case .protectedResource(_, let credentials):
             tls = true; child = try TLSChannel(limited,tlsConfiguration:credentials.configuration)
         }
         let addresses = AsyncStream<NIOCore.SocketAddress>.makeStream(bufferingPolicy:.bufferingNewest(1))
         let eventLoops = makeEventLoops()
         let observeBoundChannel = self.observeBoundChannel
-        let listener = child.server(configuration:.init(address:.hostname(configuration.host,port:configuration.port)),
+        let listener = makeHTTPListener(child,configuration:.init(address:.hostname(configuration.host,port:configuration.port)),
             onServerRunning: { channel in
                 observeBoundChannel(channel)
                 if let address = channel.localAddress { addresses.continuation.yield(address) }
                 addresses.continuation.finish()
-            }, eventLoopGroup:eventLoops.group,logger:Logger(label:"MCPHTTP"))
+            }, eventLoopGroup:eventLoops.group,logger:listenerLogger)
         do {
             try await withThrowingTaskGroup(of:Completion.self) { group in
                 group.addTask { try await listener.run(); return .listener }
@@ -111,11 +150,33 @@ public actor HTTPTransport {
                 }
                 group.addTask { [stop, requests, server, configuration] in
                     for await _ in stop { break }
+                    #if DEBUG
+                    if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.stop.enter",await requests.count) }
+                    #endif
                     await requests.stop(server:server)
+                    #if DEBUG
+                    if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.stop.return",await requests.count) }
+                    #endif
                     let deadline = ContinuousClock.now.advanced(by:.milliseconds(configuration.drainMilliseconds))
+                    #if DEBUG
+                    if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.drain.start",await requests.count) }
+                    #endif
                     while await requests.count > 0 && ContinuousClock.now < deadline {
                         try await Task.sleep(for:.milliseconds(10))
                     }
+                    #if DEBUG
+                    if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.drain.end",await requests.count) }
+                    channels.tracePhaseForTest("channels.closeAll.enter")
+                    #endif
+                    channels.closeAll()
+                    #if DEBUG
+                    if channels.observesPhasesForTest { channels.tracePhaseForTest("channels.closeAll.return",channels.testSnapshot.reservations.count) }
+                    channels.tracePhaseForTest("listener.graceful.enter")
+                    #endif
+                    try await listener.shutdownGracefully()
+                    #if DEBUG
+                    channels.tracePhaseForTest("listener.graceful.return")
+                    #endif
                     return .stopped
                 }
                 defer { group.cancelAll() }
@@ -123,11 +184,29 @@ public actor HTTPTransport {
             }
         } catch {
             let operationError = error
-            do { try await eventLoops.shutdown() }
-            catch { throw HTTPEventLoopCleanupFailure(operationError:operationError,shutdownError:error) }
+            #if DEBUG
+            channels.tracePhaseForTest("eventLoops.shutdown.enter")
+            #endif
+            do {
+                try await eventLoops.shutdown()
+                #if DEBUG
+                channels.tracePhaseForTest("eventLoops.shutdown.return")
+                #endif
+            } catch {
+                #if DEBUG
+                channels.tracePhaseForTest("eventLoops.shutdown.error")
+                #endif
+                throw HTTPEventLoopCleanupFailure(operationError:operationError,shutdownError:error)
+            }
             throw operationError
         }
+        #if DEBUG
+        channels.tracePhaseForTest("eventLoops.shutdown.enter")
+        #endif
         try await eventLoops.shutdown()
+        #if DEBUG
+        channels.tracePhaseForTest("eventLoops.shutdown.return")
+        #endif
     }
 }
 
@@ -165,10 +244,117 @@ private actor HTTPRequestOwners {
     }
 }
 
+// Tracks accepted channels before async handlers start, including incomplete TLS
+// handshakes. The stop gate closes races with accepts while shutdown begins.
+final class HTTPChannelTracker: Sendable {
+    private struct State {
+        var stopping = false
+        var channels:[UUID:any Channel] = [:]
+        var watchers:[UUID:AsyncStream<Void>.Continuation] = [:]
+        #if DEBUG
+        var inserted = 0, removed = 0, rejectedAfterStop = 0, failedSetups = 0
+        #endif
+    }
+    private let state = Mutex(State())
+    private let limit:Int
+    #if DEBUG
+    struct TestSnapshot: Sendable {
+        let stopping:Bool, reservations:Set<UUID>, watchers:Int
+        let inserted:Int, removed:Int, rejectedAfterStop:Int, failedSetups:Int
+    }
+    private let afterInsert: (@Sendable (any Channel) -> Void)?
+    private let afterStop: (@Sendable () -> Void)?
+    private let phaseObserver: (@Sendable (String,Int?) -> Void)?
+    let failSetupForTest:Bool
+    init(limit:Int, afterInsert:(@Sendable (any Channel) -> Void)? = nil,
+         afterStop:(@Sendable () -> Void)? = nil, failSetupForTest:Bool = false,
+         phaseObserver:(@Sendable (String,Int?) -> Void)? = nil) {
+        self.limit = limit; self.afterInsert = afterInsert; self.afterStop = afterStop
+        self.failSetupForTest = failSetupForTest; self.phaseObserver = phaseObserver
+    }
+    var observesPhasesForTest:Bool { phaseObserver != nil }
+    func tracePhaseForTest(_ phase:String,_ count:Int? = nil) { phaseObserver?(phase,count) }
+    func recordSetupFailureForTest() { state.withLock { $0.failedSetups += 1 } }
+    var testSnapshot:TestSnapshot { state.withLock { state in
+        .init(stopping:state.stopping,reservations:Set(state.channels.keys),watchers:state.watchers.count,
+              inserted:state.inserted,removed:state.removed,rejectedAfterStop:state.rejectedAfterStop,failedSetups:state.failedSetups)
+    } }
+    #else
+    init(limit:Int) { self.limit = limit }
+    #endif
+    func subscribeStop() -> (UUID,AsyncStream<Void>) {
+        let id = UUID(), pair = AsyncStream<Void>.makeStream()
+        let subscribed = state.withLock { state in
+            guard !state.stopping else { return false }
+            state.watchers[id] = pair.continuation; return true
+        }
+        if !subscribed { pair.continuation.finish() }
+        return (id,pair.stream)
+    }
+    func unsubscribeStop(_ id:UUID) {
+        let signal = state.withLock { $0.watchers.removeValue(forKey:id) }
+        signal?.finish()
+    }
+    func insert(_ channel:any Channel) -> Bool {
+        let id = UUID()
+        let accepted = state.withLock { state in
+            guard !state.stopping else {
+                #if DEBUG
+                state.rejectedAfterStop += 1
+                #endif
+                return false
+            }
+            guard state.channels.count < limit else { return false }
+            state.channels[id] = channel
+            #if DEBUG
+            state.inserted += 1
+            #endif
+            return true
+        }
+        if accepted {
+            #if DEBUG
+            afterInsert?(channel) // Deliberately outside the registry mutex.
+            #endif
+            channel.closeFuture.whenComplete { [self] _ in
+                state.withLock { state in
+                    let removed = state.channels.removeValue(forKey:id)
+                    #if DEBUG
+                    if removed != nil { state.removed += 1 }
+                    #endif
+                }
+            }
+        }
+        return accepted
+    }
+    func closeAll() {
+        let (channels,signals) = state.withLock { state in
+            state.stopping = true
+            let signals = Array(state.watchers.values); state.watchers.removeAll()
+            return (Array(state.channels.values),signals)
+        }
+        #if DEBUG
+        afterStop?() // Deliberately outside the registry mutex.
+        #endif
+        for signal in signals { signal.finish() }
+        for channel in channels { channel.close(promise:nil) }
+    }
+}
+
 private struct LimitedHTTPChannel: ServerChildChannel {
-    let base: HTTP1Channel, owners: HTTPRequestOwners, limit: Int
+    let base: HTTP1Channel, owners: HTTPRequestOwners, channels: HTTPChannelTracker, limit: Int
     func setup(channel:any Channel, logger:Logger) -> EventLoopFuture<HTTP1Channel.Value> {
-        base.setup(channel:channel,logger:logger)
+        guard channels.insert(channel) else {
+            channel.close(promise:nil)
+            return channel.eventLoop.makeFailedFuture(CoreFailure.disconnected)
+        }
+        #if DEBUG
+        if channels.failSetupForTest {
+            channels.recordSetupFailureForTest()
+            channel.close(promise:nil)
+            return channel.eventLoop.makeFailedFuture(CoreFailure.disconnected)
+        }
+        #endif
+        return base.setup(channel:channel,logger:logger)
     }
     func handle(value:HTTP1Channel.Value,logger:Logger) async {
         guard let token = await owners.connect(limit:limit) else {
@@ -176,7 +362,14 @@ private struct LimitedHTTPChannel: ServerChildChannel {
             catch { logger.debug("Rejected connection closed: \(error)") }
             return
         }
-        await base.handle(value:value,logger:logger)
+        let (watch,stop) = channels.subscribeStop()
+        defer { channels.unsubscribeStop(watch) }
+        await withTaskGroup(of:Void.self) { group in
+            group.addTask { await base.handle(value:value,logger:logger) }
+            group.addTask { for await _ in stop {} }
+            _ = await group.next()
+            group.cancelAll()
+        }
         await owners.disconnect(token)
     }
 }
@@ -216,9 +409,14 @@ private struct HTTPConnectionComplete:Error {}
 
 private struct MCPHTTPRequestHandler {
     let server:MCPServer.Server, configuration:HTTPTransport.Configuration, owners:HTTPRequestOwners
+    let observeBodyWrite: HTTPBodyWriteObserver?
     func handle(request:HummingbirdCore.Request, responseSender:consuming HummingbirdCore.ResponseWriter,
                 channel:any Channel) async throws {
         var sender = Optional(responseSender)
+        let writeTimedOut: @Sendable () async -> Void = { [owners] in await owners.writerTimedOut() }
+        let observation: (@Sendable (HTTPBodyWriteObservation) -> Void)?
+        if let observeBodyWrite { observation = { event in observeBodyWrite(channel,event) } }
+        else { observation = nil }
         let disconnect = try await channel.pipeline.handler(type:RejectRequestTrailers.self).get()
         var bodyRead = false
         do {
@@ -236,7 +434,10 @@ private struct MCPHTTPRequestHandler {
             try configuration.authority.validate(authority:host,origin:requestOrigin,boundPort:local.port ?? -1)
             if case .protectedResource(let access, _) = configuration.security,
                request.method == .get, let response = access.metadata(path:request.head.path ?? "") {
-                try await response.send(sender.take()!); return
+                try await response.send(sender.take()!, channel: channel,
+                                        ioMilliseconds: configuration.ioMilliseconds,
+                                        onTimeout: writeTimedOut, observe: observation)
+                return
             }
             try configuration.admission.validate(method:request.method.rawValue,path:request.head.path ?? "",headers:headers)
             let principal:VerifiedPrincipal
@@ -245,7 +446,19 @@ private struct MCPHTTPRequestHandler {
                 // Credentials are not silently ignored in an anonymous endpoint.
                 guard try headers.uniqueValue("Authorization") == nil else { throw AuthorityPolicy.Failure.forbidden }
                 principal = anonymous
-            case .protectedResource(let access, _): principal = try await authenticate(access,headers:headers)
+            case .protectedResource(let access, _):
+                principal = try await authenticate(access,headers:headers)
+            case .loopbackProtected(let access):
+                // Reject missing, unsupported or malformed credentials before invoking
+                // the host policy. The policy still verifies the actual token on every
+                // request; no anonymous fallback and no OAuth metadata route.
+                do { _ = try HTTPBearerCredentials.token(in: headers) }
+                catch HTTPBearerCredentials.Failure.missingToken {
+                    throw HTTPAccessFailure(response:try .init(status:401,fields:[.init("WWW-Authenticate","Bearer")]))
+                } catch HTTPBearerCredentials.Failure.invalidRequest {
+                    throw HTTPAccessFailure(response:try .init(status:400,fields:[.init("WWW-Authenticate",#"Bearer error="invalid_request""#)]))
+                }
+                principal = try await authenticate(access,headers:headers)
             }
             let origin = ScalarText(host.lowercased() + "|" + (try headers.uniqueValue("Origin") ?? ""))
             let owner = try await owners.insert(.init(principal:principal,origin:origin))
@@ -257,7 +470,8 @@ private struct MCPHTTPRequestHandler {
                 let ingress = try await server.inspectIngress(bytes,principal:principal,origin:origin,acceptNotifications:false,responseCopyMultiplier:4,responseFixedWork:UInt64(min(server.configuration.deadlineMilliseconds,configuration.ioMilliseconds) / 10 + 258))
                 switch ingress {
                 case .notification:
-                    try await HTTPStaticResponse(status:400).send(sender.take()!)
+                    try await HTTPStaticResponse(status:400).send(sender.take()!, channel: channel,
+                        ioMilliseconds: configuration.ioMilliseconds, onTimeout: writeTimedOut, observe: observation)
                 case .request(let ticket):
                     await owners.attach(ticket.correlation,to:owner)
                     let mailbox = HTTPResponseMailbox(maximumBytes:server.configuration.resultBytes)
@@ -276,7 +490,7 @@ private struct MCPHTTPRequestHandler {
                     }
                     let validation:RequestIngressValidator = { request,budget in
                         try await budget.consume(UInt64(headers.logicalBytes) * 2 + 256)
-                        if case .protectedResource(let access, _) = configuration.security {
+                        if let access = configuration.security.accessPolicy {
                             if let method = WireMethod(rawValue:request.method.description) {
                                 let name = method.mirroredNameField.flatMap { request.params[$0]?.stringValue }.map(ScalarText.init)
                                 try access.authorize(principal,method:method,name:name)
@@ -285,7 +499,7 @@ private struct MCPHTTPRequestHandler {
                     }
                     let scopes:RequestScopeValidator = { required,budget in
                         try await budget.consume(UInt64(required.reduce(0) { $0 + $1.description.utf8.count + 1 }) * 4 + 64)
-                        if case .protectedResource(let access, _) = configuration.security {
+                        if let access = configuration.security.accessPolicy {
                             try access.authorize(principal,requiredScopes:required)
                         }
                     }
@@ -298,17 +512,22 @@ private struct MCPHTTPRequestHandler {
                     let headerMethod = try? headers.value("Mcp-Method")
                     let streaming = configuration.responseMode == .sse || headerMethod == WireMethod.listen.rawValue
                     async let producer:Void = produce(server:server,ticket:ticket,mailbox:mailbox,streaming:streaming,validate:validation,validateEnvelope:envelopeValidation,validateScopes:scopes,mirror:mirror)
-                    async let cancelled:Void = monitor(mailbox)
+                    async let cancelled:Void = monitor(mailbox, channel: channel)
                     do {
                         if let first = try await mailbox.next() {
                             var head = HTTPResponse(status:.init(code:first.status))
                             head.headerFields[.contentType] = streaming && first.status == 200 ? "text/event-stream" : "application/json"
                             head.headerFields[.cacheControl] = "no-store"
                             if streaming && first.status == 200 { head.headerFields[HTTPField.Name("X-Accel-Buffering")!] = "no" }
-                            let writer = try await sender.take()!.writeHead(head)
-                            async let output:Void = HTTPStreamWriter.write(writer,first:first,streaming:streaming && first.status == 200,mailbox:mailbox,maximumBytes:server.configuration.resultBytes,ioMilliseconds:configuration.ioMilliseconds,maximumTicks:Int(server.configuration.deadlineMilliseconds / 10 + 2))
+                            let writer = try await HTTPResponseHeadWriter.write(sender.take()!, head: head,
+                                channel: channel, ioMilliseconds: configuration.ioMilliseconds,
+                                onTimeout: writeTimedOut, observe: observation)
+                            // The opaque upstream body writer is not publicly Sendable.
+                            // Keep head and body in this request task; producer and
+                            // channel-closing monitor remain structured children.
+                            try await HTTPStreamWriter.write(writer,first:first,streaming:streaming && first.status == 200,mailbox:mailbox,maximumBytes:server.configuration.resultBytes,ioMilliseconds:configuration.ioMilliseconds,maximumTicks:Int(server.configuration.deadlineMilliseconds / 10 + 2),observeBodyWrite:observation)
+                            // Preserve failure election even if finish raced with fail().
                             try await mailbox.waitForCompletion()
-                            try await output
                         }
                         try await producer
                         mailbox.cancel(); await cancelled
@@ -334,7 +553,9 @@ private struct MCPHTTPRequestHandler {
             // connection cannot carry another request. Say so instead of letting a client
             // reuse it and fail ("other side closed"), then end it deliberately.
             let unread = !bodyRead
-            try await response.send(responseSender, closing:unread)
+            try await response.send(responseSender, closing:unread, channel:channel,
+                                    ioMilliseconds:configuration.ioMilliseconds,
+                                    onTimeout:writeTimedOut, observe:observation)
             if unread { throw HTTPConnectionComplete() }
         }
     }
@@ -357,20 +578,27 @@ private struct MCPHTTPRequestHandler {
         catch { await mailbox.finish(); throw error }
         await mailbox.finish()
     }
-    private func monitor(_ mailbox:HTTPResponseMailbox) async {
+    private func monitor(_ mailbox:HTTPResponseMailbox, channel: any Channel) async {
         await withTaskGroup(of:Void.self) { group in
             group.addTask { for await _ in mailbox.cancellation.stream { break } }
             group.addTask {
                 let maximumTicks = Int(server.configuration.deadlineMilliseconds / 10 + 2)
                 for _ in 0..<maximumTicks {
                     if await mailbox.isCompleted { return }
-                    if await mailbox.writeOverdue(.milliseconds(configuration.ioMilliseconds)) { await owners.writerTimedOut(); await mailbox.fail(); return }
+                    if await mailbox.expireWrite(.milliseconds(configuration.ioMilliseconds)) {
+                        // Fail the logical owner AND close the physical write path.
+                        // A suspended NIO writer must not retain a channel after the
+                        // mailbox deadline. The owning request awaits the write directly.
+                        channel.close(promise:nil)
+                        await owners.writerTimedOut()
+                        return
+                    }
                     do { try await Task.sleep(for:.milliseconds(10)) } catch { return }
                 }
-                await mailbox.fail()
+                if await mailbox.failIfPending() { channel.close(promise:nil) }
             }
             await group.next(); group.cancelAll()
         }
-        if await !mailbox.isCompleted { await mailbox.fail() }
+        if await mailbox.failIfPending() { channel.close(promise:nil) }
     }
 }
