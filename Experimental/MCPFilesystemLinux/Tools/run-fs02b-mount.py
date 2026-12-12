@@ -157,8 +157,14 @@ def main():
     parser.add_argument('--tool-helper', help='opt in to executable tools with reviewed native helper')
     parser.add_argument('--tool-helper-sha256', help='exact SHA-256 of helper')
     parser.add_argument('--sdk-fixture', action='store_true', help='require actual SDK fixture and exact joined receipt')
+    parser.add_argument('--sdk-transport', choices=('inprocess', 'stdio', 'http-json', 'http-sse'), default='inprocess')
+    parser.add_argument('--sdk-port', type=int, help='supervisor-owned literal-loopback HTTP port')
     parser.add_argument('--witness', help=argparse.SUPPRESS)
     args = parser.parse_args()
+    require(args.sdk_transport == 'inprocess' or (args.sdk_fixture and not args.witness),
+            'external transport requires SDK fixture parent')
+    require((args.sdk_transport.startswith('http-') and args.sdk_port is not None and 1 <= args.sdk_port <= 65535)
+            or (not args.sdk_transport.startswith('http-') and args.sdk_port is None), 'invalid SDK endpoint')
     require(bool(args.probe_binary) == bool(args.probe_sha256), 'probe binary and SHA-256 must be supplied together')
     require(bool(args.tool_helper) == bool(args.tool_helper_sha256), 'tool helper and SHA-256 required together')
     tool_helper = validate_helper(args.tool_helper, args.tool_helper_sha256) if args.tool_helper else None
@@ -231,6 +237,11 @@ def main():
             witness_command += ['--tool-helper', str(tool_helper), '--tool-helper-sha256', args.tool_helper_sha256]
         if args.sdk_fixture:
             witness_command += ['--sdk-fixture']
+        if args.sdk_transport != 'inprocess':
+            prefix = ['--external', args.sdk_transport]
+            if args.sdk_port is not None:
+                prefix += ['--port', str(args.sdk_port)]
+            command[1:1] = prefix
         server = subprocess.Popen(command, pass_fds=(fd,), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         os.close(fd)
         fd = None
