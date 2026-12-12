@@ -371,11 +371,20 @@ private final class H4WriteProbe: Sendable {
         let event: HTTPBodyWriteObservation
         var sample: ContinuousClock.Instant?
         var transition: ContinuousClock.Instant?
+        var candidate: Witness? = nil
     }
     struct Witness: Sendable {
         let id: UUID
         let bytes: Int
         let elapsed: Duration
+        let kind: HTTPBodyWriteObservation.Kind
+        let epoch: Int
+        let through: ContinuousClock.Instant
+
+        func satisfies(_ expected: HTTPBodyWriteObservation.Kind) -> Bool {
+            (expected == .body || expected == .keepalive) &&
+                kind == expected && bytes > 0 && epoch > 0 && elapsed >= .milliseconds(20)
+        }
     }
     struct Auxiliary {
         var entered = 0
@@ -395,6 +404,8 @@ private final class H4WriteProbe: Sendable {
         var nonWritableSince: [ObjectIdentifier: ContinuousClock.Instant] = [:]
         var pending: [UUID: Pending] = [:]
         var witness: Witness?
+        var joinedBodyWitness: Witness?
+        var joinedKeepaliveWitness: Witness?
         var readingControlReturned = false
         var senderBufferBefore: Int?
         var senderBufferAfter: Int?
@@ -514,6 +525,19 @@ private final class H4WriteProbe: Sendable {
                     s.invalidate("unmatched body write completion"); return
                 }
                 if key == s.first {
+                    // A sampled interval is not a terminal witness until the
+                    // same invocation throws. A delayed observer callback
+                    // must not turn a post-return sample into evidence.
+                    if event.phase == .threw, let candidate = pending.candidate,
+                       candidate.id == event.id, candidate.kind == event.kind,
+                       candidate.bytes == event.bytes, event.at >= candidate.through,
+                       candidate.satisfies(event.kind) {
+                        if event.kind == .body, s.joinedBodyWitness == nil {
+                            s.joinedBodyWitness = candidate
+                        } else if event.kind == .keepalive, s.joinedKeepaliveWitness == nil {
+                            s.joinedKeepaliveWitness = candidate
+                        }
+                    }
                     let returned = event.phase == .returned
                     switch event.kind {
                     case .body:
@@ -551,13 +575,21 @@ private final class H4WriteProbe: Sendable {
                         pending.transition = transition; pending.sample = now
                         elapsed = .zero
                     }
+                    if pending.candidate == nil, elapsed >= .milliseconds(20),
+                       pending.event.bytes > 0,
+                       pending.event.kind == .body || pending.event.kind == .keepalive {
+                        let candidate = Witness(id:id,bytes:pending.event.bytes,elapsed:elapsed,
+                            kind:pending.event.kind,epoch:s.nonWritableTransitions,through:now)
+                        if candidate.satisfies(pending.event.kind) {
+                            pending.candidate = candidate
+                        }
+                    }
                     switch pending.event.kind {
                     case .body:
                         s.overlapSamples += 1
                         s.longestOverlap = max(s.longestOverlap,elapsed)
-                        if elapsed >= .milliseconds(20), s.witness == nil {
-                            s.witness = .init(id:id,bytes:pending.event.bytes,elapsed:elapsed)
-                        }
+                        // Retain the previous non-Linux diagnostic contract.
+                        if s.witness == nil, let candidate = pending.candidate { s.witness = candidate }
                     case .keepalive:
                         s.keepalive.overlapSamples += 1
                         s.keepalive.longestOverlap = max(s.keepalive.longestOverlap,elapsed)
@@ -572,6 +604,22 @@ private final class H4WriteProbe: Sendable {
         }
     }
     var witness: Witness? { state.withLock { $0.invalid ? nil : $0.witness } }
+    func joinedWitness(for kind: HTTPBodyWriteObservation.Kind) -> Witness? {
+        state.withLock { s in
+            guard !s.invalid, s.pending.isEmpty else { return nil }
+            let candidate: Witness?
+            switch kind {
+            case .body: candidate = s.joinedBodyWitness
+            case .keepalive: candidate = s.joinedKeepaliveWitness
+            default: return nil
+            }
+            guard let candidate, candidate.satisfies(kind) else { return nil }
+            return candidate
+        }
+    }
+    var exactReadingRecovery: Bool {
+        state.withLock { !$0.invalid && $0.accepted.count == 2 && $0.pending.isEmpty && $0.readingControlReturned }
+    }
     // Break the diagnostic-only strong retention even if the native witness
     // fails; closed channel/pipeline lifetimes are not a test-owned cache.
     func releaseChannels() {
@@ -1820,22 +1868,46 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
     }
 
     #if DEBUG
-    @Test func nativeHTTPH4CorrelatesNonWritableChannelAndPendingBodyWrite() async throws {
-        try await exerciseH4Pressure(eventBytes: 80_000)
+    #if os(Linux)
+    // CPW02-R4: prospective kind-specific Linux contract. Run004's two
+    // earlier names and RED/PASS results remain on their exact prior tree.
+    @Test func nativeHTTPH4DataWritePressureWitness() async throws {
+        try await exerciseH4Pressure(eventBytes: 16_000, requiredKind: .body)
     }
 
-    #if os(Linux)
-    @Test func nativeHTTPH4ShortFramePressureWitness() async throws {
-        try await exerciseH4Pressure(eventBytes: 16_000)
+    @Test func nativeHTTPH4KeepaliveWritePressureWitness() async throws {
+        try await exerciseH4Pressure(eventBytes: 80_000, requiredKind: .keepalive)
+    }
+    #else
+    @Test func nativeHTTPH4CorrelatesNonWritableChannelAndPendingBodyWrite() async throws {
+        try await exerciseH4Pressure(eventBytes: 80_000, requiredKind: nil)
     }
     #endif
 
-    private func exerciseH4Pressure(eventBytes: Int) async throws {
+    private func exerciseH4Pressure(eventBytes: Int, requiredKind: HTTPBodyWriteObservation.Kind?) async throws {
         let probe = H4WriteProbe()
         defer { probe.releaseChannels() }
-        // Disconnected observer cannot manufacture positive evidence.
+        // Disconnected observer cannot manufacture either kind of evidence.
         let empty = H4WriteProbe(); empty.sample()
-        #expect(empty.witness == nil && !empty.cleanAndReadingControl)
+        let emptyOK = empty.witness == nil && !empty.cleanAndReadingControl &&
+            empty.joinedWitness(for:.body) == nil && empty.joinedWitness(for:.keepalive) == nil
+        #expect(emptyOK)
+        let printWitness: @Sendable (String) -> Void = { phase in
+            guard let requiredKind else { return }
+            guard let witness = probe.joinedWitness(for:requiredKind) else {
+                Issue.record("No joined, throwing H4 \(requiredKind) witness: \(probe.diagnostics) \(probe.auxiliaryDiagnostics)")
+                return
+            }
+            let other: HTTPBodyWriteObservation.Kind = requiredKind == .body ? .keepalive : .body
+            let wrongKindRejected = !witness.satisfies(other) && !witness.satisfies(.finish) &&
+                !witness.satisfies(.head) && !witness.satisfies(.staticResponse)
+            #expect(wrongKindRejected)
+            #expect(witness.satisfies(requiredKind))
+            print("H4_KIND_WITNESS phase=\(phase) kind=\(requiredKind) eventBytes=\(eventBytes) channel=1 epoch=\(witness.epoch) id=\(witness.id.uuidString) bytes=\(witness.bytes) duration=\(witness.elapsed) terminal=threw")
+            if phase == "stall", emptyOK && wrongKindRejected {
+                print("H4_KIND_NEGATIVE_CONTROL eventBytes=\(eventBytes) empty=true wrongKind=true")
+            }
+        }
         let observation = StalledWriterObservation(
             tracker:{ limit in HTTPChannelTracker(limit:limit,afterInsert:{ probe.accepted($0) }) },
             writer:{ channel,event in probe.write(channel,event) },
@@ -1843,7 +1915,9 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
             afterStall:{
                 print("H4_PRESSURE_DIAGNOSTICS phase=stall \(probe.diagnostics)")
                 print("H4_AUX_DIAGNOSTICS phase=stall eventBytes=\(eventBytes) \(probe.auxiliaryDiagnostics)")
-                if let witness = probe.witness {
+                if requiredKind != nil {
+                    printWitness("stall")
+                } else if let witness = probe.witness {
                     print("H4_BODY_WRITE_OVERLAP bytes=\(witness.bytes) duration=\(witness.elapsed)")
                     #expect(witness.elapsed >= .milliseconds(20))
                 } else { Issue.record("No correlated non-writable interval on a pending body write: \(probe.diagnostics)") }
@@ -1852,6 +1926,10 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
                 print("H4_PRESSURE_DIAGNOSTICS phase=recovery \(probe.diagnostics)")
                 print("H4_AUX_DIAGNOSTICS phase=recovery eventBytes=\(eventBytes) \(probe.auxiliaryDiagnostics)")
                 #expect(probe.cleanAndReadingControl, "\(probe.diagnostics)")
+                if requiredKind != nil {
+                    #expect(probe.exactReadingRecovery)
+                    printWitness("recovery")
+                }
             })
         try await exerciseStalledHTTPWriter(.untilCancellation,observation:observation,eventBytes:eventBytes)
     }
