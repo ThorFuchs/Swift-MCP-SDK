@@ -12,11 +12,11 @@ import MCPFilesystemSDK
 import MCPFilesystemLinux
 
 // A deterministic qualification fixture, not a production server or launcher.
-private enum FixtureFailure: Error, Sendable {
+enum FixtureFailure: Error, Sendable {
     case witness(String)
     case cleanup(original: String, cleanup: String)
 }
-private func require(_ condition: Bool, _ label: String) throws {
+func require(_ condition: Bool, _ label: String) throws {
     guard condition else { throw FixtureFailure.witness(label) }
 }
 private func json(_ text: String) throws -> JSON {
@@ -31,7 +31,7 @@ private let binary = Data([0, 255, 42])
 private let demo = "---\nname: demo\ndescription: A demo skill\n---\nRead the reference.\n"
 private let extra = "---\nname: extra\ndescription: Another skill\n---\nExtra.\n"
 
-private actor Providers {
+actor Providers {
     private var counts: [String: Int] = [:]
     func record(_ key: String) { counts[key, default: 0] += 1 }
     func snapshot() -> [String: Int] { counts }
@@ -39,12 +39,15 @@ private actor Providers {
 
 /// Count actual public Client requests at the transport boundary; delegate the
 /// original request/body and backpressure callback without rewriting either.
-private actor AuditedTransport: ClientTransport {
-    private let session: InProcessSession
+actor AuditedTransport: ClientTransport {
+    private let session: any ClientTransport
+    nonisolated let mirrorsToolParameters: Bool
     private var requests: [String: Int] = [:]
     private var named: [String: Int] = [:]
     private var attempts = 0, completed = 0
-    init(_ session: InProcessSession) { self.session = session }
+    init(_ session: any ClientTransport) {
+        self.session = session; self.mirrorsToolParameters = session.mirrorsToolParameters
+    }
     func exchange(_ request: OutgoingRequest, receive: @escaping @Sendable (Data) async throws -> Void) async throws {
         guard attempts < 128 else { throw FixtureFailure.witness("exchange budget") }
         attempts += 1
@@ -62,66 +65,82 @@ private actor AuditedTransport: ClientTransport {
     }
 }
 
+func makeFixtureServer(_ providers: Providers) async throws -> Server {
+    let echo = ToolRegistration(definition: try json(#"{"name":"echo","inputSchema":{"type":"object"}}"#)) { input, context in
+        try context.checkCancellation(); await providers.record("echo")
+        guard case .value(let value) = input, value.objectValue != nil else { throw CoreFailure.invalidInput }
+        return .object(try JSONObject(members: [
+            .init("resultType", value: .string("complete")),
+            .init("content", value: .array([])), .init("structuredContent", value: value)
+        ]))
+    }
+    let text = ToolRegistration(definition: try json(#"{"name":"text","inputSchema":{"type":"object"}}"#)) { _, context in
+        try context.checkCancellation(); await providers.record("text")
+        return try json(#"{"resultType":"complete","content":[{"type":"text","text":"one\ntwo"}]}"#)
+    }
+    let fail = ToolRegistration(definition: try json(#"{"name":"fail","inputSchema":{"type":"object"}}"#)) { _, context in
+        try context.checkCancellation(); await providers.record("fail")
+        return try json(#"{"resultType":"complete","content":[{"type":"text","text":"fixture failure"}],"isError":true}"#)
+    }
+    let denied = ToolRegistration(definition: try json(#"{"name":"denied","inputSchema":{"type":"object"}}"#)) { _, _ in
+        await providers.record("denied"); throw FixtureFailure.witness("denied provider entered")
+    }
+    let resource = ResourceProvider(definition: try json(#"{"uri":"foo://a/b","name":"hello","mimeType":"text/plain"}"#)) { _, context in
+        try context.checkCancellation(); await providers.record("hello")
+        return try json(#"{"resultType":"complete","contents":[{"uri":"foo://a/b","mimeType":"text/plain","text":"hello from MCPFS\n"}]}"#)
+    }
+    let blob = ResourceProvider(definition: try json(#"{"uri":"foo://a/binary","name":"binary","mimeType":"application/octet-stream"}"#)) { _, context in
+        try context.checkCancellation(); await providers.record("binary")
+        return try json(#"{"resultType":"complete","contents":[{"uri":"foo://a/binary","blob":"AP8q"}]}"#)
+    }
+    let skills = try SkillCatalog([
+        SkillSource(path: "demo", files: [SkillFile(path: "SKILL.md", text: demo),
+            SkillFile(path: "references/data.bin", contents: Array(binary))]),
+        SkillSource(path: "extra", files: [SkillFile(path: "SKILL.md", text: extra)])
+    ], configuration: SkillCatalogConfiguration(pageSize: 1))
+    return try await Server.make(info: json(#"{"name":"mcpfs-sdk-fixture","version":"1"}"#),
+        catalog: ServerCatalog(tools: [echo, text, fail, denied], resources: [resource, blob] + skills.resources(),
+            extensions: [skills.registration()]),
+        cursors: CursorProtector(keys: [.init(identifier: ScalarText("fixture"), material: Data(repeating: 1, count: 32))],
+            active: ScalarText("fixture"), clock: { 1000 }), configuration: ServerConfiguration(pageEntries: 1))
+}
+
+func makeFixtureFilesystem(client: Client, audit: AuditedTransport) async throws -> VirtualFilesystem {
+    let mount = try await SDKFilesystemBackend.discover(name: "fixture", client: client,
+        policy: .init(resources: true, tools: true, skills: true,
+                      allowedTools: Set(["echo", "text", "fail"].map { Data($0.utf8) })))
+    let expected = Set(["resource:foo://a/b", "resource:foo://a/binary",
+        "tool:echo", "tool:text", "tool:fail", "tool:denied",
+        "skill:skill://demo/SKILL.md", "skill:skill://demo/references/data.bin", "skill:skill://extra/SKILL.md"])
+    try require(mount.items.count == expected.count && Set(mount.items.map { $0.kind.rawValue + ":" + $0.key }) == expected, "exact catalog")
+    let discovery = await audit.snapshot()
+    try require(discovery.methods == ["server/discover": 1, "tools/list": 4, "resources/list": 5, "skills/list": 2]
+                && discovery.attempts == 12 && discovery.completed == 12, "complete paginated catalog")
+    return try VirtualFilesystem(mounts: [mount], layout: .merged, hashing: .sdkSHA256)
+}
+
+func verifyFixtureAudit(_ a: AuditedTransport.Snapshot) throws {
+    try require(a.methods == ["server/discover": 1, "tools/list": 4, "resources/list": 5, "skills/list": 2,
+                              "resources/read": 7, "tools/call": 5] && a.attempts == 24 && a.completed == 24, "exact transport counts")
+    try require(a.names == ["resources/read:foo://a/b": 2, "resources/read:foo://a/binary": 1,
+        "resources/read:skill://demo/SKILL.md": 2, "resources/read:skill://demo/references/data.bin": 1,
+        "resources/read:skill://extra/SKILL.md": 1, "tools/call:echo": 3, "tools/call:text": 1, "tools/call:fail": 1], "exact routed identities")
+}
+
 private struct Fixture: Sendable {
     let providers: Providers, audit: AuditedTransport
     let session: InProcessSession, client: Client, fs: VirtualFilesystem
 
     static func make() async throws -> Self {
         let providers = Providers()
-        let echo = ToolRegistration(definition: try json(#"{"name":"echo","inputSchema":{"type":"object"}}"#)) { input, context in
-            try context.checkCancellation(); await providers.record("echo")
-            guard case .value(let value) = input, value.objectValue != nil else { throw CoreFailure.invalidInput }
-            return .object(try JSONObject(members: [
-                .init("resultType", value: .string("complete")),
-                .init("content", value: .array([])), .init("structuredContent", value: value)
-            ]))
-        }
-        let text = ToolRegistration(definition: try json(#"{"name":"text","inputSchema":{"type":"object"}}"#)) { _, context in
-            try context.checkCancellation(); await providers.record("text")
-            return try json(#"{"resultType":"complete","content":[{"type":"text","text":"one\ntwo"}]}"#)
-        }
-        let fail = ToolRegistration(definition: try json(#"{"name":"fail","inputSchema":{"type":"object"}}"#)) { _, context in
-            try context.checkCancellation(); await providers.record("fail")
-            return try json(#"{"resultType":"complete","content":[{"type":"text","text":"fixture failure"}],"isError":true}"#)
-        }
-        let denied = ToolRegistration(definition: try json(#"{"name":"denied","inputSchema":{"type":"object"}}"#)) { _, _ in
-            await providers.record("denied"); throw FixtureFailure.witness("denied provider entered")
-        }
-        let resource = ResourceProvider(definition: try json(#"{"uri":"foo://a/b","name":"hello","mimeType":"text/plain"}"#)) { _, context in
-            try context.checkCancellation(); await providers.record("hello")
-            return try json(#"{"resultType":"complete","contents":[{"uri":"foo://a/b","mimeType":"text/plain","text":"hello from MCPFS\n"}]}"#)
-        }
-        let blob = ResourceProvider(definition: try json(#"{"uri":"foo://a/binary","name":"binary","mimeType":"application/octet-stream"}"#)) { _, context in
-            try context.checkCancellation(); await providers.record("binary")
-            return try json(#"{"resultType":"complete","contents":[{"uri":"foo://a/binary","blob":"AP8q"}]}"#)
-        }
-        let skills = try SkillCatalog([
-            SkillSource(path: "demo", files: [SkillFile(path: "SKILL.md", text: demo),
-                SkillFile(path: "references/data.bin", contents: Array(binary))]),
-            SkillSource(path: "extra", files: [SkillFile(path: "SKILL.md", text: extra)])
-        ], configuration: SkillCatalogConfiguration(pageSize: 1))
-        let server = try await Server.make(info: json(#"{"name":"mcpfs-sdk-fixture","version":"1"}"#),
-            catalog: ServerCatalog(tools: [echo, text, fail, denied], resources: [resource, blob] + skills.resources(),
-                extensions: [skills.registration()]),
-            cursors: CursorProtector(keys: [.init(identifier: ScalarText("fixture"), material: Data(repeating: 1, count: 32))],
-                active: ScalarText("fixture"), clock: { 1000 }), configuration: ServerConfiguration(pageEntries: 1))
+        let server = try await makeFixtureServer(providers)
         let principal = VerifiedPrincipal(subject: ScalarText("fixture"), issuer: ScalarText("local"),
             resource: ScalarText("local"), scopes: [])
         let session = try InProcessSession(server: server, principal: principal)
         let audit = AuditedTransport(session), client = Client(transport: audit)
         do {
-            let mount = try await SDKFilesystemBackend.discover(name: "fixture", client: client,
-                policy: .init(resources: true, tools: true, skills: true,
-                              allowedTools: Set(["echo", "text", "fail"].map { Data($0.utf8) })))
-            let expected = Set(["resource:foo://a/b", "resource:foo://a/binary",
-                "tool:echo", "tool:text", "tool:fail", "tool:denied",
-                "skill:skill://demo/SKILL.md", "skill:skill://demo/references/data.bin", "skill:skill://extra/SKILL.md"])
-            try require(mount.items.count == expected.count && Set(mount.items.map { $0.kind.rawValue + ":" + $0.key }) == expected, "exact catalog")
+            let fs = try await makeFixtureFilesystem(client: client, audit: audit)
             try require(await providers.snapshot().isEmpty, "no discovery provider calls")
-            let discovery = await audit.snapshot()
-            try require(discovery.methods == ["server/discover": 1, "tools/list": 4, "resources/list": 5, "skills/list": 2]
-                        && discovery.attempts == 12 && discovery.completed == 12, "complete paginated catalog")
-            let fs = try VirtualFilesystem(mounts: [mount], layout: .merged, hashing: .sdkSHA256)
             return Self(providers: providers, audit: audit, session: session, client: client, fs: fs)
         } catch {
             let original = error
@@ -136,11 +155,7 @@ private struct Fixture: Sendable {
         try await session.close()
         let p = await providers.snapshot(), a = await audit.snapshot()
         try require(p == ["hello": 2, "binary": 1, "echo": 3, "text": 1, "fail": 1], "exact provider call counts")
-        try require(a.methods == ["server/discover": 1, "tools/list": 4, "resources/list": 5, "skills/list": 2,
-                                  "resources/read": 7, "tools/call": 5] && a.attempts == 24 && a.completed == 24, "exact transport counts")
-        try require(a.names == ["resources/read:foo://a/b": 2, "resources/read:foo://a/binary": 1,
-            "resources/read:skill://demo/SKILL.md": 2, "resources/read:skill://demo/references/data.bin": 1,
-            "resources/read:skill://extra/SKILL.md": 1, "tools/call:echo": 3, "tools/call:text": 1, "tools/call:fail": 1], "exact routed identities")
+        try verifyFixtureAudit(a)
         do {
             _ = try await client.discover()
             throw FixtureFailure.witness("closed session accepted discover")
@@ -190,7 +205,7 @@ private func invoke(_ view: LinuxFilesystemView, _ ino: UInt64, _ input: Data, s
 }
 
 /// Real public SDK exchange through the Linux view, without a kernel mount.
-private func selfTest(_ view: LinuxFilesystemView) async throws {
+func selfTest(_ view: LinuxFilesystemView) async throws {
     let first = try await inode(view, "/resources/foo/a/b"), alias = try await inode(view, "/fixture/resources/foo/a/b")
     try require(first == alias, "resource alias")
     try require(try await read(view, first) == hello, "text resource")
@@ -227,6 +242,7 @@ private func selfTest(_ view: LinuxFilesystemView) async throws {
     static func main() async {
         do {
             let args = CommandLine.arguments
+            if try await ExternalFixture.dispatch(Array(args.dropFirst())) { return }
             if args == [args[0], "--self-test"] {
                 let fixture = try await Fixture.make()
                 do {

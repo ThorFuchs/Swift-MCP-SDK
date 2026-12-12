@@ -20,6 +20,10 @@ import sys
 import tarfile
 sys.dont_write_bytecode = True
 import fs02d_contract as c
+from fs02d_resources import package_resources, inventory as resource_inventory
+
+PARENT = 'be8c76963fe2d563af77eff9e0941b818c5f3a40'
+PARENT_TREE = 'a72263659c38302490b2ec5115b49a891e45764e'
 
 
 def require(ok, label):
@@ -38,7 +42,11 @@ def verify_checkout(root, head, tree):
     require(re.fullmatch('[0-9a-f]{40}', head) and re.fullmatch('[0-9a-f]{40}', tree), 'exact SHA arguments')
     require(git(root, 'rev-parse', 'HEAD').decode().strip() == head, 'candidate head mismatch')
     require(git(root, 'rev-parse', 'HEAD^{tree}').decode().strip() == tree, 'candidate tree mismatch')
-    require(git(root, 'rev-parse', 'HEAD^').decode().strip() == c.RC1, 'candidate parent mismatch')
+    require(git(root, 'rev-parse', 'HEAD^').decode().strip() == PARENT, 'candidate parent mismatch')
+    require(git(root, 'rev-parse', PARENT + '^{tree}').decode().strip() == PARENT_TREE, 'D1/D2 tree mismatch')
+    require(git(root, 'rev-parse', PARENT + '^').decode().strip() == c.RC1, 'RC1 ancestry mismatch')
+    changes = git(root, 'diff', '--no-renames', '--name-status', PARENT, head).decode().splitlines()
+    require(changes and all(row.startswith(('A\tExperimental/', 'M\tExperimental/')) for row in changes), 'nonexperimental successor delta')
     require(git(root, 'rev-parse', c.RC1 + '^{tree}').decode().strip() == c.RC1_TREE, 'RC1 tree mismatch')
     require(not git(root, 'status', '--porcelain', '--untracked-files=all'), 'source checkout dirty')
     diff = git(root, 'diff', '--no-renames', '--name-status', c.RC1, head).decode().splitlines()
@@ -95,7 +103,7 @@ def main():
     if Path('/proc/meminfo').is_file():
         mem = int(re.search(r'^MemAvailable:\s+(\d+)', Path('/proc/meminfo').read_text(), re.M).group(1)) * 1024
     checks = {'linux': sys.platform == 'linux', 'non_root': os.geteuid() != 0,
-              'arch': platform.machine() in ('aarch64', 'x86_64'),
+              'arch': platform.machine() == 'aarch64',
               'swift642': version is not None and version.returncode == 0 and 'Swift version 6.4.2 (swift-6.4.2-RELEASE)' in version.stdout,
               'disk16GiB': shutil.disk_usage(run.parent).free >= c.ENTRY, 'ram8GiB': mem >= 8 * c.GIB}
     print(json.dumps(checks, sort_keys=True), flush=True)
@@ -109,7 +117,7 @@ def main():
     source = run / 'Swift-MCP-SDK'; source.mkdir(mode=0o700)
     logs = run / 'logs'; logs.mkdir()
     rows = inventory(root)
-    write_json(run / 'source-identity.json', {'head': args.head, 'tree': args.tree, 'rc1': c.RC1, 'mcpfs': c.MCPFS, 'entries': rows})
+    write_json(run / 'source-identity.json', {'head': args.head, 'tree': args.tree, 'rc1': c.RC1, 'mcpfs': c.MCPFS, 'd12': PARENT, 'entries': rows})
     with (run / 'source.tar').open('wb') as stream:
         subprocess.run(['git', '-C', str(root), 'archive', '--format=tar', 'HEAD'], stdout=stream, check=True, timeout=60)
     with tarfile.open(run / 'source.tar') as archive:
@@ -146,6 +154,9 @@ def main():
         require(result['exit'] == 0 and result['reason'] == 'completed' and result['cleanup'] == 'JOINED', name + ' HOLD')
         return (logs / (name + '.stdout')).read_text(), (logs / (name + '.stderr')).read_text()
 
+    # These are host-independent referee controls, separate from SDK tests.
+    command('operator-contracts', ['python3', '-B', str(package / 'Tools/test_fs02d_contract.py')], timeout=30)
+    command('transport-contracts', ['python3', '-B', str(package / 'Tools/test_fs02d34.py')], timeout=30)
     scratch = run / 'sdk-scratch'
     def flags(pkg, build):
         return ['--package-path', str(pkg), '--scratch-path', str(build), '--disable-dependency-cache',
@@ -168,8 +179,8 @@ def main():
             require(not git(path, 'status', '--porcelain', '--untracked-files=all'), 'dirty dependency: ' + identity)
             records[identity] = {'revision': revision, 'tree': git(path, 'rev-parse', 'HEAD^{tree}').decode().strip()}
         write_json(run / (label + '-checkouts.json'), records)
-        return records
-    before = audit('before')
+        return records, checkouts
+    before, before_paths = audit('before')
     for config in ('debug', 'release'):
         out, err = command('sdk-' + config, ['swift', 'test', *opts, '--jobs', '2', '-c', config])
         c.verify_tests(out + '\n' + err)
@@ -184,30 +195,33 @@ def main():
         binary = directory / name
         require(binary.is_file() and not binary.is_symlink(), 'missing binary')
         shutil.copyfile(binary, bin_dir / name); (bin_dir / name).chmod(0o700)
-        for resource in sorted(directory.glob('*.resources')):
-            require(resource.is_dir() and not resource.is_symlink() and not any(p.is_symlink() for p in resource.rglob('*')), 'invalid resource bundle')
-            shutil.copytree(resource, bin_dir / resource.name)
+        require((bin_dir / name).read_bytes() == binary.read_bytes(), 'binary copy mismatch')
+        if name == 'mcpfs-sdk-probe':
+            package_resources(directory, scratch, source, before_paths['swift-json'], bin_dir, run / 'resource-packaging.json')
+        else:
+            require(not any(p.name.endswith(('.bundle', '.resources')) for p in directory.iterdir()), 'unexpected helper resource bundle')
         out, _ = command(label + '-ldd', ['ldd', str(bin_dir / name)], timeout=30)
         require('not found' not in out, 'missing runtime library')
     build_product(package, scratch, 'mcpfs-sdk-probe', 'sdk-probe')
     linux = source / 'Experimental/MCPFilesystemLinux'
     build_product(linux, run / 'helper-scratch', 'mcpfs-invoke', 'helper')
-    schema = source / 'Sources/MCPProtocol/Resources/schema.json'
-    require(any(p.read_bytes() == schema.read_bytes() for p in bin_dir.rglob('schema.json')), 'frozen wire schema missing from relocated bundle')
-    after = audit('after')
-    require(after == before, 'dependency checkout drift')
+    after, after_paths = audit('after')
+    require(after == before and after_paths == before_paths, 'dependency checkout drift')
+    for name, info in c.strict_json((run / 'resource-packaging.json').read_bytes()).items():
+        require(resource_inventory(Path(info['origin'])) == info['files']
+                and resource_inventory(bin_dir / name) == info['files'], 'resource bundle drift')
     verify_source(source, rows); verify_checkout(root, args.head, args.tree)
-    output, _ = command('sdk-selftest', [str(bin_dir / 'mcpfs-sdk-probe'), '--self-test'], timeout=120)
-    sys.path.insert(0, str(linux / 'Tools'))
-    from sdk_fixture_contract import SDK_JOIN
-    require(output.splitlines().count(SDK_JOIN) == 1 and output.splitlines().count('FS02D_SDK_SELFTEST_PASS') == 1, 'SDK selftest receipt')
+    # Do not qualify a relocated runtime while its original build path is
+    # visible. The outer launcher uses a separate offline container.
     for name in ('run-fs02b-mount.py', 'sdk_fixture_contract.py'):
         shutil.copyfile(linux / 'Tools' / name, bundle / name)
+    shutil.copyfile(package / 'Tools/transport_matrix.py', bundle / 'transport_matrix.py')
+    shutil.copyfile(source / 'Tools/Qualification/RemoteLinux/qualification_support.py', bundle / 'qualification_support.py')
     write_json(bundle / 'source-receipt.json', {'head': args.head, 'tree': args.tree, 'pinCount': len(before),
-        'toolchain': version.stdout.strip(), 'arch': platform.machine(), 'graphStatus': 'diagnostic exact pins, not RC1 admission'})
+        'toolchain': version.stdout.strip(), 'arch': platform.machine(), 'graphStatus': 'diagnostic exact pins, not RC1 admission', 'd12': PARENT, 'transportMatrix': ['inprocess', 'stdio', 'http-json', 'http-sse']})
     files = sorted(p for p in bundle.rglob('*') if p.is_file())
     (bundle / 'ARTIFACT-SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest() + '  ' + str(p.relative_to(bundle)) + '\n' for p in files))
-    print('FS02D_SDK_BUILD_PASS; native mount not run', flush=True)
+    print('FS02D34_BUILD_PASS; isolated transport matrix not run', flush=True)
     return 0
 
 

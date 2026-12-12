@@ -39,6 +39,9 @@ let package = Package(
 #if os(Linux)
 // Fixture-only native executable. Do not import Linux headers on Apple hosts.
 package.dependencies.append(.package(name: "MCPFilesystemLinux", path: "../MCPFilesystemLinux"))
+package.dependencies.append(.package(url: "https://github.com/swift-server/async-http-client.git", from: "1.35.0"))
+package.dependencies.append(.package(url: "https://github.com/swiftlang/swift-subprocess.git", from: "1.0.2"))
+package.dependencies.append(.package(url: "https://github.com/apple/swift-system.git", from: "1.8.1"))
 package.products.append(.executable(name: "mcpfs-sdk-probe", targets: ["MCPFSInProcessProbe"]))
 package.targets.append(.executableTarget(name: "MCPFSInProcessProbe", dependencies: [
     "MCPFilesystemSDK",
@@ -49,6 +52,13 @@ package.targets.append(.executableTarget(name: "MCPFSInProcessProbe", dependenci
     .product(name: "MCPServer", package: "Swift-MCP-SDK"),
     .product(name: "MCPInProcess", package: "Swift-MCP-SDK"),
     .product(name: "MCPSkills", package: "Swift-MCP-SDK"),
+    .product(name: "MCPClientStdio", package: "Swift-MCP-SDK"),
+    .product(name: "MCPStdio", package: "Swift-MCP-SDK"),
+    .product(name: "MCPHTTP", package: "Swift-MCP-SDK"),
+    .product(name: "MCPHTTPClient", package: "Swift-MCP-SDK"),
+    .product(name: "AsyncHTTPClient", package: "async-http-client"),
+    .product(name: "Subprocess", package: "swift-subprocess"),
+    .product(name: "SystemPackage", package: "swift-system"),
     .product(name: "JSON", package: "swift-json"),
 ]))
 #endif
