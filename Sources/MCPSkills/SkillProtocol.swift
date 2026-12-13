@@ -129,6 +129,10 @@ extension SkillCatalog {
          .init("cacheScope", value: .string(configuration.cache.scope.rawValue))]
     }
     func entry(_ skill: Skill) throws -> JSON {
+        if skill.dynamicManifest {
+            struct DynamicEntry: Encodable { let uri: String, frontmatter: FrontmatterValue, resources: String }
+            return try Self.encode(DynamicEntry(uri: skill.uri, frontmatter: skill.frontmatter, resources: "dynamic"))
+        }
         struct Resource: Encodable { let uri: String, digest: String, size: Int }
         struct Entry: Encodable { let uri: String, frontmatter: FrontmatterValue, resources: [Resource] }
         let resources = skill.files.map { uri in Resource(uri: uri, digest: files[uri]!.digest, size: files[uri]!.bytes.count) }

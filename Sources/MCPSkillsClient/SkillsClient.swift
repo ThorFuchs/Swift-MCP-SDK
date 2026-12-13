@@ -17,19 +17,27 @@ public struct SkillEntry: Sendable {
     public let frontmatter: JSON
     /// Every file of the skill with its expected digest and size, `SKILL.md` included.
     public let files: [SkillFileEntry]
+    /// Dynamic entries have no fixed digests and require an explicit directory authority.
+    public let isDynamic: Bool
     public let raw: JSON
     // Non-retaining originating Client identity. Not derived from wire content.
-    fileprivate let origin: UUID
+    let origin: UUID
 
     public var name: String? { frontmatter.objectValue?["name"]?.stringValue }
     public var description: String? { frontmatter.objectValue?["description"]?.stringValue }
 
-    init(_ value: JSON, origin: UUID) throws {
+    init(_ value: JSON, origin: UUID, includeDynamic: Bool = false) throws {
         self.origin = origin
         guard let object = value.objectValue, let uri = object["uri"]?.stringValue, uri.hasPrefix("skill://"),
               let frontmatter = object["frontmatter"], let fields = frontmatter.objectValue,
               fields["name"]?.stringValue != nil, fields["description"]?.stringValue != nil,
-              let resources = object["resources"]?.arrayValue else { throw ClientError.invalidResponse("skill entry") }
+              let declaration = object["resources"] else { throw ClientError.invalidResponse("skill entry") }
+        if declaration.stringValue == "dynamic" {
+            guard includeDynamic else { throw ClientError.invalidResponse("dynamic skill requires explicit opt-in") }
+            self.uri = uri; self.frontmatter = frontmatter; raw = value
+            files = []; isDynamic = true; return
+        }
+        guard let resources = declaration.arrayValue else { throw ClientError.invalidResponse("skill manifest") }
         let manifest = try resources.map(SkillFileEntry.init)
         // File identities are exact decoded strings. Do not collapse distinct
         // Unicode spellings or pick one of several declarations for a URI.
@@ -43,7 +51,7 @@ public struct SkillEntry: Sendable {
             throw ClientError.invalidResponse("skill manifest missing exact SKILL.md URI")
         }
         self.uri = uri; self.frontmatter = frontmatter; raw = value
-        files = manifest
+        files = manifest; isDynamic = false
     }
 }
 
@@ -112,6 +120,9 @@ public struct SkillsClient: Sendable {
 
     /// `skills/list`: one page of entries with validated cache metadata and an opaque cursor.
     public func list(cursor: String? = nil) async throws -> Page<SkillEntry> {
+        try await list(cursor: cursor, includeDynamic: false)
+    }
+    public func list(cursor: String? = nil, includeDynamic: Bool) async throws -> Page<SkillEntry> {
         let params = cursor.map { [JSONMember("cursor", value: .string($0))] } ?? []
         let result = try await client.request("skills/list", params: params)
         try client.checkLifetime()
@@ -122,7 +133,7 @@ public struct SkillsClient: Sendable {
             guard let cursor = value.stringValue else { throw ClientError.invalidResponse("skills/list nextCursor") }
             nextCursor = cursor
         } else { nextCursor = nil }
-        let entries = try skills.map { try SkillEntry($0, origin: client.originIdentity) }
+        let entries = try skills.map { try SkillEntry($0, origin: client.originIdentity, includeDynamic: includeDynamic) }
         try client.checkLifetime()
         return Page(items: entries, nextCursor: nextCursor, raw: result)
     }
@@ -130,12 +141,15 @@ public struct SkillsClient: Sendable {
     /// `skills/get`: the entry of one skill by its exact `SKILL.md` URI.
     /// Rejects a mismatched URI or invalid completion/cache metadata.
     public func get(_ uri: String) async throws -> SkillEntry {
+        try await get(uri, includeDynamic: false)
+    }
+    public func get(_ uri: String, includeDynamic: Bool) async throws -> SkillEntry {
         let result = try await client.request("skills/get", params: [JSONMember("uri", value: .string(uri))])
         try client.checkLifetime()
         let object = try Self.completeEnvelope(result, method: "skills/get")
         guard object["nextCursor"] == nil else { throw ClientError.invalidResponse("skills/get nextCursor") }
         guard let skill = object["skill"] else { throw ClientError.invalidResponse("skills/get result") }
-        let entry = try SkillEntry(skill, origin: client.originIdentity)
+        let entry = try SkillEntry(skill, origin: client.originIdentity, includeDynamic: includeDynamic)
         guard entry.uri.utf8.elementsEqual(uri.utf8) else {
             throw ClientError.invalidResponse("skill URI does not match request")
         }
@@ -183,7 +197,7 @@ public struct SkillsClient: Sendable {
 
     private func fetch(_ uri: String, of entry: SkillEntry) async throws -> [UInt8] {
         try client.checkLifetime()
-        guard entry.origin == client.originIdentity else {
+        guard !entry.isDynamic, entry.origin == client.originIdentity else {
             throw ClientError.invalidResponse("skill entry belongs to another client")
         }
         guard let expected = entry.files.first(where: { $0.uri.utf8.elementsEqual(uri.utf8) }) else {

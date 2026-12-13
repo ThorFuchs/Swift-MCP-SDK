@@ -72,8 +72,16 @@ enum ProviderDispatch {
         case .discover:
             let empty = try await RuntimeJSON.object([], budget: budget)
             let changed = try await RuntimeJSON.object([.init("listChanged", value: .boolean(true))], budget: budget)
+            let resourceCapabilities: JSON
+            if snapshot.resourceSubscriptions {
+                var resourceMembers: [JSONMember] = [.init("subscribe", value: .boolean(true))]
+                if snapshot.listChanged.contains(.listResources) { resourceMembers.append(.init("listChanged", value: .boolean(true))) }
+                resourceCapabilities = try await RuntimeJSON.object(resourceMembers, budget: budget)
+            } else {
+                resourceCapabilities = snapshot.listChanged.contains(.listResources) ? changed : empty
+            }
             var caps: [JSONMember] = [.init("tools", value: snapshot.listChanged.contains(.listTools) ? changed : empty),
-                .init("resources", value: snapshot.listChanged.contains(.listResources) ? changed : empty),
+                .init("resources", value: resourceCapabilities),
                 .init("prompts", value: snapshot.listChanged.contains(.listPrompts) ? changed : empty)]
             if loggingEnabled { caps.append(.init("logging", value: empty)) }
             if snapshot.completion != nil { caps.append(.init("completions", value: empty)) }

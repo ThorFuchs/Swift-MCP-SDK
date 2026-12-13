@@ -14,14 +14,16 @@ public struct ServerCatalog: Sendable {
     /// Empty preserves a static catalog's discovery metadata. Replacement does
     /// not broadcast automatically; the host still supplies an explicit audience.
     public let listChanged: Set<WireMethod>
+    /// Explicit host advertisement; host publishes updates with an explicit audience.
+    public let resourceSubscriptions: Bool
     public init(tools: [ToolRegistration] = [], resources: [ResourceProvider] = [],
         templates: [ResourceTemplateProvider] = [], prompts: [PromptProvider] = [],
         completion: CompletionProvider? = nil, extensions: [ExtensionRegistration] = [], cache: CacheHints? = nil,
-        listChanged: Set<WireMethod> = []) throws {
+        listChanged: Set<WireMethod> = [], resourceSubscriptions: Bool = false) throws {
         guard listChanged.isSubset(of: [.listTools, .listResources, .listPrompts]) else { throw CoreFailure.invalidPolicy }
         self.tools = tools; self.resources = resources; self.templates = templates; self.prompts = prompts
         self.completion = completion; self.extensions = extensions; self.cache = try cache ?? CacheHints()
-        self.listChanged = listChanged
+        self.listChanged = listChanged; self.resourceSubscriptions = resourceSubscriptions
     }
 }
 struct PreparedTool: Sendable {
@@ -42,6 +44,7 @@ struct CatalogSnapshot: Sendable {
     let extensions: ExtensionRegistry
     let cache: CacheHints
     let listChanged: Set<WireMethod>
+    let resourceSubscriptions: Bool
     let roundPlans: [ScalarText: PreparedRoundPlan]
     let weight: UInt64
     let toolIndex: [ScalarText: PreparedTool]
@@ -127,7 +130,7 @@ struct CatalogSnapshot: Sendable {
             resources: sort(catalog.resources, key: { $0.definition.objectValue!["uri"]!.stringValue! }),
             templates: sort(catalog.templates, key: { $0.definition.objectValue!["uriTemplate"]!.stringValue! }),
             prompts: sort(catalog.prompts, key: { $0.definition.objectValue!["name"]!.stringValue! }),
-            completion: catalog.completion, extensions: extensions, cache: catalog.cache, listChanged: catalog.listChanged, roundPlans: roundPlans, weight: weight,
+            completion: catalog.completion, extensions: extensions, cache: catalog.cache, listChanged: catalog.listChanged, resourceSubscriptions: catalog.resourceSubscriptions, roundPlans: roundPlans, weight: weight,
             toolIndex: Dictionary(uniqueKeysWithValues: tools.map { ($0.name, $0) }),
             resourceIndex: Dictionary(uniqueKeysWithValues: catalog.resources.map { (ScalarText($0.definition.objectValue!["uri"]!.stringValue!), $0) }),
             promptIndex: Dictionary(uniqueKeysWithValues: catalog.prompts.map { (ScalarText($0.definition.objectValue!["name"]!.stringValue!), $0) }))

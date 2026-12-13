@@ -349,11 +349,19 @@ public actor Client {
     }
     /// `resources/read`; text entries and decoded binary (`blob`) entries.
     public func readResource(_ uri: String) async throws -> [ResourceContents] {
+        try await readResourceResult(uri).contents
+    }
+
+    /// One validated read, preserving exact semantic envelope and cache hints.
+    /// Storage, invalidation and authorization-context lifetime belong to the host.
+    public func readResourceResult(_ uri: String) async throws -> ResourceReadResult {
         let reservation = try admitExchange()
         defer { exchangeAdmission.release(reservation) }
         let result = try await perform("resources/read", params: [JSONMember("uri", value: .string(uri))], name: uri, definition: .ReadResourceResult)
         try checkLifetime()
-        return try (result.objectValue?["contents"]?.arrayValue ?? []).map(ResourceContents.init)
+        let view = try ResourceReadResult(result)
+        try checkLifetime()
+        return view
     }
 
     /// Returns a validated prompt page; pass the opaque next cursor to continue.
