@@ -39,15 +39,16 @@ private func withHTTP(_ server:Server,security:HTTPTransport.Security = .loopbac
     observeBoundChannel:@escaping @Sendable (any NIOCore.Channel) -> Void = { _ in },
     makeChannelTracker:(@Sendable (Int) -> HTTPChannelTracker)? = nil,
     observeBodyWrite:HTTPBodyWriteObserver? = nil,
+    writeTrace:HTTPWriteTrace? = nil,
     body:@escaping @Sendable (HTTPTransport.Address,HTTPTransport) async throws -> Void) async throws {
     let configuration = try HTTPTransport.Configuration(
         admission:HTTPAdmission(maximumBodyBytes:maximumBody),authority:AuthorityPolicy(authorities:["localhost"],origins:["https://allowed.example"]),
         security:security,responseMode:mode,connections:connections,ioMilliseconds:io,drainMilliseconds:drain)
     let transport: HTTPTransport
-    if makeEventLoops != nil || makeChannelTracker != nil || observeBodyWrite != nil {
+    if makeEventLoops != nil || makeChannelTracker != nil || observeBodyWrite != nil || writeTrace != nil {
         transport = try HTTPTransport(server:server,configuration:configuration,
             makeEventLoops:makeEventLoops ?? { HTTPEventLoopOwner() },observeBoundChannel:observeBoundChannel,
-            makeChannelTracker:makeChannelTracker ?? { HTTPChannelTracker(limit:$0) },observeBodyWrite:observeBodyWrite)
+            makeChannelTracker:makeChannelTracker ?? { HTTPChannelTracker(limit:$0) },observeBodyWrite:observeBodyWrite,writeTrace:writeTrace)
     } else { transport = try HTTPTransport(server:server,configuration:configuration) }
     let ready = AsyncStream<HTTPTransport.Address>.makeStream(bufferingPolicy:.bufferingNewest(1))
     async let run:Void = runHTTP(transport,ready:ready.continuation)
@@ -771,6 +772,517 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
 
 // Real listeners share process-global NIO resources; serialize independent cases.
 // Each case still orchestrates its own concurrent requests/cancellation/shutdown.
+#if DEBUG && os(Linux)
+// CPW03-C1-R4. TEST-ONLY, source-bound writer characterization, never C2 admission.
+// A real sampled epoch is retained through channelInactive; a writable break
+// invalidates that epoch for a later terminal, even when the longest duration
+// remains in diagnostic history. No synthetic NIO writability or SDK writes.
+private final class CPW03C1R4Probe: Sendable {
+    private struct Interval: Sendable {
+        let epoch: Int
+        let first: ContinuousClock.Instant
+        var last: ContinuousClock.Instant
+        var count = 1
+        var qualifiedAt: ContinuousClock.Instant?
+        var breakReason: String? // nil, channelInactive, writable, or epochChanged
+        var breakAt: ContinuousClock.Instant?
+    }
+    private struct Pending: Sendable {
+        let event: HTTPBodyWriteObservation
+        let channel: any NIOCore.Channel
+        let ordinal: Int
+        var live: Interval?
+        var previousLongest: Duration = .zero
+        var writableBreaks = 0
+    }
+    private struct Terminal: Sendable {
+        let kind: String
+        let id: String
+        let ordinal: Int
+        let epoch: Int
+        let status: String
+        let continuity: String
+        let overlapUs: Int64
+        let c2Witness: CPW03C2EvidenceChecks.Witness?
+    }
+    private struct State {
+        let expectedKind: String
+        var channel: (any NIOCore.Channel)?
+        var traceChannel: UUID?
+        var pressureBefore = -1
+        var pressureAfter = -1
+        var low = -1
+        var high = -1
+        var bad: [String] = []
+        var epoch = 0
+        var nonWritable = false
+        var transitions = 0
+        var writableTransitions = 0
+        var inactiveEvents = 0
+        var samples = 0
+        var overlapSamples = 0
+        var pending: [UUID: Pending] = [:]
+        var enters: [String: Int] = [:]
+        var returns: [String: Int] = [:]
+        var throwsByKind: [String: Int] = [:]
+        var terminalCorrelated: [String: Int] = [:]
+        var longest: [String: Duration] = [:]
+        var firstQualifiedByKind: [String: ContinuousClock.Instant] = [:]
+        var terminals: [Terminal] = []
+        mutating func invalidate(_ value: String) {
+            if bad.count < 12 { bad.append(value) }
+        }
+        mutating func breakIntervals(reason: String, at now: ContinuousClock.Instant) {
+            for id in Array(pending.keys) {
+                guard var item = pending[id], var live = item.live else { continue }
+                if live.breakReason != nil { continue }
+                live.breakReason = reason
+                live.breakAt = now
+                if reason == "writable" || reason == "epochChanged" {
+                    item.previousLongest = max(item.previousLongest, live.first.duration(to: live.last))
+                    item.live = nil // disqualified prior epoch, retained only as history
+                    item.writableBreaks += 1
+                } else {
+                    item.live = live // channelInactive retains real evidence, not a live channel
+                }
+                pending[id] = item
+            }
+        }
+    }
+    private let state: Mutex<State>
+    init(expectedKind: String) { state = Mutex(State(expectedKind: expectedKind)) }
+
+    private static func micros(_ value: Duration) -> Int64 {
+        let c = value.components
+        return c.seconds * 1_000_000 + c.attoseconds / 1_000_000_000_000
+    }
+    // Pure decision: the same predicate is used for real callbacks and explicit
+    // negative controls. 'inactive' is only closure-correlated characterization.
+    private static func qualifies(expected: String, actual: String, channel: Int,
+                                 epoch: Int, observedEpoch: Int, samples: Int,
+                                 overlapUs: Int64, breakReason: String,
+                                 terminal: String, sameID: Bool, ordered: Bool) -> Bool {
+        expected == actual && channel == 1 && epoch > 0 && epoch == observedEpoch &&
+        samples >= 2 && overlapUs >= 20_000 &&
+        (breakReason == "active" || breakReason == "channelInactive") &&
+        terminal == "threw" && sameID && ordered
+    }
+    static func negativeControls(expected: String) -> Bool {
+        func check(_ actual: String? = nil, _ channel: Int = 1, _ epoch: Int = 1,
+                   _ observedEpoch: Int = 1, _ samples: Int = 12,
+                   _ us: Int64 = 20_500, _ reason: String = "channelInactive",
+                   _ terminal: String = "threw", _ id: Bool = true,
+                   _ ordered: Bool = true) -> Bool {
+            !qualifies(expected: expected, actual: actual ?? expected, channel: channel,
+                       epoch: epoch, observedEpoch: observedEpoch, samples: samples,
+                       overlapUs: us, breakReason: reason, terminal: terminal,
+                       sameID: id, ordered: ordered)
+        }
+        let positive = !check()
+        let wrongKind = check(expected == "head" ? "finish" : "head")
+        let wrongChannel = check(nil, 2)
+        let wrongEpoch = check(nil, 1, 2)
+        let short = check(nil, 1, 1, 1, 12, 19_999)
+        let returned = check(nil, 1, 1, 1, 12, 20_500, "channelInactive", "returned")
+        let writableBreak = check(nil, 1, 1, 1, 12, 20_500, "writable")
+        let wrongID = check(nil, 1, 1, 1, 12, 20_500, "channelInactive", "threw", false)
+        let unordered = check(nil, 1, 1, 1, 12, 20_500, "channelInactive", "threw", true, false)
+        let ok = positive && wrongKind && wrongChannel && wrongEpoch && short &&
+                 returned && writableBreak && wrongID && unordered
+        print("CPW03_C1_R4_NEGATIVE kind=\(expected) positive=\(positive) wrongKind=\(wrongKind) wrongChannel=\(wrongChannel) wrongEpoch=\(wrongEpoch) short=\(short) returned=\(returned) writableBreak=\(writableBreak) wrongID=\(wrongID) unordered=\(unordered)")
+        return ok
+    }
+
+    func rememberTraceChannel(_ channel: any NIOCore.Channel, id: UUID?) {
+        state.withLock { s in
+            guard let first = s.channel, ObjectIdentifier(first) == ObjectIdentifier(channel) else { return }
+            guard let id, s.traceChannel == nil else { s.invalidate("invalid C2 trace channel binding"); return }
+            s.traceChannel = id
+        }
+    }
+    var firstTraceChannel: UUID? { state.withLock { $0.traceChannel } }
+    func retainedWitness(_ kind: String, id: String) -> CPW03C2EvidenceChecks.Witness? {
+        state.withLock { s in s.terminals.first { $0.kind == kind && $0.id == id }?.c2Witness }
+    }
+    func accepted(_ channel: any NIOCore.Channel) {
+        let ordinal = state.withLock { s -> Int in
+            if s.channel != nil { return 2 }
+            s.channel = channel
+            return 1
+        }
+        guard ordinal == 1 else { return }
+        guard channel.eventLoop.inEventLoop else {
+            state.withLock { $0.invalidate("tracker callback outside event loop") }; return
+        }
+        do { try channel.pipeline.syncOperations.addHandler(CPW03C1R4WritabilityObserver(probe:self)) }
+        catch { state.withLock { $0.invalidate("observer installation failed: \(error)") }; return }
+        guard let options = channel.syncOptions else {
+            state.withLock { $0.invalidate("no synchronous POSIX socket options") }; return
+        }
+        do {
+            let option = ChannelOptions.socketOption(.so_sndbuf)
+            let before = try options.getOption(option)
+            try options.setOption(option,value:16_384)
+            try options.setOption(ChannelOptions.writeBufferWaterMark,value:.init(low:8_192,high:16_384))
+            let after = try options.getOption(option)
+            let mark = try options.getOption(ChannelOptions.writeBufferWaterMark)
+            state.withLock { s in
+                s.pressureBefore = Int(before)
+                s.pressureAfter = Int(after)
+                s.low = mark.low
+                s.high = mark.high
+                if after <= 0 || after > 65_536 || mark.low != 8_192 || mark.high != 16_384 {
+                    s.invalidate("pressure options did not round-trip")
+                }
+            }
+        } catch { state.withLock { $0.invalidate("pressure option failure: \(error)") } }
+    }
+
+    func writability(_ channel: any NIOCore.Channel) {
+        state.withLock { s in
+            guard let first = s.channel, ObjectIdentifier(first) == ObjectIdentifier(channel) else { return }
+            if !channel.isActive {
+                s.breakIntervals(reason: "channelInactive", at: .now)
+                s.nonWritable = false
+            } else if channel.isWritable {
+                if s.nonWritable {
+                    s.writableTransitions += 1
+                    s.breakIntervals(reason: "writable", at: .now)
+                }
+                s.nonWritable = false
+            } else if !s.nonWritable {
+                s.nonWritable = true
+                s.epoch += 1
+                s.transitions += 1
+            }
+        }
+    }
+    func channelInactive(_ channel: any NIOCore.Channel) {
+        state.withLock { s in
+            guard let first = s.channel, ObjectIdentifier(first) == ObjectIdentifier(channel) else { return }
+            s.inactiveEvents += 1
+            s.breakIntervals(reason: "channelInactive", at: .now)
+        }
+    }
+
+    func record(_ channel: any NIOCore.Channel, _ event: HTTPBodyWriteObservation) {
+        let kind = String(describing:event.kind)
+        let marker = state.withLock { s -> String? in
+            guard let first = s.channel, ObjectIdentifier(first) == ObjectIdentifier(channel) else { return nil }
+            switch event.phase {
+            case .entered:
+                s.enters[kind,default:0] += 1
+                guard s.pending[event.id] == nil, s.pending.count < 16 else {
+                    s.invalidate("duplicate/excess pending invocation"); return nil
+                }
+                s.pending[event.id] = Pending(event:event,channel:channel,ordinal:s.enters[kind,default:0])
+                return nil
+            case .returned, .threw:
+                guard let item = s.pending.removeValue(forKey:event.id),
+                      item.event.kind == event.kind, item.event.bytes == event.bytes,
+                      event.at >= item.event.at else {
+                    s.invalidate("unmatched terminal callback kind=\(kind)"); return nil
+                }
+                let terminal = event.phase == .threw ? "threw" : "returned"
+                if event.phase == .returned { s.returns[kind,default:0] += 1 }
+                else { s.throwsByKind[kind,default:0] += 1 }
+                let interval = item.live
+                let overlapUs = interval.map { Self.micros($0.first.duration(to:$0.last)) } ?? 0
+                let durationUs = max(overlapUs, Self.micros(item.previousLongest))
+                let reason: String = interval?.breakReason ??
+                    (channel.isActive ? (channel.isWritable ? "writable" : "active") : "channelInactive")
+                let ordered = interval.map { $0.first >= item.event.at && event.at >= $0.last &&
+                    ($0.qualifiedAt == nil || event.at >= $0.qualifiedAt!) } ?? false
+                let candidate = interval.map { v in
+                    v.qualifiedAt != nil && Self.qualifies(expected:s.expectedKind,actual:kind,
+                        channel:1,epoch:v.epoch,observedEpoch:v.epoch,samples:v.count,
+                        overlapUs:overlapUs,breakReason:reason,terminal:terminal,
+                        sameID:item.event.id == event.id,ordered:ordered)
+                } ?? false
+                if candidate { s.terminalCorrelated[kind,default:0] += 1 }
+                if event.phase == .threw || (interval?.qualifiedAt != nil) {
+                    if s.terminals.count < 32 {
+                        var c2Witness: CPW03C2EvidenceChecks.Witness?
+                        if candidate, reason == "channelInactive", let interval,
+                           let qualified = interval.qualifiedAt, let inactive = interval.breakAt,
+                           let channel = s.traceChannel, let traceKind = HTTPWriteTrace.Kind(rawValue:kind) {
+                            c2Witness = .init(invocation:.init(traceKind,id:event.id),channel:channel,
+                                first:interval.first,last:interval.last,qualified:qualified,inactive:inactive,
+                                terminal:event.at,samples:interval.count,breaks:item.writableBreaks,epoch:interval.epoch)
+                        }
+                        s.terminals.append(Terminal(kind:kind,id:event.id.uuidString,
+                            ordinal:item.ordinal,epoch:interval?.epoch ?? 0,
+                            status:terminal,continuity:reason,overlapUs:overlapUs,c2Witness:c2Witness))
+                    }
+                    let elapsedEntryUs = Self.micros(item.event.at.duration(to:event.at))
+                    let sampleStartUs = interval.map { Self.micros(item.event.at.duration(to:$0.first)) } ?? -1
+                    let sampleEndUs = interval.map { Self.micros(item.event.at.duration(to:$0.last)) } ?? -1
+                    let qualifiedAtUs = interval.flatMap { $0.qualifiedAt }.map {
+                        Self.micros(item.event.at.duration(to:$0)) } ?? -1
+                    return "CPW03_C1_R4_TERMINAL kind=\(kind) id=\(event.id.uuidString) ordinal=\(item.ordinal) channel=1 epoch=\(interval?.epoch ?? 0) bytes=\(event.bytes) terminal=\(terminal) continuity=\(reason) overlapUs=\(overlapUs) historicalLongestUs=\(durationUs) samples=\(interval?.count ?? 0) qualified=\(interval?.qualifiedAt != nil) correlated=\(candidate) writableBreaks=\(item.writableBreaks) firstSampleAfterEnterUs=\(sampleStartUs) lastSampleAfterEnterUs=\(sampleEndUs) qualifiedAfterEnterUs=\(qualifiedAtUs) terminalAfterEnterUs=\(elapsedEntryUs)"
+                }
+                return nil
+            }
+        }
+        if let marker { print(marker) }
+    }
+
+    func sample() {
+        state.withLock { s in
+            guard let channel = s.channel else { return }
+            s.samples += 1
+            let now = ContinuousClock.now
+            let active = channel.isActive
+            let writable = channel.isWritable
+            if !active { s.breakIntervals(reason: "channelInactive", at: now) }
+            else if writable || !s.nonWritable {
+                s.breakIntervals(reason: "writable", at: now)
+            }
+            guard active && !writable && s.nonWritable && s.epoch > 0 else { return }
+            for id in Array(s.pending.keys) {
+                guard var item = s.pending[id] else { continue }
+                if item.live?.epoch != s.epoch || item.live == nil {
+                    if let prior = item.live {
+                        item.previousLongest = max(item.previousLongest,prior.first.duration(to:prior.last))
+                        item.writableBreaks += 1
+                    }
+                    item.live = Interval(epoch:s.epoch,first:now,last:now)
+                } else if var live = item.live, live.breakReason == nil {
+                    live.last = now
+                    live.count += 1
+                    let elapsed = live.first.duration(to:now)
+                    if live.qualifiedAt == nil && elapsed >= .milliseconds(20) {
+                        live.qualifiedAt = now
+                        let kind = String(describing:item.event.kind)
+                        if s.firstQualifiedByKind[kind] == nil { s.firstQualifiedByKind[kind] = now }
+                    }
+                    item.live = live
+                    let kind = String(describing:item.event.kind)
+                    s.longest[kind] = max(s.longest[kind] ?? .zero,elapsed)
+                }
+                s.pending[id] = item
+                s.overlapSamples += 1
+            }
+        }
+    }
+
+    struct Target: Sendable {
+        let pending: Int
+        let entered: Int
+        let returned: Int
+        let threw: Int
+        let correlated: Int
+        let epoch: Int
+        let firstQualified: ContinuousClock.Instant?
+        let lastTerminalID: String
+        let lastTerminalContinuity: String
+        let nonWritableTransitions: Int
+        let writableTransitions: Int
+        let invalid: [String]
+    }
+    func target(_ kind: String) -> Target {
+        state.withLock { s in
+            let last = s.terminals.last { $0.kind == kind && $0.status == "threw" }
+            return Target(pending:s.pending.values.filter { String(describing:$0.event.kind) == kind }.count,
+                entered:s.enters[kind,default:0],returned:s.returns[kind,default:0],
+                threw:s.throwsByKind[kind,default:0],correlated:s.terminalCorrelated[kind,default:0],
+                epoch:s.epoch,firstQualified:s.firstQualifiedByKind[kind],
+                lastTerminalID:last?.id ?? "none",lastTerminalContinuity:last?.continuity ?? "none",
+                nonWritableTransitions:s.transitions,writableTransitions:s.writableTransitions,invalid:s.bad)
+        }
+    }
+    func printSummary(_ kind: String, _ phase: String) {
+        let value=state.withLock { s in
+            "kind=\(kind) phase=\(phase) accepted=\(s.channel == nil ? 0 : 1) sndbufBefore=\(s.pressureBefore) sndbufAfter=\(s.pressureAfter) low=\(s.low) high=\(s.high) transitions=\(s.transitions) writableTransitions=\(s.writableTransitions) inactiveEvents=\(s.inactiveEvents) epoch=\(s.epoch) samples=\(s.samples) overlapSamples=\(s.overlapSamples) pending=\(s.pending.count) enters=\(s.enters) returns=\(s.returns) throws=\(s.throwsByKind) correlated=\(s.terminalCorrelated) longest=\(s.longest) invalid=\(s.bad)"
+        }
+        print("CPW03_C1_R4_DIAGNOSTICS \(value)")
+    }
+    func release() { state.withLock { $0.channel = nil; $0.pending.removeAll() } }
+}
+private final class CPW03C1R4WritabilityObserver: ChannelInboundHandler, Sendable {
+    typealias InboundIn = NIOAny
+    let probe: CPW03C1R4Probe
+    init(probe: CPW03C1R4Probe) { self.probe = probe }
+    func channelWritabilityChanged(context: ChannelHandlerContext) {
+        probe.writability(context.channel)
+        context.fireChannelWritabilityChanged()
+    }
+    func channelInactive(context: ChannelHandlerContext) {
+        probe.channelInactive(context.channel)
+        context.fireChannelInactive()
+    }
+    func channelRead(context: ChannelHandlerContext, data: NIOAny) { context.fireChannelRead(data) }
+}
+
+// C1-R4 is independent characterization only, never a qualifying C2 gate.
+// Call-boundary overlap is not an internal NIO continuation or kernel trace.
+private func characterizeCPW03C1R4(_ kind: HTTPBodyWriteObservation.Kind) async throws {
+    let kindName = String(describing:kind)
+    let prefills = kind == .head ? [400, 408, 416, 418, 419] : [0]
+    for prefill in prefills {
+        let core = try await httpCore()
+        let probe = CPW03C1R4Probe(expectedKind:kindName)
+        defer { probe.release() }
+        try await withHTTP(core, io:1_000, connections:1,
+            makeChannelTracker: { limit in HTTPChannelTracker(limit: limit, afterInsert: { probe.accepted($0) }) },
+            observeBodyWrite: { channel, event in probe.record(channel,event) }
+        ) { address, transport in
+            let socket = try HTTPTestSocket(address, receiveWindow:1_024)
+            defer { socket.closeSocket() }
+            socket.constrainReceiveWindow()
+            let notification = Data(#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}"#.utf8)
+            let limit = kind == .staticResponse ? 512 : (kind == .head ? prefill + 1 : 256)
+            var acceptedForSend = 0
+            var acceptedStaticForSend = 0
+            do {
+                if kind == .staticResponse || kind == .head {
+                    for _ in 0..<(kind == .staticResponse ? limit : prefill) {
+                        try socket.request(notification,method:"notifications/cancelled")
+                        acceptedForSend += 1
+                        acceptedStaticForSend += 1
+                    }
+                    if kind == .head {
+                        try socket.request(rpcHTTP(id:90_001),method:"tools/list")
+                        acceptedForSend += 1
+                    }
+                } else {
+                    for i in 1...limit {
+                        try socket.request(rpcHTTP(id:i),method:"tools/list")
+                        acceptedForSend += 1
+                    }
+                }
+            } catch {
+                print("CPW03_C1_R4_SEND_STOP kind=\(kindName) prefill=\(prefill) acceptedForSend=\(acceptedForSend) error=\(error)")
+            }
+            print("CPW03_C1_R4_STIMULUS kind=\(kindName) prefill=\(prefill) planned=\(limit) acceptedForSend=\(acceptedForSend) acceptedStaticForSend=\(acceptedStaticForSend)")
+            #expect(CPW03C1R4Probe.negativeControls(expected:kindName))
+            let hardStop = ContinuousClock.now.advanced(by:.seconds(6))
+            var ticks = 0
+            while ContinuousClock.now < hardStop {
+                probe.sample()
+                let target = probe.target(kindName)
+                if let first = target.firstQualified,
+                   ContinuousClock.now >= first.advanced(by:.milliseconds(1_750)) { break }
+                ticks += 1
+                try await Task.sleep(for:.milliseconds(2))
+            }
+            // Every field here is captured before ANY test-side socket close.
+            let timeoutBefore = await transport.activity.writeTimeouts
+            let target = probe.target(kindName)
+            let staticTarget = probe.target("staticResponse")
+            let finishTarget = probe.target("finish")
+            print("CPW03_C1_R4_TARGET kind=\(kindName) prefill=\(prefill) targetEntered=\(target.entered) targetReturned=\(target.returned) targetThrew=\(target.threw) targetPending=\(target.pending) targetCorrelated=\(target.correlated) lastThrowID=\(target.lastTerminalID) lastThrowContinuity=\(target.lastTerminalContinuity) epoch=\(target.epoch) transitions=\(target.nonWritableTransitions) writableTransitions=\(target.writableTransitions) staticEntered=\(staticTarget.entered) finishEntered=\(finishTarget.entered) timeoutBeforeClose=\(timeoutBefore) samples=\(ticks) invalidCount=\(target.invalid.count)")
+            probe.printSummary(kindName,"preclose")
+            socket.closeSocket()
+            do { try await waitHTTP({ await transport.activity.connections == 0 },milliseconds:10_000) }
+            catch {
+                print("CPW03_C1_R4_DRAIN_ERROR kind=\(kindName) prefill=\(prefill) error=\(error)")
+                Issue.record("C1-R4 physical connection did not drain: \(error)")
+            }
+            let timeoutAfter = await transport.activity.writeTimeouts
+            print("CPW03_C1_R4_AFTER_CLOSE kind=\(kindName) prefill=\(prefill) timeoutAfterClose=\(timeoutAfter)")
+            do {
+                let control = try await curlHTTP(address,data:rpcHTTP())
+                print("CPW03_C1_R4_RECOVERY kind=\(kindName) prefill=\(prefill) exit=\(control.exit) status=\(control.status)")
+                #expect(control.exit == 0 && control.status == 200)
+            } catch {
+                print("CPW03_C1_R4_RECOVERY_ERROR kind=\(kindName) prefill=\(prefill) error=\(error)")
+                Issue.record("C1-R4 listener recovery failed: \(error)")
+            }
+            probe.printSummary(kindName,"recovery")
+        }
+    }
+}
+
+private func qualifyCPW03C2(_ kind: HTTPBodyWriteObservation.Kind) async throws {
+    let kindName = String(describing:kind)
+    let prefill = kind == .head ? 419 : 0
+    let core = try await httpCore()
+    let probe = CPW03C1R4Probe(expectedKind:kindName)
+    let trace = HTTPWriteTrace()
+    let saved = Mutex<CPW03C2EvidenceChecks.Witness?>(nil)
+    defer { probe.release() }
+    try await withHTTP(core, io:1_000, connections:1,
+        makeChannelTracker: { limit in HTTPChannelTracker(limit: limit, afterInsert: { channel in
+            probe.accepted(channel)
+            probe.rememberTraceChannel(channel,id:trace.identity(for:ObjectIdentifier(channel)))
+        }) }, observeBodyWrite: { channel,event in probe.record(channel,event) }, writeTrace:trace
+    ) { address,transport in
+        let socket = try HTTPTestSocket(address, receiveWindow:1_024)
+        defer { socket.closeSocket() }
+        socket.constrainReceiveWindow()
+        let notification = Data(#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}"#.utf8)
+        let limit = kind == .staticResponse ? 512 : (kind == .head ? prefill + 1 : 256)
+        var sent = 0
+        do {
+            if kind == .staticResponse || kind == .head {
+                for _ in 0..<(kind == .staticResponse ? limit : prefill) {
+                    try socket.request(notification,method:"notifications/cancelled"); sent += 1
+                }
+                if kind == .head { try socket.request(rpcHTTP(id:90_001),method:"tools/list"); sent += 1 }
+            } else {
+                for i in 1...limit { try socket.request(rpcHTTP(id:i),method:"tools/list"); sent += 1 }
+            }
+        } catch { print("CPW03_C2_SEND_STOP kind=\(kindName) sent=\(sent) error=\(error)") }
+        print("CPW03_C2_STIMULUS kind=\(kindName) prefill=\(prefill) planned=\(limit) sent=\(sent)")
+        #expect(CPW03C1R4Probe.negativeControls(expected:kindName))
+        let hardStop = ContinuousClock.now.advanced(by:.seconds(6))
+        while ContinuousClock.now < hardStop {
+            probe.sample()
+            if let first = probe.target(kindName).firstQualified,
+               ContinuousClock.now >= first.advanced(by:.milliseconds(1_750)) { break }
+            try await Task.sleep(for:.milliseconds(2))
+        }
+        let target = probe.target(kindName)
+        let timeoutBefore = await transport.activity.writeTimeouts
+        let witness = probe.retainedWitness(kindName,id:target.lastTerminalID)
+        saved.withLock { $0 = witness }
+        print("CPW03_C2_PRECLOSE kind=\(kindName) id=\(target.lastTerminalID) correlated=\(target.correlated) pending=\(target.pending) invalid=\(target.invalid.count) globalTimeout=\(timeoutBefore)")
+        if let witness {
+            // Wait for actual owner drain while the test peer is still open.
+            do { try await waitHTTP({ let a = await transport.activity; return a.connections == 0 && a.requests == 0 },milliseconds:10_000) }
+            catch { Issue.record("C2 owner drain before peer close failed: \(error)") }
+            let errors = CPW03C2EvidenceChecks.target(trace.snapshot,witness,budget:.milliseconds(1_000),final:false)
+            print("CPW03_C2_PRECLOSE_CHECK errors=\(errors.joined(separator:","))")
+            #expect(errors.isEmpty && target.correlated == 1 && target.pending == 0 && target.invalid.isEmpty && timeoutBefore == 1)
+            // No reading before the retained physical witness and source-owned
+            // expiry/close. Capture only the bounded observed wire prefix/EOF.
+            if errors.isEmpty {
+                do {
+                    let wire = try await socket.receive(maximum:1_048_576)
+                    print("CPW03_C2_WIRE kind=\(kindName) bytes=\(wire.count) data=\(wire.base64EncodedString())")
+                    #expect(!wire.isEmpty && wire.count < 1_048_576)
+                } catch { Issue.record("C2 wire capture did not reach bounded EOF: \(error)") }
+            }
+        } else {
+            print("CPW03_C2_WITNESS_NOT_REPRODUCED kind=\(kindName)")
+            Issue.record("C2 fixed stimulus did not reproduce a retained channelInactive target witness")
+        }
+        trace.record(.testPeerClose,channel:probe.firstTraceChannel)
+        socket.closeSocket()
+        do { try await waitHTTP({ await transport.activity.connections == 0 },milliseconds:10_000) }
+        catch { Issue.record("C2 physical connection did not drain: \(error)") }
+        let timeoutAfter = await transport.activity.writeTimeouts
+        #expect(timeoutAfter == timeoutBefore)
+        do {
+            let control = try await curlHTTP(address,data:rpcHTTP())
+            print("CPW03_C2_RECOVERY exit=\(control.exit) status=\(control.status)")
+            #expect(control.exit == 0 && control.status == 200)
+            if control.exit == 0 && control.status == 200 { trace.record(.testRecovery) }
+        } catch { Issue.record("C2 listener recovery failed: \(error)") }
+    }
+    let final = trace.snapshot
+    let witness = saved.withLock { $0 }
+    let errors = CPW03C2EvidenceChecks.joined(final) + (witness.map {
+        CPW03C2EvidenceChecks.target(final,$0,budget:.milliseconds(1_000),final:true)
+    } ?? ["missing_target_witness"])
+    CPW03C2EvidenceChecks.dump(final,witness:witness)
+    print("CPW03_C2_FINAL errors=\(errors.joined(separator:","))")
+    #expect(errors.isEmpty)
+}
+
+#endif
+
 @Suite(.serialized) struct NativeHTTPListenerTests {
     @Test func nativeHTTPListenerJSONAndModernMethodFailures() async throws {
         let core = try await httpCore()
@@ -1831,6 +2343,21 @@ private func exerciseStalledHTTPWriter(_ lifetime: StalledHTTPProviderLifetime, 
             try await waitHTTP({ await core.activity.subscriptions == 0 },milliseconds:1000)
         }
     }
+
+    #if DEBUG && os(Linux)
+    @Test func nativeCPW03C1R4CharacterizeStaticResponse() async throws {
+        try await characterizeCPW03C1R4(.staticResponse)
+    }
+    @Test func nativeCPW03C1R4CharacterizeHead() async throws {
+        try await characterizeCPW03C1R4(.head)
+    }
+    @Test func nativeCPW03C1R4CharacterizeFinish() async throws {
+        try await characterizeCPW03C1R4(.finish)
+    }
+    @Test func nativeCPW03C2QualifyStaticResponse() async throws { try await qualifyCPW03C2(.staticResponse) }
+    @Test func nativeCPW03C2QualifyHead() async throws { try await qualifyCPW03C2(.head) }
+    @Test func nativeCPW03C2QualifyFinish() async throws { try await qualifyCPW03C2(.finish) }
+    #endif
 
     @Test func nativeHTTPHeadAndStaticResponsesHaveSeparateJoinedWriteObservations() async throws {
         let core = try await httpCore()

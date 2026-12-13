@@ -9,10 +9,14 @@ final class HTTPWriteDeadline: Sendable {
     enum Outcome: Sendable, Equatable { case pending, completed, expired, cancelled }
     private let state = Mutex(Outcome.pending)
     private let deadline: ContinuousClock.Instant
+    private let evidence: HTTPWriteTrace.Binding?
     private let completion = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
 
-    init(duration: Duration) {
-        deadline = ContinuousClock.now.advanced(by: duration)
+    init(duration: Duration, evidence: HTTPWriteTrace.Binding? = nil) {
+        let started = ContinuousClock.now
+        deadline = started.advanced(by: duration)
+        self.evidence = evidence
+        evidence?.record(.armed, at:started)
     }
 
     var outcome: Outcome { state.withLock { $0 } }
@@ -21,6 +25,15 @@ final class HTTPWriteDeadline: Sendable {
         state.withLock {
             guard $0 == .pending else { return false }
             $0 = next
+            // Internal bounded recorder only; no observer callback under election mutex.
+            if let evidence {
+                switch next {
+                case .completed: evidence.record(.completed)
+                case .expired: evidence.record(.expired)
+                case .cancelled: evidence.record(.cancelled)
+                case .pending: break
+                }
+            }
             return true
         }
     }
@@ -40,8 +53,10 @@ final class HTTPWriteDeadline: Sendable {
                     do { try await Task.sleep(until: self.deadline, clock: .continuous) }
                     catch { return }
                     if self.elect(.expired) {
+                        self.evidence?.record(.deadlineCloseRequested)
                         close()
                         await onTimeout()
+                        self.evidence?.record(.timeoutHookReturned)
                     }
                 }
                 group.addTask { for await _ in self.completion.stream {} }
@@ -49,7 +64,7 @@ final class HTTPWriteDeadline: Sendable {
                 group.cancelAll()
             }
         } onCancel: {
-            if self.elect(.cancelled) { close() }
+            if self.elect(.cancelled) { self.evidence?.record(.cancellationCloseRequested); close() }
             self.completion.continuation.finish()
         }
     }
