@@ -164,12 +164,15 @@ public actor HTTPTransport {
                     #if DEBUG
                     if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.drain.start",await requests.count) }
                     #endif
-                    while await requests.count > 0 && ContinuousClock.now < deadline {
-                        try await Task.sleep(for:.milliseconds(10))
-                    }
+                    let drain = try await requests.waitForDrain(until:deadline)
                     #if DEBUG
-                    if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.drain.end",await requests.count) }
+                    if channels.observesPhasesForTest {
+                        channels.tracePhaseForTest(drain == .completed ? "requests.drain.completed" : "requests.drain.expired",await requests.count)
+                        channels.tracePhaseForTest("requests.drain.end",await requests.count)
+                    }
                     channels.tracePhaseForTest("channels.closeAll.enter")
+                    #else
+                    _ = drain
                     #endif
                     channels.closeAll()
                     #if DEBUG
@@ -214,7 +217,9 @@ public actor HTTPTransport {
     }
 }
 
-private actor HTTPRequestOwners {
+// Internal (not public API) so the actual owner election can be tested without
+// relying on a scheduler race or a synthetic network writer.
+actor HTTPRequestOwners {
     struct Identity: Sendable { let principal:VerifiedPrincipal, origin:ScalarText }
     private var channels:Set<UUID> = []
     private var writeTimeouts:UInt64 = 0
@@ -229,6 +234,8 @@ private actor HTTPRequestOwners {
     private var active: [UUID:Identity] = [:]
     private var correlations:[UUID:RequestCorrelation] = [:]
     private var stopped = false
+    private var drainElection: HTTPDrainElection?
+    private var drainWake: HTTPCompletionSignal?
     private var bound:NIOCore.SocketAddress?
     func bind(_ address:NIOCore.SocketAddress) { bound = address }
     func isBound(_ endpoint:NIOCore.SocketAddress) -> Bool {
@@ -241,7 +248,29 @@ private actor HTTPRequestOwners {
         let id = UUID(); active[id] = identity; return id
     }
     func attach(_ correlation:RequestCorrelation?,to id:UUID) { if let correlation { correlations[id] = correlation } }
-    func remove(_ id:UUID) { active.removeValue(forKey:id); correlations.removeValue(forKey:id) }
+    func remove(_ id:UUID) {
+        active.removeValue(forKey:id); correlations.removeValue(forKey:id)
+        if active.isEmpty { _ = observeDrain() }
+    }
+    private func observeDrain() -> HTTPDrainElection.Outcome? {
+        if let outcome = drainElection?.observe(empty:active.isEmpty, at:.now) {
+            drainWake?.signal()
+            return outcome
+        }
+        return nil
+    }
+    func waitForDrain(until deadline:ContinuousClock.Instant) async throws -> HTTPDrainElection.Outcome {
+        try Task.checkCancellation()
+        guard stopped, drainElection == nil else { throw CoreFailure.invalidState }
+        drainElection = HTTPDrainElection(deadline:deadline)
+        let wake = HTTPCompletionSignal()
+        drainWake = wake
+        defer { drainWake = nil }
+        if let outcome = observeDrain() { return outcome }
+        try await wake.wait(until:deadline)
+        guard let outcome = observeDrain() else { throw CoreFailure.invalidState }
+        return outcome
+    }
     func stop(server:MCPServer.Server) async {
         stopped = true
         for correlation in correlations.values { await server.closeSubscription(correlation) }
@@ -618,10 +647,12 @@ private struct MCPHTTPRequestHandler {
         await withTaskGroup(of:Void.self) { group in
             group.addTask { for await _ in mailbox.cancellation.stream { break } }
             group.addTask {
-                let maximumTicks = Int(server.configuration.deadlineMilliseconds / 10 + 2)
-                for _ in 0..<maximumTicks {
-                    if await mailbox.isCompleted { return }
-                    if let expiry = await mailbox.expireWriteElection(.milliseconds(configuration.ioMilliseconds)) {
+                let lifetime = ContinuousClock.now.advanced(by:.milliseconds((server.configuration.deadlineMilliseconds / 10 + 2) * 10))
+                while !Task.isCancelled {
+                    switch await mailbox.monitorStep(until:lifetime,writeTimeout:.milliseconds(configuration.ioMilliseconds)) {
+                    case .settled:
+                        return
+                    case .writeExpired(let expiry):
                         // Fail the logical owner AND close the physical write path.
                         // A suspended NIO writer must not retain a channel after the
                         // mailbox deadline. The owning request awaits the write directly.
@@ -631,10 +662,14 @@ private struct MCPHTTPRequestHandler {
                         await owners.writerTimedOut()
                         expiry.evidence?.record(.timeoutHookReturned)
                         return
+                    case .lifetimeExpired:
+                        writeTrace?.record(.otherCloseRequested,scope:scope)
+                        channel.close(promise:nil)
+                        return
+                    case .wait(let wake, let deadline):
+                        do { try await wake.wait(until:deadline) } catch { return }
                     }
-                    do { try await Task.sleep(for:.milliseconds(10)) } catch { return }
                 }
-                if await mailbox.failIfPending() { writeTrace?.record(.otherCloseRequested,scope:scope); channel.close(promise:nil) }
             }
             await group.next(); group.cancelAll()
         }

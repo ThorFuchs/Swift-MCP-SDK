@@ -1400,6 +1400,15 @@ private func qualifyCPW03C2R1(_ kind: HTTPBodyWriteObservation.Kind, prefill: In
 
 // R2: actual NIO queued-byte feedback; original R0/R1 helpers stay intact.
 private extension CPW03C1R4Probe {
+    func ownerPendingBody() -> UUID? {
+        state.withLock { s in
+            guard let channel = s.channel, channel.isActive, !channel.isWritable else { return nil }
+            let matches = s.pending.values.filter { item in
+                item.event.kind == .body && item.live?.qualifiedAt != nil && item.live?.breakReason == nil
+            }
+            return matches.count == 1 ? matches.first?.event.id : nil
+        }
+    }
     func r2State(_ channel: any NIOCore.Channel, queued: Int) -> CPW03C2R2Pressure.State {
         state.withLock { s in
             .init(active:channel.isActive,writable:channel.isWritable,queued:queued,
@@ -2575,6 +2584,184 @@ private func qualifyCPW03C2R2(_ kind: HTTPBodyWriteObservation.Kind, strategy: C
             #expect(cancelled.lowerBound < complete.lowerBound)
         }
     }
+
+    @Test func nativeHTTPRequestOwnerDrainElectsLastRemovalOrExpiry() async throws {
+        let core = try await httpCore()
+        let owners = HTTPRequestOwners()
+        let identity = HTTPRequestOwners.Identity(principal:anonymousHTTP,origin:ScalarText("owner-election"))
+        let first = try await owners.insert(identity)
+        let last = try await owners.insert(identity)
+        await owners.stop(server:core)
+        async let drained = owners.waitForDrain(until:.now.advanced(by:.seconds(5)))
+        await owners.remove(first)
+        #expect(await owners.count == 1)
+        await owners.remove(last)
+        let completed = try await drained
+        #expect(completed == .completed)
+        let blocked = HTTPRequestOwners()
+        let pending = try await blocked.insert(identity)
+        await blocked.stop(server:core)
+        let expired = try await blocked.waitForDrain(until:.now.advanced(by:.milliseconds(10)))
+        #expect(expired == .expired)
+        #expect(await blocked.count == 1)
+        await blocked.remove(pending)
+        #expect(await blocked.count == 0)
+    }
+
+    // Separate regression: retain the original D02 and revocation tests untouched.
+    @Test func nativeHTTPOwnerDrainCooperativeWireTerminal() async throws {
+        let trace = HTTPWriteTrace()
+        let exercise: @Sendable (HTTPTransport.Address,HTTPTransport) async throws -> Void = { address,transport in
+            let socket = try HTTPTestSocket(address); defer { socket.closeSocket() }
+            try socket.request(rpcHTTP(method:"subscriptions/listen",params:#""notifications":{"toolsListChanged":true},"#),method:"subscriptions/listen")
+            let ack = try await socket.receive(until:"notifications/subscriptions/acknowledged")
+            #expect(String(decoding:ack,as:UTF8.self).contains("text/event-stream"))
+            await transport.shutdown()
+            let tail = try await socket.receive()
+            let text = String(decoding:tail,as:UTF8.self)
+            let cancelled = try #require(text.range(of:"notifications/cancelled"))
+            let complete = try #require(text.range(of:"\"resultType\":\"complete\""))
+            #expect(cancelled.lowerBound < complete.lowerBound)
+            let terminalChunk = tail.suffix(5) == Data("0\r\n\r\n".utf8)
+            #expect(terminalChunk)
+            print("HTTP_OWNER_COOPERATIVE_WIRE bytes=\(ack.count+tail.count) data=\((ack+tail).base64EncodedString())")
+            try await waitHTTP({ let a = await transport.activity; return a.requests == 0 && a.connections == 0 })
+            #expect(await transport.activity.writeTimeouts == 0)
+        }
+        #if DEBUG
+        let phases = Mutex<[String]>([])
+        try await withHTTP(httpCore(),drain:100,makeChannelTracker:{ limit in
+            HTTPChannelTracker(limit:limit,phaseObserver:{ phase,_ in phases.withLock { $0.append(phase) } })
+        },writeTrace:trace,body:exercise)
+        let journal = phases.withLock { $0 }
+        print("HTTP_OWNER_COOPERATIVE_PHASES \(journal.joined(separator:","))")
+        let drained = try #require(journal.firstIndex(of:"requests.drain.completed"))
+        let closing = try #require(journal.firstIndex(of:"channels.closeAll.enter"))
+        #expect(drained < closing)
+        #expect(!journal.contains("requests.drain.expired"))
+        #else
+        try await withHTTP(httpCore(),drain:100,writeTrace:trace,body:exercise)
+        #endif
+        let events = trace.snapshot.events
+        let finishEvent = events.first { $0.phase == .callbackReturned && $0.invocation?.kind == .finish }
+        let joinEvent = events.first { $0.phase == .childrenJoined }
+        let removalEvent = events.first { $0.phase == .ownerRemoved }
+        let closeEvent = events.first { $0.phase == .channelReleased }
+        let finished = try #require(finishEvent)
+        let joined = try #require(joinEvent)
+        let removed = try #require(removalEvent)
+        let closed = try #require(closeEvent)
+        let ordered = finished.at <= joined.at && joined.at <= removed.at && finished.at <= closed.at
+        #expect(ordered)
+        let singleJoined = Self.ownerSingleChannelJoined(trace.snapshot)
+        #expect(singleJoined)
+        CPW03C2EvidenceChecks.dump(trace.snapshot,witness:nil)
+    }
+
+    // Unlike the C2 pressure/recovery classifier, this shutdown test deliberately
+    // has exactly one connection. Do not weaken the existing two-channel gate.
+    private static func ownerSingleChannelJoined(_ snapshot:HTTPWriteTrace.Snapshot) -> Bool {
+        let events = snapshot.events
+        guard !snapshot.invalid, !snapshot.overflow, snapshot.activeChannels == 0,
+            events.last?.phase == .listenerJoined,
+            events.filter({ $0.phase == .listenerJoined }).count == 1,
+            !events.contains(where:{ $0.phase == .channelCloseFailed }) else { return false }
+        func identity(_ phase:HTTPWriteTrace.Phase,_ field:(HTTPWriteTrace.Event)->UUID?) -> UUID? {
+            let rows = events.filter { $0.phase == phase }
+            return rows.count == 1 ? field(rows[0]) : nil
+        }
+        guard let channel = identity(.channelAccepted,{ $0.channel }),
+            let connection = identity(.connectionEntered,{ $0.owner }),
+            let exchange = identity(.exchangeEntered,{ $0.exchange }),
+            let owner = identity(.ownerAttached,{ $0.owner }),
+            channel == identity(.channelReleased,{ $0.channel }),
+            connection == identity(.connectionReleased,{ $0.owner }),
+            connection == identity(.stopWatcherReleased,{ $0.owner }),
+            exchange == identity(.exchangeExited,{ $0.exchange }),
+            owner == identity(.ownerRemoved,{ $0.owner }),
+            events.filter({ $0.phase == .childrenJoined && $0.exchange == exchange }).count == 1,
+            events.filter({ $0.phase == .senderTaken && $0.exchange == exchange }).count == 1 else { return false }
+        let invocations = Dictionary(grouping:events.filter { $0.invocation != nil },by:{ $0.invocation!.id })
+        return !invocations.isEmpty && invocations.values.allSatisfy { rows in
+            let phases = rows.map(\.phase)
+            return rows.allSatisfy { $0.channel == channel && $0.exchange == exchange } &&
+                phases.filter { $0 == .armed }.count == 1 && phases.filter { $0 == .callbackEntered }.count == 1 &&
+                phases.filter { [.completed,.aborted,.cancelled,.expired].contains($0) }.count == 1 &&
+                phases.filter { [.callbackReturned,.callbackThrew].contains($0) }.count == 1
+        }
+    }
+
+    #if DEBUG && os(Linux)
+    @Test func nativeHTTPOwnerDrainBlockedWriterHardAbort() async throws {
+        let probe = CPW03C1R4Probe(expectedKind:"body")
+        defer { probe.release() }
+        let phases = Mutex<[String]>([])
+        let trace = HTTPWriteTrace()
+        let tool = ToolRegistration(definition:try parseHTTP(#"{"name":"wait","inputSchema":{"type":"object"}}"#)) { _,context in
+            for _ in 1...32 {
+                _ = try await context.log(.debug,data:.string(String(repeating:"x",count:16_000)))
+                try await Task.sleep(for:.milliseconds(2))
+            }
+            try await Task.sleep(for:.seconds(60))
+            throw CoreFailure.invalidState
+        }
+        let core = try await httpCore(tools:[tool],events:EventPolicy(queuedBytes:2_097_152,principalBytes:4_194_304,logIntervalMilliseconds:1,logRedactor:{$0}))
+        try await withHTTP(core,mode:.sse,io:10_000,drain:100,connections:1,
+            makeChannelTracker:{ limit in HTTPChannelTracker(limit:limit,afterInsert:{ channel in
+                probe.accepted(channel)
+                probe.rememberTraceChannel(channel,id:trace.identity(for:ObjectIdentifier(channel)))
+            },phaseObserver:{ phase,_ in phases.withLock { $0.append(phase) } }) },
+            observeBodyWrite:{ channel,event in probe.record(channel,event) },writeTrace:trace) { address,transport in
+            let socket = try HTTPTestSocket(address,receiveWindow:1024); defer { socket.closeSocket() }
+            socket.constrainReceiveWindow()
+            let request = String(decoding:rpcHTTP(method:"tools/call",params:#""name":"wait","arguments":{},"#),as:UTF8.self)
+                .replacingOccurrences(of:"\"io.modelcontextprotocol/clientCapabilities\":{}",with:"\"io.modelcontextprotocol/logLevel\":\"debug\",\"io.modelcontextprotocol/clientCapabilities\":{}")
+            try socket.request(Data(request.utf8),method:"tools/call")
+            try await waitHTTP({ probe.sample(); return probe.ownerPendingBody() != nil },milliseconds:5_000)
+            let blockedID = try #require(probe.ownerPendingBody())
+            try #require(await transport.activity.requests == 1)
+            let start = ContinuousClock.now
+            await transport.shutdown()
+            // No peer read or peer close before the hard abort and owner cleanup.
+            try await waitHTTP({ probe.sample(); let a = await transport.activity; return a.requests == 0 && a.connections == 0 },milliseconds:5_000)
+            let elapsed = start.duration(to:.now)
+            let terminal = probe.target("body")
+            #expect(terminal.correlated == 1)
+            #expect(terminal.lastTerminalID == blockedID.uuidString)
+            let retained = try #require(probe.retainedWitness("body",id:terminal.lastTerminalID))
+            #expect(retained.invocation.id == blockedID)
+            #expect(retained.qualified <= start)
+            #expect(retained.breaks == 0)
+            #expect(terminal.pending == 0)
+            #expect(terminal.lastTerminalContinuity == "channelInactive")
+            #expect(terminal.invalid.isEmpty)
+            #expect(elapsed >= .milliseconds(100))
+            #expect(await transport.activity.writeTimeouts == 0)
+            let journal = phases.withLock { $0 }
+            print("HTTP_OWNER_ABORT_PHASES \(journal.joined(separator:","))")
+            let expired = try #require(journal.firstIndex(of:"requests.drain.expired"))
+            let close = try #require(journal.firstIndex(of:"channels.closeAll.enter"))
+            #expect(expired < close)
+            #expect(!journal.contains("requests.drain.completed"))
+            let drain = socket.r2ConfigureDrain(expand:true,closureVerified:true)
+            #expect(drain.valid)
+            let capture = await socket.c2r1Capture()
+            #expect(capture.admissibleTerminal)
+            #expect(!capture.bytes.isEmpty)
+            #expect(capture.bytes.suffix(5) != Data("0\r\n\r\n".utf8))
+            #expect(!String(decoding:capture.bytes,as:UTF8.self).contains("\"resultType\":\"complete\""))
+            print("HTTP_OWNER_HARD_ABORT id=\(blockedID.uuidString) terminal=\(capture.terminal.rawValue) bytes=\(capture.bytes.count) elapsed=\(elapsed) data=\(capture.bytes.base64EncodedString())")
+        }
+        let singleJoined = Self.ownerSingleChannelJoined(trace.snapshot)
+        #expect(singleJoined)
+        CPW03C2EvidenceChecks.dump(trace.snapshot,witness:nil)
+        let events = trace.snapshot.events
+        let noFinish = !events.contains { $0.invocation?.kind == .finish }
+        let noWriteExpiry = !events.contains { $0.phase == .expired }
+        #expect(noFinish)
+        #expect(noWriteExpiry)
+    }
+    #endif
 
     @Test func nativeHTTPConfigurationRejectsAccidentalExposureAndDuplicateRun() async throws {
         #expect(throws:HTTPAdmission.Failure.invalidConfiguration) {
