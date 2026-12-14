@@ -804,6 +804,7 @@ private final class CPW03C1R4Probe: Sendable {
         let continuity: String
         let overlapUs: Int64
         let c2Witness: CPW03C2EvidenceChecks.Witness?
+        let ownerAbortWitness: HTTPShutdownAbortEvidence.Witness?
     }
     private struct State {
         let expectedKind: String
@@ -903,6 +904,9 @@ private final class CPW03C1R4Probe: Sendable {
     var firstTraceChannel: UUID? { state.withLock { $0.traceChannel } }
     func retainedWitness(_ kind: String, id: String) -> CPW03C2EvidenceChecks.Witness? {
         state.withLock { s in s.terminals.first { $0.kind == kind && $0.id == id }?.c2Witness }
+    }
+    func retainedOwnerAbortWitness(id: UUID) -> HTTPShutdownAbortEvidence.Witness? {
+        state.withLock { s in s.terminals.first { $0.kind == "body" && $0.id == id.uuidString }?.ownerAbortWitness }
     }
     func accepted(_ channel: any NIOCore.Channel) {
         let ordinal = state.withLock { s -> Int in
@@ -1010,9 +1014,18 @@ private final class CPW03C1R4Probe: Sendable {
                                 first:interval.first,last:interval.last,qualified:qualified,inactive:inactive,
                                 terminal:event.at,samples:interval.count,breaks:item.writableBreaks,epoch:interval.epoch)
                         }
+                        var ownerAbortWitness: HTTPShutdownAbortEvidence.Witness?
+                        if candidate, kind == "body", let interval, let qualified = interval.qualifiedAt,
+                           let channel = s.traceChannel {
+                            ownerAbortWitness = .init(id:event.id,channel:channel,first:interval.first,
+                                last:interval.last,qualified:qualified,terminal:event.at,
+                                continuity:reason,inactive:interval.breakAt,samples:interval.count,
+                                breaks:item.writableBreaks,epoch:interval.epoch)
+                        }
                         s.terminals.append(Terminal(kind:kind,id:event.id.uuidString,
                             ordinal:item.ordinal,epoch:interval?.epoch ?? 0,
-                            status:terminal,continuity:reason,overlapUs:overlapUs,c2Witness:c2Witness))
+                            status:terminal,continuity:reason,overlapUs:overlapUs,c2Witness:c2Witness,
+                            ownerAbortWitness:ownerAbortWitness))
                     }
                     let elapsedEntryUs = Self.micros(item.event.at.duration(to:event.at))
                     let sampleStartUs = interval.map { Self.micros(item.event.at.duration(to:$0.first)) } ?? -1
@@ -2695,8 +2708,10 @@ private func qualifyCPW03C2R2(_ kind: HTTPBodyWriteObservation.Kind, strategy: C
     @Test func nativeHTTPOwnerDrainBlockedWriterHardAbort() async throws {
         let probe = CPW03C1R4Probe(expectedKind:"body")
         defer { probe.release() }
-        let phases = Mutex<[String]>([])
+        let phases = Mutex<[HTTPShutdownAbortEvidence.Phase]>([])
         let trace = HTTPWriteTrace()
+        // Retain full trace even when a required assertion throws.
+        defer { CPW03C2EvidenceChecks.dump(trace.snapshot,witness:nil) }
         let tool = ToolRegistration(definition:try parseHTTP(#"{"name":"wait","inputSchema":{"type":"object"}}"#)) { _,context in
             for _ in 1...32 {
                 _ = try await context.log(.debug,data:.string(String(repeating:"x",count:16_000)))
@@ -2710,7 +2725,7 @@ private func qualifyCPW03C2R2(_ kind: HTTPBodyWriteObservation.Kind, strategy: C
             makeChannelTracker:{ limit in HTTPChannelTracker(limit:limit,afterInsert:{ channel in
                 probe.accepted(channel)
                 probe.rememberTraceChannel(channel,id:trace.identity(for:ObjectIdentifier(channel)))
-            },phaseObserver:{ phase,_ in phases.withLock { $0.append(phase) } }) },
+            },phaseObserver:{ phase,count in phases.withLock { $0.append(.init(name:phase,count:count,at:.now)) } }) },
             observeBodyWrite:{ channel,event in probe.record(channel,event) },writeTrace:trace) { address,transport in
             let socket = try HTTPTestSocket(address,receiveWindow:1024); defer { socket.closeSocket() }
             socket.constrainReceiveWindow()
@@ -2723,29 +2738,48 @@ private func qualifyCPW03C2R2(_ kind: HTTPBodyWriteObservation.Kind, strategy: C
             let start = ContinuousClock.now
             await transport.shutdown()
             // No peer read or peer close before the hard abort and owner cleanup.
-            try await waitHTTP({ probe.sample(); let a = await transport.activity; return a.requests == 0 && a.connections == 0 },milliseconds:5_000)
+            try await waitHTTP({
+                probe.sample()
+                let a = await transport.activity
+                let snap = trace.snapshot
+                let joined = HTTPShutdownAbortEvidence.preDrainJoined(snap)
+                return a.requests == 0 && a.connections == 0 && joined
+            },milliseconds:5_000)
             let elapsed = start.duration(to:.now)
             let terminal = probe.target("body")
             #expect(terminal.correlated == 1)
             #expect(terminal.lastTerminalID == blockedID.uuidString)
-            let retained = try #require(probe.retainedWitness("body",id:terminal.lastTerminalID))
-            #expect(retained.invocation.id == blockedID)
+            let retained = try #require(probe.retainedOwnerAbortWitness(id:blockedID))
+            #expect(retained.id == blockedID)
             #expect(retained.qualified <= start)
             #expect(retained.breaks == 0)
             #expect(terminal.pending == 0)
-            #expect(terminal.lastTerminalContinuity == "channelInactive")
+            #expect(terminal.lastTerminalContinuity == retained.continuity)
             #expect(terminal.invalid.isEmpty)
             #expect(elapsed >= .milliseconds(100))
             #expect(await transport.activity.writeTimeouts == 0)
             let journal = phases.withLock { $0 }
-            print("HTTP_OWNER_ABORT_PHASES \(journal.joined(separator:","))")
-            let expired = try #require(journal.firstIndex(of:"requests.drain.expired"))
-            let close = try #require(journal.firstIndex(of:"channels.closeAll.enter"))
-            #expect(expired < close)
-            #expect(!journal.contains("requests.drain.completed"))
-            let drain = socket.r2ConfigureDrain(expand:true,closureVerified:true)
-            #expect(drain.valid)
+            let snapshot = trace.snapshot
+            let errors = HTTPShutdownAbortEvidence.errors(retained,blockedID:blockedID,stop:start,
+                budget:.milliseconds(100),phases:journal,snapshot:snapshot)
+            if let origin = snapshot.events.first?.at {
+                HTTPShutdownAbortEvidence.dump(retained,stop:start,phases:journal,origin:origin)
+            }
+            print("HTTP_OWNER_ABORT_PHASES \(journal.map(\.name).joined(separator:","))")
+            print("HTTP_OWNER_ABORT_CHECK errors=\(errors.joined(separator:","))")
+            let qualifiedAbort = errors.isEmpty && terminal.pending == 0 && terminal.invalid.isEmpty &&
+                terminal.correlated == 1 && terminal.lastTerminalID == blockedID.uuidString
+            try #require(qualifiedAbort)
+            let drainStart = ContinuousClock.now
+            let drain = socket.r2ConfigureDrain(expand:true,closureVerified:qualifiedAbort)
+            try #require(drain.valid)
+            let captureStart = ContinuousClock.now
             let capture = await socket.c2r1Capture()
+            if let origin = snapshot.events.first?.at {
+                let drainUs = CPW03C2EvidenceChecks.microseconds(origin,drainStart)
+                let captureUs = CPW03C2EvidenceChecks.microseconds(origin,captureStart)
+                print("HTTP_OWNER_ABORT_CAPTURE errno=\(capture.errorNumber) elapsedUs=\(capture.elapsedUs) drainUs=\(drainUs) captureUs=\(captureUs)")
+            }
             #expect(capture.admissibleTerminal)
             #expect(!capture.bytes.isEmpty)
             #expect(capture.bytes.suffix(5) != Data("0\r\n\r\n".utf8))
@@ -2754,7 +2788,6 @@ private func qualifyCPW03C2R2(_ kind: HTTPBodyWriteObservation.Kind, strategy: C
         }
         let singleJoined = Self.ownerSingleChannelJoined(trace.snapshot)
         #expect(singleJoined)
-        CPW03C2EvidenceChecks.dump(trace.snapshot,witness:nil)
         let events = trace.snapshot.events
         let noFinish = !events.contains { $0.invocation?.kind == .finish }
         let noWriteExpiry = !events.contains { $0.phase == .expired }
