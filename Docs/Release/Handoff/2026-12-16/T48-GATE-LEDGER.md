@@ -32,10 +32,15 @@ Operator source mirror `operator-source/SHA256SUMS`: 5/5 OK.
 
 **New findings versus dossier**
 
-- **F1** New remote branch `work/rc1-cpw03-c2c-r2-pilot001-custody` @ `f257665abc1a889874af7e54f698544aafe662d1` (pushed 2026-12-16 18:48 +01:00, after the handoff). Parent chain `073af7f → e861396 (C2B-R0) → d2b2e79 (C2C-R1) → f257665`; commit message "preserve R2 Pilot001 compiler RED exact source tree (not admitted)". Test-only paths. Owner/session unknown → owner attestation requested; treated as preserved RED custody, not a candidate.
+- **F1** New remote branch `work/rc1-cpw03-c2c-r2-pilot001-custody` @ `f257665abc1a889874af7e54f698544aafe662d1` (pushed 2026-12-16 18:48 +01:00, after the handoff). Parent chain `073af7f → e861396 (C2B-R0) → d2b2e79 (C2C-R1) → f257665`; commit message "preserve R2 Pilot001 compiler RED exact source tree (not admitted)". Test-only paths. **Resolved (maintainer-relayed handover, 2026-12-16 23:02 UTC):** from the parallel SDK Control Tower session; tree `73b264e46bb968601c926d97f076df9ae44c6916`; sole purpose preserving the Pilot001 compiler RED (return `rc1-cpw03-c2c-r2-cb7f5ece-pilot001-Return.zip`). **RED-CUSTODY — NOT ADMITTED**; no integration or cherry-pick.
 - **F2** The D4 operator host paths (`/workspaces/...`) show D4 ran on a Linux x86_64 Codespace-class host. The project cloud container is the same OS/arch class (Ubuntu 24.04 x86_64, 4 CPU, 15 GiB RAM, ~60 GB free) and can install the exact Swift 6.4.2 toolchain. Earlier project work on 073af7f observed `tlsLifecycleWhileAnotherHTTPSSubscriptionIsOpen` flaky 1/95 isolated Release runs here. A cloud-scoped D5 diagnostic is therefore feasible without any operator runner — evidence class **CLOUD_SCOPED**, never a substitute for the operator Lane A/B return.
 - **F3** `main` has no branch protection; protected-action discipline is procedural only.
-- **F4** D4 Debug actual return still **NOT LOCATED**.
+- **F4** D4 Debug actual return still **NOT LOCATED** (confirmed by handover: `CPW03-D4-R1-Return(1).zip` is the operator preparation kit despite its name; `rc1-cpw03-d2-debug-001-Interrupted-Evidence-Return.zip` is an older interrupted run, not D4).
+- **F5** Handover reports an executed **D5 Lane A** operator return `rc1-cpw03-d5-baseline-001-Return.zip` SHA-256 `68360965ff8ac0384f8b6c2c69f0a7720306a309dd67d091c81c92c16a81e80a`: manifest 35/35, original D4 commit, 42/42 ELF identities, source/checkouts unchanged; isolated lifecycle 3/3 PASS and HTTPS overlap 3/3 PASS (child close ≈30 ms). D4 full-run RED is not reproduced in isolated replay — consistent with the cloud-scoped R0 (§5). Not yet independently reviewed by this session (private custody).
+- **F6** Original bundles re-verified by handover: D4 `CPW03-D4-R1/owner-source.bundle` SHA-256 `26bd77732ded1d906b2500178c39e812515901ed200a53ce3882e96f065ed05d`; D5 `D5-TLS-OWNER-DIAG-R0/diagnostic.bundle` SHA-256 `1e38bbdfa42c29ce29da22ab76df8ce888f3d0f136436ad16bba215d3e303e1f`.
+- **F7** Draft PR #99 was opened against `main` and therefore displayed the whole RC1 lineage (199 commits / 269 files). Base retargeted to `docs/rc1-t48-release-handoff` (now 3 commits / 1 file). Never merge it as-is to main.
+- **F8** Evidence inventory additions (private custody, to be ingested and reviewed): `rc1-cpw03-c2c-r2-cb7f5ece-pilot001-Return.zip` (compiler RED), `…-pilot002-Return.zip` (characterisation, 4 REDs retained), `…-pilot002-qualification001-Return.zip` (9 scoped physical witnesses PASS on `b7fccc960c889e60b1111a968ff19dcfc1325f0e`, SHA-256 `33a371de6c78e925f772074aa0fc84659c9fd754a9388ca34a1eed4e309cef9e`), `rc1-cpw03-d2-debug-001-Interrupted-Evidence-Return.zip`, `rc1-cpw03-d5-baseline-001-Return.zip`, plus reviews `cpw03-c2c-r2-pilot002-independent-review.json`, `cpw03-c2c-r2-q01-independent-review.json`, `cpw03-d2-interrupted-independent-review.json`. Owner attestations for external MacBooks/Mac Studio/Codespaces remain outstanding.
+- **F9** `nativeHTTPH4KeepaliveWritePressureWitness` Debug RED observed earlier in this project's cloud container on 073af7f is **not** in independent evidence; it maps to G03 (S04-T03, contract `Docs/Release/Proposals/CPW02-R4-H4-KIND-CONTRACT.md`) and G05/G10. Historical scoped Q01 PASS must not mask it; DATA and KEEPALIVE remain separate physical witness obligations. Needs a recorded cloud-scoped reproduction.
 
 ## 2. Gate ledger (mandatory SDK gates)
 
@@ -45,18 +50,18 @@ Operator source mirror `operator-source/SHA256SUMS`: 5/5 OK.
 | G02 | CPW02 + CPW03-A/B | 073af7f only | ACCEPTED (scoped to 073af7f) | Control Tower | re-qualify on successor |
 | G03 | CPW03-C physical writer closure (S04-T03) | C1-R4, C2B/C2C/D1/D3 | **HOLD** | operator + reviewer | reconcile raw receipts; F1 owner attestation |
 | G04 | CPW03-D4 native Release | 4cff2fd8 | **RED_CONFIRMED** (876/877; `tlsLifecycleWhileAnotherHTTPSSubscriptionIsOpen` .drainDeadline) | — | preserve; never overwrite |
-| G05 | CPW03-D4 native Debug | 4cff2fd8 | **NOT_RUN / NOT LOCATED** | operator | request actual return |
+| G05 | CPW03-D4 native Debug | 4cff2fd8 | **NOT_RUN / NOT LOCATED** (handover confirmed) | operator | only an actual complete operator return changes this |
 | G06 | CPW03-D5 TLS owner diagnosis | 5f0d7655 | **CLOUD_SCOPED diagnostic executed, REVIEW_REQUIRED** (§5); operator Lane A NOT_RUN | independent reviewer / operator | review §5; Lane A only with original D4 binaries |
 | G07 | D5 repair (owner-local RED/GREEN) | successor of 4cff2fd8 | PLANNED | release lead → reviewer | only after diagnosis distinguishes cause |
-| G08 | SEC04 security policy/ledger vs 27-pin graph (#46) | 073af7f graph | **SECURITY HOLD** | release lead → security reviewer → maintainer | refresh advisories, reconcile #46 |
-| G09 | Shared SDK seams #64–66/#70/#89 | — | MAINTAINER_DECISION | maintainer | decision packet; not RC1-required unless admitted |
+| G08 | SEC04 security policy/ledger vs 27-pin graph (#46: `SECURITY-POLICY.md`, `SEC04-VULNERABILITY-LEDGER.json`, `SEC04-A1-LOCAL-GRAPH-RECOVERY.md` @ 9b543fe8) — **RC1 mandatory** | 073af7f graph | **SECURITY HOLD** | release lead → security reviewer → maintainer | refresh advisories, reconcile #46 |
+| G09 | Shared SDK seams #64–66/#70/#89 | — | **OUT OF RC1 SCOPE** (handover recommendation: no additional API scope in T−48) | maintainer | separate post-RC1 decision |
 | G10 | CPW04 Linux x86_64 Debug/Release on final candidate | successor | NOT_RUN | release lead (cloud) + operator | after G07 |
-| G11 | CPW04 Linux ARM64 Debug/Release | successor | NOT_RUN | operator | operator window |
-| G12 | macOS 15 / iOS-iPadOS 18 runtime, Profile D device | successor | NOT_RUN | operator | operator window |
+| G11 | CPW04 Linux ARM64 Debug/Release | successor | NOT_RUN (historical: 9 focused SQLite tests Debug+Release on f8f09b4f, Studio AArch64 guest — not admission) | operator | operator window |
+| G12 | macOS 15 / iOS-iPadOS 18 runtime, Profile D device | successor | NOT_RUN (macOS 27.3 ARM64 scoped history on 07317eec → REQUALIFY; macOS 15 minimum never qualified; iOS 18 simulator compile/link history → REQUALIFY; no device return) | operator | operator window; plan in `Docs/Release/PRODUCT-READINESS.md` |
 | G13 | Frozen conformance (server/client required sets) | successor | NOT_RUN on successor (073af7f: 37/37, 32/32 required; HOLD reasons retained) | release lead | rerun on successor |
 | G14 | Profiles A/B/C/D runtime matrix | successor | NOT_RUN | release lead + operator | after G10–G12 |
 | G15 | API freeze / SemVer / symbol diff | successor | NOT_RUN | release lead → maintainer | prepare symbol inventory |
-| G16 | DocC, README (#26/#27), examples | successor | NOT_RUN | release lead | draft in parallel |
+| G16 | Release documentation (correct README/release docs required; #26 full DocC portal not an RC1 gate; #27 partially — content, not that PR) | successor | NOT_RUN | release lead | draft in parallel |
 | G17 | LICENSE / NOTICE / provenance / SBOM | successor graph | NOT_RUN (proposed NOTICE exists) | release lead → license review | draft SBOM from Package.resolved |
 | G18 | Versioned external consumers | release tag | NOT_RUN | release lead | after tag approval only |
 | G19 | Independent exact-tree review + Go/No-Go | final candidate | NOT_RUN | independent reviewer + maintainer | T−12 |
@@ -97,5 +102,6 @@ Repair candidates (none applied; MAINTAINER_DECISION/REVIEW_REQUIRED): **R-A** e
 
 ## 4. Change log
 
+- 2026-12-16 23:0x — Ingested maintainer-relayed handover of the previous SDK session (F1 resolved, F4–F9, G05/G08/G09/G11/G12/G16 refined); PR #99 base retargeted.
 - 2026-12-16 — D5 cloud-scoped diagnostic R0 executed and recorded (§5); G06 → REVIEW_REQUIRED.
 - 2026-12-16 — Intake receipt, restoration, initial ledger (this commit). No remote ref modified other than this session's own branch.
