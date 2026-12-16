@@ -26,7 +26,10 @@ private final class LifecycleTrace: Sendable {
         diagnostic.withLock { events in
             let elapsed = start.duration(to:.now).components
             let ns = elapsed.seconds * 1_000_000_000 + elapsed.attoseconds / 1_000_000_000
-            events.append("D5_PHASE id=\(invocation) seq=\(events.count) ns=\(ns) phase=\(phase)")
+            var clock = timespec()
+            let mono:Int64 = clock_gettime(CLOCK_MONOTONIC,&clock) == 0
+                ? Int64(clock.tv_sec) * 1_000_000_000 + Int64(clock.tv_nsec) : -1
+            events.append("D5_PHASE id=\(invocation) seq=\(events.count) ns=\(ns) mono_ns=\(mono) phase=\(phase)")
         }
     }
     #endif
