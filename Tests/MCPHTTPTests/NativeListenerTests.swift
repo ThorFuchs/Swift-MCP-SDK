@@ -1398,6 +1398,226 @@ private func qualifyCPW03C2R1(_ kind: HTTPBodyWriteObservation.Kind, prefill: In
     #expect(errors.isEmpty)
 }
 
+// R2: actual NIO queued-byte feedback; original R0/R1 helpers stay intact.
+private extension CPW03C1R4Probe {
+    func r2State(_ channel: any NIOCore.Channel, queued: Int) -> CPW03C2R2Pressure.State {
+        state.withLock { s in
+            .init(active:channel.isActive,writable:channel.isWritable,queued:queued,
+                  entered:s.enters["staticResponse",default:0],returned:s.returns["staticResponse",default:0],
+                  pending:s.pending.count,threw:s.throwsByKind.values.reduce(0,+),invalid:s.bad.count)
+        }
+    }
+    func r2Sample() async throws -> CPW03C2R2Pressure.State? {
+        guard let channel = state.withLock({ $0.channel }) else { return nil }
+        return try await channel.eventLoop.submit { [self] () throws -> CPW03C2R2Pressure.State? in
+            guard channel.isActive else { return r2State(channel,queued:0) }
+            guard let options = channel.syncOptions else { throw CoreFailure.deadline }
+            return r2State(channel,queued:try options.getOption(ChannelOptions.bufferedWritableBytes))
+        }.get()
+    }
+    func r2Arm(sent: Int, unread: Int32) async throws -> (CPW03C2R2Pressure.State, CPW03C2R2Pressure.Mark, ContinuousClock.Instant)? {
+        guard let channel = state.withLock({ $0.channel }) else { return nil }
+        return try await channel.eventLoop.submit { [self] () throws -> (CPW03C2R2Pressure.State, CPW03C2R2Pressure.Mark, ContinuousClock.Instant)? in
+            guard channel.isActive else { return nil }
+            guard let options = channel.syncOptions else { throw CoreFailure.deadline }
+            let snapshot = r2State(channel,queued:try options.getOption(ChannelOptions.bufferedWritableBytes))
+            guard let mark = CPW03C2R2Pressure.mark(snapshot,sent:sent,unread:unread) else { return nil }
+            let previous = try options.getOption(ChannelOptions.writeBufferWaterMark)
+            guard previous.low == 8_192 && previous.high == 16_384 else { throw CoreFailure.deadline }
+            try options.setOption(ChannelOptions.writeBufferWaterMark,value:.init(low:mark.low,high:mark.high))
+            let actual = try options.getOption(ChannelOptions.writeBufferWaterMark)
+            guard actual.low == mark.low && actual.high == mark.high && channel.isActive && channel.isWritable else { throw CoreFailure.deadline }
+            return (snapshot,mark,ContinuousClock.now)
+        }.get()
+    }
+}
+private extension HTTPTestSocket {
+    func r2TCP() -> CPW03C2R2Pressure.TCP { CPW03C2R2Pressure.TCP.sample(descriptor.withLock { $0 }) }
+    func r2ConfigureDrain(expand: Bool, closureVerified: Bool) -> CPW03C2R2Pressure.Drain {
+        CPW03C2R2Pressure.Drain.configure(descriptor.withLock { $0 },expand:expand,closureVerified:closureVerified)
+    }
+}
+
+/// One outstanding notification while preparing pressure. Only after a real
+/// backlog and a quiescent exchange boundary, arm a one-time watermark above
+/// current queue length. In boundary mode enqueue one further notification
+/// immediately before the single HEAD target to test the real crossing boundary.
+/// No response reads, held promises, injected writes, or forced closes here.
+private func c2r2HeadStimulus(_ socket: HTTPTestSocket, _ probe: CPW03C1R4Probe, _ trace: HTTPWriteTrace,
+                              strategy: CPW03C2R2Pressure.Strategy) async throws -> (prefill: Int, sent: Int, armed: Bool) {
+    let notice = Data(#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}"#.utf8)
+    let until = ContinuousClock.now.advanced(by:.seconds(15))
+    var sent = 0
+    func joined(_ count: Int) -> Bool {
+        guard let ch = probe.firstTraceChannel else { return false }
+        let e = trace.snapshot.events.filter { $0.channel == ch }
+        return e.filter { $0.phase == .senderTaken }.count == count &&
+            e.filter { $0.phase == .exchangeExited }.count == count &&
+            e.filter { $0.phase == .sdkReturned && $0.invocation?.kind == .staticResponse }.count == count &&
+            !e.contains { $0.phase == .expired }
+    }
+    do {
+    while sent < CPW03C2R2Pressure.maximumPrefill-1 && ContinuousClock.now < until {
+        try socket.request(notice,method:"notifications/cancelled"); sent += 1
+        var snapshot: CPW03C2R2Pressure.State?
+        let step = min(until,ContinuousClock.now.advanced(by:.milliseconds(1_500)))
+        while ContinuousClock.now < step {
+            probe.sample()
+            if let s = try await probe.r2Sample() {
+                if !s.active || s.threw > 0 || s.invalid > 0 { break }
+                if s.returned == sent && s.entered == sent && s.pending == 0 && joined(sent) { snapshot = s; break }
+            }
+            try await Task.sleep(for:.milliseconds(2))
+        }
+        guard let s = snapshot, s.quiescent(sent:sent) else {
+            print("CPW03_C2_R2_PRESSURE_STOP reason=prior_exchange_not_quiescent sent=\(sent)")
+            return (sent,sent,false)
+        }
+        let tcp = socket.r2TCP()
+        guard tcp.valid else { print("CPW03_C2_R2_PRESSURE_STOP reason=tcp_sample sent=\(sent)"); return (sent,sent,false) }
+        if sent == 1 || sent % 32 == 0 || s.eligible(sent:sent,unread:tcp.unread) {
+            print("CPW03_C2_R2_PRESSURE_SAMPLE sent=\(sent) queued=\(s.queued) active=\(s.active) writable=\(s.writable) returned=\(s.returned) pending=\(s.pending) \(tcp.fields)")
+        }
+        guard tcp.state == 1, s.eligible(sent:sent,unread:tcp.unread) else { continue }
+        // Reobserve the same quiescent connection, not a transient flush.
+        try await Task.sleep(for:.milliseconds(5))
+        let second = socket.r2TCP()
+        guard second.valid, second.state == 1, second.unread > 0, joined(sent),
+              let channel = probe.firstTraceChannel, let origin = trace.snapshot.events.first?.at,
+              let arm = try await probe.r2Arm(sent:sent,unread:second.unread) else { continue }
+        let armedAt = arm.2
+        print("CPW03_C2_R2_ARM strategy=\(strategy.rawValue) channel=\(channel) prefillCompleted=\(sent) queued=\(arm.0.queued) firstQueued=\(s.queued) low=\(arm.1.low) high=\(arm.1.high) active=\(arm.0.active) writable=\(arm.0.writable) returned=\(arm.0.returned) pending=\(arm.0.pending) atUs=\(CPW03C2EvidenceChecks.microseconds(origin,armedAt)) \(second.fields)")
+        if strategy == .boundary { try socket.request(notice,method:"notifications/cancelled"); sent += 1 }
+        let targetAt = ContinuousClock.now
+        try socket.request(rpcHTTP(id:90_001),method:"tools/list")
+        print("CPW03_C2_R2_TARGET strategy=\(strategy.rawValue) channel=\(channel) prefill=\(sent) atUs=\(CPW03C2EvidenceChecks.microseconds(origin,targetAt))")
+        return (sent,sent+1,true)
+    }
+    } catch {
+        print("CPW03_C2_R2_PRESSURE_STOP reason=stimulus_or_option_error sent=\(sent) error=\(error)")
+        return (sent,sent,false)
+    }
+    print("CPW03_C2_R2_PRESSURE_STOP reason=bounded_pressure_not_reached sent=\(sent)")
+    return (sent,sent,false)
+}
+
+
+private func qualifyCPW03C2R2(_ kind: HTTPBodyWriteObservation.Kind, strategy: CPW03C2R2Pressure.Strategy = .direct, expand: Bool) async throws {
+    let kindName = String(describing:kind)
+    let core = try await httpCore()
+    let probe = CPW03C1R4Probe(expectedKind:kindName)
+    let trace = HTTPWriteTrace()
+    let saved = Mutex<CPW03C2EvidenceChecks.Witness?>(nil)
+    defer { probe.release() }
+    try await withHTTP(core, io:1_000, connections:1,
+        makeChannelTracker: { limit in HTTPChannelTracker(limit: limit, afterInsert: { channel in
+            probe.accepted(channel)
+            probe.rememberTraceChannel(channel,id:trace.identity(for:ObjectIdentifier(channel)))
+        }) }, observeBodyWrite: { channel,event in probe.record(channel,event) }, writeTrace:trace
+    ) { address,transport in
+        let socket = try HTTPTestSocket(address, receiveWindow:1_024)
+        defer { socket.closeSocket() }
+        socket.constrainReceiveWindow()
+        let actualWindow = socket.c2r1ReceiveWindow()
+        print("CPW03_C2_R1_SOCKET receiveRequested=1024 receiveActual=\(actualWindow)")
+        let initialWindowOK: Bool = actualWindow > 0 && actualWindow <= 65_536
+        #expect(initialWindowOK)
+        let notification = Data(#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}"#.utf8)
+        var prefill = 0, sent = 0, planned = 0
+        var stimulusOK = initialWindowOK
+        do {
+            if kind == .head {
+                let result = try await c2r2HeadStimulus(socket,probe,trace,strategy:strategy)
+                prefill = result.prefill; sent = result.sent; planned = prefill+1; stimulusOK = stimulusOK && result.armed && sent == planned
+            } else {
+                // R1 stimuli retained as drain-only physical controls, not called adaptive.
+                planned = kind == .staticResponse ? 512 : 256
+                if kind == .staticResponse {
+                    for _ in 0..<planned { try socket.request(notification,method:"notifications/cancelled"); sent += 1 }
+                } else {
+                    for i in 1...planned { try socket.request(rpcHTTP(id:i),method:"tools/list"); sent += 1 }
+                }
+            }
+        } catch { stimulusOK = false; print("CPW03_C2_SEND_STOP kind=\(kindName) sent=\(sent) error=\(error)") }
+        print("CPW03_C2_R2_MODE strategy=\(strategy.rawValue) expand=\(expand) kind=\(kindName) stimulusOK=\(stimulusOK)")
+        print("CPW03_C2_STIMULUS kind=\(kindName) prefill=\(prefill) planned=\(planned) sent=\(sent)")
+        #expect(CPW03C1R4Probe.negativeControls(expected:kindName))
+        let stimulusCountOK: Bool = stimulusOK && sent > 0 && sent <= planned
+        #expect(stimulusCountOK)
+        let hardStop = ContinuousClock.now.advanced(by:.seconds(6))
+        while ContinuousClock.now < hardStop {
+            probe.sample()
+            if let first = probe.target(kindName).firstQualified,
+               ContinuousClock.now >= first.advanced(by:.milliseconds(1_750)) { break }
+            try await Task.sleep(for:.milliseconds(2))
+        }
+        let target = probe.target(kindName)
+        let timeoutBefore = await transport.activity.writeTimeouts
+        probe.printSummary(kindName,"r2-preclose")
+        let witness = probe.retainedWitness(kindName,id:target.lastTerminalID)
+        saved.withLock { $0 = witness }
+        print("CPW03_C2_PRECLOSE kind=\(kindName) id=\(target.lastTerminalID) correlated=\(target.correlated) pending=\(target.pending) invalid=\(target.invalid.count) globalTimeout=\(timeoutBefore)")
+        if let witness {
+            // Wait for actual owner drain while the test peer is still open.
+            var ownerDrained = false
+            do { try await waitHTTP({ let a = await transport.activity; return a.connections == 0 && a.requests == 0 },milliseconds:10_000); ownerDrained = true }
+            catch { Issue.record("C2 owner drain before peer close failed: \(error)") }
+            let errors = CPW03C2EvidenceChecks.target(trace.snapshot,witness,budget:.milliseconds(1_000),final:false)
+            print("CPW03_C2_PRECLOSE_CHECK errors=\(errors.joined(separator:","))")
+            let precloseOK: Bool = errors.isEmpty && target.correlated == 1 && target.pending == 0 && target.invalid.isEmpty && timeoutBefore == 1
+            #expect(precloseOK)
+            // No reading before the retained witness and source-owned close.
+            // Capture starts only after the actual physical and logical drain.
+            if stimulusOK && ownerDrained && precloseOK {
+                let configureStarted = ContinuousClock.now
+                let drain = socket.r2ConfigureDrain(expand:expand,closureVerified:true)
+                let configureEnded = ContinuousClock.now
+                if let origin = trace.snapshot.events.first?.at {
+                    print("CPW03_C2_R2_DRAIN id=\(witness.invocation.id) channel=\(witness.channel) expand=\(expand) errno=\(drain.errorNumber) valid=\(drain.valid) before=\(drain.before.receive) after=\(drain.after.receive) unreadBefore=\(drain.before.unread) unreadAfter=\(drain.after.unread) stateBefore=\(drain.before.state) stateAfter=\(drain.after.state) rcvSpaceBefore=\(drain.before.rcvSpace) rcvSpaceAfter=\(drain.after.rcvSpace) startUs=\(CPW03C2EvidenceChecks.microseconds(origin,configureStarted)) endUs=\(CPW03C2EvidenceChecks.microseconds(origin,configureEnded))")
+                } else { Issue.record("R2 missing drain clock origin") }
+                #expect(drain.valid)
+                // Even a failed option readback retains subsequent raw bytes as RED.
+                let started = ContinuousClock.now
+                let capture = await socket.c2r1Capture()
+                let ended = ContinuousClock.now
+                if let origin = trace.snapshot.events.first?.at {
+                    print("CPW03_C2_R1_CAPTURE id=\(witness.invocation.id) channel=\(witness.channel) terminal=\(capture.terminal.rawValue) errno=\(capture.errorNumber) startUs=\(CPW03C2EvidenceChecks.microseconds(origin,started)) endUs=\(CPW03C2EvidenceChecks.microseconds(origin,ended)) elapsedUs=\(capture.elapsedUs)")
+                } else { Issue.record("C2 R1 missing capture clock origin") }
+                // Always retain every received byte, including RED outcomes.
+                print("CPW03_C2_WIRE kind=\(kindName) bytes=\(capture.bytes.count) data=\(capture.bytes.base64EncodedString())")
+                let afterCapture = socket.r2TCP()
+                print("CPW03_C2_R2_TCP_AFTER \(afterCapture.fields)")
+                let captureOK: Bool = capture.admissibleTerminal && capture.bytes.count < 1_048_576
+                #expect(captureOK)
+            }
+        } else {
+            print("CPW03_C2_WITNESS_NOT_REPRODUCED kind=\(kindName)")
+            Issue.record("C2 R2 stimulus did not reproduce a retained channelInactive target witness")
+        }
+        trace.record(.testPeerClose,channel:probe.firstTraceChannel)
+        socket.closeSocket()
+        do { try await waitHTTP({ await transport.activity.connections == 0 },milliseconds:10_000) }
+        catch { Issue.record("C2 physical connection did not drain: \(error)") }
+        let timeoutAfter = await transport.activity.writeTimeouts
+        #expect(timeoutAfter == timeoutBefore)
+        do {
+            let control = try await curlHTTP(address,data:rpcHTTP())
+            print("CPW03_C2_RECOVERY exit=\(control.exit) status=\(control.status)")
+            let recoveryOK: Bool = control.exit == 0 && control.status == 200
+            #expect(recoveryOK)
+            if recoveryOK { trace.record(.testRecovery) }
+        } catch { Issue.record("C2 listener recovery failed: \(error)") }
+    }
+    let final = trace.snapshot
+    let witness = saved.withLock { $0 }
+    let errors = CPW03C2EvidenceChecks.joined(final) + (witness.map {
+        CPW03C2EvidenceChecks.target(final,$0,budget:.milliseconds(1_000),final:true)
+    } ?? ["missing_target_witness"])
+    CPW03C2EvidenceChecks.dump(final,witness:witness)
+    print("CPW03_C2_FINAL errors=\(errors.joined(separator:","))")
+    #expect(errors.isEmpty)
+}
+
 #endif
 
 @Suite(.serialized) struct NativeHTTPListenerTests {
@@ -2481,6 +2701,12 @@ private func qualifyCPW03C2R1(_ kind: HTTPBodyWriteObservation.Kind, prefill: In
     @Test func nativeCPW03C2R1Head419() async throws { try await qualifyCPW03C2R1(.head,prefill:419) }
     @Test func nativeCPW03C2R1Head420() async throws { try await qualifyCPW03C2R1(.head,prefill:420) }
     @Test func nativeCPW03C2R1Head421() async throws { try await qualifyCPW03C2R1(.head,prefill:421) }
+    @Test func nativeCPW03C2R2HeadDirectSmall() async throws { try await qualifyCPW03C2R2(.head,strategy:.direct,expand:false) }
+    @Test func nativeCPW03C2R2HeadDirectDrain() async throws { try await qualifyCPW03C2R2(.head,strategy:.direct,expand:true) }
+    @Test func nativeCPW03C2R2HeadBoundarySmall() async throws { try await qualifyCPW03C2R2(.head,strategy:.boundary,expand:false) }
+    @Test func nativeCPW03C2R2HeadBoundaryDrain() async throws { try await qualifyCPW03C2R2(.head,strategy:.boundary,expand:true) }
+    @Test func nativeCPW03C2R2StaticDrain() async throws { try await qualifyCPW03C2R2(.staticResponse,expand:true) }
+    @Test func nativeCPW03C2R2FinishDrain() async throws { try await qualifyCPW03C2R2(.finish,expand:true) }
     #endif
 
     @Test func nativeHTTPHeadAndStaticResponsesHaveSeparateJoinedWriteObservations() async throws {
