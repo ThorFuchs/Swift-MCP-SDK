@@ -153,19 +153,19 @@ public actor HTTPTransport {
                 }
                 group.addTask { [stop, requests, server, configuration] in
                     for await _ in stop { break }
-                    #if DEBUG
+                    #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
                     if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.stop.enter",await requests.count) }
                     #endif
                     await requests.stop(server:server)
-                    #if DEBUG
+                    #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
                     if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.stop.return",await requests.count) }
                     #endif
                     let deadline = ContinuousClock.now.advanced(by:.milliseconds(configuration.drainMilliseconds))
-                    #if DEBUG
+                    #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
                     if channels.observesPhasesForTest { channels.tracePhaseForTest("requests.drain.start",await requests.count) }
                     #endif
                     let drain = try await requests.waitForDrain(until:deadline)
-                    #if DEBUG
+                    #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
                     if channels.observesPhasesForTest {
                         channels.tracePhaseForTest(drain == .completed ? "requests.drain.completed" : "requests.drain.expired",await requests.count)
                         channels.tracePhaseForTest("requests.drain.end",await requests.count)
@@ -175,12 +175,12 @@ public actor HTTPTransport {
                     _ = drain
                     #endif
                     channels.closeAll()
-                    #if DEBUG
+                    #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
                     if channels.observesPhasesForTest { channels.tracePhaseForTest("channels.closeAll.return",channels.testSnapshot.reservations.count) }
                     channels.tracePhaseForTest("listener.graceful.enter")
                     #endif
                     try await listener.shutdownGracefully()
-                    #if DEBUG
+                    #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
                     channels.tracePhaseForTest("listener.graceful.return")
                     #endif
                     return .stopped
@@ -190,28 +190,28 @@ public actor HTTPTransport {
             }
         } catch {
             let operationError = error
-            #if DEBUG
+            #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
             channels.tracePhaseForTest("eventLoops.shutdown.enter")
             #endif
             do {
                 try await eventLoops.shutdown()
-                #if DEBUG
+                #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
                 channels.tracePhaseForTest("eventLoops.shutdown.return")
                 #endif
             } catch {
-                #if DEBUG
+                #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
                 channels.tracePhaseForTest("eventLoops.shutdown.error")
                 #endif
                 throw HTTPEventLoopCleanupFailure(operationError:operationError,shutdownError:error)
             }
             throw operationError
         }
-        #if DEBUG
+        #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
         channels.tracePhaseForTest("eventLoops.shutdown.enter")
         #endif
         try await eventLoops.shutdown()
         writeTrace?.record(.listenerJoined)
-        #if DEBUG
+        #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
         channels.tracePhaseForTest("eventLoops.shutdown.return")
         #endif
     }
@@ -284,13 +284,13 @@ final class HTTPChannelTracker: Sendable {
         var stopping = false
         var channels:[UUID:any Channel] = [:]
         var watchers:[UUID:AsyncStream<Void>.Continuation] = [:]
-        #if DEBUG
+        #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
         var inserted = 0, removed = 0, rejectedAfterStop = 0, failedSetups = 0
         #endif
     }
     private let state = Mutex(State())
     private let limit:Int
-    #if DEBUG
+    #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
     struct TestSnapshot: Sendable {
         let stopping:Bool, reservations:Set<UUID>, watchers:Int
         let inserted:Int, removed:Int, rejectedAfterStop:Int, failedSetups:Int
@@ -332,14 +332,14 @@ final class HTTPChannelTracker: Sendable {
         let id = UUID()
         let accepted = state.withLock { state in
             guard !state.stopping else {
-                #if DEBUG
+                #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
                 state.rejectedAfterStop += 1
                 #endif
                 return false
             }
             guard state.channels.count < limit else { return false }
             state.channels[id] = channel
-            #if DEBUG
+            #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
             state.inserted += 1
             #endif
             return true
@@ -347,13 +347,13 @@ final class HTTPChannelTracker: Sendable {
         if accepted {
             let traceKey = writeTrace.map { _ in ObjectIdentifier(channel) }
             let traceID = traceKey.flatMap { writeTrace?.accept($0) }
-            #if DEBUG
+            #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
             afterInsert?(channel) // Deliberately outside the registry mutex.
             #endif
             channel.closeFuture.whenComplete { [self] result in
                 let didRemove = state.withLock { state in
                     let removed = state.channels.removeValue(forKey:id)
-                    #if DEBUG
+                    #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
                     if removed != nil { state.removed += 1 }
                     #endif
                     return removed != nil
@@ -371,7 +371,7 @@ final class HTTPChannelTracker: Sendable {
             let signals = Array(state.watchers.values); state.watchers.removeAll()
             return (Array(state.channels.values),signals)
         }
-        #if DEBUG
+        #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
         afterStop?() // Deliberately outside the registry mutex.
         #endif
         for signal in signals { signal.finish() }
@@ -387,7 +387,7 @@ private struct LimitedHTTPChannel: ServerChildChannel {
             channel.close(promise:nil)
             return channel.eventLoop.makeFailedFuture(CoreFailure.disconnected)
         }
-        #if DEBUG
+        #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
         if channels.failSetupForTest {
             channels.recordSetupFailureForTest()
             channel.close(promise:nil)

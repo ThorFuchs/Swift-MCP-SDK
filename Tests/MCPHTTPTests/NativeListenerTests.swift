@@ -2330,7 +2330,16 @@ private func qualifyCPW03C2R2(_ kind: HTTPBodyWriteObservation.Kind, strategy: C
                 #expect(!stream.finished)
                 #expect(await core.activity.subscriptions == 1)
                 print("OVERLAP_WITNESS background_https=active lifecycle_tls=starting")
+                #if CPW03_D5_TLS_DIAGNOSTIC
+                do { try await NativeLifecycleHTTP().boundReadinessClosesAcceptedSubscriptionChannelsAndListener(tls:true) }
+                catch {
+                    print("D5_OVERLAP terminal=error background_active=\(!stream.finished) subscriptions=\(await core.activity.subscriptions)")
+                    throw error
+                }
+                print("D5_OVERLAP terminal=success background_active=\(!stream.finished) subscriptions=\(await core.activity.subscriptions)")
+                #else
                 try await NativeLifecycleHTTP().boundReadinessClosesAcceptedSubscriptionChannelsAndListener(tls:true)
+                #endif
                 #expect(!stream.finished)
                 #expect(await core.activity.subscriptions == 1)
                 await transport.shutdown()
