@@ -102,6 +102,7 @@ Repair candidates (none applied; MAINTAINER_DECISION/REVIEW_REQUIRED): **R-A** e
 
 ## 4. Change log
 
+- 2026-12-16 — MCPFS handover (#97) ingested for SDK relevance: its cited repair `f299add6` is the API-created copy of original CPW03-D3 `e2f3601` (identical tree `824ca557049aba511a38a4124a1f087990a2d5db`), already an ancestor of D4/D5/D6 — not an alternative D5 fix. MCPFS confirms EXPERIMENTAL / RELEASE_NOT_ADMITTED / not an RC1 prerequisite. Its SDK asks (missing-ACK establishment deadline, W09 heartbeat/lease, shared lock-seeding script) are post-RC1 SDK-owner items, not RC1 gates; MCPFS needs revocation/H4/TLS/terminal semantics from the accepted successor.
 - 2026-12-16 — D6-R0 candidate pushed (`claude/rc1-cpw03-d6-tls-close-completion`, PR #100; parent = original 5f0d7655, so original D4/D5 objects are now server-side under that ref). Evidence `CPW03-D6-CLOUD-SCOPED-R0-20261216.zip` SHA-256 `b723fe92c289c7d79658d3f8ffed579c9efd05fe07141baaa94c1f2beb7d8def`.
 - 2026-12-16 23:0x — Ingested maintainer-relayed handover of the previous SDK session (F1 resolved, F4–F9, G05/G08/G09/G11/G12/G16 refined); PR #99 base retargeted.
 - 2026-12-16 — D5 cloud-scoped diagnostic R0 executed and recorded (§5); G06 → REVIEW_REQUIRED.
