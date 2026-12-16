@@ -19,8 +19,8 @@ import MCPServiceLifecycle
 private final class LifecycleTrace: Sendable {
     private let start = ContinuousClock.now
     private let events = Mutex<[String]>([])
-    #if CPW03_D5_TLS_DIAGNOSTIC
     let invocation = UUID().uuidString
+    #if CPW03_D5_TLS_DIAGNOSTIC
     private let diagnostic = Mutex<[String]>([])
     func diagnosticMark(_ phase:String) {
         diagnostic.withLock { events in
@@ -153,11 +153,15 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
         "--header","MCP-Protocol-Version: 2026-07-28","--header","Mcp-Method: subscriptions/listen"]
     if address.tls { args += ["--cacert",try #require(Bundle.module.url(forResource:"test-cert",withExtension:"pem",subdirectory:"Resources")).path] }
     args.append("\(address.tls ? "https" : "http")://127.0.0.1:\(address.port)/mcp")
-    #if CPW03_D5_TLS_DIAGNOSTIC
+    // Controlled TLS peer (Resources/controlled_peer.py, byte-identical to the
+    // reviewed CPW03-D5 operator source): loopback only, verified synthetic CA,
+    // keeps TCP open after the server CloseNotify until the server closes it.
     let peerLog = directory.appendingPathComponent("peer.log")
     if peer != "curl" {
-        let executable = try #require(ProcessInfo.processInfo.environment["CPW03_D5_PYTHON"])
-        let script = try #require(ProcessInfo.processInfo.environment["CPW03_D5_PEER"])
+        let environment = ProcessInfo.processInfo.environment
+        let executable = environment["CPW03_D5_PYTHON"] ?? "/usr/bin/python3"
+        let script = try environment["CPW03_D5_PEER"]
+            ?? #require(Bundle.module.url(forResource:"controlled_peer",withExtension:"py",subdirectory:"Resources")).path
         let cert = try #require(Bundle.module.url(forResource:"test-cert",withExtension:"pem",subdirectory:"Resources"))
         process.executableURL = URL(fileURLWithPath:executable)
         args = ["-B",script,"--port",String(address.port),"--ca",cert.path,"--input",input.path,"--output",output.path,"--trace",peerLog.path,"--mode",peer,"--id",trace.invocation]
@@ -168,7 +172,6 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
             print(String(decoding:data,as:UTF8.self),terminator:"")
         }
     }
-    #endif
     process.arguments = args; process.standardOutput = FileHandle.nullDevice; process.standardError = FileHandle.nullDevice
     let cancelled = Mutex(false)
     try await withTaskCancellationHandler {
@@ -184,6 +187,12 @@ private func lifecycleWait(_ predicate:@escaping @Sendable () async -> Bool) asy
 @Suite(.serialized) struct NativeLifecycleHTTP {
     @Test(arguments:[false,true]) func boundReadinessClosesAcceptedSubscriptionChannelsAndListener(tls:Bool) async throws {
         try await runLifecycle(tls:tls,peer:"curl")
+    }
+    // CPW03-D6 regression: the peer answers the server CloseNotify immediately but
+    // leaves TCP open. The SDK-initiated close must complete within the service
+    // drain budget instead of waiting for NIOSSL's 5 s shutdown timeout.
+    @Test func tlsCooperativePeerHoldingTCPOpenClosesWithinDrainBudget() async throws {
+        try await runLifecycle(tls:true,peer:"cooperate")
     }
     #if CPW03_D5_TLS_DIAGNOSTIC
     @Test func d5ControlledTLSCooperativePeer() async throws {
