@@ -1,0 +1,618 @@
+{
+  "schema": "swift-mcp-sdk.t48-source-custody.v1",
+  "date": "2026-12-16",
+  "repository": "ThorFuchs/Swift-MCP-SDK",
+  "status": "SOURCE_TREES_CUSTODIED_NOT_QUALIFIED",
+  "base": "073af7f74f5876c5704d72ac8e3f044e3ac13258",
+  "base_tree": "a42e95360ff5a25fef86dbe5cd41a76fabc7bfb8",
+  "transferred": {
+    "distinct_blobs": 22,
+    "commits": 8,
+    "full_tree_readback": {
+      "d4": 880,
+      "d5": 880
+    }
+  },
+  "commits": [
+    {
+      "original": "36a3a11d84eeec48da0fabcf529c36811ada4121",
+      "remote": "e861396fd512fe7f5a5e9d110cf4c8deeead3b8a",
+      "tree": "d1be299b3e11f14da1acac35dd734863b6c2b4ed",
+      "original_parent": "073af7f74f5876c5704d72ac8e3f044e3ac13258",
+      "remote_parent": "073af7f74f5876c5704d72ac8e3f044e3ac13258",
+      "raw_commit_base64": "dHJlZSBkMWJlMjk5YjNlMTFmMTRkYTFhY2FjMzVkZDczNDg2M2I2YzJiNGVkCnBhcmVudCAwNzNhZjdmNzRmNTg3NmM1NzA0ZDcyYWM4ZTNmMDQ0ZTNhYzEzMjU4CmF1dGhvciBSQzEgUXVhbGlmaWNhdGlvbiBDYW5kaWRhdGUgPHF1YWxpZmljYXRpb25AbG9jYWxob3N0PiAxNzk3MTgxMjAwICswMDAwCmNvbW1pdHRlciBSQzEgUXVhbGlmaWNhdGlvbiBDYW5kaWRhdGUgPHF1YWxpZmljYXRpb25AbG9jYWxob3N0PiAxNzk3MTgxMjAwICswMDAwCgpDUFcwMy1DMkItUjAgc291cmNlLW93bmVkIHdyaXRlciBjYXVzYWxpdHkgY2FuZGlkYXRlIChub3QgYWRtaXR0ZWQpCg==",
+      "changed_blobs": [
+        {
+          "path": "Sources/MCPHTTP/HTTPResponseWriter.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "78b5a00fda8ead4ce731acefc6e0332f4b84f153",
+          "bytes": 18074
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPTransport.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "af3fee5dd6097116f1f5bb83a4fb8f891f723224",
+          "bytes": 38936
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPWriteDeadline.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "61bcc0f87d68fdbda47eef3f54c7183545a8cf62",
+          "bytes": 2926
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPWriteTrace.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7ce65870e0d5e6730f7d7ac61bfbae67e62a79be",
+          "bytes": 4944
+        },
+        {
+          "path": "Tests/MCPHTTPTests/CPW03C2EvidenceChecks.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "74db38d46e4c01f815f17930c524c18674bab6d1",
+          "bytes": 12795
+        },
+        {
+          "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "51553fa6690fdbd8a16367e5719d87e0b18a682f",
+          "bytes": 174410
+        }
+      ]
+    },
+    {
+      "original": "cb7f5ecec90218d8730d68233fd7582894558cfe",
+      "remote": "d2b2e798ce5791187581c34e3e2ebdc29b7e7bb0",
+      "tree": "869ab39ae1b868bf12694fe03df76c72ab74f5c0",
+      "original_parent": "36a3a11d84eeec48da0fabcf529c36811ada4121",
+      "remote_parent": "e861396fd512fe7f5a5e9d110cf4c8deeead3b8a",
+      "raw_commit_base64": "dHJlZSA4NjlhYjM5YWUxYjg2OGJmMTI2OTRmZTAzZGY3NmM3MmFiNzRmNWMwCnBhcmVudCAzNmEzYTExZDg0ZWVlYzQ4ZGEwZmFiY2Y1MjljMzY4MTFhZGE0MTIxCmF1dGhvciBSQzEgUXVhbGlmaWNhdGlvbiBDYW5kaWRhdGUgPHF1YWxpZmljYXRpb25AbG9jYWxob3N0PiAxNzk3MTg4NDAwICswMDAwCmNvbW1pdHRlciBSQzEgUXVhbGlmaWNhdGlvbiBDYW5kaWRhdGUgPHF1YWxpZmljYXRpb25AbG9jYWxob3N0PiAxNzk3MTg4NDAwICswMDAwCgpDUFcwMy1DMkMtUjEgdGVzdC1vbmx5IHF1YWxpZmljYXRpb24gY2FuZGlkYXRlIChub3QgYWRtaXR0ZWQpCg==",
+      "changed_blobs": [
+        {
+          "path": "Tests/MCPHTTPTests/CPW03C2R1WireCapture.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "72bb41a3483bf7c401c84a16dd07492c66caf933",
+          "bytes": 3203
+        },
+        {
+          "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "5f1bd0f19f34c78f7de422b23c11adf3e7d36c74",
+          "bytes": 182422
+        }
+      ]
+    },
+    {
+      "original": "b7fccc960c889e60b1111a968ff19dcfc1325f0e",
+      "remote": "560ac70e28363a38a925960808b0b267f21304f0",
+      "tree": "bf03c2f3ba5852a15dcc76b965c68347de16e0a8",
+      "original_parent": "cb7f5ecec90218d8730d68233fd7582894558cfe",
+      "remote_parent": "d2b2e798ce5791187581c34e3e2ebdc29b7e7bb0",
+      "raw_commit_base64": "dHJlZSBiZjAzYzJmM2JhNTg1MmExNWRjYzc2Yjk2NWM2ODM0N2RlMTZlMGE4CnBhcmVudCBjYjdmNWVjZWM5MDIxOGQ4NzMwZDY4MjMzZmQ3NTgyODk0NTU4Y2ZlCmF1dGhvciBSQzEgUXVhbGlmaWNhdGlvbiBDYW5kaWRhdGUgPHF1YWxpZmljYXRpb25AbG9jYWxob3N0PiAxNzk3MjAzNzAwICswMTAwCmNvbW1pdHRlciBSQzEgUXVhbGlmaWNhdGlvbiBDYW5kaWRhdGUgPHF1YWxpZmljYXRpb25AbG9jYWxob3N0PiAxNzk3MjAzNzAwICswMTAwCgpDUFcwMy1DMkMtUjItRjEgY29tcGlsZXIgZXhwcmVzc2lvbiBub3JtYWxpemF0aW9uICh0ZXN0IG9ubHk7IG5vdCBhZG1pdHRlZCkK",
+      "changed_blobs": [
+        {
+          "path": "Tests/MCPHTTPTests/CPW03C2R2Pressure.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "721b69885b1fdf30430bc38b0397f76f864afd75",
+          "bytes": 4135
+        },
+        {
+          "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "5a5da5db57e822371c059cc048fb8abe07745986",
+          "bytes": 198311
+        }
+      ]
+    },
+    {
+      "original": "d20d9a3961326c33a4c3bb87ff7c394f487dbdc6",
+      "remote": "5549c3ba58ca699c2c2d6dd4d01665c657653361",
+      "tree": "c7200272af82aa4d0d37613af95b8af6257c5ec8",
+      "original_parent": "b7fccc960c889e60b1111a968ff19dcfc1325f0e",
+      "remote_parent": "560ac70e28363a38a925960808b0b267f21304f0",
+      "raw_commit_base64": "dHJlZSBjNzIwMDI3MmFmODJhYTRkMGQzNzYxM2FmOTViOGFmNjI1N2M1ZWM4CnBhcmVudCBiN2ZjY2M5NjBjODg5ZTYwYjExMTFhOTY4ZmYxOWRjZmMxMzI1ZjBlCmF1dGhvciBTREsgUXVhbGlmaWNhdGlvbiA8cXVhbGlmaWNhdGlvbkBpbnZhbGlkPiAxNzk3MjA2NDAwICswMDAwCmNvbW1pdHRlciBTREsgUXVhbGlmaWNhdGlvbiA8cXVhbGlmaWNhdGlvbkBpbnZhbGlkPiAxNzk3MjA2NDAwICswMDAwCgpDUFcwMy1EMTogaXNvbGF0ZSBoaXN0b3JpY2FsIHBoeXNpY2FsIGNoYXJhY3Rlcml6YXRpb24gZnJvbSByZWd1bGFyIHJlbGVhc2Ugc3VpdGUgKG5vdCBhZG1pdHRlZCkK",
+      "changed_blobs": [
+        {
+          "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "092562b2b8e09a4eaba44233ef8a56a471db0a0d",
+          "bytes": 198529
+        }
+      ]
+    },
+    {
+      "original": "e2f3601331c137830fb82b84ffaf24b2667fd0fd",
+      "remote": "f299add6acb29cd01da78f2fe69757fe0955193a",
+      "tree": "824ca557049aba511a38a4124a1f087990a2d5db",
+      "original_parent": "d20d9a3961326c33a4c3bb87ff7c394f487dbdc6",
+      "remote_parent": "5549c3ba58ca699c2c2d6dd4d01665c657653361",
+      "raw_commit_base64": "dHJlZSA4MjRjYTU1NzA0OWFiYTUxMWEzOGE0MTI0YTFmMDg3OTkwYTJkNWRiCnBhcmVudCBkMjBkOWEzOTYxMzI2YzMzYTRjM2JiODdmZjdjMzk0ZjQ4N2RiZGM2CmF1dGhvciBTREsgUXVhbGlmaWNhdGlvbiA8cXVhbGlmaWNhdGlvbkBpbnZhbGlkPiAxNzk3MjM4MjY2ICswMDAwCmNvbW1pdHRlciBTREsgUXVhbGlmaWNhdGlvbiA8cXVhbGlmaWNhdGlvbkBpbnZhbGlkPiAxNzk3MjM4MjY2ICswMDAwCgpDUFcwMy1EMzogZWxlY3QgYm91bmRlZCBIVFRQIGRyYWluIGFuZCB3YWtlIHJlc3BvbnNlIG93bmVycyBvbiBzdGF0ZSBjaGFuZ2VzCgpQcmVzZXJ2ZSBoYXJkIGRyYWluIGFuZCB3cml0ZXIgZGVhZGxpbmVzOyBrZWVwIHRoZSBIVFRQIGNsaWVudCBhbmQgb3JpZ2luYWwgcmV2b2NhdGlvbiBhc3NlcnRpb25zIHVuY2hhbmdlZC4gTmF0aXZlIHN1Y2Nlc3NvciBxdWFsaWZpY2F0aW9uIHBlbmRpbmcuCg==",
+      "changed_blobs": [
+        {
+          "path": "Sources/MCPHTTP/HTTPCompletionSignal.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7427a783e38431059f60d374c54dcf3237c0b7ad",
+          "bytes": 1832
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPResponseWriter.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4ee01ac6115d708c830027c426abddaee46266fa",
+          "bytes": 20690
+        },
+        {
+          "path": "Sources/MCPHTTP/HTTPTransport.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "907c35f647cd132e833ca2c4fc99c5d1a4d7a322",
+          "bytes": 40458
+        },
+        {
+          "path": "Tests/MCPHTTPTests/HTTPShutdownElectionTests.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4b21e2fad8c6fd4f6554758dcdb32ede029ed125",
+          "bytes": 6724
+        },
+        {
+          "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ee5a241daab95e8aac13d27fe59ecebc4e928993",
+          "bytes": 210247
+        }
+      ]
+    },
+    {
+      "original": "4cff2fd8ee77698cfe849ffea175470498bf59f2",
+      "remote": "71c42a63bbe1c302dd6c231bad20eae59fe6bfbe",
+      "tree": "3e346aae056d72285397608a084380fdb96f32f6",
+      "original_parent": "e2f3601331c137830fb82b84ffaf24b2667fd0fd",
+      "remote_parent": "f299add6acb29cd01da78f2fe69757fe0955193a",
+      "raw_commit_base64": "dHJlZSAzZTM0NmFhZTA1NmQ3MjI4NTM5NzYwOGEwODQzODBmZGI5NmYzMmY2CnBhcmVudCBlMmYzNjAxMzMxYzEzNzgzMGZiODJiODRmZmFmMjRiMjY2N2ZkMGZkCmF1dGhvciBTd2lmdCBNQ1AgU0RLIFF1YWxpZmljYXRpb24gPHF1YWxpZmljYXRpb25AZXhhbXBsZS5pbnZhbGlkPiAxNzk3MjUxMDg4ICswMDAwCmNvbW1pdHRlciBTd2lmdCBNQ1AgU0RLIFF1YWxpZmljYXRpb24gPHF1YWxpZmljYXRpb25AZXhhbXBsZS5pbnZhbGlkPiAxNzk3MjUxMDg4ICswMDAwCgpDUFcwMy1EMy1PV05FUi1SMTogc2VwYXJhdGUgc2h1dGRvd24gYWJvcnQgd2l0bmVzcyBmcm9tIHdyaXRlIGRlYWRsaW5lIHdpdG5lc3MgKHRlc3Qgb25seTsgbm90IGFkbWl0dGVkKQo=",
+      "changed_blobs": [
+        {
+          "path": "Tests/MCPHTTPTests/HTTPShutdownAbortEvidence.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "12816a185866d580ca8c84877008d46a144c1907",
+          "bytes": 8005
+        },
+        {
+          "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "37dc36e0e7a1b2f5b2ced61f27d8f950067b4b4d",
+          "bytes": 212484
+        }
+      ]
+    },
+    {
+      "original": "ef9347060e4be691be4bf6ebebbc758eeb6db72e",
+      "remote": "1384f95fc76e63e7d6982b2588eda0800086710a",
+      "tree": "caa520cc972267e0091ab925f09867190ad6add0",
+      "original_parent": "4cff2fd8ee77698cfe849ffea175470498bf59f2",
+      "remote_parent": "71c42a63bbe1c302dd6c231bad20eae59fe6bfbe",
+      "raw_commit_base64": "dHJlZSBjYWE1MjBjYzk3MjI2N2UwMDkxYWI5MjVmMDk4NjcxOTBhZDZhZGQwCnBhcmVudCA0Y2ZmMmZkOGVlNzc2OThjZmU4NDlmZmVhMTc1NDcwNDk4YmY1OWYyCmF1dGhvciBSQzEgRGlhZ25vc3RpYyBQcmVwYXJhdGlvbiA8ZGlhZ25vc3RpY0Bsb2NhbC5pbnZhbGlkPiAxNzk3Mzk5MDc5ICswMTAwCmNvbW1pdHRlciBSQzEgRGlhZ25vc3RpYyBQcmVwYXJhdGlvbiA8ZGlhZ25vc3RpY0Bsb2NhbC5pbnZhbGlkPiAxNzk3Mzk5MDc5ICswMTAwCgpDUFcwMy1ENS1UTFMtT1dORVItRElBRy1SMDogY29uZGl0aW9uYWwgbGlmZWN5Y2xlIGFuZCBUTFMgYm91bmRhcnkgd2l0bmVzc2VzCg==",
+      "changed_blobs": [
+        {
+          "path": "Sources/MCPHTTP/HTTPTransport.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d078597921390d0c768f4f77a261dd3a9f267d5d",
+          "bytes": 40971
+        },
+        {
+          "path": "Tests/MCPHTTPTests/LifecycleListenerTests.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "41347091d976a2ef4aa7442a92abd4247df25f40",
+          "bytes": 22376
+        },
+        {
+          "path": "Tests/MCPHTTPTests/NativeListenerTests.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "22ba1c26f99b6a88a0fb34d4acdb889ffecf10f8",
+          "bytes": 213058
+        }
+      ]
+    },
+    {
+      "original": "5f0d765578cd1ff1887b7701bc24339beceedb3a",
+      "remote": "64500fbb5004361f9359463d4d3f3ba708dbfebf",
+      "tree": "7a848c9049c59f371f500360ad5964b2101e5036",
+      "original_parent": "ef9347060e4be691be4bf6ebebbc758eeb6db72e",
+      "remote_parent": "1384f95fc76e63e7d6982b2588eda0800086710a",
+      "raw_commit_base64": "dHJlZSA3YTg0OGM5MDQ5YzU5ZjM3MWY1MDAzNjBhZDU5NjRiMjEwMWU1MDM2CnBhcmVudCBlZjkzNDcwNjBlNGJlNjkxYmU0YmY2ZWJlYmJjNzU4ZWViNmRiNzJlCmF1dGhvciBSQzEgRGlhZ25vc3RpYyBQcmVwYXJhdGlvbiA8ZGlhZ25vc3RpY0Bsb2NhbC5pbnZhbGlkPiAxNzk3Mzk5MTMzICswMTAwCmNvbW1pdHRlciBSQzEgRGlhZ25vc3RpYyBQcmVwYXJhdGlvbiA8ZGlhZ25vc3RpY0Bsb2NhbC5pbnZhbGlkPiAxNzk3Mzk5MTMzICswMTAwCgpDUFcwMy1ENTogY29ycmVsYXRlIHNlcnZlciBhbmQgY29udHJvbGxlZCBwZWVyIG9uIExpbnV4IENMT0NLX01PTk9UT05JQwo=",
+      "changed_blobs": [
+        {
+          "path": "Tests/MCPHTTPTests/LifecycleListenerTests.swift",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1c21b8a964a1e9e469e805af2fdad4c831b0fbc6",
+          "bytes": 22581
+        }
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "branch": "work/rc1-cpw03-d3-http-owner-r1",
+      "original": "4cff2fd8ee77698cfe849ffea175470498bf59f2",
+      "remote": "71c42a63bbe1c302dd6c231bad20eae59fe6bfbe",
+      "restore_ref": "refs/heads/custody/rc1-cpw03-d4-original"
+    },
+    {
+      "branch": "work/rc1-cpw03-d5-tls-owner-diag-r0",
+      "original": "5f0d765578cd1ff1887b7701bc24339beceedb3a",
+      "remote": "64500fbb5004361f9359463d4d3f3ba708dbfebf",
+      "restore_ref": "refs/heads/custody/rc1-cpw03-d5-original"
+    }
+  ],
+  "pre_handoff_remote_refs": [
+    {
+      "name": "docs/docc-developer-portal",
+      "sha": "10197c932758ee82a0eec3a55312cec2baac5b3e"
+    },
+    {
+      "name": "docs/portal-native-preview-source",
+      "sha": "2504e18e53caf924a6a703fda44c2c87373cc7d0"
+    },
+    {
+      "name": "docs/public-readme-20261207",
+      "sha": "156c282ec268256825bf34b1ba791297838940c9"
+    },
+    {
+      "name": "docs/rc1-cutover-core",
+      "sha": "74cd9ab0857fa6ce81981d3b8c90718ba65c3b9d"
+    },
+    {
+      "name": "gh-pages",
+      "sha": "63861b184d8f2c51740130c3e1feb335e834aa71"
+    },
+    {
+      "name": "main",
+      "sha": "68803f5db833d50673750aad40c6f91adeaed371"
+    },
+    {
+      "name": "work/mcpfs-baseline",
+      "sha": "03824813d6fac67ce99533dc4f66b7c4def1795f"
+    },
+    {
+      "name": "work/mcpfs-fs01-vfs-core",
+      "sha": "8d5171928b2a04dce5aaffbadb612cb51feed3f4"
+    },
+    {
+      "name": "work/mcpfs-fs01b-sdk-adapter",
+      "sha": "d6a885007a2253da2464b06c55d99970de3bdcdd"
+    },
+    {
+      "name": "work/mcpfs-fs01c-semantics",
+      "sha": "3b6986f74cf67515fba1af51e44e5c4e605ad88c"
+    },
+    {
+      "name": "work/mcpfs-fs01d-invocation",
+      "sha": "dd7f042215bfaa314124b23280b3f888b271635a"
+    },
+    {
+      "name": "work/mcpfs-fs02a-linux-view",
+      "sha": "4511e936a96c697249ecb502d32b46ef1e3e21bb"
+    },
+    {
+      "name": "work/mcpfs-fs02b-fuse-session",
+      "sha": "8005ecd7086ddc277d65a347dc1c4585be412eec"
+    },
+    {
+      "name": "work/mcpfs-fs02b-r1-prebuilt-probe",
+      "sha": "c6eecc2999654bc4b3d286b2f8889d398e52a7bc"
+    },
+    {
+      "name": "work/mcpfs-fs02c-executable-tools",
+      "sha": "68231760ceeeeaaa18b56336821e343b1675683b"
+    },
+    {
+      "name": "work/mcpfs-fs02d-rc1-overlay",
+      "sha": "be8c76963fe2d563af77eff9e0941b818c5f3a40"
+    },
+    {
+      "name": "work/mcpfs-fs02d34-external-transports",
+      "sha": "777d42ea793b8cb47310454ee08bc286215db728"
+    },
+    {
+      "name": "work/mcpfs-fs02d34-r2-cpw02-overlay",
+      "sha": "1e57b33ac97e22b680d0ab0d7c04e1c4cb7d65e7"
+    },
+    {
+      "name": "work/mcpfs-fs02d34-r3-writer-identity",
+      "sha": "9c9c775878f29e0ca75350ece9f6bdd16e05cde1"
+    },
+    {
+      "name": "work/mcpfs-fs02d5-lifecycle",
+      "sha": "9e14b552849e35a22ea2f92b57a9c0d2a6b14298"
+    },
+    {
+      "name": "work/mcpfs-p01a-host-admission",
+      "sha": "fa5a189f8af2853c2a874991a1115185058c0497"
+    },
+    {
+      "name": "work/mcpfs-p01b1-owned-generation",
+      "sha": "56066dcd27947a5128887f880507c8ca6c792501"
+    },
+    {
+      "name": "work/mcpfs-p01b2a-http-runtime",
+      "sha": "edf757a9182d42d33fc9f458e9da4c0e47c426c5"
+    },
+    {
+      "name": "work/mcpfs-p01b2b-linux-broker",
+      "sha": "d740eed72141e678f487151d9b45a3898bfe0a18"
+    },
+    {
+      "name": "work/mcpfs-p02a-command-surface",
+      "sha": "6d364ef4445fb63f1615e5049ab581e2909336ae"
+    },
+    {
+      "name": "work/mcpfs-p02b-power-wave",
+      "sha": "41c4e1e2afb191dc2f2200ea108346a31cd47d4e"
+    },
+    {
+      "name": "work/mcpfs-p03-resource-skill-fidelity",
+      "sha": "a15f4a8cd75842d3a927ad15e196ca67484bbcb9"
+    },
+    {
+      "name": "work/mcpfs-p03d-sdk-seam-closure",
+      "sha": "80729818fb262567240967d082bb952dbe55d0d5"
+    },
+    {
+      "name": "work/mcpfs-q3b-helper-signal-isolation",
+      "sha": "5f9781e03538dcfa8bafcd38c9c5139e42c0735c"
+    },
+    {
+      "name": "work/mcpfs-rc-w1-product-closure",
+      "sha": "7e5b3ca9837489e42fd1dbe9c45f3b888e1863d9"
+    },
+    {
+      "name": "work/rc1-client-retained-state",
+      "sha": "52855e136a17d22c91bc7afba4ac3bb470a89108"
+    },
+    {
+      "name": "work/rc1-conformance-portability",
+      "sha": "41a54b21f5bbf9949ec51197717af1f804ab3e83"
+    },
+    {
+      "name": "work/rc1-consumer-contracts-conservation",
+      "sha": "93fd14129b07e64b6ecda301ecd6c761f7e55824"
+    },
+    {
+      "name": "work/rc1-core-consumer-baseline",
+      "sha": "e489898d1632a4be8e5e5d55e6363d9ae8cab82c"
+    },
+    {
+      "name": "work/rc1-core-consumer-contracts",
+      "sha": "7641089687976faa2cd6616f95382789702d10fc"
+    },
+    {
+      "name": "work/rc1-cpw02-r1-writer-ownership",
+      "sha": "df035815f3499eac8f834eb1636da8f21a65ea67"
+    },
+    {
+      "name": "work/rc1-cpw02-r2-h4-pressure",
+      "sha": "b8a97c9c77b07b479169ddf190ce67f20f28b64d"
+    },
+    {
+      "name": "work/rc1-cpw02-r3-write-kinds",
+      "sha": "8a5c3bc3b296789bdb92abee5cb5f07692eb0e3d"
+    },
+    {
+      "name": "work/rc1-cpw02-r4-h4-kind-contract",
+      "sha": "073af7f74f5876c5704d72ac8e3f044e3ac13258"
+    },
+    {
+      "name": "work/rc1-dx64-resource-envelope",
+      "sha": "0fb31f0b30ca4ed83d7f758b5588fea0374fcaa4"
+    },
+    {
+      "name": "work/rc1-first-integrated-sdk",
+      "sha": "073af7f74f5876c5704d72ac8e3f044e3ac13258"
+    },
+    {
+      "name": "work/rc1-h4-writer-observation",
+      "sha": "8769beea929f8d970cd16b2977fe3af3f2bcaf4d"
+    },
+    {
+      "name": "work/rc1-ic01-integrated-implementation",
+      "sha": "1153cbcf85177cf16d356919b820a97ad5f1c2a7"
+    },
+    {
+      "name": "work/rc1-ic02-catalog-admission",
+      "sha": "c799b31d6a7daf1c482c2c2da6491825a87515d3"
+    },
+    {
+      "name": "work/rc1-ic02-dynamic-schema-retention",
+      "sha": "362c9effcc99ed26af6753c8b63bb9f4bc8bba7b"
+    },
+    {
+      "name": "work/rc1-ic02-extension-identity",
+      "sha": "972de9760b018db21019cf709ceb08d985283512"
+    },
+    {
+      "name": "work/rc1-ic02-http-sse-pull-delivery",
+      "sha": "fb2da8cac21ace7399d0b555d5388c8d4a7c5dcb"
+    },
+    {
+      "name": "work/rc1-ic02-oauth-signout-lifetime",
+      "sha": "c50181fbd7613f5da9c627c25144d7954295b9fc"
+    },
+    {
+      "name": "work/rc1-ic02-stdio-aggregate-io",
+      "sha": "3261ae396f7ee577e9a8d95422ca68493e737fe2"
+    },
+    {
+      "name": "work/rc1-ic04-swift-json-1-11",
+      "sha": "dca085eb075578bf34c52b1f8c7dbe2003d84168"
+    },
+    {
+      "name": "work/rc1-ic05-numeric-wire-boundaries",
+      "sha": "0cb24180e42e9742abee00cb09d4ca3919979f05"
+    },
+    {
+      "name": "work/rc1-ic06-apple-public-seams",
+      "sha": "e4bc84b13162a82ca6c01cb5bd53ee2012e05ed9"
+    },
+    {
+      "name": "work/rc1-ic07-sec04-b-niossl",
+      "sha": "03824813d6fac67ce99533dc4f66b7c4def1795f"
+    },
+    {
+      "name": "work/rc1-ic07-sec04-b-r1-workspace",
+      "sha": "6c297a5d7fdbc0184bb3896e048bb225440a51fe"
+    },
+    {
+      "name": "work/rc1-ic07-sec04-b-r2-workspace-names",
+      "sha": "c1f9c27d712eb7285d2f2f6684bda33ad99c703e"
+    },
+    {
+      "name": "work/rc1-ic07-sec04-b-r3-canonical-graph",
+      "sha": "c2ef7c3edda478f7e92d03931ab337b2c4f81ce9"
+    },
+    {
+      "name": "work/rc1-ic07-sec04-b-r4-seed-origin",
+      "sha": "16bdf69bb10317dc529e9a017b5bcdcb14e14c3c"
+    },
+    {
+      "name": "work/rc1-ic07-sec04-canonical-lock-integration",
+      "sha": "56485dd5b04d09ac57a7333fbdacea41676a622a"
+    },
+    {
+      "name": "work/rc1-ic07-sec04-convergence",
+      "sha": "b943a2df7802f1a624a20fd7022d03b880db1b7f"
+    },
+    {
+      "name": "work/rc1-implementation-closure-review",
+      "sha": "0a39d9dcb506ddac73b5f8141548ae5a5922ccfb"
+    },
+    {
+      "name": "work/rc1-implementation-power-wave",
+      "sha": "a78dc64ec49a1f3776cea32666dfddb98ad6ea48"
+    },
+    {
+      "name": "work/rc1-linux-launcher-consolidation",
+      "sha": "9c9f1b4f21b8e23306dbca8d5fb002e42d5be849"
+    },
+    {
+      "name": "work/rc1-linux-qualification-integration",
+      "sha": "7a2ccabf92237075c9919b88db32dd6bc2839fb3"
+    },
+    {
+      "name": "work/rc1-lnx01-stream-termination",
+      "sha": "37d261da300b6917389ce06b3b1a4d1062b40dc4"
+    },
+    {
+      "name": "work/rc1-loopback-bearer",
+      "sha": "8ab72c4318e6e6a66f839a14f7f5fa2f7de4de24"
+    },
+    {
+      "name": "work/rc1-mrtr-sampling-conservation",
+      "sha": "2270b42140b3ebff18bec5a960676dcba0081d49"
+    },
+    {
+      "name": "work/rc1-oauth-contract-closure",
+      "sha": "7c111b4911562bf5fddaa32481980d321e487fd2"
+    },
+    {
+      "name": "work/rc1-p01-aggregate-admission",
+      "sha": "777d7ea9fe70a08c37a216a29418b3c59434027a"
+    },
+    {
+      "name": "work/rc1-p02-effective-authority",
+      "sha": "daa4769389ec41867a12624be1e47edad4a9ab5e"
+    },
+    {
+      "name": "work/rc1-p02-revocation-origin",
+      "sha": "a1905e676fbf3b13af6ddd9319440c2fc144b0ef"
+    },
+    {
+      "name": "work/rc1-p03-protocol-authority",
+      "sha": "5389eb581f55fa38e82da7aab76664bd506edd08"
+    },
+    {
+      "name": "work/rc1-p04-consumer-closure",
+      "sha": "158047f166850255c448d783508da2e35d57a4fc"
+    },
+    {
+      "name": "work/rc1-p05-integrated-checkpoint",
+      "sha": "b1514adfb5ec42bfc5d05b06ebc03fc680d169bd"
+    },
+    {
+      "name": "work/rc1-p05-r1-test-compilation",
+      "sha": "a71b5d223b1596d6897b68c432fcb525c120f21d"
+    },
+    {
+      "name": "work/rc1-p05-r2-test-closure",
+      "sha": "d881dcbcbbe709875b7946187cfee861f63b5af2"
+    },
+    {
+      "name": "work/rc1-p05-r3-test-requirements",
+      "sha": "8eac89ee681f3916d857c419ae038e610f96d71e"
+    },
+    {
+      "name": "work/rc1-p05-r4-mutating-assertions",
+      "sha": "1c222ce240a6c6f8d180394fcc354f0fab25f7d8"
+    },
+    {
+      "name": "work/rc1-p05-r5-mrtr-runtime",
+      "sha": "91b951086912b8ebc681f7715602ff1781c69648"
+    },
+    {
+      "name": "work/rc1-p05-r6-sampling-authority",
+      "sha": "26a237ed0e864aee1b4c21aa69f83aa9230be2cb"
+    },
+    {
+      "name": "work/rc1-p05-r6b-fixture-infrastructure",
+      "sha": "281306c25e35e5c7cd71f375649fbb377f47f57e"
+    },
+    {
+      "name": "work/rc1-p05-r6b-native-fixtures",
+      "sha": "4bf509fe241c9c52fee87b024515d02dfbe790bc"
+    },
+    {
+      "name": "work/rc1-remote-linux",
+      "sha": "5ad2a20d037ccd275d601acbfa06bc3ebc6832bc"
+    },
+    {
+      "name": "work/rc1-sec04-a1-local-graph-audit",
+      "sha": "9b543fe878712875b73d4e5ed21921aa13e55279"
+    },
+    {
+      "name": "work/rc1-security-shipping-graph",
+      "sha": "c9d61626e891be3ef6403c1399b5240b98c75fb6"
+    },
+    {
+      "name": "work/rc1-stdio-child-lifecycle",
+      "sha": "cdcba6ec1fb9a7678f272c0537502e06777e9512"
+    },
+    {
+      "name": "work/rc1-task-owner-identity",
+      "sha": "bbe90d8cb81fdd603535411664072914f03436d3"
+    }
+  ],
+  "limitations": [
+    "Git data connector supplies new commit headers; remote commit SHAs are not native-qualified original identities.",
+    "Source-only transfer, no native test or release admission.",
+    "Raw host evidence and operator kits remain private; not included in public repository."
+  ]
+}
+
