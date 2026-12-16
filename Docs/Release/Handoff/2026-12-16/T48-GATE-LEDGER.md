@@ -52,7 +52,7 @@ Operator source mirror `operator-source/SHA256SUMS`: 5/5 OK.
 | G04 | CPW03-D4 native Release | 4cff2fd8 | **RED_CONFIRMED** (876/877; `tlsLifecycleWhileAnotherHTTPSSubscriptionIsOpen` .drainDeadline) | — | preserve; never overwrite |
 | G05 | CPW03-D4 native Debug | 4cff2fd8 | **NOT_RUN / NOT LOCATED** (handover confirmed) | operator | only an actual complete operator return changes this |
 | G06 | CPW03-D5 TLS owner diagnosis | 5f0d7655 | **CLOUD_SCOPED diagnostic executed, REVIEW_REQUIRED** (§5); operator Lane A NOT_RUN | independent reviewer / operator | review §5; Lane A only with original D4 binaries |
-| G07 | D5 repair (owner-local RED/GREEN) | successor of 4cff2fd8 | PLANNED | release lead → reviewer | only after diagnosis distinguishes cause |
+| G07 | D5 repair (owner-local RED/GREEN) | D6-R0 `66ca8fe9` / tree `e0d9436c` (draft PR #100) | **CANDIDATE, CLOUD_SCOPED GREEN for cooperative control 3/3; withholding control RED 2/2 (decision pending)** | independent reviewer → maintainer | review; decide withholding-peer policy; non-diagnostic regression test; full suites |
 | G08 | SEC04 security policy/ledger vs 27-pin graph (#46: `SECURITY-POLICY.md`, `SEC04-VULNERABILITY-LEDGER.json`, `SEC04-A1-LOCAL-GRAPH-RECOVERY.md` @ 9b543fe8) — **RC1 mandatory** | 073af7f graph | **SECURITY HOLD** | release lead → security reviewer → maintainer | refresh advisories, reconcile #46 |
 | G09 | Shared SDK seams #64–66/#70/#89 | — | **OUT OF RC1 SCOPE** (handover recommendation: no additional API scope in T−48) | maintainer | separate post-RC1 decision |
 | G10 | CPW04 Linux x86_64 Debug/Release on final candidate | successor | NOT_RUN | release lead (cloud) + operator | after G07 |
@@ -102,6 +102,7 @@ Repair candidates (none applied; MAINTAINER_DECISION/REVIEW_REQUIRED): **R-A** e
 
 ## 4. Change log
 
+- 2026-12-16 — D6-R0 candidate pushed (`claude/rc1-cpw03-d6-tls-close-completion`, PR #100; parent = original 5f0d7655, so original D4/D5 objects are now server-side under that ref). Evidence `CPW03-D6-CLOUD-SCOPED-R0-20261216.zip` SHA-256 `b723fe92c289c7d79658d3f8ffed579c9efd05fe07141baaa94c1f2beb7d8def`.
 - 2026-12-16 23:0x — Ingested maintainer-relayed handover of the previous SDK session (F1 resolved, F4–F9, G05/G08/G09/G11/G12/G16 refined); PR #99 base retargeted.
 - 2026-12-16 — D5 cloud-scoped diagnostic R0 executed and recorded (§5); G06 → REVIEW_REQUIRED.
 - 2026-12-16 — Intake receipt, restoration, initial ledger (this commit). No remote ref modified other than this session's own branch.
