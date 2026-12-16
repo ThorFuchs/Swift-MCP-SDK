@@ -22,6 +22,9 @@ actor HTTPResponseMailbox {
     private var writeStarted:ContinuousClock.Instant?
     private var writeEvidence: HTTPWriteTrace.Binding?
     private var completion:CheckedContinuation<Void, any Error>?
+    // One writer waiter and one watchdog waiter; registered under actor isolation.
+    private var frameWake: HTTPCompletionSignal?
+    private var monitorWake: HTTPCompletionSignal?
     init(maximumBytes: Int) { self.maximumBytes = maximumBytes }
     func observeError(_ error:ModernProtocolError) {
         switch error {
@@ -43,13 +46,14 @@ actor HTTPResponseMailbox {
                 guard !ended else { continuation.resume(throwing:CoreFailure.disconnected); return }
                 writer = continuation
                 if let reader { self.reader = nil; reader.resume(returning:next) }
-                else { frame = next }
+                else { frame = next; frameWake?.signal() }
             }
         } onCancel: { self.cancel() }
     }
     func next() async throws -> Frame? {
         try Task.checkCancellation()
         return try await withTaskCancellationHandler {
+            if failed { throw CoreFailure.disconnected }
             if let frame { self.frame = nil; return frame }
             if ended { return nil }
             return try await withCheckedThrowingContinuation { continuation in
@@ -64,16 +68,51 @@ actor HTTPResponseMailbox {
         if let frame { self.frame = nil; return .frame(frame) }
         return ended ? .finished : .waiting
     }
+    /// Atomically register after checking the mailbox, so a producer finish or
+    /// send between the caller's check and suspension cannot be lost. Heartbeat
+    /// and request lifetime remain independent absolute deadlines.
+    func poll(until deadline: ContinuousClock.Instant) async throws -> Poll {
+        try Task.checkCancellation()
+        guard frameWake == nil, reader == nil else { throw CoreFailure.duplicate }
+        let current = try poll()
+        guard case .waiting = current else { return current }
+        let wake = HTTPCompletionSignal()
+        frameWake = wake
+        defer { frameWake = nil }
+        try await wake.wait(until: deadline)
+        return try poll()
+    }
+    enum MonitorStep: Sendable {
+        case settled, writeExpired(WriteExpiry), lifetimeExpired
+        case wait(HTTPCompletionSignal, ContinuousClock.Instant)
+    }
+    /// Register the watchdog's next wait in the same actor turn as its
+    /// deadline/settlement election. Acknowledgement cannot expire an old frame.
+    func monitorStep(until lifetime: ContinuousClock.Instant, writeTimeout: Duration) -> MonitorStep {
+        if isCompleted { return .settled }
+        if let expiry = expireWriteElection(writeTimeout) { return .writeExpired(expiry) }
+        if ContinuousClock.now >= lifetime {
+            fail()
+            return .lifetimeExpired
+        }
+        let wake = HTTPCompletionSignal()
+        monitorWake = wake
+        let next = writeStarted.map { min(lifetime, $0.advanced(by: writeTimeout)) } ?? lifetime
+        return .wait(wake, next)
+    }
+    private func notifyMonitor() { monitorWake?.signal(); monitorWake = nil }
     private func clearWriteEvidence(_ phase: HTTPWriteTrace.Phase) {
         writeEvidence?.record(phase); writeEvidence = nil
     }
-    func endWrite() { writeStarted = nil; clearWriteEvidence(.completed) }
-    func acknowledge() { writeStarted = nil; clearWriteEvidence(.completed); let c = writer; writer = nil; c?.resume() }
-    func beginWrite(evidence: HTTPWriteTrace.Binding? = nil) {
+    func endWrite() { writeStarted = nil; clearWriteEvidence(.completed); notifyMonitor() }
+    func acknowledge() { writeStarted = nil; clearWriteEvidence(.completed); let c = writer; writer = nil; c?.resume(); notifyMonitor() }
+    func beginWrite(evidence: HTTPWriteTrace.Binding? = nil) throws {
+        guard !isCompleted else { throw CoreFailure.disconnected }
         writeEvidence?.trace.invalidate() // an unretired observed generation is invalid evidence
         writeStarted = .now
         writeEvidence = evidence
         if let started = writeStarted { evidence?.record(.armed, at:started) }
+        notifyMonitor()
     }
     // Election and failure are one actor turn: a concurrent acknowledgement
     // must not be followed by timeout of the already acknowledged frame.
@@ -94,14 +133,30 @@ actor HTTPResponseMailbox {
         return true
     }
     var isCompleted:Bool { completed || failed }
-    func writingFinished() { completed = true; writeStarted = nil; clearWriteEvidence(.completed); let c = completion; completion = nil; c?.resume() }
+    func writingFinished() {
+        // Completion and abort are exclusive. A late writer return after
+        // deadline/cancellation must not overwrite the failure election.
+        guard !isCompleted else { return }
+        completed = true; writeStarted = nil; clearWriteEvidence(.completed)
+        let c = completion; completion = nil; c?.resume()
+        frameWake?.signal(); notifyMonitor()
+    }
     func waitForCompletion() async throws {
         if failed { throw CoreFailure.disconnected }; if completed { return }
-        try await withCheckedThrowingContinuation { (c:CheckedContinuation<Void, any Error>) in completion = c }
+        try await withCheckedThrowingContinuation { (c:CheckedContinuation<Void, any Error>) in
+            guard completion == nil else { c.resume(throwing:CoreFailure.duplicate); return }
+            completion = c
+        }
     }
-    func finish() { ended = true; let c = reader; reader = nil; c?.resume(returning:nil) }
-    func fail() { clearWriteEvidence(.aborted); failed = true; let c = completion; completion = nil; c?.resume(throwing:CoreFailure.disconnected); ended = true; frame = nil; let r = reader; reader = nil; let w = writer; writer = nil
-        r?.resume(throwing:CoreFailure.disconnected); w?.resume(throwing:CoreFailure.disconnected) }
+    func finish() { ended = true; let c = reader; reader = nil; c?.resume(returning:nil); frameWake?.signal() }
+    func fail() {
+        guard !isCompleted else { return }
+        clearWriteEvidence(.aborted); failed = true; writeStarted = nil
+        let c = completion; completion = nil; c?.resume(throwing:CoreFailure.disconnected)
+        ended = true; frame = nil; let r = reader; reader = nil; let w = writer; writer = nil
+        r?.resume(throwing:CoreFailure.disconnected); w?.resume(throwing:CoreFailure.disconnected)
+        frameWake?.signal(); notifyMonitor()
+    }
     // A cancellation handler cannot await an actor. This synchronous signal
     // wakes its owned task via an AsyncStream; see HTTPMailboxCancellation below.
     nonisolated let cancellation = HTTPMailboxCancellation()
@@ -235,7 +290,7 @@ enum HTTPStreamWriter {
     static func write<W: ResponseBodyWriter>(_ initialWriter: consuming W, first:HTTPResponseMailbox.Frame,streaming:Bool,mailbox:HTTPResponseMailbox,maximumBytes:Int,ioMilliseconds:Int64,maximumTicks:Int,observeBodyWrite:(@Sendable (HTTPBodyWriteObservation) -> Void)? = nil, trace:HTTPWriteTrace? = nil, scope:HTTPWriteTrace.Scope? = nil) async throws {
         var writer = initialWriter
         var current:HTTPResponseMailbox.Frame? = first
-        var ticks = maximumTicks
+        let lifetime = ContinuousClock.now.advanced(by:.milliseconds(Int64(maximumTicks) * 10))
         let heartbeat = Duration.milliseconds(max(10,min(ioMilliseconds / 2,10_000)))
         var nextHeartbeat = ContinuousClock.now.advanced(by:heartbeat)
         do {
@@ -244,7 +299,7 @@ enum HTTPStreamWriter {
                 let bytes = ByteBuffer(bytes: streaming ? try SSEFrame.message(Array(frame.bytes),maximumBytes:maximumBytes+8) : Array(frame.bytes))
                 let invocation = (observeBodyWrite != nil || trace != nil) ? HTTPWriteTrace.Invocation(.body) : nil
                 let evidence = trace?.bind(invocation, scope:scope)
-                await mailbox.beginWrite(evidence:evidence)
+                try await mailbox.beginWrite(evidence:evidence)
                 if let invocation {
                     let event = HTTPBodyWriteObservation(id:invocation.id,bytes:bytes.readableBytes,phase:.entered,at:.now,kind:.body)
                     evidence?.record(.callbackEntered, at:event.at); observeBodyWrite?(event)
@@ -264,16 +319,16 @@ enum HTTPStreamWriter {
                 if streaming {
                     waiting: while true {
                         try Task.checkCancellation()
-                        switch try await mailbox.poll() {
+                        switch try await mailbox.poll(until:min(lifetime,nextHeartbeat)) {
                         case .frame(let frame): current = frame; break waiting
                         case .finished: current = nil; break waiting
                         case .waiting:
-                            guard ticks > 0 else { throw CoreFailure.deadline }; ticks -= 1
+                            guard ContinuousClock.now < lifetime else { throw CoreFailure.deadline }
                             if ContinuousClock.now >= nextHeartbeat {
                                 let comment = ByteBuffer(bytes:SSEFrame.keepalive())
                                 let invocation = (observeBodyWrite != nil || trace != nil) ? HTTPWriteTrace.Invocation(.keepalive) : nil
                                 let evidence = trace?.bind(invocation, scope:scope)
-                                await mailbox.beginWrite(evidence:evidence)
+                                try await mailbox.beginWrite(evidence:evidence)
                                 if let invocation {
                                     let event = HTTPBodyWriteObservation(id:invocation.id,bytes:comment.readableBytes,phase:.entered,at:.now,kind:.keepalive)
                                     evidence?.record(.callbackEntered, at:event.at); observeBodyWrite?(event)
@@ -292,7 +347,6 @@ enum HTTPStreamWriter {
                                 await mailbox.endWrite()
                                 nextHeartbeat = ContinuousClock.now.advanced(by:heartbeat)
                             }
-                            try await Task.sleep(for:.milliseconds(10))
                         }
                     }
                 } else { current = try await mailbox.next() }
@@ -300,7 +354,7 @@ enum HTTPStreamWriter {
             }
             let invocation = (observeBodyWrite != nil || trace != nil) ? HTTPWriteTrace.Invocation(.finish) : nil
             let evidence = trace?.bind(invocation, scope:scope)
-            await mailbox.beginWrite(evidence:evidence)
+            try await mailbox.beginWrite(evidence:evidence)
             if let invocation {
                 let event = HTTPBodyWriteObservation(id:invocation.id,bytes:0,phase:.entered,at:.now,kind:.finish)
                 evidence?.record(.callbackEntered, at:event.at); observeBodyWrite?(event)
