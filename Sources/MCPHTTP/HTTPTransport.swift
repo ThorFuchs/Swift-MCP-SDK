@@ -125,12 +125,16 @@ public actor HTTPTransport {
             httpDecoderConfiguration:.init(maxHeaderFieldSize:configuration.headerBytes,
                 maxHeaderListSize:configuration.headerBytes,maxHeaderFieldCount:configuration.headerCount)))
         let channels = makeChannelTracker(configuration.connections)
-        let limited = LimitedHTTPChannel(base:http,owners:requests,channels:channels,limit:configuration.connections,writeTrace:writeTrace)
         let child: any ServerChildChannel
         switch configuration.security {
-        case .loopbackDevelopment, .loopbackProtected: tls = false; child = limited
+        case .loopbackDevelopment, .loopbackProtected:
+            tls = false
+            child = LimitedHTTPChannel(base:http,owners:requests,channels:channels,limit:configuration.connections,writeTrace:writeTrace)
         case .protectedResource(_, let credentials):
-            tls = true; child = try TLSChannel(limited,tlsConfiguration:credentials.configuration)
+            tls = true
+            let limited = LimitedHTTPChannel(base:http,owners:requests,channels:channels,limit:configuration.connections,
+                writeTrace:writeTrace,completesTLSClose:true)
+            child = try TLSChannel(limited,tlsConfiguration:credentials.configuration)
         }
         let addresses = AsyncStream<NIOCore.SocketAddress>.makeStream(bufferingPolicy:.bufferingNewest(1))
         let eventLoops = makeEventLoops()
@@ -382,10 +386,22 @@ final class HTTPChannelTracker: Sendable {
 private struct LimitedHTTPChannel: ServerChildChannel {
     let base: HTTP1Channel, owners: HTTPRequestOwners, channels: HTTPChannelTracker, limit: Int
     let writeTrace: HTTPWriteTrace?
+    var completesTLSClose = false
     func setup(channel:any Channel, logger:Logger) -> EventLoopFuture<HTTP1Channel.Value> {
         guard channels.insert(channel,writeTrace:writeTrace) else {
             channel.close(promise:nil)
             return channel.eventLoop.makeFailedFuture(CoreFailure.disconnected)
+        }
+        if completesTLSClose {
+            // TLSChannel has already installed NIOSSL; bracket it before HTTP handlers.
+            let socket = TLSCloseSocketSide()
+            do {
+                try channel.pipeline.syncOperations.addHandler(socket,position:.first)
+                try channel.pipeline.syncOperations.addHandler(TLSCloseCompletion(socket:socket),position:.last)
+            } catch {
+                channel.close(promise:nil)
+                return channel.eventLoop.makeFailedFuture(error)
+            }
         }
         #if DEBUG || CPW03_D5_TLS_DIAGNOSTIC
         if channels.failSetupForTest {
@@ -413,6 +429,52 @@ private struct LimitedHTTPChannel: ServerChildChannel {
         }
         await owners.disconnect(token)
         writeTrace?.record(.connectionReleased,owner:token)
+    }
+}
+
+/// Completes an SDK-initiated TLS close once the peer's input has ended.
+///
+/// Hummingbird enables `allowRemoteHalfClosure` on child channels. With that option,
+/// NIOSSL 2.38.1 (`doDecodeData`, `zeroReturn` while `.closing`) only fires
+/// `ChannelEvent.inputClosed` for the peer's CloseNotify and leaves the socket open
+/// until its own `shutdownTimeout` (5 s) elapses, which exceeds the service drain
+/// budget. Once this server has requested the full close (our CloseNotify is queued
+/// by NIOSSL) and the peer's input has ended, the TLS exchange has nothing left to
+/// wait for, so the socket is closed below NIOSSL. Peers that never end their input
+/// still fall back to NIOSSL's timeout; nothing is shortened or retried.
+private final class TLSCloseSocketSide: ChannelOutboundHandler, @unchecked Sendable {
+    typealias OutboundIn = NIOAny
+    // Event-loop confined: set in handlerAdded/handlerRemoved, used only on the loop.
+    private var context: ChannelHandlerContext?
+    func handlerAdded(context:ChannelHandlerContext) { self.context = context }
+    func handlerRemoved(context:ChannelHandlerContext) { self.context = nil }
+    func closeSocket() {
+        guard let context else { return }
+        context.eventLoop.preconditionInEventLoop()
+        context.close(mode:.all,promise:nil)
+    }
+}
+private final class TLSCloseCompletion: ChannelDuplexHandler, @unchecked Sendable {
+    typealias InboundIn = NIOAny
+    typealias OutboundIn = NIOAny
+    // Event-loop confined state of one channel's pipeline.
+    private let socket: TLSCloseSocketSide
+    private var closeRequested = false, inputEnded = false, completed = false
+    init(socket:TLSCloseSocketSide) { self.socket = socket }
+    func close(context:ChannelHandlerContext, mode:CloseMode, promise:EventLoopPromise<Void>?) {
+        if mode == .all { closeRequested = true }
+        context.close(mode:mode,promise:promise)
+        completeIfReady()
+    }
+    func userInboundEventTriggered(context:ChannelHandlerContext, event:Any) {
+        if let event = event as? ChannelEvent, event == .inputClosed { inputEnded = true }
+        context.fireUserInboundEventTriggered(event)
+        completeIfReady()
+    }
+    private func completeIfReady() {
+        guard closeRequested, inputEnded, !completed else { return }
+        completed = true
+        socket.closeSocket()
     }
 }
 
