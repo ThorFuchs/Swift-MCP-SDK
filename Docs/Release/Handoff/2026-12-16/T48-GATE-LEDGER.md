@@ -46,7 +46,7 @@ Operator source mirror `operator-source/SHA256SUMS`: 5/5 OK.
 | G03 | CPW03-C physical writer closure (S04-T03) | C1-R4, C2B/C2C/D1/D3 | **HOLD** | operator + reviewer | reconcile raw receipts; F1 owner attestation |
 | G04 | CPW03-D4 native Release | 4cff2fd8 | **RED_CONFIRMED** (876/877; `tlsLifecycleWhileAnotherHTTPSSubscriptionIsOpen` .drainDeadline) | — | preserve; never overwrite |
 | G05 | CPW03-D4 native Debug | 4cff2fd8 | **NOT_RUN / NOT LOCATED** | operator | request actual return |
-| G06 | CPW03-D5 TLS owner diagnosis | 5f0d7655 | PREPARED_NOT_RUN (operator); **cloud-scoped run in progress** | release lead / operator | T1 below; operator Lane A still needs original binaries |
+| G06 | CPW03-D5 TLS owner diagnosis | 5f0d7655 | **CLOUD_SCOPED diagnostic executed, REVIEW_REQUIRED** (§5); operator Lane A NOT_RUN | independent reviewer / operator | review §5; Lane A only with original D4 binaries |
 | G07 | D5 repair (owner-local RED/GREEN) | successor of 4cff2fd8 | PLANNED | release lead → reviewer | only after diagnosis distinguishes cause |
 | G08 | SEC04 security policy/ledger vs 27-pin graph (#46) | 073af7f graph | **SECURITY HOLD** | release lead → security reviewer → maintainer | refresh advisories, reconcile #46 |
 | G09 | Shared SDK seams #64–66/#70/#89 | — | MAINTAINER_DECISION | maintainer | decision packet; not RC1-required unless admitted |
@@ -72,6 +72,28 @@ Operator source mirror `operator-source/SHA256SUMS`: 5/5 OK.
 6. **T6 (OPERATOR_REQUIRED)** D4 Debug return; D5 Lane A on original binaries; ARM64, macOS/iOS/device windows.
 7. **T7 (MAINTAINER_DECISION)** F1 owner, #70/#64–66 scope, MCPFS lock policy (via #97 thread), version/tag scheme.
 
+## 5. CPW03-D5 cloud-scoped diagnostic R0 (2026-12-16) — REVIEW_REQUIRED
+
+Evidence class **CLOUD_SCOPED**: project cloud container, Ubuntu 24.04 x86_64, 4 CPU, 15 GiB, Swift 6.4.2 (signature-verified official tarball). Not the operator kit, not Lane A/B, no D4 binary reuse. Fresh scratch per lane, shared fresh cache, `--force-resolved-versions resolve` then `--disable-automatic-resolution`, `-c release -Xswiftc -enable-testing` (+ `-DCPW03_D5_TLS_DIAGNOSTIC` for D5). Peer: `operator-source/controlled_peer.py` (SHA256SUMS OK, inspected: loopback only). Fixed schedule, `--no-parallel`, no retry. Archive `CPW03-D5-CLOUD-SCOPED-R0-20261216.zip` 90565 bytes, SHA-256 `bc58e5ae877c1c7a7d41d8d77ac8790f7802387ba2f19caa5d6d584bb19a8b57` (project custody, not in repo). Source before/after unchanged, worktrees clean.
+
+| Lane | Step | Exit |
+| --- | --- | --- |
+| D4 `4cff2fd8` | resolve / graph / build-tests / list | 0 / 0 / 0 / 0 |
+| D4 | `boundReadiness…` ×3, `tlsLifecycleWhileAnotherHTTPSSubscriptionIsOpen` ×3 | all 0 (TLS overlap 8.713 s, 3.434 s, 8.832 s — bimodal) |
+| D5 `5f0d7655` | resolve / graph / build-tests / list | 0 / 0 / 0 / 0 |
+| D5 | `boundReadiness…` ×2, `tlsLifecycle…` ×2 | all 0 |
+| D5 | `d5ControlledTLSCooperativePeer` | **1 — `.drainDeadline`, elapsed 5.022 s** |
+| D5 | `d5ControlledTLSWithholdingPeer` | **1 — `.drainDeadline`, elapsed 5.022 s** |
+
+D4 Release RED is **not reproduced** here in 3 curl-peer overlap runs; this does not weaken G04 (preserved RED_CONFIRMED).
+
+**Witnesses (cooperative peer, server/peer on one CLOCK_MONOTONIC):** drain completed (active 0) → `closeAll` → application `close.all` at t₀ → peer receives server close_notify +0.007 ms… and flushes its own close_notify +0.09 ms after t₀ → server `channel.application.inputClosed` +0.5 ms → `component.forceClose` and `transport.owner.cancelled` at **t₀+1.99 s with no channel effect** → `channel.socket.close.all` at **t₀+5.000 s** → child inactive, join, service error `.drainDeadline`. Withholding peer: identical 5.000 s socket close.
+
+**Assessment.** (1) The 5 s socket close is independent of peer CloseNotify behaviour, so peer withholding is *not* the cause. (2) The delta equals the pinned NIOSSL 2.38.1 default `shutdownTimeout` (5 s) whose `scheduleTimedOutShutdown` is the only path that closes a `.closing` handler without completion; the timer callback itself was still not directly traced → *strong witness, not yet a direct observation*. (3) SDK owner gap demonstrated: the lifecycle escalation (`forceClose` at the 2 s drain deadline) does not close accepted TLS child channels, so the service deadline cannot bound TLS close. (4) Open: why the received peer close_notify (inputClosed observed) does not complete the server SSL shutdown — candidate NIOSSL half-closure/state interaction; needs NIOSSL-level trace.
+
+Repair candidates (none applied; MAINTAINER_DECISION/REVIEW_REQUIRED): **R-A** escalation hard-closes tracked accepted channels below the TLS handler; **R-B** server TLS `shutdownTimeout` bound to the service drain budget; R-C both. No dependency change, no deadline increase. The cooperative/withholding controls are deterministic REDs usable as the regression first.
+
 ## 4. Change log
 
+- 2026-12-16 — D5 cloud-scoped diagnostic R0 executed and recorded (§5); G06 → REVIEW_REQUIRED.
 - 2026-12-16 — Intake receipt, restoration, initial ledger (this commit). No remote ref modified other than this session's own branch.
