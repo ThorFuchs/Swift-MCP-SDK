@@ -53,7 +53,7 @@ Operator source mirror `operator-source/SHA256SUMS`: 5/5 OK.
 | G05 | CPW03-D4 native Debug | 4cff2fd8 | **NOT_RUN / NOT LOCATED** (handover confirmed) | operator | only an actual complete operator return changes this |
 | G06 | CPW03-D5 TLS owner diagnosis | 5f0d7655 | **CLOUD_SCOPED diagnostic executed, REVIEW_REQUIRED** (§5); operator Lane A NOT_RUN | independent reviewer / operator | review §5; Lane A only with original D4 binaries |
 | G07 | D5 repair (owner-local RED/GREEN) | D6-R0 `66ca8fe9` / tree `e0d9436c` (draft PR #100) | **CANDIDATE** — direction chosen by maintainer (complete close after peer input ends; no TLS timeout change). R1 `8bca284d` regular-suite regression CLOUD_SCOPED: RED 2/2 without fix, GREEN 3/3 with fix, MCPHTTPTests 89/89. Withholding peer remains RED by design (falls back to NIOSSL timeout) | independent reviewer → maintainer | independent review; full root Debug/Release suites + fixtures + conformance on the candidate |
-| G08 | SEC04 security policy/ledger vs 27-pin graph (#46: `SECURITY-POLICY.md`, `SEC04-VULNERABILITY-LEDGER.json`, `SEC04-A1-LOCAL-GRAPH-RECOVERY.md` @ 9b543fe8) — **RC1 mandatory** | 073af7f graph | **SECURITY HOLD** | release lead → security reviewer → maintainer | §6 draft R0: B-01/02 fixed by 2.38.1; B-03 open (crypto 5.2.0 lacks BoringSSL fix, 5.3.0 has it → decision); A-01/02 fixed; A-03/A-04/B-04 provenance open |
+| G08 | SEC04 security policy/ledger vs 27-pin graph (#46: `SECURITY-POLICY.md`, `SEC04-VULNERABILITY-LEDGER.json`, `SEC04-A1-LOCAL-GRAPH-RECOVERY.md` @ 9b543fe8) — **RC1 mandatory** | 073af7f graph | **SECURITY HOLD** | release lead → security reviewer → maintainer | §6 draft R0: B-01/02 fixed by 2.38.1; B-03 → upgrade decided, candidate PR #101 qualified cloud-scoped (§8); A-01/02 fixed; A-03/A-04/B-04 provenance open |
 | G09 | Shared SDK seams #64–66/#70/#89 | — | **OUT OF RC1 SCOPE** (handover recommendation: no additional API scope in T−48) | maintainer | separate post-RC1 decision |
 | G10 | CPW04 Linux x86_64 Debug/Release on final candidate | D6-R1 (§7) | **CLOUD_SCOPED**: Release 877/878 (IPv6 env), Debug 884/887; not final candidate, not operator | release lead (cloud) + operator | after G07 |
 | G11 | CPW04 Linux ARM64 Debug/Release | successor | NOT_RUN (historical: 9 focused SQLite tests Debug+Release on f8f09b4f, Studio AArch64 guest — not admission) | operator | operator window |
@@ -135,8 +135,17 @@ Archives (project custody): full suites `CPW03-D6-R1-FULL-SUITES-CLOUD-SCOPED-20
 
 Consequences: G07 candidate has no Release regression in this environment; **G03 stays HOLD and now has a recorded cloud-scoped Debug RED** for H4 keepalive (deterministic 3/3 here incl. full run) and an intermittent FinishDrain witness non-reproduction (2/3) — whether these are environment-limited physical stimuli or SDK defects is open and needs the operator physical writer return. Not run: macOS, ARM64, iOS, operator hosts, independent review.
 
+## 8. SEC04-B-03 swift-crypto 5.3.0 candidate (2026-12-17) — REVIEW_REQUIRED
+
+Maintainer decision 2026-12-17: close SEC04-B-03 by upgrade, not VEX. Candidate `d3d3dfd1934b476767980dd307e82dff45dafed3` / tree `534803d206e7769d01d32f211a3e83e20188a9d4` on `claude/rc1-sec04-crypto-530`, draft PR #101 stacked on #100. Floors `from: "5.3.0"` in three manifests; six canonical lockfiles change only the swift-crypto pin (→ 5.3.0 `c6588776c40292b7f35e58d98dd38366e5585a04`, vendored BoringSSL `d6467d0883ec51ec0a1f91736b0fb45c7ae7268f`, verified in the actual checkout). New root lock SHA-256 `3142bf4a0c47123a744606e6b9780200b6d94305706b9098274e01ca56cf45a8`.
+
+CLOUD_SCOPED Linux x86_64 requalification (same method as §7; lock unchanged by the run, worktree clean, conformance `source_and_locks_unchanged: true`): Release root **877/878** (only IPv6 env), Debug root 884/887 (same three as D6: H4 keepalive, C2R2 FinishDrain, IPv6), conformance debug/release required server 37/37 and client 32/32 with the same warnings and optional HOLD reasons as D6. No regression attributable to the bump. Archive `SEC04-B03-CRYPTO530-FULL-CLOUD-SCOPED-20261217.zip` 903055 B, SHA-256 `e33323b68f07d488a0a313ac5a4279abaf3b99fe27c1cabf245b44e7395d4c48`.
+
+SEC04-B-03 proposed disposition: `fixed` in candidate graph, pending independent security review and macOS/ARM64 requalification. G08 remains SECURITY HOLD for B-04, A-03, A-04 provenance and review.
+
 ## 4. Change log
 
+- 2026-12-17 — SEC04-B-03 swift-crypto 5.3.0 candidate (PR #101) requalified Linux x86_64 cloud-scoped (§8).
 - 2026-12-17 — D6-R1 full Linux x86_64 qualification + conformance + Debug A/B recorded (§7); G03/G10/G13 updated.
 - 2026-12-16 — SEC04 reconciliation draft R0 (§6).
 - 2026-12-16 — D6-R1 regression pushed (PR #100 head `8bca284d`); evidence `CPW03-D6-R1-REGRESSION-CLOUD-SCOPED-20261216.zip` SHA-256 `04125d1f1847da0dd7165b8bfef0bf72d39af34d25856d749d6e5582038a7dd7`.
