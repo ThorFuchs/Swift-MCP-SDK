@@ -48,17 +48,17 @@ Operator source mirror `operator-source/SHA256SUMS`: 5/5 OK.
 | --- | --- | --- | --- | --- | --- |
 | G01 | Source custody D4/D5 originals | 4cff2fd8 / 5f0d7655 | **PASS_SCOPED** (restored, fsck) | release lead | none; preserve |
 | G02 | CPW02 + CPW03-A/B | 073af7f only | ACCEPTED (scoped to 073af7f) | Control Tower | re-qualify on successor |
-| G03 | CPW03-C physical writer closure (S04-T03) | C1-R4, C2B/C2C/D1/D3 | **HOLD** | operator + reviewer | reconcile raw receipts; F1 owner attestation |
+| G03 | CPW03-C physical writer closure (S04-T03) | C1-R4, C2B/C2C/D1/D3; D5/D6 Debug (§7) | **HOLD** — cloud-scoped Debug RED H4 keepalive 3/3, FinishDrain 2/3 on D5 and D6 alike | operator + reviewer | reconcile raw receipts; F1 owner attestation |
 | G04 | CPW03-D4 native Release | 4cff2fd8 | **RED_CONFIRMED** (876/877; `tlsLifecycleWhileAnotherHTTPSSubscriptionIsOpen` .drainDeadline) | — | preserve; never overwrite |
 | G05 | CPW03-D4 native Debug | 4cff2fd8 | **NOT_RUN / NOT LOCATED** (handover confirmed) | operator | only an actual complete operator return changes this |
 | G06 | CPW03-D5 TLS owner diagnosis | 5f0d7655 | **CLOUD_SCOPED diagnostic executed, REVIEW_REQUIRED** (§5); operator Lane A NOT_RUN | independent reviewer / operator | review §5; Lane A only with original D4 binaries |
 | G07 | D5 repair (owner-local RED/GREEN) | D6-R0 `66ca8fe9` / tree `e0d9436c` (draft PR #100) | **CANDIDATE** — direction chosen by maintainer (complete close after peer input ends; no TLS timeout change). R1 `8bca284d` regular-suite regression CLOUD_SCOPED: RED 2/2 without fix, GREEN 3/3 with fix, MCPHTTPTests 89/89. Withholding peer remains RED by design (falls back to NIOSSL timeout) | independent reviewer → maintainer | independent review; full root Debug/Release suites + fixtures + conformance on the candidate |
 | G08 | SEC04 security policy/ledger vs 27-pin graph (#46: `SECURITY-POLICY.md`, `SEC04-VULNERABILITY-LEDGER.json`, `SEC04-A1-LOCAL-GRAPH-RECOVERY.md` @ 9b543fe8) — **RC1 mandatory** | 073af7f graph | **SECURITY HOLD** | release lead → security reviewer → maintainer | §6 draft R0: B-01/02 fixed by 2.38.1; B-03 open (crypto 5.2.0 lacks BoringSSL fix, 5.3.0 has it → decision); A-01/02 fixed; A-03/A-04/B-04 provenance open |
 | G09 | Shared SDK seams #64–66/#70/#89 | — | **OUT OF RC1 SCOPE** (handover recommendation: no additional API scope in T−48) | maintainer | separate post-RC1 decision |
-| G10 | CPW04 Linux x86_64 Debug/Release on final candidate | successor | NOT_RUN | release lead (cloud) + operator | after G07 |
+| G10 | CPW04 Linux x86_64 Debug/Release on final candidate | D6-R1 (§7) | **CLOUD_SCOPED**: Release 877/878 (IPv6 env), Debug 884/887; not final candidate, not operator | release lead (cloud) + operator | after G07 |
 | G11 | CPW04 Linux ARM64 Debug/Release | successor | NOT_RUN (historical: 9 focused SQLite tests Debug+Release on f8f09b4f, Studio AArch64 guest — not admission) | operator | operator window |
 | G12 | macOS 15 / iOS-iPadOS 18 runtime, Profile D device | successor | NOT_RUN (macOS 27.3 ARM64 scoped history on 07317eec → REQUALIFY; macOS 15 minimum never qualified; iOS 18 simulator compile/link history → REQUALIFY; no device return) | operator | operator window; plan in `Docs/Release/PRODUCT-READINESS.md` |
-| G13 | Frozen conformance (server/client required sets) | successor | NOT_RUN on successor (073af7f: 37/37, 32/32 required; HOLD reasons retained) | release lead | rerun on successor |
+| G13 | Frozen conformance (server/client required sets) | D6-R1 (§7) | **HOLD** — required all pass (with warnings `server-stateless` debug, `http-standard-headers`); optional HOLD reasons unchanged | release lead | rerun on successor |
 | G14 | Profiles A/B/C/D runtime matrix | successor | NOT_RUN | release lead + operator | after G10–G12 |
 | G15 | API freeze / SemVer / symbol diff | successor | NOT_RUN | release lead → maintainer | prepare symbol inventory |
 | G16 | Release documentation (correct README/release docs required; #26 full DocC portal not an RC1 gate; #27 partially — content, not that PR) | successor | NOT_RUN | release lead | draft in parallel |
@@ -118,8 +118,26 @@ OSV batch query (2026-12-16, purl `pkg:swift/<repo>@<version>` for all 27 pins):
 
 **Open for G08:** (1) maintainer decision on swift-crypto 5.3.0 vs. reachability-based VEX for SEC04-B-03; (2) provenance of CVE-2026-121482, GHSA-jwv7-rv4f-rff2, GHSA-mq2p-gh4h-r8p6; (3) independent security review of this table; (4) SBOM/NOTICE from the final graph (G17). Upstream private-report status (nio-ssl submitted, crypto prepared) unchanged.
 
+## 7. D6-R1 candidate qualification, CLOUD_SCOPED Linux x86_64 (2026-12-17) — REVIEW_REQUIRED
+
+Candidate `8bca284d80600d9629a9310a451e84d10533d2c3` / tree `1fa81130dea26ef5976d757d10bb402ac2aa7291` (PR #100), Swift 6.4.2, locked 27-pin graph (`--force-resolved-versions` then `--disable-automatic-resolution`), fixtures `Tools/StdioFixture` + `Examples/StdioServer` built per configuration and exported. Worktree clean before/after; conformance supervisor: `source_and_locks_unchanged: true`.
+
+| Step | Result |
+| --- | --- |
+| First full attempt | **INTERRUPTED** by cloud container restart during Debug root suite; retained `CPW03-D6-R1-FULL-SUITES-INTERRUPTED-20261216.zip` 28936 B, SHA-256 `177bdd3d9d2161ea99d078a268ae00adf7c5920dc6aad79bf47a390dc6267b98` |
+| Debug root `swift test` (21 target runs, 887 functions) | exit 1 — 884 PASS; RED `nativeHTTPH4KeepaliveWritePressureWitness` (no joined throwing `.keepalive` witness), `nativeCPW03C2R2FinishDrain` (`CPW03_C2_WITNESS_NOT_REPRODUCED kind=finish`), `dualLoopbackListenersSharePortAndJoinIndependently` (env: no IPv6 `::1`) |
+| Release root `swift test -c release` (21 runs, 878 functions) | exit 1 — **877 PASS**, only RED the IPv6 environment test. `tlsLifecycleWhileAnotherHTTPSSubscriptionIsOpen` and the new D6 regression PASS inside the full run |
+| Conformance `all debug` | HOLD (unchanged reasons): server required 36 SUCCESS + 1 WARNING (`server-stateless`), client required 31 SUCCESS + 1 WARNING (`http-standard-headers`); not scored: `tasks-status-notifications` SKIPPED, 6 deferred auth extensions FAILURE |
+| Conformance `all release` | HOLD: server required **37/37 SUCCESS**, client 31 SUCCESS + 1 WARNING (`http-standard-headers`); same not-scored set |
+| Debug A/B on D5 original `5f0d7655` vs D6, 2 runs each | H4 keepalive: D5 RED 2/2, D6 RED 2/2; C2R2 FinishDrain: D5 1/2 RED, D6 1/2 RED → **pre-existing, not introduced by D6** (both are G03 physical-witness tests; plain HTTP path, not TLS) |
+
+Archives (project custody): full suites `CPW03-D6-R1-FULL-SUITES-CLOUD-SCOPED-20261217.zip` 302405 B SHA-256 `edb910b8a87221a2948074fafe71f974067b9eda1a8f0ddb813cc1af64e98440`; conformance `CPW03-D6-R1-CONFORMANCE-CLOUD-SCOPED-20261217.zip` 590350 B SHA-256 `8d39ba771724fec9a8e8a4020b09f3eb391fc69512e4ebc7f1389aa419b466f7` (build products excluded); A/B `CPW03-D6-R1-DEBUG-AB-CLOUD-SCOPED-20261217.zip` 196787 B SHA-256 `2fb28af8e578af35e0cd8638542eb8c1fe47c4066f880d8aaa6b78ff83151486`.
+
+Consequences: G07 candidate has no Release regression in this environment; **G03 stays HOLD and now has a recorded cloud-scoped Debug RED** for H4 keepalive (deterministic 3/3 here incl. full run) and an intermittent FinishDrain witness non-reproduction (2/3) — whether these are environment-limited physical stimuli or SDK defects is open and needs the operator physical writer return. Not run: macOS, ARM64, iOS, operator hosts, independent review.
+
 ## 4. Change log
 
+- 2026-12-17 — D6-R1 full Linux x86_64 qualification + conformance + Debug A/B recorded (§7); G03/G10/G13 updated.
 - 2026-12-16 — SEC04 reconciliation draft R0 (§6).
 - 2026-12-16 — D6-R1 regression pushed (PR #100 head `8bca284d`); evidence `CPW03-D6-R1-REGRESSION-CLOUD-SCOPED-20261216.zip` SHA-256 `04125d1f1847da0dd7165b8bfef0bf72d39af34d25856d749d6e5582038a7dd7`.
 - 2026-12-16 — MCPFS handover (#97) ingested for SDK relevance: its cited repair `f299add6` is the API-created copy of original CPW03-D3 `e2f3601` (identical tree `824ca557049aba511a38a4124a1f087990a2d5db`), already an ancestor of D4/D5/D6 — not an alternative D5 fix. MCPFS confirms EXPERIMENTAL / RELEASE_NOT_ADMITTED / not an RC1 prerequisite. Its SDK asks (missing-ACK establishment deadline, W09 heartbeat/lease, shared lock-seeding script) are post-RC1 SDK-owner items, not RC1 gates; MCPFS needs revocation/H4/TLS/terminal semantics from the accepted successor.
