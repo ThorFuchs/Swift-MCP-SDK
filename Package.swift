@@ -40,7 +40,7 @@ let package = Package(
         // Swift-JSON 1.11.0 minimum: opt-in preserved-mode constructed integer spelling.
         .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.11.0"),
         // CryptoKit on Apple platforms; the API-compatible swift-crypto elsewhere.
-        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.2.0"),
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.3.0"),
         .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.12.1"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.16.1"),
         .package(url: "https://github.com/apple/swift-metrics.git", from: "2.12.0"),
