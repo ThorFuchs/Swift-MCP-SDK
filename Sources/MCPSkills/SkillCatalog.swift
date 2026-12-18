@@ -54,7 +54,12 @@ public struct SkillSource: Sendable {
     public let path: String
     /// `SKILL.md` and every supporting file, including the files of nested skills.
     public let files: [SkillFile]
-    public init(path: String, files: [SkillFile]) { self.path = path; self.files = files }
+    /// Host deliberately declares no persistent digest manifest. The catalog
+    /// still validates the supplied files; this is not a dynamic generator API.
+    public let dynamicManifest: Bool
+    public init(path: String, files: [SkillFile], dynamicManifest: Bool = false) {
+        self.path = path; self.files = files; self.dynamicManifest = dynamicManifest
+    }
 }
 
 public struct SkillCatalogConfiguration: Sendable {
@@ -89,6 +94,7 @@ public struct SkillCatalog: Sendable {
     }
     struct Skill: Sendable {
         let uri: String, path: String, frontmatter: FrontmatterValue, files: [String]
+        let dynamicManifest: Bool
     }
     struct Child: Sendable, Comparable {
         let uri: String, name: String, directory: Bool
@@ -140,7 +146,7 @@ public struct SkillCatalog: Sendable {
             }
             let uri = "skill://\(source.path)/SKILL.md"
             files[uri]?.description = description
-            skills.append(Skill(uri: uri, path: source.path, frontmatter: frontmatter, files: listed))
+            skills.append(Skill(uri: uri, path: source.path, frontmatter: frontmatter, files: listed, dynamicManifest: source.dynamicManifest))
         }
         // Completeness extends to nested skills: the enclosing skill lists their files too.
         for outer in skills {
