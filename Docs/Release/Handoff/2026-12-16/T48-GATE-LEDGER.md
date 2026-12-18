@@ -145,6 +145,7 @@ SEC04-B-03 proposed disposition: `fixed` in candidate graph, pending independent
 
 ## 4. Change log
 
+- 2026-12-18 00:36Z — Maintainer merged #101 into the D6 branch (not main): `claude/rc1-cpw03-d6-tls-close-completion` → merge commit `e34d3f14aafad114b09c625c3a0c6cecd4d79a26`, tree `534803d206e7769d01d32f211a3e83e20188a9d4` = qualified §8 tree. PR #100 is now the combined D6 + SEC04-B-03 candidate (still draft, not admitted). main `68803f5` and #22 `073af7f` unchanged.
 - 2026-12-17 — SEC04-B-03 swift-crypto 5.3.0 candidate (PR #101) requalified Linux x86_64 cloud-scoped (§8).
 - 2026-12-17 — D6-R1 full Linux x86_64 qualification + conformance + Debug A/B recorded (§7); G03/G10/G13 updated.
 - 2026-12-16 — SEC04 reconciliation draft R0 (§6).
