@@ -1,4 +1,15 @@
-# Swift-MCP-SDK
+<!-- swift-banner:start -->
+<h1 align="center" id="swift-mcp-sdk">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Identity/compact/dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="Docs/Identity/compact/light.svg">
+    <img alt="Swift MCP SDK" src="Docs/Identity/compact/light.png" width="100%">
+  </picture>
+</h1>
+<!-- swift-banner:end -->
+
+[![Swift 6.4](https://img.shields.io/badge/Swift-6.4-orange.svg)](https://www.swift.org)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Private unified Swift Model Context Protocol SDK program. This branch is an integrated development candidate containing the 19 inherited Core and HTTP library products and the narrowly admitted `MCPInProcess` development library. **No SDK release is shipped and RC1 remains HOLD.**
 
