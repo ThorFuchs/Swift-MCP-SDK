@@ -11,7 +11,22 @@
 [![Swift 6.4](https://img.shields.io/badge/Swift-6.4-orange.svg)](https://www.swift.org)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Private unified Swift Model Context Protocol SDK program. This branch is an integrated development candidate containing the 19 inherited Core and HTTP library products and the narrowly admitted `MCPInProcess` development library. **No SDK release is shipped and RC1 remains HOLD.**
+> [!IMPORTANT]
+> **This repository is archived and no longer maintained.** It never had a release. We now work on and with the official
+> [Swift MCP SDK](https://github.com/modelcontextprotocol/swift-sdk). Use that for new projects.
+
+| Looking for | Go to |
+|---|---|
+| MCP clients and servers in Swift | [modelcontextprotocol/swift-sdk](https://github.com/modelcontextprotocol/swift-sdk), the official SDK |
+| Task store, HTTP endpoint, Hummingbird, schema validation and other add-ons | [Swift-MCP-Extensions](https://github.com/ThorFuchs/Swift-MCP-Extensions) |
+| MCP servers mounted as a filesystem | [Swift-MCPFS](https://github.com/ThorFuchs/Swift-MCPFS), which started here under `Experimental/` |
+
+The code stays readable. Work that was never merged is on the branches of the closed pull requests, most of it in
+[#22](https://github.com/ThorFuchs/Swift-MCP-SDK/pull/22). Everything below describes the project as it was in December 2026.
+
+## Project record
+
+Unified Swift Model Context Protocol SDK program. This branch is an integrated development candidate containing the 19 inherited Core and HTTP library products and the narrowly admitted `MCPInProcess` development library. **No SDK release is shipped and RC1 remains HOLD.**
 
 See the [development graph](Docs/Migration/FirstIntegration/DEVELOPMENT-GRAPH.md) and [source-conservation record](Docs/Migration/FirstIntegration/source-conservation.json) for exact donor identities and open qualification gates.
 
