@@ -1,5 +1,7 @@
 # Repository agent entry point
 
+**This repository is archived. Do not start work here.** See [README.md](README.md) for the successors. The text below is kept as a record.
+
 Before any task in this repository, read:
 
 1. [Agents-App.md](Agents-App.md) — mandatory execution, evidence, branch and approval contract.
